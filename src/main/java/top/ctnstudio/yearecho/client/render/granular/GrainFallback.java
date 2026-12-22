@@ -160,7 +160,7 @@ final class GrainFallback {
 
 	void observe(GrainArchive.Capture capture) {
 		for (var p : particles) {
-			if (!p.hidden() && p.scale(0) >= 1) capture.sample(p.position.x, p.position.y, p.position.z, p.state, p.weight, (int)net.minecraft.util.Mth.clamp(p.expires - capture.time, 1, RegionLedger.LIFETIME), p.face(), false);
+			if (!p.hidden() && p.scale(0) >= 1) capture.sample(p.position.x, p.position.y, p.position.z, p.state, p.weight, (int)Mth.clamp(p.expires - capture.time, 1, RegionLedger.LIFETIME), p.face(), false);
 		}
 	}
 

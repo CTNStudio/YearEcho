@@ -47,7 +47,9 @@ public abstract class EntityMovementCollisionMixin {
 			return Entity.collideBoundingBox(mover, motion, box, level, shapes);
 		}
 		AABB swept = box.expandTowards(motion);
-		if (mover.onGround() && motion.y <= 0) swept = swept.expandTowards(0, mover.maxUpStep(), 0);
+		if (mover instanceof Player && motion.y <= 0 && motion.horizontalDistanceSqr() > 0) {
+			swept = swept.expandTowards(0, mover.maxUpStep(), 0);
+		}
 		List<VoxelShape> obstacles = new ArrayList<>(shapes);
 		var border = level.getWorldBorder();
 		if (border.isInsideCloseToBorder(mover, swept)) obstacles.add(border.getCollisionShape());

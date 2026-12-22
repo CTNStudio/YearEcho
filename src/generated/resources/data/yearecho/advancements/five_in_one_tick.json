@@ -11,7 +11,7 @@
     },
     "frame": "challenge",
     "icon": {
-      "item": "yearecho:fuse"
+      "item": "yearecho:green_fuse"
     },
     "title": {
       "translate": "advancements.yearecho.five_in_one_tick.title"

@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.granular;
 
+import net.minecraft.util.Mth;
 import top.ctnstudio.yearecho.events.FirecrackerPayloadEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -35,7 +36,7 @@ public final class GrainControls {
 		boolean offhand = !adjustable(client.player.getMainHandItem());
 		ItemStack tool = offhand ? client.player.getOffhandItem() : client.player.getMainHandItem();
 		if (!adjustable(tool)) return;
-		int size = net.minecraft.util.Mth.clamp(GrainTool.size(tool) + (event.getScrollDelta() > 0 ? 1 : -1), 0, 10);
+		int size = Mth.clamp(GrainTool.size(tool) + (event.getScrollDelta() > 0 ? 1 : -1), 0, 10);
 		GrainTool.configure(tool, size);
 		FirecrackerPayloadEvents.CHANNEL.sendToServer(new GrainMessage(size, offhand));
 		client.player.displayClientMessage(GrainTool.settings(tool), true);

@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.common.gameplay.granular;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.entity.player.Player;
 import top.ctnstudio.yearecho.registry.ModItems;
@@ -29,7 +30,7 @@ public record SweepPath(Vec3 center, Vec3 forward, double radius, boolean gather
 				&& (player.getMainHandItem().is(ModItems.BROOM.get()) || player.getOffhandItem().is(ModItems.BROOM.get()));
 	}
 
-	public double brushReach() { return net.minecraft.util.Mth.clamp(radius * .4, .22, .72); }
+	public double brushReach() { return Mth.clamp(radius * .4, .22, .72); }
 
 	public Quaternionf brushRotation(double t) {
 		Vec3 tangent = tangent(t);

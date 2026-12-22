@@ -15,6 +15,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.LevelAccessor;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Style;
 import top.ctnstudio.yearecho.registry.ModSounds;
+import top.ctnstudio.yearecho.registry.ModItems;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
@@ -130,6 +131,12 @@ public final class BigRedCrackerBlock extends Block {
 			@NotNull BlockHitResult hit) {
 		ItemStack stack = player.getItemInHand(hand);
 		if (player.isSpectator() || state.getValue(LIT)) return InteractionResult.PASS;
+		if (stack.isEmpty() || stack.is(ModItems.FIRECRACKER_BIG_RED.get())) {
+			if (level instanceof ServerLevel server) {
+				if (!ignite(server, pos, player.getUUID())) return InteractionResult.PASS;
+			}
+			return InteractionResult.sidedSuccess(level.isClientSide);
+		}
 		if (FuseIgnitionUtil.isIgniter(stack)) {
 			if (level instanceof ServerLevel server) {
 				if (!ignite(server, pos, player.getUUID())) return InteractionResult.PASS;

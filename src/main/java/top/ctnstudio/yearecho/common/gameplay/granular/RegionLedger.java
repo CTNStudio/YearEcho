@@ -1,6 +1,5 @@
 package top.ctnstudio.yearecho.common.gameplay.granular;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;

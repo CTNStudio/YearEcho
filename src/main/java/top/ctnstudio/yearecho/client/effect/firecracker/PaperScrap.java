@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.effect.firecracker;
 
+import net.minecraft.util.Mth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
@@ -83,7 +84,7 @@ final class PaperScrap extends ToolParticle {
 	}
 
 	float drawScale(float partial) {
-		float t = net.minecraft.util.Mth.clamp((expires-age-partial)/10f,0,1);
+		float t = Mth.clamp((expires-age-partial)/10f,0,1);
 		return Math.min(scale(partial),t*t*(3-2*t));
 	}
 
@@ -107,7 +108,7 @@ final class PaperScrap extends ToolParticle {
 			resting = false;
 			velocity = velocity.lerp(fluid.getFlow(level, pos).scale(.12), .35).add(0, .017, 0);
 		} else if ((age + checkOffset) % 5 == 0) {
-			wetness = net.minecraft.util.Mth.clamp(wetness + (level.isRainingAt(pos) ? .085f : -.015f), 0f, 1f);
+			wetness = Mth.clamp(wetness + (level.isRainingAt(pos) ? .085f : -.015f), 0f, 1f);
 		}
 		if (fluid.is(FluidTags.LAVA) && position.y < pos.getY() + fluid.getHeight(level, pos)) retire();
 

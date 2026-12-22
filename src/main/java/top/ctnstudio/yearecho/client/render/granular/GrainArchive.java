@@ -266,7 +266,7 @@ final class GrainArchive {
 				if (v.center().distanceToSqr(x,y,z) > .6) continue;
 				var point = new Vec3(x,y,z);
 				if (!v.contains(point)) continue;
-				int layer = net.minecraft.util.Mth.clamp((int)(2 + v.local(point).y * 2 / v.inside().y), 0, 3);
+				int layer = Mth.clamp((int)(2 + v.local(point).y * 2 / v.inside().y), 0, 3);
 				cargo.computeIfAbsent(v.id(), id -> new Histogram()).add(layer, state, weight, 0);
 				return true;
 			}
@@ -278,7 +278,7 @@ final class GrainArchive {
 			if (!far) retained.add(key);
 			int cell = (Mth.floor(x*4) & 63) | ((Mth.floor(z*4) & 63) << 6) | ((Mth.floor(y*4) + 8192 & 16383) << 12);
 			// Paper uses the top six bits for lifetime, attached snow for its support face.
-			int detail = state.isAir() ? net.minecraft.util.Mth.clamp((life + 19) / 20, 1, 60) : face;
+			int detail = state.isAir() ? Mth.clamp((life + 19) / 20, 1, 60) : face;
 			cell |= detail << 26;
 			histogram.add(cell, state, weight, state.isAir() ? 0 : life);
 			return false;

@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.common.gameplay.granular;
 
+import net.minecraft.util.Mth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -46,7 +47,7 @@ public class GrainTool extends Item {
 
 	// The identity follows the physical vessel. Particle contents never go into an item or packet.
 	public static int vesselId(ItemStack stack) {
-		return (stack.hasTag() ? stack.getTag() : new net.minecraft.nbt.CompoundTag()).getInt("VesselId");
+		return stack.hasTag() ? stack.getTag().getInt("VesselId") : 0;
 	}
 
 	public static void identify(ItemStack stack, int id) {
@@ -81,8 +82,8 @@ public class GrainTool extends Item {
 	}
 
 	public static int size(ItemStack stack) {
-		var tag = (stack.hasTag() ? stack.getTag() : new net.minecraft.nbt.CompoundTag());
-		return tag.contains("GrainSize") ? net.minecraft.util.Mth.clamp(tag.getInt("GrainSize"), 0, 10) : 4;
+		var tag = stack.getTag();
+		return tag != null && tag.contains("GrainSize") ? Mth.clamp(tag.getInt("GrainSize"), 0, 10) : 4;
 	}
 
 	public static double radius(ItemStack stack) { return .5 + .25 * size(stack); }

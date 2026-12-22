@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.granular;
 
+import net.minecraft.util.Mth;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -35,7 +36,7 @@ public final class VesselIcon implements IItemDecorator {
 
 	private static int[] bake(GrainSnapshot cargo) {
 		int total = cargo.total();
-		int[] result = new int[8 * net.minecraft.util.Mth.clamp((total + 95) / 96, 1, 5)];
+		int[] result = new int[8 * Mth.clamp((total + 95) / 96, 1, 5)];
 		int offset = 0, covered = 0;
 		for (var bin : cargo.bins()) {
 			covered += bin.amount();

@@ -25,7 +25,6 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -58,17 +57,13 @@ public final class GranularChecks {
 			// even in an empty area. Exercise the held pan independently of the paired stroke.
 			var carrier = helper.makeMockSurvivalPlayer();
 			carrier.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DUSTPAN.get()));
-			carrier.setPos(Vec3.atBottomCenterOf(base));
-		carrier.setYRot(207.4f);
-		carrier.setXRot(0);
+			move(carrier, Vec3.atBottomCenterOf(base), 207.4f, 0);
 			GrainToolContacts.tick(level, carrier);
 			checkObstruction(helper, base, false);
 			checkObstruction(helper, base, true);
 			var player = helper.makeMockSurvivalPlayer();
 			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BROOM.get()));
-			player.setPos(Vec3.atBottomCenterOf(base));
-		player.setYRot(0);
-		player.setXRot(60);
+			move(player, Vec3.atBottomCenterOf(base), 0, 60);
 			Vec3 aim = player.pick(player.getBlockReach(), 1, false).getLocation();
 			var path = new SweepPath(aim, new Vec3(0,0,1), 1.5, false, false);
 			player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND);
@@ -78,20 +73,14 @@ public final class GranularChecks {
 			player.setShiftKeyDown(true);
 			player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.DUSTPAN.get()));
 			helper.runAfterDelay(1, () -> {
-				carrier.setPos(Vec3.atBottomCenterOf(base).add(.13, 0, 0));
-		carrier.setYRot(208.4f);
-		carrier.setXRot(0);
+				move(carrier, Vec3.atBottomCenterOf(base).add(.13, 0, 0), 208.4f, 0);
 				GrainToolContacts.tick(level, carrier);
 				GrainToolContacts.tick(level, player);
 				Vec3 floor = SweepPath.target(player, player.pick(player.getBlockReach(), 1, false).getLocation(), 1);
 				helper.runAfterDelay(1, () -> {
-					carrier.setPos(Vec3.atBottomCenterOf(base).add(.26, 0, 0));
-		carrier.setYRot(222.4f);
-		carrier.setXRot(0);
+					move(carrier, Vec3.atBottomCenterOf(base).add(.26, 0, 0), 222.4f, 0);
 					GrainToolContacts.tick(level, carrier);
-					player.setPos(Vec3.atBottomCenterOf(base).add(0, 0, .2));
-		player.setYRot(0);
-		player.setXRot(60);
+					move(player, Vec3.atBottomCenterOf(base).add(0, 0, .2), 0, 60);
 					checkHit(helper, player, floor.add(.36, 0, .52), new Vec3(0, 0, 1), "pan");
 					helper.succeed();
 				});
@@ -99,13 +88,15 @@ public final class GranularChecks {
 		});
 	}
 
+	private static void move(Player player, Vec3 at, float yaw, float pitch) {
+		player.moveTo(at.x, at.y, at.z, yaw, pitch);
+	}
+
 	private static void checkObstruction(GameTestHelper helper, BlockPos base, boolean blocked) {
 		var level = helper.getLevel();
 		var player = helper.makeMockSurvivalPlayer();
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BROOM.get()));
-		player.setPos(Vec3.atBottomCenterOf(base));
-		player.setYRot(0);
-		player.setXRot(30);
+		move(player, Vec3.atBottomCenterOf(base), 0, 30);
 		Vec3 aim = player.pick(player.getBlockReach(), 1, false).getLocation();
 		var path = new SweepPath(aim, new Vec3(0, 0, 1), 1.5, false, false);
 		player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND);

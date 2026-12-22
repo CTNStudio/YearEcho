@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.render.granular;
 
+import net.minecraft.util.Mth;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -142,7 +143,7 @@ final class GrainWorld {
 		if (action.kind() == GrainMessage.SNOW_IMPACT) {
 			Vec3 normal = action.direction().normalize();
 			Vec3 start = action.position().add(normal.scale(.18));
-			snowPatch(action.position(), normal, Blocks.SNOW_BLOCK.defaultBlockState(), net.minecraft.util.Mth.clamp(action.extra(), 8, 48) - 6, 0);
+			snowPatch(action.position(), normal, Blocks.SNOW_BLOCK.defaultBlockState(), Mth.clamp(action.extra(), 8, 48) - 6, 0);
 			pending.add(new Spawn(start, normal.scale(.052).add(0, .04, 0), Blocks.SNOW_BLOCK.defaultBlockState(), 6));
 			return;
 		}
@@ -159,7 +160,7 @@ final class GrainWorld {
 			Vec3 last = Vec3.directionFromRotation(user.xRotO, user.yRotO);
 			velocity = velocity.add(action.direction().subtract(last).scale(.065));
 		}
-		int count = net.minecraft.util.Mth.clamp(action.extra(),1,352);
+		int count = Mth.clamp(action.extra(),1,352);
 		pending.add(new Spawn(at,velocity,material,count));
 		if (toss) dust(action.position(),material,GrainTool.isSnow(material));
 	}
@@ -253,7 +254,7 @@ final class GrainWorld {
 		if (capture != null && snapshot.hasRemaining()) {
 			for (var page : sampling) {
 				var start = page.start;
-				int life = (int)net.minecraft.util.Mth.clamp(page.expires - capture.time, 1, RegionLedger.LIFETIME);
+				int life = (int)Mth.clamp(page.expires - capture.time, 1, RegionLedger.LIFETIME);
 				boolean far = !page.carried && page.nearest > 96 * 96 && archive.ready();
 				for (int i = 0; i < start.count; i++) {
 					int xy = snapshot.get(), z = snapshot.get();
@@ -397,7 +398,7 @@ final class GrainWorld {
 			if (start.restored) batch.restored();
 			if (start.impact) batch.snowImpact();
 			if (start.material.is(Tags.Blocks.GRAVEL)) batch.gravel();
-			float size = page.retiring < 0 ? 1 : net.minecraft.util.Mth.clamp(1-(now-page.retiring+partial)/RETIRE_TICKS,0,1);
+			float size = page.retiring < 0 ? 1 : Mth.clamp(1-(now-page.retiring+partial)/RETIRE_TICKS,0,1);
 			batch.appearance(size*size*(3-2*size),detail,distance);
 		}
 		boolean observe = now >= nextObservation && capture == null;

@@ -14,9 +14,11 @@ import org.jetbrains.annotations.NotNull;
 import top.ctnstudio.yearecho.registry.ModCriteriaTriggers;
 import top.ctnstudio.yearecho.registry.ModDataComponents;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
+import top.ctnstudio.yearecho.util.TimeUnits;
 
 public class SparklerItem extends Item {
-	public static final int BURN_DURATION = 300;
+	public static final double BURN_DURATION_SECONDS = 15.0;
+	public static final int BURN_DURATION = TimeUnits.secondsToTicks(BURN_DURATION_SECONDS);
 
 	public SparklerItem(Item.Properties properties) {
 		super(properties);

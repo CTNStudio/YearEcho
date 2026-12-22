@@ -5,7 +5,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 import top.ctnstudio.yearecho.common.entity.granular.GranularPile;
 import top.ctnstudio.yearecho.registry.ModItems;

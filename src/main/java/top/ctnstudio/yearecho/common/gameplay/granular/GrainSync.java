@@ -10,7 +10,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
-import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
 
 import java.util.ArrayList;

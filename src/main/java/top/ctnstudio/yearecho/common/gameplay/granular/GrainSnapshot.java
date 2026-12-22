@@ -138,18 +138,17 @@ public record GrainSnapshot(List<Bin> bins) {
 	}
 
 	public static boolean hasLoad(ItemStack stack) {
-		return (stack.hasTag() ? stack.getTag() : new net.minecraft.nbt.CompoundTag()).contains(CONTENTS);
+		return stack.hasTag() && stack.getTag().contains(CONTENTS);
 	}
 
 	public static GrainSnapshot read(ItemStack stack) {
-		var data = (stack.hasTag() ? stack.getTag() : new net.minecraft.nbt.CompoundTag());
-		if (!data.contains(CONTENTS)) return EMPTY;
+		var data = stack.getTag();
+		if (data == null || !data.contains(CONTENTS)) return EMPTY;
 		return load(data.getCompound(CONTENTS), true);
 	}
 
 	public void write(ItemStack stack) {
-		var tag = stack.getOrCreateTag();
-		if (empty()) tag.remove(CONTENTS);
-		else tag.put(CONTENTS, save());
+		if (empty()) stack.removeTagKey(CONTENTS);
+		else stack.getOrCreateTag().put(CONTENTS, save());
 	}
 }

@@ -9,6 +9,7 @@ import top.ctnstudio.yearecho.client.decoration.HeldEffects;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import top.ctnstudio.yearecho.client.decoration.SparklerModel;
+import top.ctnstudio.yearecho.client.decoration.LighterModel;
 import top.ctnstudio.yearecho.client.decoration.BasinHeadwear;
 import top.ctnstudio.yearecho.client.decoration.FixtureRenderer;
 import top.ctnstudio.yearecho.client.decoration.SparklerHand;
@@ -180,9 +181,9 @@ public class FirecrackerClientEvents {
 
 		@SubscribeEvent
 		public static void registerDecorations(RegisterItemDecorationsEvent event) {
-		var contents = new VesselIcon();
-		event.register(ModItems.DUSTPAN.get(), contents);
-		event.register(ModItems.IRON_BASIN.get(), contents);
+			var contents = new VesselIcon();
+			event.register(ModItems.DUSTPAN.get(), contents);
+			event.register(ModItems.IRON_BASIN.get(), contents);
 			IItemDecorator fuseBar = (graphics, font, stack, itemX, itemY) -> {
 				FirecrackerFuseBar.draw(graphics, stack, itemX + 2, itemY + 13);
 				return false;
@@ -203,6 +204,7 @@ public class FirecrackerClientEvents {
 			var resources = Minecraft.getInstance().getResourceManager();
 			BasinHeadwear.reload(resources);
 			SparklerModel.reload(resources);
+		LighterModel.reload(resources);
 		}
 
 		@SubscribeEvent

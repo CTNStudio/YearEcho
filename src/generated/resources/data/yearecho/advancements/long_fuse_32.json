@@ -11,7 +11,7 @@
     },
     "frame": "goal",
     "icon": {
-      "item": "yearecho:strong_fuse"
+      "item": "yearecho:red_fuse"
     },
     "title": {
       "translate": "advancements.yearecho.long_fuse_32.title"

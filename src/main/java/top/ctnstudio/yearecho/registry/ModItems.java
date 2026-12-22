@@ -38,7 +38,7 @@ public final class ModItems {
 	public static final RegistryObject<BlockItem> FIREWORK_TUBE_NORMAL = registerFirecrackerPropItem(ModBlocks.FIREWORK_TUBE_NORMAL);
 	public static final RegistryObject<BlockItem> FIREWORK_TUBE_LARGE = registerFirecrackerPropItem(ModBlocks.FIREWORK_TUBE_LARGE);
 	public static final RegistryObject<IronBasinItem> IRON_BASIN = ITEMS.register(
-			"iron_basin", () -> new IronBasinItem(new Item.Properties()));
+			"iron_basin", () -> new IronBasinItem(new Item.Properties().stacksTo(1)));
 	public static final RegistryObject<LighterItem> LIGHTER = ITEMS.register(
 			"lighter",
 			() -> new LighterItem(new Item.Properties()));

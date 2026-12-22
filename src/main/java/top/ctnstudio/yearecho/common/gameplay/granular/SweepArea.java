@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.common.gameplay.granular;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -23,7 +24,7 @@ public final class SweepArea {
 		this.level = level;
 		this.center = center;
 		this.forward = Vec3.directionFromRotation(0, yaw);
-		this.radius = net.minecraft.util.Mth.clamp(radius, .5, 3);
+		this.radius = Mth.clamp(radius, .5, 3);
 		this.gather = gather;
 	}
 

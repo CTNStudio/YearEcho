@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.render.granular;
 
+import net.minecraft.util.Mth;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -65,7 +66,7 @@ final class ToolScene {
 	}
 
 	record Stroke(SweepPath path, double time) {
-		double phase(double now) { return net.minecraft.util.Mth.clamp((now - time) / (GrainTool.STROKE_TICKS * .8), 0., 1.25); }
+		double phase(double now) { return Mth.clamp((now - time) / (GrainTool.STROKE_TICKS * .8), 0., 1.25); }
 	}
 
 	Stroke stroke(int actor) { return strokes.get(actor); }
@@ -100,7 +101,7 @@ final class ToolScene {
 
 	void update(ClientLevel level, float partial, Vec3 eye, PoseStack poses, MultiBufferSource.BufferSource buffers) {
 		double now = level.getGameTime() + partial;
-		float elapsed = (float)net.minecraft.util.Mth.clamp(now - lastTime, 0., 3.);
+		float elapsed = (float)Mth.clamp(now - lastTime, 0., 3.);
 		lastTime = now;
 		boxes.clear();
 		// Leading entries in each tile are one-shot impulses. Keep them until a nonzero simulation step.
@@ -172,7 +173,7 @@ final class ToolScene {
 		if (a.kind != b.kind || a.target != b.target) return true;
 		if (b.held.isEmpty()) return a.center.distanceToSqr(b.center) > .36;
 		// A large pose jump can skip the entire rim in one frame. Move only particles already inside.
-		double limit = net.minecraft.util.Mth.clamp(.28 * elapsed, .055, .18);
+		double limit = Mth.clamp(.28 * elapsed, .055, .18);
 		return a.center.distanceToSqr(b.center) > limit * limit || Math.abs(a.rotation.dot(b.rotation)) < .975f;
 	}
 
@@ -188,7 +189,7 @@ final class ToolScene {
 				&& player.getMainHandItem().is(ModItems.BROOM.get());
 		boolean pouring = !grounded && player.isUsingItem() && player.getUsedItemHand() == hand;
 		float angle = tilt.getOrDefault(id, 0f);
-		angle = net.minecraft.util.Mth.clamp(angle + elapsed * (pouring ? .14f : -.19f), 0f, 2.42f);
+		angle = Mth.clamp(angle + elapsed * (pouring ? .14f : -.19f), 0f, 2.42f);
 		tilt.put(id, angle);
 		float yaw = player.getViewYRot(partial);
 		Vec3 forward = Vec3.directionFromRotation(0,yaw);
@@ -201,9 +202,9 @@ final class ToolScene {
 				? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND).isEmpty();
 		Vec3 center = player.getEyePosition(partial).add(forward.scale(loaded ? .88 : .67))
 				.add(side.scale(both ? 0 : right ? .32 : -.32)).add(0, loaded || pouring ? -.52 : -.69, 0);
-		float sway = (float)net.minecraft.util.Mth.clamp(velocity.y * .23 + Math.sin(player.walkAnimation.position(partial)) * velocity.horizontalDistance() * .35, -.16, .16);
-		Quaternionf rotation = facing(yaw).rotateX(-angle + sway - (float)net.minecraft.util.Mth.clamp(velocity.dot(forward)*.34,-.14,.14))
-				.rotateZ((float)net.minecraft.util.Mth.clamp(velocity.dot(side)*.4,-.15,.15));
+		float sway = (float)Mth.clamp(velocity.y * .23 + Math.sin(player.walkAnimation.position(partial)) * velocity.horizontalDistance() * .35, -.16, .16);
+		Quaternionf rotation = facing(yaw).rotateX(-angle + sway - (float)Mth.clamp(velocity.dot(forward)*.34,-.14,.14))
+				.rotateZ((float)Mth.clamp(velocity.dot(side)*.4,-.15,.15));
 		if (grounded) {
 			Stroke stroke = strokes.get(player.getId());
 			var hit = player.pick(player.getBlockReach(),partial,false);
@@ -278,7 +279,7 @@ final class ToolScene {
 		Vec3[] hands = grips.get(player.getId());
 		Vec3 point = hands == null ? null : hands[player.getMainArm().ordinal()];
 		if (point == null) point = player.getEyePosition(partial).add(forward.scale(.36)).add(side.scale(right ? .32 : -.32)).add(0,-.39,0);
-		float pitch = (float)Math.toRadians(net.minecraft.util.Mth.clamp(player.getViewXRot(partial) + 24, 12f, 83f));
+		float pitch = (float)Math.toRadians(Mth.clamp(player.getViewXRot(partial) + 24, 12f, 83f));
 		var rotation = facing(player.getViewYRot(partial)).rotateX((float)Math.PI * .5f - pitch);
 		var blade = new Blade(point, rotation);
 		blades.put(player.getId(), blade);
@@ -336,7 +337,7 @@ final class ToolScene {
 		poses.mulPose(rotation);
 		Vec3 local = new Vec3(rotation.transformInverse(shaft.normalize().toVector3f()));
 		poses.mulPose(new Quaternionf().rotationTo(0,1,0,(float)local.x,(float)local.y,(float)local.z));
-		poses.scale((float)(reach * 3.5), (float)net.minecraft.util.Mth.clamp(shaft.length() / 1.42, .68, 2.8), 1);
+		poses.scale((float)(reach * 3.5), (float)Mth.clamp(shaft.length() / 1.42, .68, 2.8), 1);
 		poses.translate(0,17./16,0);
 		int light = LevelRenderer.getLightColor(player.level(), BlockPos.containing(head.add(0,.15,0)));
 		Minecraft.getInstance().getItemRenderer().renderStatic(broom, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY,
