@@ -1,0 +1,17 @@
+{
+  "rules": [
+    {
+      "id": "particle-namespace",
+      "langs": [
+        "json"
+      ],
+      "paths": [
+        "YearEcho(RP)/particles/**"
+      ],
+      "pattern": "^\\s*\"identifier\"\\s*:\\s*\"(?!yearecho:)[a-zA-Z0-9_.:/-]+\"",
+      "severity": "error",
+      "message": "本资源包自定义粒子的命名空间不符，请将 description.identifier 写成 yearecho:<名称> 并同步引用。",
+      "match_comments": false
+    }
+  ]
+}
