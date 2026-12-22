@@ -1,0 +1,17 @@
+{
+  "rules": [
+    {
+      "id": "first-person-world-particle",
+      "langs": [
+        "java"
+      ],
+      "paths": [
+        "src/main/java/top/ctnstudio/yearecho/client/decoration/FirstPersonParticleRenderer.java"
+      ],
+      "pattern": "^\\s*(?:(?:Minecraft\\.getInstance\\(\\)|mc|minecraft|this)\\s*\\.\\s*level|(?:player|this\\.player)\\.level\\(\\)|level|clientLevel|world)\\s*\\.\\s*add(?:AlwaysVisible)?Particle\\s*\\(",
+      "severity": "warn",
+      "message": "第一人称路径调用世界粒子入口可能重复发射，请确认接收者类型，改由手部阶段的 MultiBufferSource 提交。",
+      "match_comments": false
+    }
+  ]
+}
