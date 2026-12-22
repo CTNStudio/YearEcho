@@ -38,3 +38,6 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+
+# ai-lint private local lists
+.ai-lint/*.local.json
