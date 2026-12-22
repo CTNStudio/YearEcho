@@ -8,3 +8,6 @@
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ai-lint private local lists
+.ai-lint/*.local.json
