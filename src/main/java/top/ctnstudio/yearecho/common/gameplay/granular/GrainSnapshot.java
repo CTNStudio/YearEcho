@@ -126,7 +126,7 @@ public record GrainSnapshot(List<Bin> bins) {
 		var bins = new ArrayList<Bin>();
 		int remaining = CAPACITY;
 		for (Tag raw : contents.getListOrEmpty("Layers")) {
-			var entry = (CompoundTag) raw;
+			if (!(raw instanceof CompoundTag entry)) continue;
 			var state = BlockState.CODEC.parse(NbtOps.INSTANCE, entry.getCompoundOrEmpty("State")).result().orElse(null);
 			int amount = Math.min(remaining, entry.getIntOr("Amount", 0));
 			if (amount <= 0 || state == null || !GrainTool.isPowder(state)) continue;

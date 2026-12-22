@@ -4,14 +4,12 @@ import top.ctnstudio.yearecho.client.effect.FuseSound;
 import top.ctnstudio.yearecho.client.effect.firework.FireworkEffects;
 import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
 import top.ctnstudio.yearecho.registry.ModItems;
-import net.minecraft.client.Minecraft;
 import top.ctnstudio.yearecho.client.effect.IgnitionSparks;
 import top.ctnstudio.yearecho.client.effect.FestivalParticles;
 import top.ctnstudio.yearecho.common.item.firecracker.SparklerItem;
 import top.ctnstudio.yearecho.common.resource.ModParticleEffects;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Style;
 import top.ctnstudio.yearecho.registry.ModDataComponents;
-import top.ctnstudio.yearecho.util.client.particle.HandParticlePositionUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -19,7 +17,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -170,13 +167,9 @@ public class FirecrackerEffects {
 			if (lit(player.getMainHandItem()) || lit(player.getOffhandItem())) {
 				FuseSound.sustain(player, player.position(), false);
 			}
-			if (player != Minecraft.getInstance().player || !Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
-			if (lit(player.getMainHandItem())) {
-				IgnitionSparks.emit(level, HandParticlePositionUtil.position(player, InteractionHand.MAIN_HAND, 0.65, -0.35, 0.26));
-			}
-			if (lit(player.getOffhandItem())) {
-				IgnitionSparks.emit(level, HandParticlePositionUtil.position(player, InteractionHand.OFF_HAND, 0.65, -0.35, 0.26));
-			}
+			// First-person fuse particles are submitted by SparklerHand during the hand
+			// pass. Sending them through the world particle engine here puts them behind
+			// the first-person arm and item, and duplicates the hand-local particle.
 		}
 	}
 

@@ -29,6 +29,7 @@ public final class ModGeoResources {
 
 	public static String path(String id) {
 		return switch (id) {
+			case "lighter" -> "lighter";
 			case "firecracker_normal" -> "firecracker/normal";
 			case "firecracker_large" -> "firecracker/large";
 			case "firecracker_match" -> "firecracker/match";

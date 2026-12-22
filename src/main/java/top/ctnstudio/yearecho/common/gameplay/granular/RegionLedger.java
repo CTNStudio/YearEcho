@@ -3,7 +3,6 @@ package top.ctnstudio.yearecho.common.gameplay.granular;
 import top.ctnstudio.yearecho.YearEcho;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.saveddata.SavedDataType;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -89,7 +88,7 @@ public final class RegionLedger extends SavedData {
 		ledger.namespace = tag.read("World", UUIDUtil.CODEC).orElse(ledger.namespace);
 		ledger.serial = tag.getLongOr("Serial", 0);
 		for (Tag raw : tag.getListOrEmpty("Regions")) {
-			CompoundTag item = (CompoundTag) raw;
+			if (!(raw instanceof CompoundTag item)) continue;
 			ledger.chunks.put(item.getLongOr("Chunk", 0), new Entry(item.getLongOr("Version", 0), item.getLongOr("Tick", 0),
 					GrainSnapshot.load(item, false)));
 			if (ledger.chunks.size() == LIMIT) break;

@@ -68,6 +68,7 @@ public final class PropPhysicsGameTests {
 		FUNCTIONS.register("new_physical_forms", () -> FestivalGameTests::newPhysicalForms);
 		FUNCTIONS.register("physics_item_ejection", () -> PhysicsItemGameTests::physicsItemEjection);
 		FUNCTIONS.register("granular_basins", () -> GranularChecks::granularBasins);
+		FUNCTIONS.register("tool_contacts", () -> GranularChecks::toolContacts);
 		FUNCTIONS.register(bus);
 		TICKETS.register(bus);
 		bus.addListener(PropPhysicsGameTests::registerTests);

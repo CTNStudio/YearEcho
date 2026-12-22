@@ -8,7 +8,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.entity.HumanoidArm;
 import org.joml.Vector3f;
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.Level;

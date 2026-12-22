@@ -5,6 +5,7 @@ import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
 import top.ctnstudio.yearecho.registry.ModCriteriaTriggers;
 import top.ctnstudio.yearecho.registry.ModDataComponents;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
+import top.ctnstudio.yearecho.util.TimeUnits;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -16,7 +17,8 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 public class SparklerItem extends Item {
-	public static final int BURN_DURATION = 300;
+	public static final double BURN_DURATION_SECONDS = 15.0;
+	public static final int BURN_DURATION = TimeUnits.secondsToTicks(BURN_DURATION_SECONDS);
 
 	public SparklerItem(Item.Properties properties) {
 		super(properties);

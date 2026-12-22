@@ -4,6 +4,7 @@ import top.ctnstudio.yearecho.YearEcho;
 import net.minecraft.resources.Identifier;
 
 public final class ModParticleEffects {
+	public static final Identifier FIRE = YearEcho.identifier("fire");
 	public static final Identifier COMMON_FLASH = YearEcho.identifier("common_flash");
 	public static final Identifier FIRECRACKER_BURST = YearEcho.identifier("firecracker_burst");
 	public static final Identifier FIRECRACKER_CHAIN_BURST = YearEcho.identifier("firecracker_chain_burst");

@@ -6,6 +6,7 @@ import top.ctnstudio.yearecho.client.granular.VesselIcon;
 import top.ctnstudio.yearecho.network.clientbound.GuidePayload;
 import top.ctnstudio.yearecho.client.festival.FestivalBook;
 import top.ctnstudio.yearecho.client.decoration.SparklerModel;
+import top.ctnstudio.yearecho.client.decoration.LighterModel;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import top.ctnstudio.yearecho.client.decoration.BasinHeadwear;
 import top.ctnstudio.yearecho.client.decoration.HeldEffects;
@@ -184,6 +185,7 @@ public class FirecrackerClientEvents {
 		var resources = Minecraft.getInstance().getResourceManager();
 		BasinHeadwear.reload(resources);
 		SparklerModel.reload(resources);
+		LighterModel.reload(resources);
 	}
 
 	@SubscribeEvent

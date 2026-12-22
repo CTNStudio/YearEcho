@@ -28,7 +28,6 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class HeldEffects {
-	private enum Effect { INCENSE, FIREWORK_SPARKLER, CRACKER, TUBE }
 	private record TubeMouth(Vec3 position, long tick, boolean firstPerson) {}
 	private static final Map<Player, TubeMouth[]> TUBE_MOUTHS = new WeakHashMap<>();
 
@@ -63,60 +62,78 @@ public final class HeldEffects {
 			poses.translate(-side / 16.0, -2.0 / 16, 10.0 / 16);
 			poses.mulPose(Axis.YP.rotationDegrees(-180));
 			poses.mulPose(Axis.XP.rotationDegrees(90));
-			poses.translate(-side * 0.025, -0.34, -0.215);
-			poses.scale(1.0F, 1.18F, 1.0F);
+			shoulderTube(poses, side);
 			SparklerModel.shoulderTube.draw(poses, buffers, light);
-			tubeMouth(player, arm, poses, false);
+			emit(player, arm, stack, SparklerModel.tubeMouth(poses), false);
 			return true;
 		}
-		boolean sparkler = stack.getItem() instanceof SparklerItem;
-		if (sparkler || stack.getItem() instanceof IncenseItem) {
+		if (stack.getItem() instanceof SparklerItem || stack.getItem() instanceof IncenseItem) {
 			poses.translate(0, 5.0F / 16, 1.0F / 16);
 			poses.scale(0.85F, 0.85F, 0.85F);
 			var tip = SparklerModel.render(stack, player.level().getGameTime(), poses, buffers, light);
-			if (SparklerItem.isLit(stack) || IncenseItem.isLit(stack)) {
-				emit(player, arm, tip, sparkler ? Effect.FIREWORK_SPARKLER : Effect.INCENSE, false);
-			}
+			emit(player, arm, stack, tip, false);
 			return true;
 		}
-		if (!stack.has(ModDataComponents.FUSE.get())) return false;
-		Vector3f tip;
-		if (stack.is(ModItems.FIRECRACKER_LARGE.get())) {
-			tip = new Vector3f(0, 0.25F + 0.375F * 7 / 16, 0);
-		} else if (stack.getItem() instanceof FirecrackerItem) {
-			tip = new Vector3f(0.55F * 4.5F / 16, (3 + 0.55F * 6.5F) / 16, 1.0F / 16);
-		} else return false;
+		if (!(stack.getItem() instanceof FirecrackerItem || stack.is(ModItems.FIRECRACKER_LARGE.get()))
+				|| !stack.has(ModDataComponents.FUSE.get())) return false;
+		var tip = new Vector3f(0.55F * 4.5F / 16, (3 + 0.55F * 6.5F) / 16, 1.0F / 16);
 		poses.last().pose().transformPosition(tip);
-		emit(player, arm, tip, Effect.CRACKER, false);
+		emit(player, arm, stack, tip, false);
 		return false;
+	}
+
+	private static double worldFov = 70;
+	private static double handFov = 70;
+
+	public static void fieldOfView(boolean world, double degrees) {
+		if (world) worldFov = degrees;
+		else handFov = degrees;
 	}
 
 	public static void launchTube(HeldTubeLaunchPayload payload) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null || !(client.level.getEntity(payload.playerId()) instanceof Player player)) return;
 		TubeMouth[] mouths = TUBE_MOUTHS.get(player);
-		if (mouths == null) return;
 		HumanoidArm arm = payload.offhand() ? player.getMainArm().getOpposite() : player.getMainArm();
-		TubeMouth mouth = mouths[arm.ordinal()];
-		if (mouth == null || client.level.getGameTime() - mouth.tick() > 2
-				|| !matchesView(client, player, mouth.firstPerson())) return;
-		FirecrackerEffects.burst(client.level, mouth.position(), Style.TUBE_LAUNCH);
+		TubeMouth mouth = mouths == null ? null : mouths[arm.ordinal()];
+		boolean firstPerson = matchesView(client, player, true);
+		long now = client.level.getGameTime();
+		Vec3 position = mouth != null && mouth.firstPerson() == firstPerson && mouth.tick() <= now
+				&& now - mouth.tick() <= 2 && player.distanceToSqr(mouth.position()) <= 16
+				? mouth.position() : fallbackTubeMouth(client, player, arm, firstPerson);
+		FirecrackerEffects.burst(client.level, position, Style.TUBE_LAUNCH);
 	}
 
-	static void tubeMouth(Player player, HumanoidArm arm, PoseStack poses, boolean firstPerson) {
-		Vector3f tip = SparklerModel.tubeMouth(poses);
-		if (firstPerson) projectHand(tip);
-		emit(player, arm, tip, Effect.TUBE, firstPerson);
+	private static void shoulderTube(PoseStack poses, int side) {
+		poses.translate(-side * 0.025, -0.34, -0.215);
+		poses.scale(1.0F, 1.18F, 1.0F);
 	}
 
-	static void firstPerson(Player player, boolean left, boolean sparkler, Vector3f tip) {
-		projectHand(tip);
-		emit(player, left ? HumanoidArm.LEFT : HumanoidArm.RIGHT, tip, sparkler ? Effect.FIREWORK_SPARKLER : Effect.INCENSE, true);
+	private static Vec3 fallbackTubeMouth(Minecraft client, Player player, HumanoidArm arm, boolean firstPerson) {
+		int side = arm == HumanoidArm.LEFT ? -1 : 1;
+		var poses = new PoseStack();
+		if (firstPerson) {
+			var camera = client.gameRenderer.getMainCamera();
+			poses.mulPose(camera.rotation());
+			SparklerHand.tubePose(poses, side, 0);
+			var tip = SparklerModel.tubeMouth(poses);
+			projectHand(tip);
+			return camera.position().add(tip.x, tip.y, tip.z);
+		}
+		// Reconstruct the raised shoulder when the player was outside the previous render pass.
+		float scale = 0.9375F * player.getScale();
+		poses.mulPose(Axis.YP.rotationDegrees(180 - player.yBodyRot));
+		poses.scale(-scale, -scale, scale);
+		poses.translate(-side * 5.0 / 16, 5.5 / 16, 0);
+		poses.mulPose(Axis.YP.rotation(side * 0.06F));
+		poses.mulPose(Axis.XP.rotationDegrees(player.getXRot() - 90));
+		shoulderTube(poses, side);
+		var tip = SparklerModel.tubeMouth(poses);
+		return player.getEyePosition().add(tip.x, tip.y, tip.z);
 	}
 
 	private static void projectHand(Vector3f tip) {
-		var camera = Minecraft.getInstance().gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
-		float scale = (float) (1.0 / Math.tan(Math.toRadians(camera.hudFov) * 0.5)) / camera.projectionMatrix.m11();
+		float scale = (float) (Math.tan(Math.toRadians(worldFov) * 0.5) / Math.tan(Math.toRadians(handFov) * 0.5));
 		var rotation = Minecraft.getInstance().gameRenderer.getMainCamera().rotation();
 		toCameraOffset(tip, rotation, scale);
 	}
@@ -127,24 +144,32 @@ public final class HeldEffects {
 		rotation.transform(tip);
 	}
 
-	private static void emit(Player player, HumanoidArm arm, Vector3f tip, Effect effect, boolean firstPerson) {
+	static void emit(Player player, HumanoidArm arm, ItemStack stack, Vector3f tip, boolean firstPerson) {
+		boolean tube = stack.getItem() instanceof LongFireworkTubeItem;
+		boolean incense = stack.getItem() instanceof IncenseItem;
+		boolean lit = incense ? IncenseItem.isLit(stack) : stack.has(ModDataComponents.FUSE.get());
+		if (!tube && !lit) return;
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.isPaused() || minecraft.level != player.level() || !matchesView(minecraft, player, firstPerson)) return;
 		if (!firstPerson && player == minecraft.player && minecraft.screen != null) return;
+		if (firstPerson) projectHand(tip);
 		var camera = minecraft.gameRenderer.getMainCamera();
 		Vec3 position = camera.position().add(tip.x, tip.y, tip.z);
 		if (player.distanceToSqr(position) > 16) return;
 		long now = player.level().getGameTime();
-		// Keep the last rendered mouth for the final shot, which consumes the held stack.
-		if (effect == Effect.TUBE) {
+		// The final launch packet can arrive after the stack has lost its fuse.
+		if (tube) {
 			TubeMouth[] mouths = TUBE_MOUTHS.computeIfAbsent(player, ignored -> new TubeMouth[2]);
 			mouths[arm.ordinal()] = new TubeMouth(position, now, firstPerson);
-			return;
+			if (!lit) return;
 		}
+		// Custom hand renderers draw the particle in the hand pass. World particles render
+		// before the hand and can be hidden by the first-person arm or item.
+		if (firstPerson) return;
 		long[] last = LAST_EMISSION.computeIfAbsent(player, ignored -> new long[]{-1, -1});
 		if (last[arm.ordinal()] == now) return;
 		last[arm.ordinal()] = now;
-		if (effect == Effect.INCENSE) {
+		if (incense) {
 			var flame = minecraft.particleEngine.createParticle(ParticleTypes.FLAME, position.x, position.y, position.z, 0, 0, 0);
 			if (flame != null) flame.scale(0.75F);
 			if (now % 4 == 0) {
@@ -152,7 +177,7 @@ public final class HeldEffects {
 				if (smoke != null) smoke.scale(0.5F);
 			}
 		} else if (now % 2 == 0) {
-			if (effect == Effect.FIREWORK_SPARKLER) IgnitionSparks.emitSparkler(player.level(), position);
+			if (stack.getItem() instanceof SparklerItem) IgnitionSparks.emitSparkler(player.level(), position);
 			else IgnitionSparks.emit(player.level(), position);
 		}
 	}

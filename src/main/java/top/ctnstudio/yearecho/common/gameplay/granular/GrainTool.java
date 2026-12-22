@@ -36,7 +36,6 @@ import top.ctnstudio.yearecho.registry.ModBlocks;
 import top.ctnstudio.yearecho.registry.ModItems;
 import top.ctnstudio.yearecho.server.physics.GrainToolContacts;
 
-import java.util.List;
 
 public class GrainTool extends Item {
 	public static final int STROKE_TICKS = 14;

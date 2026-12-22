@@ -13,6 +13,7 @@ import top.ctnstudio.yearecho.registry.ModItems;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerScheduler;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerTrajectoryUtil;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
+import top.ctnstudio.yearecho.util.TimeUnits;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.*;
@@ -32,8 +33,10 @@ import org.jetbrains.annotations.NotNull;
 
 @SuppressWarnings("deprecation")
 public class FirecrackerItem extends FirecrackerPropItem {
-	public static final int FULL_CHARGE_TICKS = 20;
-	private static final int USE_TICKS = 72000;
+	public static final double FULL_CHARGE_SECONDS = 1.0;
+	public static final int FULL_CHARGE_TICKS = TimeUnits.secondsToTicks(FULL_CHARGE_SECONDS);
+	private static final double USE_SECONDS = 3600.0;
+	static final int USE_TICKS = TimeUnits.secondsToTicks(USE_SECONDS);
 
 	public FirecrackerItem(Block block, Item.Properties properties) {
 		super(block, properties);

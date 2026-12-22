@@ -40,7 +40,7 @@ public final class ModItems {
 	public static final DeferredItem<BlockItem> FIREWORK_TUBE_NORMAL = registerFirecrackerPropItem(ModBlocks.FIREWORK_TUBE_NORMAL);
 	public static final DeferredItem<BlockItem> FIREWORK_TUBE_LARGE = registerFirecrackerPropItem(ModBlocks.FIREWORK_TUBE_LARGE);
 	public static final DeferredItem<IronBasinItem> IRON_BASIN = ITEMS.register(
-			"iron_basin", id -> new IronBasinItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
+			"iron_basin", id -> new IronBasinItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(Registries.ITEM, id))));
 	public static final DeferredItem<LighterItem> LIGHTER = ITEMS.register(
 			"lighter",
 			id -> new LighterItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
