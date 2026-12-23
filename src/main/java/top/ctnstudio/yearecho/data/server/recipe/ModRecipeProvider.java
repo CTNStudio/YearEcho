@@ -228,7 +228,7 @@ public final class ModRecipeProvider extends RecipeProvider {
 				.save(output);
 
 		festivalRecipe(ModItems.FIRECRACKER_LARGE.get(), 1, ModItems.FIRECRACKER_NORMAL.get(), ModItems.FIRECRACKER_NORMAL.get(), Items.PAPER);
-		festivalRecipe(ModItems.FIRECRACKER_BIG_RED.get(), 1, ModItems.FIRECRACKER_CHAIN.get(), ModItems.FIRECRACKER_CHAIN.get(), ModItems.RED_PAPER.get());
+		festivalRecipe(ModItems.BIG_RED_FIRECRACKER.get(), 1, ModItems.FIRECRACKER_CHAIN.get(), ModItems.FIRECRACKER_CHAIN.get(), ModItems.RED_PAPER.get());
 		festivalRecipe(ModItems.SKY_MONKEY.get(), 1, ModItems.FIRECRACKER_NORMAL.get(), Items.STICK, Items.FEATHER);
 		festivalRecipe(ModItems.RED_PAPER.get(), 1, Items.PAPER, Items.RED_DYE);
 		festivalRecipe(ModItems.WRITING_BRUSH.get(), 1, Items.BAMBOO, Items.FEATHER, Items.INK_SAC);

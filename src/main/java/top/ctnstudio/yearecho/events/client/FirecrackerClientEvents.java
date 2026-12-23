@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.events.client;
 
+import top.ctnstudio.yearecho.client.gui.hud.RocketChairHud;
+import top.ctnstudio.yearecho.client.render.entity.FestivalGeoRenderer;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSync;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainMessage;
 import top.ctnstudio.yearecho.client.granular.VesselIcon;
@@ -175,6 +177,7 @@ public class FirecrackerClientEvents {
 
 	@SubscribeEvent
 	public static void registerGuiLayers(RegisterGuiLayersEvent event) {
+		event.registerAboveAll(YearEcho.identifier("rocket_chair"), (graphics, delta) -> RocketChairHud.render(graphics));
 		event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS,
 				YearEcho.identifier("basin_overlay"),
 				BasinOverlay::render);
@@ -195,6 +198,9 @@ public class FirecrackerClientEvents {
 
 	@SubscribeEvent
 	public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+		event.registerEntityRenderer(ModEntityTypes.OAK_ROCKET_CHAIR.get(), context -> new FestivalGeoRenderer<>(context, "oak_rocket_chair"));
+		event.registerEntityRenderer(ModEntityTypes.BAMBOO_ROCKET_CHAIR.get(), context -> new FestivalGeoRenderer<>(context, "bamboo_rocket_chair"));
+		event.registerEntityRenderer(ModEntityTypes.BIG_RED_FIRECRACKER.get(), context -> new FestivalGeoRenderer<>(context, "big_red_firecracker"));
 		FestivalGiftClient.renderers(event);
 		CaishenRenderer.register(event);
 		event.registerEntityRenderer(ModEntityTypes.FIRECRACKER_NORMAL.get(), ThrownFirecrackerRenderer::new);

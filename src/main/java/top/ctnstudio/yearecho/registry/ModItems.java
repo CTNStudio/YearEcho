@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.registry;
 
+import top.ctnstudio.yearecho.common.item.FestivalPlacementItem;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainTool;
 import top.ctnstudio.yearecho.common.firework.LongFireworkTubeItem;
 import top.ctnstudio.yearecho.common.decoration.ClusterLantern;
@@ -39,6 +40,12 @@ public final class ModItems {
 			ITEMS.register("firework_sparkler", id -> new SparklerItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
 	public static final DeferredItem<BlockItem> FIREWORK_TUBE_NORMAL = registerFirecrackerPropItem(ModBlocks.FIREWORK_TUBE_NORMAL);
 	public static final DeferredItem<BlockItem> FIREWORK_TUBE_LARGE = registerFirecrackerPropItem(ModBlocks.FIREWORK_TUBE_LARGE);
+	public static final DeferredItem<FestivalPlacementItem> OAK_ROCKET_CHAIR =
+			ITEMS.register("oak_rocket_chair", id -> new FestivalPlacementItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
+	public static final DeferredItem<FestivalPlacementItem> BAMBOO_ROCKET_CHAIR =
+			ITEMS.register("bamboo_rocket_chair", id -> new FestivalPlacementItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
+	public static final DeferredItem<FestivalPlacementItem> BIG_RED_FIRECRACKER =
+			ITEMS.register("big_red_firecracker", id -> new FestivalPlacementItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
 	public static final DeferredItem<IronBasinItem> IRON_BASIN = ITEMS.register(
 			"iron_basin", id -> new IronBasinItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(Registries.ITEM, id))));
 	public static final DeferredItem<LighterItem> LIGHTER = ITEMS.register(

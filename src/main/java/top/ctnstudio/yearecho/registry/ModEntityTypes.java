@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.registry;
 
+import top.ctnstudio.yearecho.common.entity.firework.BigRedFirecracker;
+import top.ctnstudio.yearecho.common.entity.firework.RocketChairEntity;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.common.entity.festival.Caishen;
 import top.ctnstudio.yearecho.common.entity.festival.CaishenProjectile;
@@ -45,6 +47,12 @@ public final class ModEntityTypes {
 
 	public static final DeferredRegister<EntityType<?>> ENTITIES =
 			DeferredRegister.create(Registries.ENTITY_TYPE, YearEcho.MOD_ID);
+	public static final DeferredHolder<EntityType<?>, EntityType<RocketChairEntity>> OAK_ROCKET_CHAIR = registerMiscEntity(
+			"oak_rocket_chair", RocketChairEntity::new, 1.25F, 1.35F, 12, 1);
+	public static final DeferredHolder<EntityType<?>, EntityType<RocketChairEntity>> BAMBOO_ROCKET_CHAIR = registerMiscEntity(
+			"bamboo_rocket_chair", RocketChairEntity::new, 1.25F, 1.35F, 12, 1);
+	public static final DeferredHolder<EntityType<?>, EntityType<BigRedFirecracker>> BIG_RED_FIRECRACKER = registerMiscEntity(
+			"big_red_firecracker", BigRedFirecracker::new, 0.24F, 0.18F, 12, 1);
 	public static final DeferredHolder<EntityType<?>, EntityType<FestivalChild>> FESTIVAL_CHILD = registerMiscEntity(
 			"festival_child", FestivalChild::new, 0.55F, 1.25F, 8, 3);
 

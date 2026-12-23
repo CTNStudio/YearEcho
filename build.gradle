@@ -46,6 +46,9 @@ def verifySimulation = tasks.register('verifySimulation', JavaExec) {
 tasks.named('check') { dependsOn verifySimulation }
 
 repositories {
+	mavenLocal {
+		content { includeVersion 'org.mesdag', "ParticleStorm-neoforge-${minecraft_version}", particlestorm_version }
+	}
 	maven {
 		url = 'https://maven.confluence.ink/releases'
 		content { includeModule 'org.mesdag', "ParticleStorm-neoforge-${minecraft_version}" }
