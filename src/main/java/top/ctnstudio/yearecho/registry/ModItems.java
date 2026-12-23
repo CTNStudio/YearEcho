@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.registry;
 
+import top.ctnstudio.yearecho.common.item.FestivalPlacementItem;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainTool;
 import top.ctnstudio.yearecho.common.firework.LongFireworkTubeItem;
 import top.ctnstudio.yearecho.common.decoration.ClusterLantern;
@@ -37,6 +38,12 @@ public final class ModItems {
 			ITEMS.register("firework_sparkler", () -> new SparklerItem(new Item.Properties()));
 	public static final RegistryObject<BlockItem> FIREWORK_TUBE_NORMAL = registerFirecrackerPropItem(ModBlocks.FIREWORK_TUBE_NORMAL);
 	public static final RegistryObject<BlockItem> FIREWORK_TUBE_LARGE = registerFirecrackerPropItem(ModBlocks.FIREWORK_TUBE_LARGE);
+	public static final RegistryObject<FestivalPlacementItem> OAK_ROCKET_CHAIR =
+			ITEMS.register("oak_rocket_chair", () -> new FestivalPlacementItem(new Item.Properties()));
+	public static final RegistryObject<FestivalPlacementItem> BAMBOO_ROCKET_CHAIR =
+			ITEMS.register("bamboo_rocket_chair", () -> new FestivalPlacementItem(new Item.Properties()));
+	public static final RegistryObject<FestivalPlacementItem> BIG_RED_FIRECRACKER =
+			ITEMS.register("big_red_firecracker", () -> new FestivalPlacementItem(new Item.Properties()));
 	public static final RegistryObject<IronBasinItem> IRON_BASIN = ITEMS.register(
 			"iron_basin", () -> new IronBasinItem(new Item.Properties().stacksTo(1)));
 	public static final RegistryObject<LighterItem> LIGHTER = ITEMS.register(

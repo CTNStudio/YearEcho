@@ -66,7 +66,7 @@ public final class ModCreativeModeTabs {
 			add(Section.FIREWORKS,
 					ModItems.FIRECRACKER_NORMAL.get(), ModItems.FIRECRACKER_LARGE.get(), ModItems.FIRECRACKER_MATCH.get(),
 					ModItems.FIRECRACKER_SNAP.get(), ModItems.FIRECRACKER_TWO_STAGE.get(), ModItems.FIRECRACKER_CHAIN.get(),
-					ModItems.FIRECRACKER_BIG_RED.get(), ModItems.FIREWORK_TUBE_NORMAL.get(), ModItems.FIREWORK_TUBE_LARGE.get(),
+					ModItems.BIG_RED_FIRECRACKER.get(), ModItems.OAK_ROCKET_CHAIR.get(), ModItems.BAMBOO_ROCKET_CHAIR.get(), ModItems.FIREWORK_TUBE_NORMAL.get(), ModItems.FIREWORK_TUBE_LARGE.get(),
 					ModItems.FIREWORK_TUBE_LONG.get(), ModItems.FIREWORK_SPARKLER.get(), Items.FIREWORK_ROCKET,
 					ModItems.FIREWORK_RACK.get(), ModItems.FIREWORK_WORKBENCH.get(), ModItems.GREEN_FUSE.get(),
 					ModItems.YELLOW_FUSE.get(), ModItems.RED_FUSE.get(), ModItems.WHITE_FUSE.get(), ModItems.LIGHTER.get());

@@ -24,3 +24,17 @@ mandatory = true
 versionRange = "${minecraft_version_range}"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies.${ mod_id }]]
+modId = "particlestorm"
+mandatory = true
+versionRange = "[1.8.2,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${ mod_id }]]
+modId = "geckolib"
+mandatory = true
+versionRange = "[4.8.4,)"
+ordering = "AFTER"
+side = "BOTH"

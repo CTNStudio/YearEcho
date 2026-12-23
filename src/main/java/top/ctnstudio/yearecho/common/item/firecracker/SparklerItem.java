@@ -18,7 +18,7 @@ import top.ctnstudio.yearecho.util.TimeUnits;
 
 public class SparklerItem extends Item {
 	public static final double BURN_DURATION_SECONDS = 15.0;
-	public static final int BURN_DURATION = TimeUnits.secondsToTicks(BURN_DURATION_SECONDS);
+	public static final int BURN_DURATION = (int) (BURN_DURATION_SECONDS * TimeUnits.TICKS_PER_SECOND);
 
 	public SparklerItem(Item.Properties properties) {
 		super(properties);

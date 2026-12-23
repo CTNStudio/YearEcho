@@ -138,6 +138,7 @@ public final class FixtureChecks {
 		var camera = new Quaternionf().rotationYXZ(1.7F, -0.8F, 0);
 		var hand = new Vector3f(0.2F, -0.4F, -0.6F);
 		var expected = camera.transform(new Vector3f(hand).mul(1.4F, 1.4F, 1));
+		camera.transform(hand);
 		HeldEffects.toCameraOffset(hand, camera, 1.4F);
 		if (hand.distance(expected) > 0.00001F) throw new AssertionError("First-person camera rotation applied twice");
 		for (String name : List.of("incense", "firework/sparkler", "firework/sparkler_lit")) {

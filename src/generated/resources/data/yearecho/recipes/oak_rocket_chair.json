@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "W  ",
+    "WWW",
+    "R R"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:oak_planks"
+    },
+    "R": {
+      "item": "minecraft:firework_rocket"
+    }
+  },
+  "result": {
+    "item": "yearecho:oak_rocket_chair",
+    "count": 1
+  }
+}
