@@ -91,10 +91,13 @@ public final class FixtureChecks {
 				|| !plane.getAsJsonObject("faces").getAsJsonObject("south").get("texture").getAsString().equals("#layer0")) {
 			throw new AssertionError("GUI plane must use the item sprite");
 		}
-		for (String name : List.of("incense", "firecracker_large", "firework_sparkler", "firework_sparkler_lit")) {
+		for (String name : List.of("incense", "incense_lit", "firecracker_large", "firework_sparkler", "firework_sparkler_lit")) {
 			String model = YearEcho.MOD_ID + ":festival/gui/" + ModGeoResources.path(name);
-			var selection = read("items/" + (name.startsWith("firework_sparkler") ? "firework_sparkler" : name)).getAsJsonObject("model");
-			if (name.startsWith("firework_sparkler")) selection = selection.getAsJsonObject(name.endsWith("_lit") ? "on_true" : "on_false");
+			String item = name.replaceFirst("_lit$", "");
+			var selection = read("items/" + item).getAsJsonObject("model");
+			if (item.equals("incense") || item.equals("firework_sparkler")) {
+				selection = selection.getAsJsonObject(name.endsWith("_lit") ? "on_true" : "on_false");
+			}
 			var gui = selection.getAsJsonArray("cases").get(0).getAsJsonObject();
 			if (!gui.get("when").getAsString().equals("gui") || !selection.has("fallback")
 					|| !gui.getAsJsonObject("model").get("model").getAsString().equals(model)) {
