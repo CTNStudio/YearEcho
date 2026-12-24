@@ -1,5 +1,13 @@
 # 年声送福 · YearEcho
 
-Minecraft 26.1.2 NeoForge 工程骨架。当前仅保留模组入口、元数据和构建配置，尚未移植玩法与资源。主版位于 `neo/1.21.1_dev` 分支。
+本分支面向 Minecraft 26.1.2 NeoForge，以 `neo/1.21.1_dev` 的 `f6aab22` 为移植基准。包含鞭炮、礼花、引线、火箭椅、节庆装饰、年俗活动、食物和物理交互。
 
-使用 JDK 25，在仓库根目录运行 `./gradlew build` 构建。
+## 构建与验证
+
+Java 编译目标为 JDK 25。在仓库根目录运行 `./gradlew build`，构建会执行 `verifySimulation` 并将模组 JAR 写入 `build/libs/`。单独运行 `./gradlew verifySimulation` 可检查模拟逻辑和资源。
+
+运行游戏需安装与本版本匹配的 ParticleStorm 和 GeckoLib。依赖版本见 `gradle.properties`。
+
+## 版本适配
+
+使用 NeoForge 事件、数据组件与网络载荷。实体存档使用 ValueInput 和 ValueOutput，客户端通过渲染状态提交绘制。

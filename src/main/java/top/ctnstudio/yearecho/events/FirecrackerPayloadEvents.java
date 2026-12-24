@@ -1,0 +1,44 @@
+package top.ctnstudio.yearecho.events;
+
+import top.ctnstudio.yearecho.network.clientbound.RocketChairBloomPayload;
+import top.ctnstudio.yearecho.network.serverbound.RocketChairInputPayload;
+import top.ctnstudio.yearecho.common.gameplay.granular.GrainSync;
+import top.ctnstudio.yearecho.common.gameplay.granular.GrainMessage;
+import top.ctnstudio.yearecho.network.clientbound.GuidePayload;
+import top.ctnstudio.yearecho.YearEcho;
+import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload;
+import top.ctnstudio.yearecho.network.clientbound.HeldTubeLaunchPayload;
+import top.ctnstudio.yearecho.network.clientbound.FireworkBurstPayload;
+import top.ctnstudio.yearecho.network.clientbound.TwoStageBurstPayload;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+
+@EventBusSubscriber(modid = YearEcho.MOD_ID, value = Dist.DEDICATED_SERVER)
+public final class FirecrackerPayloadEvents {
+	@SubscribeEvent
+	public static void registerPayload(RegisterPayloadHandlersEvent event) {
+		RocketChairInputPayload.register(event);
+		RocketChairBloomPayload.register(event, (payload, context) -> {
+			throw new IllegalStateException("Clientbound chair bloom received on a dedicated server");
+		});
+		GrainSync.register(event, (packet, context) -> {});
+		GrainMessage.Action.register(event, (packet, context) -> {});
+		GuidePayload.register(event, (payload, context) -> {
+			throw new IllegalStateException("Clientbound guide received on a dedicated server");
+		});
+		HeldTubeLaunchPayload.register(event, (payload, context) -> {
+			throw new IllegalStateException("Clientbound tube launch received on a dedicated server");
+		});
+		FirecrackerBurstPayload.register(event, (payload, context) -> {
+			throw new IllegalStateException("Clientbound firecracker effect received on a dedicated server");
+		});
+		FireworkBurstPayload.register(event, (payload, context) -> {
+			throw new IllegalStateException("Clientbound firework effect received on a dedicated server");
+		});
+		TwoStageBurstPayload.register(event, (payload, context) -> {
+			throw new IllegalStateException("Clientbound two-stage firecracker effect received on a dedicated server");
+		});
+	}
+}
