@@ -252,12 +252,7 @@ public class FirecrackerClientEvents {
 
 	@SubscribeEvent
 	public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-		FuseWireBlock.registerClientTicker((level, pos, state, wire) -> {
-			wire.tickClient(level);
-			if (wire.isBurning() && !wire.isClientFinished() && !wire.isRemoved()) {
-				FuseSound.sustain(wire, pos.getCenter(), false);
-			}
-		});
+		FuseWireBlock.registerClientTicker(FuseSound::tickWire);
 		PlayerInteractionEvents.setPaperEditor(PaperRenderer::open);
 		event.registerEntityRenderer(YearEchoEntityTypes.OAK_ROCKET_CHAIR.get(), context -> new RocketChairRenderer<>(context, "oak_rocket_chair"));
 		event.registerEntityRenderer(YearEchoEntityTypes.BAMBOO_ROCKET_CHAIR.get(), context -> new RocketChairRenderer<>(context, "bamboo_rocket_chair"));
