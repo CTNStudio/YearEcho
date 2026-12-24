@@ -252,6 +252,8 @@ public final class ModAdvancementProvider implements AdvancementSubProvider {
 				YearEchoItems.FIRECRACKER_SNAP.get(), AdvancementType.CHALLENGE, false);
 		AdvancementHolder safeViewingDistance = event(saver, root, "safe_viewing_distance",
 				YearEchoItems.FIREWORK_TUBE_NORMAL.get(), AdvancementType.TASK, false);
+		event(saver, safeViewingDistance, "wan_hu_firework",
+				YearEchoItems.OAK_ROCKET_CHAIR.get(), AdvancementType.CHALLENGE, false);
 		event(saver, safeViewingDistance, "open_air_safe_launch",
 				YearEchoItems.FIREWORK_TUBE_LARGE.get(), AdvancementType.GOAL, false);
 		event(saver, safeViewingDistance, "splash_water_extinguish",
