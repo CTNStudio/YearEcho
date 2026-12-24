@@ -3,7 +3,7 @@
   "textures": {
     "base": "yearecho:block/incense_burner",
     "particle": "#base",
-    "incense": "yearecho:block/incense"
+    "incense": "yearecho:block/sanzhuxiang"
   },
   "elements": [
     {

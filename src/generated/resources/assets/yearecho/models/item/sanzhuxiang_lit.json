@@ -1,12 +1,12 @@
 {
   "base": {
-    "parent": "yearecho:festival/incense_lit"
+    "parent": "yearecho:festival/sanzhuxiang_lit"
   },
   "gui_light": "front",
   "loader": "forge:separate_transforms",
   "perspectives": {
     "gui": {
-      "parent": "yearecho:festival/gui/incense_lit"
+      "parent": "yearecho:festival/gui/sanzhuxiang_lit"
     }
   },
   "textures": {
