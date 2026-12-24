@@ -85,6 +85,7 @@ public class FirecrackerContainerIndex {
 				|| stack.is(YearEchoItems.FIREWORK_TUBE_NORMAL.get())
 				|| stack.is(YearEchoItems.FIREWORK_TUBE_LARGE.get())
 				|| stack.is(YearEchoItems.FIRECRACKER_TWO_STAGE.get())
+				|| stack.is(YearEchoItems.BIG_RED_FIRECRACKER.get())
 				|| stack.is(YearEchoItems.FIRECRACKER_BIG_RED.get())
 				|| stack.is(YearEchoItems.FIRECRACKER_CHAIN.get());
 	}
@@ -137,6 +138,7 @@ public class FirecrackerContainerIndex {
 			}
 		} else {
 			if (stack.is(YearEchoItems.FIRECRACKER_CHAIN.get())
+					|| stack.is(YearEchoItems.BIG_RED_FIRECRACKER.get())
 					|| stack.is(YearEchoItems.FIRECRACKER_BIG_RED.get())) {
 				FirecrackerChainBlock.trigger(level, center, owner, FirecrackerChainItem.popped(stack));
 			} else {

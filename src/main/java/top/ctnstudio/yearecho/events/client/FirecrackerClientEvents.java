@@ -86,6 +86,9 @@ import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 import top.ctnstudio.yearecho.registry.YearEchoItemTags;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
+import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
+import top.ctnstudio.yearecho.world.item.firecracker.BigRedFirecrackerItem;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
 import top.ctnstudio.yearecho.world.block.firecracker.FuseWireBlock;
 import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
@@ -178,13 +181,7 @@ public class FirecrackerClientEvents {
 	@SubscribeEvent
 	public static void showWaterproofTooltip(ItemTooltipEvent event) {
 		var stack = event.getItemStack();
-		if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof FuseWireBlock wire) {
-			event.getToolTip().add(Component.translatable("tooltip.yearecho.fuse_speed", wire.tier().burnTicks())
-					.withStyle(ChatFormatting.GRAY));
-		}
-		if (ShowItems.isSpentTube(stack)) {
-			event.getToolTip().add(Component.translatable("tooltip.yearecho.empty_tube").withStyle(ChatFormatting.GRAY));
-		}
+		appendBurnInfo(event);
 		if (IncenseItem.isLit(stack)) {
 			event.getToolTip().add(Component.translatable("tooltip.yearecho.incense_lit").withStyle(ChatFormatting.GOLD));
 		}
@@ -205,6 +202,27 @@ public class FirecrackerClientEvents {
 			if (fireworks != null) {
 				Items.FIREWORK_ROCKET.appendHoverText(stack, Minecraft.getInstance().level, event.getToolTip(), event.getFlags());
 			}
+		}
+	}
+
+	private static void appendBurnInfo(ItemTooltipEvent event) {
+		var stack = event.getItemStack();
+		if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof FuseWireBlock wire) {
+			event.getToolTip().add(Component.translatable("tooltip.yearecho.fuse_speed", wire.tier().burnTicks())
+					.withStyle(ChatFormatting.GRAY));
+		}
+		if (stack.is(YearEchoItems.BIG_RED_FIRECRACKER.get())) {
+			event.getToolTip().add(Component.translatable("tooltip.yearecho.big_red",
+							BigRedFirecrackerItem.remaining(stack), BigRedFirecracker.CAPACITY)
+					.withStyle(ChatFormatting.GRAY));
+		}
+		if (stack.is(YearEchoItems.FIRECRACKER_CHAIN.get())) {
+			event.getToolTip().add(Component.translatable("tooltip.yearecho.firecracker_chain",
+							FirecrackerChainItem.remaining(stack), FirecrackerChainItem.capacity())
+					.withStyle(ChatFormatting.GRAY));
+		}
+		if (ShowItems.isSpentTube(stack)) {
+			event.getToolTip().add(Component.translatable("tooltip.yearecho.empty_tube").withStyle(ChatFormatting.GRAY));
 		}
 	}
 
