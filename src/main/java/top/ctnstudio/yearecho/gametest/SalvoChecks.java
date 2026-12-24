@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.gametest;
 
+import java.util.ArrayList;
+import java.util.UUID;
+import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -39,6 +42,13 @@ import java.util.List;
 
 final class SalvoChecks {
 	static void run(GameTestHelper helper, Player player, BlockPos pos) {
+		checkChainAndRecipes(helper, player, pos);
+		checkPrograms(helper, player, pos);
+		var recovered = checkWorkbench(helper, player, pos);
+		checkLaunchers(helper, player, pos, recovered);
+	}
+
+	private static void checkChainAndRecipes(GameTestHelper helper, Player player, BlockPos pos) {
 		var level = helper.getLevel();
 		var chain = (FirecrackerChainEntity) PropPlacement.create(level,
 				new ItemStack(YearEchoItems.FIRECRACKER_CHAIN.get()), player);
@@ -73,6 +83,10 @@ final class SalvoChecks {
 		}
 		player.setShiftKeyDown(false);
 		player.setPos(pos.getCenter().add(2, 0, 0));
+	}
+
+	private static void checkPrograms(GameTestHelper helper, Player player, BlockPos pos) {
+		var level = helper.getLevel();
 		for (var shape : FireworkProgram.Shape.values()) {
 			var shot = new Shot(shape, 0x123456, 0xffa040, 0x111111, true, true, 3, 20, 12, 64, 30,
 					FireworkProgram.Trigger.TIMER, FireworkProgram.Action.BLOOM, -1L);
@@ -128,6 +142,10 @@ final class SalvoChecks {
 			helper.assertTrue(empty.isSpentTube() && !empty.isIgnited() && ShowItems.progress(empty.recoveryStack()) == count,
 					"Spent tube lost its state on reload or chain ignition");
 		}
+	}
+
+	private static ItemStack checkWorkbench(GameTestHelper helper, Player player, BlockPos pos) {
+		var level = helper.getLevel();
 		level.setBlockAndUpdate(pos, YearEchoBlocks.FIREWORK_WORKBENCH.get().defaultBlockState());
 		var rocket = new ItemStack(Items.FIREWORK_ROCKET);
 		var firstStar = ShowItems.effects(Shot.festival()).explosions().get(0);
@@ -175,7 +193,12 @@ final class SalvoChecks {
 			if (ShowItems.data(player.getInventory().getItem(slot)).equals(data)) recovered++;
 		}
 		helper.assertTrue(holder.isRemoved() && recovered == 1, "Rack did not return a single configured rocket");
-		var standalone = (FireworkTubeEntity)PropPlacement.create(level, holder.recoveryStack(), player);
+		return holder.recoveryStack();
+	}
+
+	private static void checkLaunchers(GameTestHelper helper, Player player, BlockPos pos, ItemStack recovered) {
+		var level = helper.getLevel();
+		var standalone = (FireworkTubeEntity)PropPlacement.create(level, recovered, player);
 		standalone.mount(pos, new Vec3(0, 1, 0));
 		standalone.ignite(null);
 		int fuseTicks = standalone.getFuseTicks();
@@ -188,28 +211,8 @@ final class SalvoChecks {
 		helper.assertTrue(standalone.getFlightTicks() == 1 && standalone.getY() > pos.getY() + 1, "Physical rocket did not fly");
 		standalone.discard();
 		var hand = InteractionHand.MAIN_HAND;
-		var candle = YearEchoItems.FIREWORK_TUBE_LONG.get();
-		ItemStack handheld = new ItemStack(candle);
-		player.setItemInHand(hand, handheld);
-		player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
-		candle.use(level, player, hand);
-		helper.assertTrue(!player.isUsingItem(), "Handheld started without an igniter");
-		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.FIRE_CHARGE, 2));
-		for (int round = 0; round < 2; round++) {
-			candle.use(level, player, hand);
-			helper.assertTrue(player.isUsingItem() && player.getUsedItemHand() == hand, "Offhand ignition failed");
-			for (int tick = 0; tick <= 16 + 2 * FireworkProgram.DEFAULT_INTERVAL; tick++) { candle.onUseTick(level, player, handheld, 72000 - tick); }
-			helper.assertTrue(player.getOffhandItem().getCount() == 1 - round, "Expected one fire charge per ignition");
-			player.stopUsingItem();
-			var rockets = level.getEntitiesOfClass(FireworkRocketEntity.class, new AABB(pos).inflate(5));
-			helper.assertTrue(rockets.size() == 3, "Handheld fired wrong number of shots");
-			for (var launch : rockets) launch.discard();
-			if (round == 0) helper.assertTrue(ShowItems.progress(handheld) == 3, "Handheld lost remaining shots");
-		}
-		helper.assertTrue(ShowItems.isSpentTube(player.getItemInHand(hand)), "Missing spent handheld tube");
-		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.FIRE_CHARGE));
-		candle.use(level, player, hand);
-		helper.assertTrue(!player.isUsingItem() && player.getOffhandItem().getCount() == 1, "Spent tube used an igniter");
+		checkPlayerSalvo(helper, player);
+		checkMountedSalvo(helper, player, pos);
 		player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
 		player.setItemInHand(hand, new ItemStack(YearEchoItems.FIREWORK_TUBE_LARGE.get()));
 		ShowBlock.interact(level, pos, player, hand);
@@ -234,5 +237,108 @@ final class SalvoChecks {
 		helper.assertTrue(large.isRemoved() && foundEmpty, "Unloading the rack lost the spent tube");
 		level.setBlockAndUpdate(pos.below(), Blocks.AIR.defaultBlockState());
 		level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+	}
+
+	private static void checkPlayerShot(GameTestHelper helper, Player player, ItemStack stack, long due, int shot, boolean held) {
+		var level = helper.getLevel();
+		var candle = YearEchoItems.FIREWORK_TUBE_LONG.get();
+		var fuse = YearEchoDataComponents.FUSE.get(stack);
+		var consumed = new HashSet<UUID>();
+		var bursts = new ArrayList<Runnable>();
+		helper.assertTrue(fuse != null && fuse.deadline() == due && !candle.tickSalvo(level, player, stack, due - 1, consumed, bursts),
+				"Wrong deadline for long tube shot " + shot);
+		helper.assertTrue(candle.tickSalvo(level, player, stack, due, consumed, bursts) && ShowItems.progress(stack) == shot
+				&& !candle.tickSalvo(level, player, stack, due, consumed, bursts), "Wrong long tube progress at shot " + shot);
+		var rockets = level.getEntitiesOfClass(FireworkRocketEntity.class, player.getBoundingBox().inflate(3));
+		helper.assertTrue(rockets.size() == 1, "Expected a single rocket per shot");
+		var rocket = rockets.get(0);
+		if (held) {
+			helper.assertTrue(bursts.isEmpty() && rocket.getDeltaMovement().dot(player.getLookAngle()) > 0.9,
+					"Held shot did not follow the player aim");
+			rocket.discard();
+		} else {
+			helper.assertTrue(bursts.size() == 1 && rocket.position().equals(player.getBoundingBox().getCenter()),
+					"Inventory shot missed the player");
+			bursts.forEach(Runnable::run);
+			helper.assertTrue(rocket.isRemoved(), "Inventory rocket survived the server tick");
+		}
+	}
+
+	private static void checkPlayerSalvo(GameTestHelper helper, Player player) {
+		var level = helper.getLevel();
+		long now = FuseState.now(level);
+		var main = InteractionHand.MAIN_HAND;
+		var off = InteractionHand.OFF_HAND;
+		var candle = YearEchoItems.FIREWORK_TUBE_LONG.get();
+		player.setItemInHand(main, new ItemStack(candle));
+		player.setItemInHand(off, ItemStack.EMPTY);
+		candle.use(level, player, main);
+		helper.assertTrue(!YearEchoDataComponents.FUSE.has(player.getMainHandItem()), "Long tube lit without an igniter");
+		player.setItemInHand(off, new ItemStack(Items.FIRE_CHARGE, 2));
+		candle.use(level, player, main);
+		candle.use(level, player, main);
+		helper.assertTrue(!player.isUsingItem() && player.getOffhandItem().getCount() == 1, "Long tube consumed a second igniter");
+		var lit = player.getMainHandItem();
+		checkPlayerShot(helper, player, lit, now + 16, 1, true);
+		player.setItemInHand(main, player.getOffhandItem());
+		player.setItemInHand(off, lit);
+		checkPlayerShot(helper, player, player.getOffhandItem(), now + 36, 2, true);
+		var inventory = player.getInventory();
+		inventory.setItem(9, lit);
+		player.setItemInHand(off, ItemStack.EMPTY);
+		checkPlayerShot(helper, player, inventory.getItem(9), now + 56, 3, false);
+		player.containerMenu.setCarried(inventory.removeItemNoUpdate(9));
+		checkPlayerShot(helper, player, player.containerMenu.getCarried(), now + 76, 4, false);
+		player.setItemInHand(off, player.getMainHandItem());
+		player.setItemInHand(main, player.containerMenu.getCarried());
+		player.containerMenu.setCarried(ItemStack.EMPTY);
+		checkPlayerShot(helper, player, player.getMainHandItem(), now + 96, 5, true);
+		checkPlayerShot(helper, player, player.getMainHandItem(), now + 116, 6, true);
+		candle.use(level, player, main);
+		helper.assertTrue(ShowItems.isSpentTube(lit) && !YearEchoDataComponents.FUSE.has(lit)
+				&& player.getOffhandItem().getCount() == 1, "Spent tube lost its shell or used an igniter");
+	}
+
+	private static void checkMountedSalvo(GameTestHelper helper, Player player, BlockPos rack) {
+		var level = helper.getLevel();
+		var main = InteractionHand.MAIN_HAND;
+		var off = InteractionHand.OFF_HAND;
+		var inventory = player.getInventory();
+		var candle = YearEchoItems.FIREWORK_TUBE_LONG.get();
+		long now = FuseState.now(level);
+		var partial = new ItemStack(candle);
+		ShowItems.progress(partial, 2);
+		var shots = new ArrayList<>(Collections.nCopies(6, Shot.festival()));
+		shots.set(2, new Shot(FireworkProgram.Shape.RING, 0x112233, 0x445566, -1, false, true, 2, 10, 12, 64, 32,
+				FireworkProgram.Trigger.IMPACT, FireworkProgram.Action.BLOOM, 0L));
+		var program = new FireworkProgram(3, 5, shots);
+		ShowItems.apply(partial, program);
+		player.setItemInHand(main, new ItemStack(Items.FIRE_CHARGE));
+		player.setItemInHand(off, partial);
+		candle.use(level, player, off);
+		var lit = player.getOffhandItem();
+		player.setItemInHand(off, ItemStack.EMPTY);
+		inventory.setItem(9, lit);
+		checkPlayerShot(helper, player, inventory.getItem(9), now + 3, 3, false);
+		player.setItemInHand(main, inventory.removeItemNoUpdate(9));
+		var next = YearEchoDataComponents.FUSE.get(lit);
+		helper.assertTrue(next != null && next.deadline() == now + 8, "Programmed interval lost");
+		YearEchoDataComponents.FUSE.set(lit, next.withRemaining(now, 2));
+		ShowBlock.interact(level, rack, player, main);
+		var mounted = level.getEntitiesOfClass(FireworkTubeEntity.class, new AABB(rack).inflate(2), tube -> tube.onRack(rack));
+		helper.assertTrue(mounted.size() == 1 && player.getMainHandItem().isEmpty(), "Lit tube duplicated on the rack");
+		var tube = mounted.get(0);
+		tube.tick();
+		var recovered = tube.recoveryStack();
+		helper.assertTrue(tube.isIgnited() && tube.getFuseTicks() == 0 && ShowItems.progress(recovered) == 3
+						&& !YearEchoDataComponents.FUSE.has(recovered) && ShowItems.data(recovered).equals(program.encode()),
+				"Rack restarted the fuse or lost the loaded program");
+		tube.load(tube.saveWithoutId(new CompoundTag()));
+		tube.tick();
+		helper.assertTrue(ShowItems.progress(tube.recoveryStack()) == 4, "Rack lost the remaining interval on reload");
+		tube.discard();
+		for (var launch : level.getEntitiesOfClass(FireworkRocketEntity.class, new AABB(rack).inflate(3))) {
+			launch.discard();
+		}
 	}
 }

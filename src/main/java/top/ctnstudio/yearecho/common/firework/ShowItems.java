@@ -121,17 +121,8 @@ public final class ShowItems {
 	public static boolean launch(ServerLevel level, Entity owner, Vec3 origin, Vec3 axis, Fireworks inherited,
 	                             FireworkProgram program, int index, @Nullable InteractionHand heldHand,
 	                             @Nullable FireworkCarrierEntity tube, boolean last) {
-		var payload = new ItemStack(Items.FIREWORK_ROCKET);
-		if (program != null) {
-			apply(payload, new FireworkProgram(1, program.interval(), List.of(program.shot(index))), inherited);
-		} else {
-			YearEchoDataComponents.FIREWORKS.set(payload, inherited == null ? effects(Shot.festival()) : inherited);
-		}
-		YearEchoDataComponents.TUBE_LAUNCH.set(payload, true);
-		var rocket = new FireworkRocketEntity(level, payload, origin.x, origin.y, origin.z, true);
-		if (owner != null) rocket.setOwner(owner);
-		rocket.setDeltaMovement(axis.normalize().scale(program == null ? 1.0 : program.shot(index).speed() / 10.0));
-		if (!level.addFreshEntity(rocket)) return false;
+		var rocket = spawnRocket(level, owner, origin, axis, inherited, program, index);
+		if (rocket == null) return false;
 		if (tube != null) PyroProgress.launched(level, rocket, tube, last);
 		if (heldHand != null && owner != null) {
 			PyroProgress.heldShot(level, rocket, owner);
@@ -142,5 +133,20 @@ public final class ShowItems {
 					new FirecrackerBurstPayload(origin, FirecrackerBurstPayload.Style.TUBE_LAUNCH));
 		}
 		return true;
+	}
+
+	public static @Nullable FireworkRocketEntity spawnRocket(ServerLevel level, Entity owner, Vec3 origin, Vec3 axis,
+			Fireworks inherited, @Nullable FireworkProgram program, int index) {
+		var payload = new ItemStack(Items.FIREWORK_ROCKET);
+		if (program != null) {
+			apply(payload, new FireworkProgram(1, program.interval(), List.of(program.shot(index))), inherited);
+		} else {
+			YearEchoDataComponents.FIREWORKS.set(payload, inherited == null ? effects(Shot.festival()) : inherited);
+		}
+		YearEchoDataComponents.TUBE_LAUNCH.set(payload, true);
+		var rocket = new FireworkRocketEntity(level, payload, origin.x, origin.y, origin.z, true);
+		if (owner != null) { rocket.setOwner(owner); }
+		rocket.setDeltaMovement(axis.normalize().scale(program == null ? 1.0 : program.shot(index).speed() / 10.0));
+		return level.addFreshEntity(rocket) && !rocket.isRemoved() ? rocket : null;
 	}
 }

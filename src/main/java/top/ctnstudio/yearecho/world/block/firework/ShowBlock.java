@@ -1,5 +1,10 @@
 package top.ctnstudio.yearecho.world.block.firework;
 
+import net.minecraft.world.item.ItemStack;
+import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
+import top.ctnstudio.yearecho.world.item.firework.LongFireworkTubeItem;
 import top.ctnstudio.yearecho.common.firework.ShowItems;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.sounds.SoundEvents;
@@ -57,13 +62,28 @@ public class ShowBlock extends Block {
 			player.displayClientMessage(Component.translatable("show.yearecho.mount"), true);
 			return true;
 		}
-		if (PropPlacement.create(level, stack, player) instanceof FireworkCarrierEntity holder) {
-			holder.mount(pos, new Vec3(0, 1, 0));
-			if (server.noCollision(holder, holder.getBoundingBox()) && server.addFreshEntity(holder)) {
-				if (!player.getAbilities().instabuild) { stack.shrink(1); }
-				server.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
-			}
-		}
+		mount(server, pos, player, stack);
 		return true;
+	}
+
+	private static void mount(ServerLevel server, BlockPos pos, Player player, ItemStack stack) {
+		if (!(PropPlacement.create(server, stack, player) instanceof FireworkCarrierEntity holder)) {
+			return;
+		}
+		holder.mount(pos, new Vec3(0, 1, 0));
+		var fuse = stack.getItem() instanceof LongFireworkTubeItem ? YearEchoDataComponents.FUSE.get(stack) : null;
+		if (fuse != null && holder instanceof FireworkTubeEntity tube) {
+			tube.ignite(fuse.owner());
+		}
+		if (!server.noCollision(holder, holder.getBoundingBox()) || !server.addFreshEntity(holder) || holder.isRemoved()) {
+			return;
+		}
+		if (fuse != null) {
+			PyroProgress.transferred(server, holder, fuse);
+		}
+		if (!player.getAbilities().instabuild || fuse != null) {
+			stack.shrink(1);
+		}
+		server.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
 	}
 }
