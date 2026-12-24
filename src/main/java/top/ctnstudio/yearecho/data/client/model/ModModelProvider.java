@@ -226,10 +226,19 @@ public final class ModModelProvider extends ModelProvider {
 				itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(model));
 				continue;
 			}
+			if (item == YearEchoItems.INCENSE) {
+				Identifier lit = YearEcho.identifier("item/incense_lit");
+				blockModels.modelOutput.accept(model, fixtureItem("incense"));
+				blockModels.modelOutput.accept(lit, fixtureItem("incense_lit"));
+				itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.conditional(
+						ItemModelUtils.hasComponent(YearEchoDataComponents.INCENSE_LIT.get()),
+						heldModel(lit), heldModel(model)));
+				continue;
+			}
 			if (item == YearEchoItems.BROOM || item == YearEchoItems.FIRECRACKER_LARGE || item == YearEchoItems.RED_LANTERN || item == YearEchoItems.FESTIVAL_LANTERN
-					|| item == YearEchoItems.INCENSE_BURNER || item == YearEchoItems.INCENSE) {
+					|| item == YearEchoItems.INCENSE_BURNER) {
 				blockModels.modelOutput.accept(model, fixtureItem(item.getId().getPath()));
-				itemModels.itemModelOutput.accept(item.get(), item == YearEchoItems.BROOM || item == YearEchoItems.FIRECRACKER_LARGE || item == YearEchoItems.INCENSE
+				itemModels.itemModelOutput.accept(item.get(), item == YearEchoItems.BROOM || item == YearEchoItems.FIRECRACKER_LARGE
 						? heldModel(model) : ItemModelUtils.plainModel(model));
 				continue;
 			}
