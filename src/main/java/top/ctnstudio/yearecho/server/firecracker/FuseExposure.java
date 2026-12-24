@@ -61,7 +61,7 @@ public final class FuseExposure {
 		}
 		ItemStack updated = copyOnChange ? stack.copy() : stack;
 		if (exposed && roll(level, chance, point)) {
-			if (stack.getItem() instanceof FirecrackerItem) weatherDud(level, fuse, point, chance);
+			if (FirecrackerItem.isThrowable(stack)) { weatherDud(level, fuse, point, chance); }
 			SparklerItem.extinguish(updated, FuseState.now(level));
 		} else {
 			updated.set(YearEchoDataComponents.FUSE.get(), fuse.withEnvironmentExposed(exposed));
@@ -166,7 +166,7 @@ public final class FuseExposure {
 					Vec3 point = handPoint(player, hand);
 					ItemStack stack = player.getItemInHand(hand);
 					if (area.contains(point) && point.distanceToSqr(impact) < 16.0 && splashStack(level, stack, point)) {
-						extinguished |= stack.getItem() instanceof FirecrackerItem;
+						extinguished |= FirecrackerItem.isThrowable(stack);
 						player.getInventory().setChanged();
 						player.containerMenu.broadcastChanges();
 					}
@@ -218,7 +218,7 @@ public final class FuseExposure {
 	}
 
 	private static FuseState vulnerableFuse(ItemStack stack) {
-		return (stack.getItem() instanceof FirecrackerItem || stack.getItem() instanceof SparklerItem)
+		return (FirecrackerItem.isThrowable(stack) || stack.getItem() instanceof SparklerItem)
 				&& !FirecrackerWaterproof.isWaterproof(stack)
 				? stack.get(YearEchoDataComponents.FUSE.get()) : null;
 	}

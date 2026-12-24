@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.registry;
 
+import top.ctnstudio.yearecho.world.item.firecracker.LargeFirecrackerItem;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -76,7 +77,7 @@ public class YearEchoItems {
 	public static final DeferredItem<Item> KITCHEN_GOD_CANDY =
 			ITEMS.register("kitchen_god_candy", id -> new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
 
-	public static final DeferredItem<Item> FIRECRACKER_LARGE = ITEMS.registerSimpleItem("firecracker_large");
+	public static final DeferredItem<Item> FIRECRACKER_LARGE = ITEMS.register("firecracker_large", id -> new LargeFirecrackerItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
 	public static final DeferredItem<SkyMonkeyItem> SKY_MONKEY =
 			ITEMS.register("sky_monkey", id -> new SkyMonkeyItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
 	public static final DeferredItem<GrainTool> BROOM = ITEMS.registerItem("broom", GrainTool::new, properties -> properties.stacksTo(1));
