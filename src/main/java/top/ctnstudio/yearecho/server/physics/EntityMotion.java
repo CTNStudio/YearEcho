@@ -161,6 +161,9 @@ public class EntityMotion {
 
 	public static void left(ServerLevel server, Entity entity) {
 		if (entity instanceof ServerPlayer player) {
+			BasinProgress.left(player);
+		}
+		if (entity instanceof ServerPlayer player) {
 			PLAYER_STEPS.remove(player);
 		}
 		PropTicks.left(server, entity);
