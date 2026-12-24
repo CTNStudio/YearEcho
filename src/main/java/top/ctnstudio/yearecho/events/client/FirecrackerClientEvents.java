@@ -96,6 +96,11 @@ import top.ctnstudio.yearecho.world.item.decoration.PaperItem;
 @EventBusSubscriber(modid = YearEcho.MOD_ID, value = Dist.CLIENT)
 public class FirecrackerClientEvents {
 	@SubscribeEvent
+	public static void cockpit(ViewportEvent.ComputeCameraAngles event) {
+		RocketChairClient.camera(event);
+	}
+
+	@SubscribeEvent
 	public static void captureFieldOfView(ViewportEvent.ComputeFov event) {
 		RocketChairClient.fov(event);
 	}

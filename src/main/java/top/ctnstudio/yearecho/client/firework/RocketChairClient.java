@@ -9,13 +9,14 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram.Shape;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram.Shot;
-import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
 import top.ctnstudio.yearecho.common.firework.ShowItems;
 import top.ctnstudio.yearecho.network.clientbound.RocketChairBloomPayload;
 import top.ctnstudio.yearecho.network.serverbound.RocketChairInputPayload;
+import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
 
 public class RocketChairClient {
 	private static RocketChairEntity mounted;
@@ -50,6 +51,19 @@ public class RocketChairClient {
 		float strength = chair.impact() * 2.2F + Math.abs(chair.recoil(partial)) * 0.035F + (chair.heat() >= 80 ? 0.42F : 0);
 		pitch += strength * Mth.sin((chair.tickCount + partial) * 2.6F);
 		return chair.attitude(partial).rotateY(Mth.PI - yaw * Mth.DEG_TO_RAD).rotateX(-pitch * Mth.DEG_TO_RAD).normalize();
+	}
+
+	public static void camera(ViewportEvent.ComputeCameraAngles event) {
+		var client = Minecraft.getInstance();
+		var player = client.player;
+		if (player == null || client.getCameraEntity() != player || !client.options.getCameraType().isFirstPerson()
+				|| !(player.getVehicle() instanceof RocketChairEntity chair)) {
+			return;
+		}
+		var angles = cockpitRotation(player, chair, (float) event.getPartialTick()).getEulerAnglesYXZ(new Vector3f());
+		event.setYaw(Mth.wrapDegrees(180F - angles.y * Mth.RAD_TO_DEG));
+		event.setPitch(-angles.x * Mth.RAD_TO_DEG);
+		event.setRoll(-angles.z * Mth.RAD_TO_DEG);
 	}
 
 	public static void fov(ViewportEvent.ComputeFov event) {
