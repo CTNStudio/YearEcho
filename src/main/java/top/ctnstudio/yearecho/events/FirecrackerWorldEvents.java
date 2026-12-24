@@ -187,7 +187,6 @@ public class FirecrackerWorldEvents {
 		}
 	}
 
-	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void rightClickBlock(PlayerInteractEvent.RightClickBlock event) {
 		if (ShowBlock.interact(event.getLevel(), event.getPos(), event.getEntity(), event.getHand())) {
 			event.setCanceled(true);
@@ -220,7 +219,6 @@ public class FirecrackerWorldEvents {
 		}
 	}
 
-	@SubscribeEvent
 	public static void entityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
 		Entity target = event.getTarget();
 		EntityHitResult hit = new EntityHitResult(target, target.position().add(event.getLocalPos()));

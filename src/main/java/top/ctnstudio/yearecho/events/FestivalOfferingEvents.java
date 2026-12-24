@@ -19,7 +19,6 @@ import top.ctnstudio.yearecho.registry.ModItems;
 public final class FestivalOfferingEvents {
 	private static final int BLESSING_DURATION_TICKS = 200;
 
-	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void offerKitchenGodCandy(PlayerInteractEvent.RightClickBlock event) {
 		if (event.getEntity().isSpectator() || !event.getItemStack().is(ModItems.KITCHEN_GOD_CANDY.get())) return;
 		var target = event.getLevel().getBlockState(event.getPos());

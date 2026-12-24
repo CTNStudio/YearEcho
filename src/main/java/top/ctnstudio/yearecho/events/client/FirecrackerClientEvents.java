@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.events.client;
 
+import top.ctnstudio.yearecho.client.decoration.FirstPersonParticleManager;
+import top.ctnstudio.yearecho.events.PlayerInteractionEvents;
 import top.ctnstudio.yearecho.client.firework.RocketChairClient;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -21,7 +23,6 @@ import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
@@ -101,6 +102,7 @@ public class FirecrackerClientEvents {
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void captureFieldOfView(ViewportEvent.ComputeFov event) {
+		RocketChairClient.fov(event);
 		HeldEffects.fieldOfView(event.usedConfiguredFov(), event.getFOV());
 	}
 
@@ -112,21 +114,17 @@ public class FirecrackerClientEvents {
 	}
 
 	@SubscribeEvent
-	public static void editPaper(PlayerInteractEvent.RightClickBlock event) {
-		PaperRenderer.open(event);
-	}
-
-
-	@SubscribeEvent
 	public static void tickPaper(TickEvent.ClientTickEvent event) {
 		if (event.phase != TickEvent.Phase.END) return;
 		RocketChairClient.tick();
+		FirstPersonParticleManager.tick();
 		PaperDebris.tick();
 	}
 
 	@SubscribeEvent
 	public static void clearPlacementPreview(ClientPlayerNetworkEvent.LoggingOut event) {
 		GranularPass.clear();
+		FirstPersonParticleManager.clear();
 		PaperDebris.clear();
 		PropPlacementPreview.clear();
 	}
@@ -239,6 +237,7 @@ public class FirecrackerClientEvents {
 
 		@SubscribeEvent
 		public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+			PlayerInteractionEvents.setPaperEditor(PaperRenderer::open);
 			event.registerEntityRenderer(ModEntityTypes.OAK_ROCKET_CHAIR.get(), context -> new FestivalGeoRenderer<>(context, "oak_rocket_chair"));
 			event.registerEntityRenderer(ModEntityTypes.BAMBOO_ROCKET_CHAIR.get(), context -> new FestivalGeoRenderer<>(context, "bamboo_rocket_chair"));
 			event.registerEntityRenderer(ModEntityTypes.BIG_RED_FIRECRACKER.get(), BigRedFirecrackerRenderer::new);
