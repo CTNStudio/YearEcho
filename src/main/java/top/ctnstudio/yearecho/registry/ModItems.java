@@ -1,32 +1,38 @@
 package top.ctnstudio.yearecho.registry;
 
-import top.ctnstudio.yearecho.common.item.FestivalPlacementItem;
-import top.ctnstudio.yearecho.common.gameplay.granular.GrainTool;
-import top.ctnstudio.yearecho.common.firework.LongFireworkTubeItem;
-import top.ctnstudio.yearecho.common.decoration.ClusterLantern;
-import top.ctnstudio.yearecho.common.decoration.IncenseItem;
-import top.ctnstudio.yearecho.common.decoration.PaperItem;
-import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.block.firecracker.FirecrackerBlock;
-import top.ctnstudio.yearecho.common.item.festival.FestivalGuideItem;
-import top.ctnstudio.yearecho.common.item.festival.SkyMonkeyItem;
-import top.ctnstudio.yearecho.common.item.festival.RedEnvelopeItem;
-import top.ctnstudio.yearecho.common.item.festival.FestivalPerformanceItem;
-import top.ctnstudio.yearecho.common.item.festival.LanternRiddleItem;
-import top.ctnstudio.yearecho.common.item.festival.ReunionFoodItem;
-import org.jetbrains.annotations.Nullable;
-import net.minecraft.world.item.component.Consumables;
-import top.ctnstudio.yearecho.common.item.firecracker.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.jetbrains.annotations.Nullable;
+import top.ctnstudio.yearecho.YearEcho;
+import top.ctnstudio.yearecho.common.block.firecracker.FirecrackerBlock;
+import top.ctnstudio.yearecho.common.decoration.ClusterLantern;
+import top.ctnstudio.yearecho.common.decoration.IncenseItem;
+import top.ctnstudio.yearecho.common.decoration.PaperItem;
+import top.ctnstudio.yearecho.common.firework.LongFireworkTubeItem;
+import top.ctnstudio.yearecho.common.gameplay.granular.GrainTool;
+import top.ctnstudio.yearecho.common.item.firework.RocketChairItem;
+import top.ctnstudio.yearecho.common.item.festival.FestivalGuideItem;
+import top.ctnstudio.yearecho.common.item.festival.FestivalPerformanceItem;
+import top.ctnstudio.yearecho.common.item.festival.LanternRiddleItem;
+import top.ctnstudio.yearecho.common.item.festival.RedEnvelopeItem;
+import top.ctnstudio.yearecho.common.item.festival.ReunionFoodItem;
+import top.ctnstudio.yearecho.common.item.festival.SkyMonkeyItem;
+import top.ctnstudio.yearecho.common.item.firecracker.BigRedFirecrackerItem;
+import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
+import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerPropItem;
+import top.ctnstudio.yearecho.common.item.firecracker.IronBasinItem;
+import top.ctnstudio.yearecho.common.item.firecracker.LighterItem;
+import top.ctnstudio.yearecho.common.item.firecracker.SnapCrackerItem;
+import top.ctnstudio.yearecho.common.item.firecracker.SparklerItem;
 
 public final class ModItems {
 	public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(YearEcho.MOD_ID);
@@ -40,12 +46,12 @@ public final class ModItems {
 			ITEMS.register("firework_sparkler", id -> new SparklerItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
 	public static final DeferredItem<BlockItem> FIREWORK_TUBE_NORMAL = registerFirecrackerPropItem(ModBlocks.FIREWORK_TUBE_NORMAL);
 	public static final DeferredItem<BlockItem> FIREWORK_TUBE_LARGE = registerFirecrackerPropItem(ModBlocks.FIREWORK_TUBE_LARGE);
-	public static final DeferredItem<FestivalPlacementItem> OAK_ROCKET_CHAIR =
-			ITEMS.register("oak_rocket_chair", id -> new FestivalPlacementItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
-	public static final DeferredItem<FestivalPlacementItem> BAMBOO_ROCKET_CHAIR =
-			ITEMS.register("bamboo_rocket_chair", id -> new FestivalPlacementItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
-	public static final DeferredItem<FestivalPlacementItem> BIG_RED_FIRECRACKER =
-			ITEMS.register("big_red_firecracker", id -> new FestivalPlacementItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
+	public static final DeferredItem<RocketChairItem> OAK_ROCKET_CHAIR =
+			ITEMS.register("oak_rocket_chair", id -> new RocketChairItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)), false));
+	public static final DeferredItem<RocketChairItem> BAMBOO_ROCKET_CHAIR =
+			ITEMS.register("bamboo_rocket_chair", id -> new RocketChairItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)), true));
+	public static final DeferredItem<BigRedFirecrackerItem> BIG_RED_FIRECRACKER =
+			ITEMS.register("big_red_firecracker", id -> new BigRedFirecrackerItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
 	public static final DeferredItem<IronBasinItem> IRON_BASIN = ITEMS.register(
 			"iron_basin", id -> new IronBasinItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(Registries.ITEM, id))));
 	public static final DeferredItem<LighterItem> LIGHTER = ITEMS.register(

@@ -2,7 +2,7 @@ package top.ctnstudio.yearecho.common.entity.physics;
 
 import top.ctnstudio.yearecho.api.physics.PhysicsMaterial;
 import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
-import top.ctnstudio.yearecho.events.EntityGlueTickEvents;
+import top.ctnstudio.yearecho.server.physics.PropTicks;
 import top.ctnstudio.yearecho.util.collision.ContactManifold;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.util.collision.EntityMovementContacts;
@@ -325,7 +325,7 @@ public final class PropRopeSolver {
 			}
 		}
 		for (List<PhysicsPropEntity> members : readyGroups.values()) {
-			EntityGlueTickEvents.sleepGroup(level, members);
+			PropTicks.sleepGroup(level, members);
 		}
 	}
 

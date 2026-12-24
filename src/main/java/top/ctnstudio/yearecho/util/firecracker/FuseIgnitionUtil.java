@@ -1,21 +1,5 @@
 package top.ctnstudio.yearecho.util.firecracker;
 
-import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
-import top.ctnstudio.yearecho.registry.ModSounds;
-import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
-import top.ctnstudio.yearecho.util.collision.OrientedBox;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkCarrierEntity;
-import top.ctnstudio.yearecho.common.entity.firework.FirecrackerChainEntity;
-import top.ctnstudio.yearecho.common.item.firecracker.SnapCrackerItem;
-import top.ctnstudio.yearecho.common.item.firecracker.SparklerItem;
-import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
-import top.ctnstudio.yearecho.common.decoration.IncenseItem;
-import top.ctnstudio.yearecho.common.firework.LongFireworkTubeItem;
-import top.ctnstudio.yearecho.common.firework.ShowItems;
-import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
-import top.ctnstudio.yearecho.registry.ModItemTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
@@ -30,7 +14,24 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
+import top.ctnstudio.yearecho.common.decoration.IncenseItem;
+import top.ctnstudio.yearecho.common.entity.firework.FirecrackerChainEntity;
+import top.ctnstudio.yearecho.common.entity.firework.FireworkCarrierEntity;
+import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.common.firework.LongFireworkTubeItem;
+import top.ctnstudio.yearecho.common.firework.ShowItems;
+import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
+import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
+import top.ctnstudio.yearecho.common.item.firecracker.SnapCrackerItem;
+import top.ctnstudio.yearecho.common.item.firecracker.SparklerItem;
+import top.ctnstudio.yearecho.registry.ModDataComponents;
+import top.ctnstudio.yearecho.registry.ModItemTags;
+import top.ctnstudio.yearecho.registry.ModSounds;
+import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
+import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
+import top.ctnstudio.yearecho.util.collision.OrientedBox;
 
 @SuppressWarnings("deprecation")
 public final class FuseIgnitionUtil {
@@ -71,6 +72,15 @@ public final class FuseIgnitionUtil {
 			if (!IncenseItem.isSource(state)) continue;
 			var shape = state.getShape(server, pos);
 			if (!shape.isEmpty() && EntityContactBoxes.at(entity).intersects(OrientedBox.fromAabb(shape.bounds().move(pos)))) return true;
+		}
+		return false;
+	}
+
+	public static boolean sectionHazard(ServerLevel server, AABB bounds) {
+		for (var pos : BlockPos.betweenClosed(BlockPos.containing(bounds.minX, bounds.minY - 0.01, bounds.minZ),
+				BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ))) {
+			if (server.hasChunkAt(pos) && (server.getFluidState(pos).is(FluidTags.LAVA)
+					|| isFireHazardBlock(server, pos, true))) return true;
 		}
 		return false;
 	}

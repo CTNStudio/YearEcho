@@ -1,22 +1,15 @@
-package top.ctnstudio.yearecho.events;
-
-import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownSnapCracker;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
+package top.ctnstudio.yearecho.server.physics;
 
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownSnapCracker;
 
-@EventBusSubscriber(modid = YearEcho.MOD_ID)
-public final class SnapCrackerTickEvents {
+public class SnapCrackerTicks {
 	private static final Map<ServerLevel, Set<ThrownSnapCracker>> ACTIVE = new IdentityHashMap<>();
 	private static final Map<ServerLevel, Set<ThrownSnapCracker>> PENDING = new IdentityHashMap<>();
 
@@ -25,7 +18,7 @@ public final class SnapCrackerTickEvents {
 		if (pending == null) {
 			return false;
 		}
-		EntityMotionEvents.activate(server);
+		EntityMotion.activate(server);
 		pending.add(snapCracker);
 		return true;
 	}
@@ -34,7 +27,7 @@ public final class SnapCrackerTickEvents {
 		if (level instanceof ServerLevel server && entity instanceof ThrownSnapCracker snap) {
 			ACTIVE.computeIfAbsent(server, ignored -> new LinkedHashSet<>()).add(snap);
 			if (PENDING.containsKey(server)) {
-				EntityMotionEvents.activate(server);
+				EntityMotion.activate(server);
 			}
 		}
 	}
@@ -48,24 +41,14 @@ public final class SnapCrackerTickEvents {
 		}
 	}
 
-	@SubscribeEvent(priority = EventPriority.HIGHEST)
-	public static void beforeLevelTick(LevelTickEvent.Pre event) {
-		if (event.getLevel() instanceof ServerLevel server) {
-			EntityMotionEvents.expireFrame(server);
-			PENDING.put(server, new LinkedHashSet<>());
-			if (ACTIVE.containsKey(server)) {
-				EntityMotionEvents.activate(server);
-			}
+	static void begin(ServerLevel server) {
+		PENDING.put(server, new LinkedHashSet<>());
+		if (ACTIVE.containsKey(server)) {
+			EntityMotion.activate(server);
 		}
-		BasinHeadLandingEvents.beforeLevelTick(event);
 	}
 
-	@SubscribeEvent(priority = EventPriority.LOWEST)
-	public static void afterLevelTick(LevelTickEvent.Post event) {
-		if (!(event.getLevel() instanceof ServerLevel server)) {
-			return;
-		}
-		EntityMotionEvents.finishPassengerMotions(server);
+	static void finish(ServerLevel server) {
 		Set<ThrownSnapCracker> pending = PENDING.remove(server);
 		if (pending != null) {
 			for (ThrownSnapCracker snap : pending) {
@@ -74,8 +57,6 @@ public final class SnapCrackerTickEvents {
 				}
 			}
 		}
-		EntityMotionEvents.finishFreeMotion(server);
-		BasinHeadLandingEvents.finishPending(server);
 	}
 
 	public static void levelUnloaded(ServerLevel server) {

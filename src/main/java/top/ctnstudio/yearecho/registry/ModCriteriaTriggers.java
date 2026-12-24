@@ -81,6 +81,7 @@ public final class ModCriteriaTriggers {
 		registerFestival("bamboo_scare_mobs");
 		registerFestival("upside_down_fu");
 		registerFestival("brush_write_couplet");
+		registerFestival("wan_hu_firework");
 	}
 
 	private static void registerFestival(String name) {

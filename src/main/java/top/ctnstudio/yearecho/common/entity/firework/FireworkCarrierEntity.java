@@ -15,8 +15,8 @@ import top.ctnstudio.yearecho.api.firecracker.ChainIgnitable;
 import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
 import top.ctnstudio.yearecho.common.entity.physics.PhysicsPropEntity;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
-import top.ctnstudio.yearecho.events.BasinHeadLandingEvents;
-import top.ctnstudio.yearecho.events.EntityMotionEvents;
+import top.ctnstudio.yearecho.server.physics.BasinContacts;
+import top.ctnstudio.yearecho.server.physics.EntityMotion;
 import top.ctnstudio.yearecho.network.clientbound.FireworkBurstPayload;
 import top.ctnstudio.yearecho.registry.ModDataComponents;
 import top.ctnstudio.yearecho.server.firecracker.FuseExposure;
@@ -487,14 +487,14 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 				|| newTop.center().subtract(oldTop.center()).dot(axis) < 0.0
 				|| carriedBasin() != null
 				|| level() != server
-				|| BasinHeadLandingEvents.isContinuous(this, oldPosition)) {
+				|| BasinContacts.movedDiscontinuously(this, oldPosition)) {
 			return false;
 		}
 
 		boolean caught = catchBasin(server, oldTop, newTop);
 		if (!caught) {
 			Vec3 endPosition = position();
-			BasinHeadLandingEvents.queueCarrierCatch(server, () -> {
+			BasinContacts.queueCarrierCatch(server, () -> {
 				if (isAlive() && level() == server && carriedBasin() == null && position().equals(endPosition)) {
 					catchBasin(server, oldTop, newTop);
 				}
@@ -517,11 +517,11 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 		var candidates = new LinkedHashSet<>(server.getEntitiesOfClass(FlyingBasinEntity.class,
 				bounds.inflate(EntityContactBoxes.BROAD_PHASE_MARGIN)));
 		if (topStart != topEnd) {
-			candidates.addAll(BasinHeadLandingEvents.movingBasins(server, bounds));
+			candidates.addAll(BasinContacts.movingBasins(server, bounds));
 		}
 		return candidates.stream().filter(basin -> basin.isAlive() && basin.level() == server
 						&& !basin.isPassenger() && !basin.isGlued() && !basin.isAirborne() && !basin.wasReleasedThisTick()
-						&& !EntityMotionEvents.isDiscontinuous(server, basin))
+						&& !EntityMotion.isDiscontinuous(server, basin))
 				.map(basin -> Map.entry(basin, catchTime(server, topStart, topEnd, bounds, basin)))
 				.filter(candidate -> Double.isFinite(candidate.getValue()))
 				.anyMatch(candidate -> attachBasin(candidate.getKey()));
@@ -539,7 +539,7 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 			return topEnd.intersects(bottomEnd) ? 0.0 : Double.POSITIVE_INFINITY;
 		}
 
-		OrientedBox basinStart = BasinHeadLandingEvents.startBox(server, basin, basinEnd);
+		OrientedBox basinStart = BasinContacts.startBox(server, basin, basinEnd);
 		if (basinStart == null) {
 			return topEnd.intersects(bottomEnd) ? 1.0 : Double.POSITIVE_INFINITY;
 		}

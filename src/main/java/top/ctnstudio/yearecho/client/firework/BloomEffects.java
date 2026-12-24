@@ -34,9 +34,9 @@ public final class BloomEffects {
 	private final Shot shot;
 	private int age;
 
-	private BloomEffects(Entity rocket, Shot shot) {
-		this.world = rocket.level();
-		this.center = rocket.position();
+	private BloomEffects(Level world, Vec3 center, Shot shot) {
+		this.world = world;
+		this.center = center;
 		this.shot = shot;
 		var eye = Minecraft.getInstance().gameRenderer.getMainCamera().position();
 		var delta = eye.subtract(center);
@@ -57,6 +57,13 @@ public final class BloomEffects {
 				fireworks == null ? List.of() : fireworks.explosions());
 	}
 
+	public static void start(Level level, Vec3 center, Shot shot) {
+		if (ACTIVE.size() >= 32) {
+			ACTIVE.removeFirst();
+		}
+		ACTIVE.addLast(new BloomEffects(level, center, shot));
+	}
+
 	public static void start(Entity rocket, ItemStack stack, Shot shot) {
 		var inherited = ShowItems.inherited(stack);
 		if (inherited != null && inherited.explosions().size() > 1) {
@@ -64,8 +71,7 @@ public final class BloomEffects {
 			var movement = rocket.getDeltaMovement();
 			Minecraft.getInstance().level.createFireworks(rocket.getX(), rocket.getY(), rocket.getZ(), movement.x, movement.y, movement.z, extra);
 		}
-		if (ACTIVE.size() >= 32) ACTIVE.removeFirst();
-		ACTIVE.addLast(new BloomEffects(rocket, shot));
+		start(rocket.level(), rocket.position(), shot);
 		rocket.level().playLocalSound(rocket.getX(), rocket.getY(), rocket.getZ(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST,
 				SoundSource.AMBIENT, 3, 1, true);
 	}

@@ -11,7 +11,7 @@ import top.ctnstudio.yearecho.server.firecracker.FragileBlocks;
 import top.ctnstudio.yearecho.api.physics.BlastField;
 import top.ctnstudio.yearecho.api.firecracker.ChainIgnitable;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
-import top.ctnstudio.yearecho.events.SnapCrackerTickEvents;
+import top.ctnstudio.yearecho.server.physics.SnapCrackerTicks;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload;
 import top.ctnstudio.yearecho.registry.ModCriteriaTriggers;
 import top.ctnstudio.yearecho.registry.ModItems;
@@ -146,7 +146,7 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements ChainI
 
 	@Override
 	public void tick() {
-		if (level() instanceof ServerLevel server && !isPassenger() && SnapCrackerTickEvents.defer(server, this)) {
+		if (level() instanceof ServerLevel server && !isPassenger() && SnapCrackerTicks.defer(server, this)) {
 			return;
 		}
 		if (!isRemoved() && level() instanceof ServerLevel server && chainDetonateTick != UNSET_CHAIN_DETONATE_TICK) {

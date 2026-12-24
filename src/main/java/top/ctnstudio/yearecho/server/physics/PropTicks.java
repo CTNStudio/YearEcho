@@ -1,22 +1,22 @@
-package top.ctnstudio.yearecho.events;
+package top.ctnstudio.yearecho.server.physics;
 
-import top.ctnstudio.yearecho.YearEcho;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import top.ctnstudio.yearecho.common.entity.physics.PhysicsPropEntity;
 import top.ctnstudio.yearecho.common.entity.physics.PropRopeSolver;
-import top.ctnstudio.yearecho.server.physics.PropIslands;
-import net.minecraft.server.level.ServerLevel;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
-import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
-@EventBusSubscriber(modid = YearEcho.MOD_ID)
-public final class EntityGlueTickEvents {
+public class PropTicks {
 	private static final Map<ServerLevel, Participants> LEVELS = new IdentityHashMap<>();
 
 	public static void deferFixed(ServerLevel level, PhysicsPropEntity prop) {
@@ -34,7 +34,9 @@ public final class EntityGlueTickEvents {
 		}
 		participants.afterMotion.merge(prop, action, (first, next) -> () -> {
 			first.run();
-			if (!prop.isRemoved()) next.run();
+			if (!prop.isRemoved()) {
+				next.run();
+			}
 		});
 		return true;
 	}
@@ -95,7 +97,9 @@ public final class EntityGlueTickEvents {
 	}
 
 	private static void register(ServerLevel level, PhysicsPropEntity prop) {
-		if (prop.isRigidlyAttached()) return;
+		if (prop.isRigidlyAttached()) {
+			return;
+		}
 		UUID anchor = prop.ropeAnchorId();
 		if (anchor != null) {
 			LEVELS.computeIfAbsent(level, ignored -> new Participants()).children
@@ -116,47 +120,37 @@ public final class EntityGlueTickEvents {
 		}
 	}
 
-	@SubscribeEvent(priority = EventPriority.LOWEST)
-	public static void joined(EntityJoinLevelEvent event) {
-		if (event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof PhysicsPropEntity prop) {
-			register(level, prop);
-			if (prop.isGlued()) {
-				wakeForTopologyChange(level, prop);
-			}
+	static void joined(ServerLevel level, PhysicsPropEntity prop) {
+		register(level, prop);
+		if (prop.isGlued()) {
+			wakeForTopologyChange(level, prop);
 		}
 	}
 
-	@SubscribeEvent
-	public static void left(EntityLeaveLevelEvent event) {
-		if (event.getLevel() instanceof ServerLevel level) {
-			Participants participants = LEVELS.get(level);
-			if (event.getEntity() instanceof PhysicsPropEntity prop) {
-				untrack(level, prop);
-				PropRopeSolver.forgetMotion(prop);
-			}
-			if (participants != null && event.getEntity() instanceof PhysicsPropEntity prop) {
+	static void left(ServerLevel level, Entity entity) {
+		Participants participants = LEVELS.get(level);
+		if (entity instanceof PhysicsPropEntity prop) {
+			untrack(level, prop);
+			PropRopeSolver.forgetMotion(prop);
+			if (participants != null) {
 				participants.pending.remove(prop);
 				participants.fixed.remove(prop);
 				participants.afterMotion.remove(prop);
 			}
-			if (participants != null) {
-				Set<UUID> children = participants.children.get(event.getEntity().getUUID());
-				if (children != null) {
-					for (UUID child : List.copyOf(children)) {
-						if (level.getEntity(child) instanceof PhysicsPropEntity prop) {
-							prop.wakePhysics();
-						}
-					}
-				}
+		}
+		if (participants == null) return;
+
+		Set<UUID> children = participants.children.get(entity.getUUID());
+		if (children == null) return;
+
+		for (UUID child : List.copyOf(children)) {
+			if (level.getEntity(child) instanceof PhysicsPropEntity prop) {
+				prop.wakePhysics();
 			}
 		}
 	}
 
-	@SubscribeEvent(priority = EventPriority.HIGH)
-	public static void afterLevelTick(LevelTickEvent.Post event) {
-		if (!(event.getLevel() instanceof ServerLevel level)) {
-			return;
-		}
+	static void afterLevelTick(ServerLevel level) {
 		Participants participants = LEVELS.get(level);
 		if (participants == null) {
 			return;
@@ -170,23 +164,33 @@ public final class EntityGlueTickEvents {
 		participants.pending.clear();
 		bodies.removeIf(prop -> prop.isRemoved() || prop.level() != level);
 		bodies.sort(Comparator.comparing(PhysicsPropEntity::getUUID));
-		if (!bodies.isEmpty()) PropIslands.step(level, bodies, participants.sleeping);
-		// Parents may have ticked after their children, or just completed a physics step.
+		if (!bodies.isEmpty()) {
+			PropIslands.step(level, bodies, participants.sleeping);
+		}
+		followAnchors(level, participants);
+		for (PhysicsPropEntity prop : bodies) {
+			EntityMotion.afterEntityTick(prop);
+			Runnable action = participants.afterMotion.remove(prop);
+			if (action != null && !prop.isRemoved()) {
+				action.run();
+			}
+		}
+	}
+
+	private static void followAnchors(ServerLevel level, Participants participants) {
+		// 父实体可能在子实体之后才更新，也可能刚完成一次物理模拟。
 		var chain = new ArrayDeque<PhysicsPropEntity>();
 		for (PhysicsPropEntity child : List.copyOf(participants.fixed)) {
 			while (participants.fixed.remove(child)) {
 				chain.push(child);
 				UUID parent = child.ropeAnchorId();
-				if (parent == null || !(level.getEntity(parent) instanceof PhysicsPropEntity prop)) break;
+				if (parent == null || !(level.getEntity(parent) instanceof PhysicsPropEntity prop)) {
+					break;
+				}
 				child = prop;
 			}
-			while (!chain.isEmpty()) chain.pop().followFixedAnchor();
-		}
-		for (PhysicsPropEntity prop : bodies) {
-			EntityMotionEvents.afterEntityTick(prop);
-			Runnable action = participants.afterMotion.remove(prop);
-			if (action != null && !prop.isRemoved()) {
-				action.run();
+			while (!chain.isEmpty()) {
+				chain.pop().followFixedAnchor();
 			}
 		}
 	}
@@ -211,16 +215,13 @@ public final class EntityGlueTickEvents {
 		}
 	}
 
-	@SubscribeEvent
-	public static void onLevelUnload(LevelEvent.Unload event) {
-		if (event.getLevel() instanceof ServerLevel level) {
-			Participants participants = LEVELS.remove(level);
-			if (participants != null) {
-				for (PhysicsPropEntity member : participants.sleeping.keySet()) {
-					member.wakePhysics();
-					PropRopeSolver.forgetMotion(member);
-				}
-			}
+	public static void levelUnloaded(ServerLevel level) {
+		Participants participants = LEVELS.remove(level);
+		if (participants == null) return;
+
+		for (PhysicsPropEntity member : participants.sleeping.keySet()) {
+			member.wakePhysics();
+			PropRopeSolver.forgetMotion(member);
 		}
 	}
 
@@ -230,7 +231,7 @@ public final class EntityGlueTickEvents {
 		}
 	}
 
-	private static final class Participants {
+	private static class Participants {
 		final Set<PhysicsPropEntity> pending = new LinkedHashSet<>();
 		final Set<PhysicsPropEntity> fixed = new LinkedHashSet<>();
 		final Map<PhysicsPropEntity, Runnable> afterMotion = new IdentityHashMap<>();

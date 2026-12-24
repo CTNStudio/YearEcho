@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.events;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,12 +30,9 @@ import top.ctnstudio.yearecho.mixin.entity.ServerPlayerTeleportSequenceAccessor;
 import top.ctnstudio.yearecho.registry.ModItems;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
+import top.ctnstudio.yearecho.server.physics.BasinContacts;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.util.entity.BasinHeadLandingUtil;
-
-import java.util.Map;
-import java.util.UUID;
-import java.util.WeakHashMap;
 
 @EventBusSubscriber(modid = YearEcho.MOD_ID)
 public final class BasinProgressEvents {
@@ -44,7 +44,7 @@ public final class BasinProgressEvents {
 	// Mod bursts reuse their exact field. Vanilla explosions create a fresh field on each lookup.
 	@SubscribeEvent(priority = EventPriority.HIGHEST)
 	public static void beforeBlast(ExplosionEvent.Detonate event) {
-		if (!(event.getLevel() instanceof ServerLevel level) || !BasinHeadLandingEvents.hasProps(level)) return;
+		if (!(event.getLevel() instanceof ServerLevel level) || !BasinContacts.hasProps(level)) return;
 		var explosion = event.getExplosion();
 		Vec3 origin = explosion.center();
 		if (explosion.getDirectSourceEntity() instanceof PrimedTnt) {
@@ -217,7 +217,7 @@ public final class BasinProgressEvents {
 
 	private static @Nullable UUID floatingSupport(ServerPlayer player) {
 		if (!player.isAlive() || !player.onGround() || player.isSpectator() || player.isInLava()
-				|| !BasinHeadLandingEvents.hasProps(player.level())) return null;
+				|| !BasinContacts.hasProps(player.level())) return null;
 		var feet = player.getBoundingBox().inflate(0, 0.12, 0);
 		for (var basin : player.level().getEntitiesOfClass(FlyingBasinEntity.class, feet, BasinProgressEvents::floating)) {
 			if (standing(player, basin)) return basin.getUUID();

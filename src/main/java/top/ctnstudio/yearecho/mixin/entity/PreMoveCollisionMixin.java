@@ -2,7 +2,7 @@ package top.ctnstudio.yearecho.mixin.entity;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import top.ctnstudio.yearecho.events.BasinHeadLandingEvents;
+import top.ctnstudio.yearecho.server.physics.BasinContacts;
 import top.ctnstudio.yearecho.util.collision.EntityMovementContacts;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -20,7 +20,7 @@ public interface PreMoveCollisionMixin {
 			target = "Lnet/minecraft/world/level/CollisionGetter;getEntityCollisions(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;"))
 	private List<VoxelShape> yearEcho$ordinaryCollisions(
 			CollisionGetter level, Entity mover, AABB box, Operation<List<VoxelShape>> original) {
-		if (mover instanceof ServerPlayer player && BasinHeadLandingEvents.hasProps(player.level())) {
+		if (mover instanceof ServerPlayer player && BasinContacts.hasProps(player.level())) {
 			return EntityMovementContacts.ordinaryShapes(player.level(), player, box);
 		}
 		return original.call(level, mover, box);

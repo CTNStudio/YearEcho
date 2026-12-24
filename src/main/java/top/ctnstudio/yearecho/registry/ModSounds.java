@@ -20,6 +20,11 @@ public final class ModSounds {
 	public static final Supplier<SoundEvent> BURN = register("burn");
 	public static final Supplier<SoundEvent> FIREWORK_SPARKLER = register("sparkler");
 
+	public static final Supplier<SoundEvent> ROCKET_CHAIR_IGNITION = register("rocket_chair_ignition");
+	public static final Supplier<SoundEvent> ROCKET_CHAIR_THRUST = register("rocket_chair_thrust");
+	public static final Supplier<SoundEvent> ROCKET_CHAIR_BOOST = register("rocket_chair_boost");
+	public static final Supplier<SoundEvent> ROCKET_CHAIR_OVERHEAT = register("rocket_chair_overheat");
+
 	public static void ignite(ServerLevel level, Entity entity) {
 		SoundSource channel = entity instanceof Player ? SoundSource.PLAYERS : SoundSource.BLOCKS;
 		level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), IGNITE.get(), channel, 0.85F, 1.0F);

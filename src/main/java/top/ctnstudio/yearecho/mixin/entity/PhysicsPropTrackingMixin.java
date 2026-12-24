@@ -2,8 +2,8 @@ package top.ctnstudio.yearecho.mixin.entity;
 
 import top.ctnstudio.yearecho.common.entity.physics.PhysicsPropEntity;
 import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownSnapCracker;
-import top.ctnstudio.yearecho.events.BasinHeadLandingEvents;
-import top.ctnstudio.yearecho.events.SnapCrackerTickEvents;
+import top.ctnstudio.yearecho.server.physics.BasinContacts;
+import top.ctnstudio.yearecho.server.physics.SnapCrackerTicks;
 import net.minecraft.world.level.entity.EntityAccess;
 import net.minecraft.world.level.entity.EntityLookup;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,20 +23,20 @@ public abstract class PhysicsPropTrackingMixin {
 			return;
 		}
 		if (entity instanceof PhysicsPropEntity prop) {
-			BasinHeadLandingEvents.trackProp(prop);
+			BasinContacts.trackProp(prop);
 		}
 		if (entity instanceof ThrownSnapCracker snap) {
-			SnapCrackerTickEvents.entityJoined(snap.level(), snap);
+			SnapCrackerTicks.entityJoined(snap.level(), snap);
 		}
 	}
 
 	@Inject(method = "remove", at = @At("HEAD"))
 	private void yearEcho$untrackProp(EntityAccess entity, CallbackInfo callback) {
 		if (entity instanceof PhysicsPropEntity prop) {
-			BasinHeadLandingEvents.untrackProp(prop);
+			BasinContacts.untrackProp(prop);
 		}
 		if (entity instanceof ThrownSnapCracker snap) {
-			SnapCrackerTickEvents.entityLeft(snap.level(), snap);
+			SnapCrackerTicks.entityLeft(snap.level(), snap);
 		}
 	}
 }

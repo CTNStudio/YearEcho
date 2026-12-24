@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.events;
 
+import top.ctnstudio.yearecho.network.clientbound.RocketChairBloomPayload;
+import top.ctnstudio.yearecho.network.serverbound.RocketChairInputPayload;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSync;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainMessage;
 import top.ctnstudio.yearecho.network.clientbound.GuidePayload;
@@ -17,6 +19,10 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class FirecrackerPayloadEvents {
 	@SubscribeEvent
 	public static void registerPayload(RegisterPayloadHandlersEvent event) {
+		RocketChairInputPayload.register(event);
+		RocketChairBloomPayload.register(event, (payload, context) -> {
+			throw new IllegalStateException("Clientbound chair bloom received on a dedicated server");
+		});
 		GrainSync.register(event, (packet, context) -> {});
 		GrainMessage.Action.register(event, (packet, context) -> {});
 		GuidePayload.register(event, (payload, context) -> {

@@ -27,6 +27,7 @@ public final class SimulationChecks {
 		checkDeadlineUpdates();
 		checkCollisionGeometry();
 		checkSharedContactPoint();
+		RocketChairChecks.run();
 		GrainConfigChecks.main(args);
 	}
 

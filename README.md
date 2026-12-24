@@ -36,7 +36,7 @@ CTNStudio 的 Minecraft 春节模组。`neo/26.1.2_dev` 从 `neo/1.21.1_dev` 移
 
 ## 2026-12-24 版本与安装注意事项
 
-本分支使用 NeoForge 26.1.2.130、GeckoLib 5.5.3 和 ParticleStorm 1.4.5-yearecho.1。该粒子风暴版本是从上游 26.1.2 的 1.4.4（0ab48bf）移植的本地分支，增加独立粒子管理器、发射器归属和局部坐标设置。它没有发布到官方仓库。构建前使用 JDK 25 在 ParticleStorm 的 `yearecho/26.1.2-particle-manager` 分支（3a642f5）执行 `gradlew publishToMavenLocal`。主项目仅从本地 Maven 查找这个指定版本。
+本分支使用 NeoForge 26.1.2.130、GeckoLib 5.5.3 和官方 ParticleStorm 1.4.4。第一人称粒子由年声送福在手部渲染阶段单独提交，世界特效使用官方发射器。升级时移除旧的本地适配版，避免重复加载。开发环境无需本地发布粒子风暴。
 
 安装时请使用同一游戏版本和加载器对应的三个模组。更新时移出旧的粒子风暴和旧主模组，避免同一模组重复加载。多人游戏两端需使用相同版本组合。
 

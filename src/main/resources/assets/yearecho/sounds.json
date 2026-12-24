@@ -13,5 +13,41 @@
     "sounds": [
       "yearecho:sparkler"
     ]
+  },
+  "rocket_chair_ignition": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/chair_ignite",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "rocket_chair_thrust": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/chair_thrust_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "yearecho:firework/chair_thrust_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "rocket_chair_boost": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/chair_boost",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "rocket_chair_overheat": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/chair_overheat",
+        "attenuation_distance": 48
+      }
+    ]
   }
 }

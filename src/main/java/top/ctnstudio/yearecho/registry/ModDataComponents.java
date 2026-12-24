@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -20,10 +21,13 @@ import java.util.UUID;
 public final class ModDataComponents {
 	public static final DeferredRegister<EntityDataSerializer<?>> SERIALIZERS =
 			DeferredRegister.create(NeoForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS, YearEcho.MOD_ID);
+	public static final EntityDataSerializer<CompoundTag> SECTION_DATA =
+			EntityDataSerializer.forValueType(ByteBufCodecs.COMPOUND_TAG);
 	public static final EntityDataSerializer<Optional<UUID>> OPTIONAL_UUID =
 			EntityDataSerializer.forValueType(ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC));
 
 	static {
+		SERIALIZERS.register("section_data", () -> SECTION_DATA);
 		SERIALIZERS.register("optional_uuid", () -> OPTIONAL_UUID);
 	}
 
@@ -36,6 +40,12 @@ public final class ModDataComponents {
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> SHOW =
 			COMPONENTS.registerComponentType("show", builder -> builder.persistent(Codec.STRING)
 					.networkSynchronized(ByteBufCodecs.stringUtf8(2048)));
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> ROCKET_CHAIR_FUEL =
+			COMPONENTS.registerComponentType("rocket_chair_fuel", builder -> builder.persistent(Codec.floatRange(0, 100))
+					.networkSynchronized(ByteBufCodecs.FLOAT));
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BIG_RED_FIRECRACKER_REMAINING =
+			COMPONENTS.registerComponentType("big_red_firecracker_remaining", builder -> builder.persistent(Codec.intRange(1, 200))
+					.networkSynchronized(ByteBufCodecs.VAR_INT));
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> SALVO_INDEX =
 			COMPONENTS.registerComponentType("salvo_index", builder -> builder.persistent(Codec.intRange(0, 8))
 					.networkSynchronized(ByteBufCodecs.VAR_INT));

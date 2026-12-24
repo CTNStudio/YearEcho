@@ -1,11 +1,5 @@
-package top.ctnstudio.yearecho.events;
+package top.ctnstudio.yearecho.server.physics;
 
-import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
-import top.ctnstudio.yearecho.common.entity.physics.PhysicsPropEntity;
-import top.ctnstudio.yearecho.mixin.entity.ServerPlayerTeleportSequenceAccessor;
-import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
-import top.ctnstudio.yearecho.util.collision.OrientedBox;
-import top.ctnstudio.yearecho.util.entity.BasinHeadLandingUtil;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -13,13 +7,25 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.jetbrains.annotations.Nullable;
+import top.ctnstudio.yearecho.util.collision.OrientedBox;
+import top.ctnstudio.yearecho.mixin.entity.ServerPlayerTeleportSequenceAccessor;
+import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
+import top.ctnstudio.yearecho.util.entity.BasinHeadLandingUtil;
+import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
+import top.ctnstudio.yearecho.common.entity.physics.PhysicsPropEntity;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.BiConsumer;
 
-public final class BasinHeadLandingEvents {
+public class BasinContacts {
 	private static final Map<Level, Set<PhysicsPropEntity>> PROPS = new IdentityHashMap<>();
 	private static final Map<Level, Set<FlyingBasinEntity>> BASINS = new IdentityHashMap<>();
 	private static final Map<ServerLevel, LevelSample> SAMPLES = new IdentityHashMap<>();
@@ -82,30 +88,28 @@ public final class BasinHeadLandingEvents {
 		return snapshot.stream().anyMatch(FlyingBasinEntity::needsMotionSampling);
 	}
 
-	public static void beforeLevelTick(LevelTickEvent.Pre event) {
-		if (!(event.getLevel() instanceof ServerLevel server) || !hasActiveBasin(server)) {
-			return;
+	static void beforeLevelTick(ServerLevel server) {
+		if (hasActiveBasin(server)) {
+			EntityMotion.activate(server);
 		}
-		EntityMotionEvents.activate(server);
 	}
 
-	public static boolean queue(
+	public static void queueLanding(
 			ServerLevel server,
 			OrientedBox start, OrientedBox end,
 			boolean impact,
 			BiConsumer<List<ServerPlayer>, List<LivingEntity>> resolve) {
-		EntityMotionEvents.activate(server);
+		EntityMotion.activate(server);
 		LevelSample sample = SAMPLES.computeIfAbsent(server, ignored -> new LevelSample());
 		sample.landings.add(new Landing(start, end, impact, resolve));
-		return true;
 	}
 
 	public static @Nullable OrientedBox startBox(ServerLevel server, Entity entity, OrientedBox current) {
-		return EntityMotionEvents.startBox(server, entity, current);
+		return EntityMotion.startBox(server, entity, current);
 	}
 
 	public static List<FlyingBasinEntity> movingBasins(ServerLevel server, AABB bounds) {
-		return EntityMotionEvents.movingThrough(server, bounds).stream()
+		return EntityMotion.movingThrough(server, bounds).stream()
 				.filter(FlyingBasinEntity.class::isInstance).map(FlyingBasinEntity.class::cast).toList();
 	}
 
@@ -113,7 +117,7 @@ public final class BasinHeadLandingEvents {
 		SAMPLES.computeIfAbsent(server, ignored -> new LevelSample()).carrierCatches.add(resolve);
 	}
 
-	public static boolean isContinuous(Entity entity, Vec3 start) {
+	public static boolean movedDiscontinuously(Entity entity, Vec3 start) {
 		return !entity.position().equals(start) && (entity.xo != start.x || entity.yo != start.y || entity.zo != start.z);
 	}
 
@@ -139,12 +143,12 @@ public final class BasinHeadLandingEvents {
 			List<ServerPlayer> heads = new ArrayList<>();
 			List<LivingEntity> impacts = new ArrayList<>();
 			var candidates = new LinkedHashSet<Entity>(server.getEntitiesOfClass(LivingEntity.class, landing.bounds));
-			candidates.addAll(EntityMotionEvents.movingThrough(server, landing.bounds));
+			candidates.addAll(EntityMotion.movingThrough(server, landing.bounds));
 			for (Entity entity : candidates) {
-				if (!(entity instanceof LivingEntity target) || target.level() != server || !target.isAlive()
-						|| target.isSpectator() || EntityMotionEvents.isDiscontinuous(server, target)) {
-					continue;
-				}
+				if (!(entity instanceof LivingEntity target) || target.level() != server) continue;
+
+				if (!target.isAlive() || target.isSpectator() || EntityMotion.isDiscontinuous(server, target)) continue;
+
 				LivingMotion motion = motions.computeIfAbsent(target, living -> new LivingMotion(server, living));
 				if (!landing.bounds.intersects(motion.bounds) || !motion.isCurrent()) {
 					continue;
@@ -166,12 +170,12 @@ public final class BasinHeadLandingEvents {
 		return ((ServerPlayerTeleportSequenceAccessor) player.connection).yearEcho$getTeleportSequence();
 	}
 
-	private static final class LevelSample {
+	private static class LevelSample {
 		private final List<Landing> landings = new ArrayList<>();
 		private final List<Runnable> carrierCatches = new ArrayList<>();
 	}
 
-	private static final class LivingMotion {
+	private static class LivingMotion {
 		private final LivingEntity target;
 		private final OrientedBox start;
 		private final OrientedBox end;
@@ -182,7 +186,7 @@ public final class BasinHeadLandingEvents {
 		private LivingMotion(ServerLevel server, LivingEntity target) {
 			this.target = target;
 			this.end = EntityContactBoxes.at(target);
-			OrientedBox sampledStart = EntityMotionEvents.startBox(server, target, end);
+			OrientedBox sampledStart = EntityMotion.startBox(server, target, end);
 			this.start = sampledStart == null ? end : sampledStart;
 			this.bounds = BasinHeadLandingUtil.sweptBounds(start, end);
 			this.position = target.position();
@@ -195,7 +199,7 @@ public final class BasinHeadLandingEvents {
 		}
 	}
 
-	private static final class Landing {
+	private static class Landing {
 		private final OrientedBox start;
 		private final OrientedBox end;
 		private final AABB bounds;

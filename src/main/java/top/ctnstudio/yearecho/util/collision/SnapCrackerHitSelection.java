@@ -1,6 +1,6 @@
 package top.ctnstudio.yearecho.util.collision;
 
-import top.ctnstudio.yearecho.events.EntityMotionEvents;
+import top.ctnstudio.yearecho.server.physics.EntityMotion;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -35,7 +35,7 @@ public final class SnapCrackerHitSelection {
 		var candidates = new LinkedHashSet<>(level.getEntities(projectile,
 				projectilePath.inflate(EntityContactBoxes.BROAD_PHASE_MARGIN), entity -> true));
 		if (level instanceof ServerLevel server) {
-			candidates.addAll(EntityMotionEvents.movingThrough(server, projectilePath));
+			candidates.addAll(EntityMotion.movingThrough(server, projectilePath));
 		}
 		EntityHitResult nearest = null;
 		for (Entity target : candidates) {
@@ -44,7 +44,7 @@ public final class SnapCrackerHitSelection {
 			}
 			OrientedBox targetEnd = EntityContactBoxes.at(target);
 			OrientedBox sampledStart = level instanceof ServerLevel server
-					? EntityMotionEvents.startBox(server, target, targetEnd) : null;
+					? EntityMotion.startBox(server, target, targetEnd) : null;
 			OrientedBox targetStart = sampledStart == null ? targetEnd : sampledStart;
 			if (!projectilePath.intersects(sweptBounds(targetStart, targetEnd))) {
 				continue;
