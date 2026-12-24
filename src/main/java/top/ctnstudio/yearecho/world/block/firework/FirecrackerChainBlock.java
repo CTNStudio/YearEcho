@@ -48,20 +48,22 @@ public class FirecrackerChainBlock extends GeoPropBlock {
 		if (server.addFreshEntity(entity)) {
 			entity.ignite(server, owner);
 		} else {
-			triggerFirecrackerString(server, bottomCenter.add(0.0, 0.5, 0.0), owner);
+			triggerFirecrackerString(server, bottomCenter.add(0.0, 0.5, 0.0), owner, 0);
 		}
 	}
 
-	public static void trigger(ServerLevel server, Vec3 origin, UUID owner) {
+	public static void trigger(ServerLevel server, Vec3 origin, UUID owner, int popped) {
 		YearEchoSounds.ignite(server, origin);
-		triggerFirecrackerString(server, origin, owner);
+		triggerFirecrackerString(server, origin, owner, popped);
 	}
 
-	private static void triggerFirecrackerString(ServerLevel server, Vec3 origin, UUID owner) {
-		PyroProgress.stringPop(server, null, owner);
+	private static void triggerFirecrackerString(ServerLevel server, Vec3 origin, UUID owner, int popped) {
+		if (popped == 0) {
+			PyroProgress.stringPop(server, null, owner);
+		}
 		Vec3 base = origin.add(0, -0.5, 0);
-		for (int index = 0; index < FireworkLocators.BURSTS.size(); index++) {
-			int delay = index * FirecrackerChainEntity.STRING_POP_INTERVAL_TICKS;
+		for (int index = popped; index < FireworkLocators.BURSTS.size(); index++) {
+			int delay = (index - popped) * FirecrackerChainEntity.STRING_POP_INTERVAL_TICKS;
 			Vec3 pos = base.add(FireworkLocators.BURSTS.get(index));
 			boolean finale = index == FireworkLocators.BURSTS.size() - 1;
 			scheduleDelayed(server, delay, () -> FirecrackerExplosion.burstLight(server, pos, null, owner,

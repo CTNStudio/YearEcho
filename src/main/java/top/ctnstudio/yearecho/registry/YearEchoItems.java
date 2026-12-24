@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.registry;
 
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.food.FoodProperties;
@@ -57,7 +58,8 @@ public class YearEchoItems {
 	public static final DeferredItem<LighterItem> LIGHTER = ITEMS.register(
 			"lighter",
 			id -> new LighterItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
-	public static final DeferredItem<BlockItem> FIRECRACKER_CHAIN = registerFirecrackerPropItem(YearEchoBlocks.FIRECRACKER_CHAIN);
+	public static final DeferredItem<BlockItem> FIRECRACKER_CHAIN = ITEMS.register("firecracker_chain",
+			id -> new FirecrackerChainItem(YearEchoBlocks.FIRECRACKER_CHAIN.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
 	public static final DeferredItem<BlockItem> GREEN_FUSE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.GREEN_FUSE);
 	public static final DeferredItem<BlockItem> YELLOW_FUSE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.YELLOW_FUSE);
 	public static final DeferredItem<BlockItem> RED_FUSE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.RED_FUSE);

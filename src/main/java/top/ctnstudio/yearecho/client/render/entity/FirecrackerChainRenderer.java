@@ -1,36 +1,32 @@
 package top.ctnstudio.yearecho.client.render.entity;
 
-import top.ctnstudio.yearecho.common.resource.FireworkLocators;
-import com.geckolib.constant.dataticket.DataTicket;
-import com.geckolib.renderer.base.BoneSnapshots;
-import com.geckolib.renderer.base.GeoRenderState;
-import com.geckolib.renderer.base.RenderPassInfo;
-import top.ctnstudio.yearecho.client.render.geo.PropGeoRenderer;
-import top.ctnstudio.yearecho.client.render.geo.SimpleGeoModel;
-import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import top.ctnstudio.yearecho.client.decoration.HeldChainModel;
+import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
 
-public final class FirecrackerChainRenderer<State extends EntityRenderState & GeoRenderState> extends PropGeoRenderer<FirecrackerChainEntity, State> {
-
+public class FirecrackerChainRenderer extends EntityRenderer<FirecrackerChainEntity, HeldChainModel.State> {
 	public FirecrackerChainRenderer(EntityRendererProvider.Context context) {
-		super(context, new SimpleGeoModel<>("firecracker_chain"), 0.22F);
-	}
-
-	private static final DataTicket<Integer> POPPED = DataTicket.create("yearecho:popped", Integer.class);
-
-	@Override
-	public void addRenderData(FirecrackerChainEntity entity, Void unused, State state, float partialTick) {
-		super.addRenderData(entity, unused, state, partialTick);
-		state.addGeckolibData(POPPED, entity.getPoppedCount());
+		super(context);
 	}
 
 	@Override
-	public void adjustModelBonesForRender(RenderPassInfo<State> pass, BoneSnapshots snapshots) {
-		super.adjustModelBonesForRender(pass, snapshots);
-		int count = pass.renderState().getOrDefaultGeckolibData(POPPED, 0);
-		for (int index = 0; index < count; index++) {
-			snapshots.ifPresent(FireworkLocators.segment(index), bone -> bone.skipRender(true));
-		}
+	public HeldChainModel.State createRenderState() {
+		return new HeldChainModel.State();
+	}
+
+	@Override
+	public void extractRenderState(FirecrackerChainEntity entity, HeldChainModel.State state, float partial) {
+		super.extractRenderState(entity, state, partial);
+		HeldChainModel.extract(entity, partial, state);
+	}
+
+	@Override
+	public void submit(HeldChainModel.State state, PoseStack poses, SubmitNodeCollector buffers, CameraRenderState camera) {
+		HeldChainModel.drawWorld(poses, buffers, state.lightCoords, state);
+		super.submit(state, poses, buffers, camera);
 	}
 }

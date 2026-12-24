@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.util.firecracker;
 
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
@@ -106,7 +107,7 @@ public final class FuseIgnitionUtil {
 	public static boolean canIgnite(ItemStack target, ItemStack source) {
 		if (target.getItem() instanceof SnapCrackerItem || ShowItems.isSpentTube(target)) return false;
 		if (IncenseItem.isLit(source)) {
-			return target.getItem() instanceof FirecrackerItem || target.getItem() instanceof SparklerItem
+			return target.getItem() instanceof FirecrackerItem || target.getItem() instanceof FirecrackerChainItem || target.getItem() instanceof SparklerItem
 					|| target.getItem() instanceof LongFireworkTubeItem || target.getItem() instanceof IncenseItem;
 		}
 		return isIgniter(source);
@@ -157,6 +158,9 @@ public final class FuseIgnitionUtil {
 		} else {
 			stack.shrink(1);
 			player.setItemInHand(hand, lit);
+			if (lit.getItem() instanceof FirecrackerChainItem) {
+				FirecrackerChainEntity.startHeld(server, player, lit);
+			}
 			returnUnlitRemainder(player.getInventory(), stack);
 		}
 		if (lit.getItem() instanceof FirecrackerItem) PyroProgress.lit(server, player.getUUID());
