@@ -1,0 +1,9 @@
+{
+  "release": [
+    "mods/{stem}\\.jar",
+    "mods/ParticleStorm-neoforge-26\\.1\\.2-1\\.4\\.4\\.jar",
+    "mods/geckolib-neoforge-26\\.1\\.2-5\\.5\\.3\\.jar",
+    "安装注意事项\\.txt"
+  ],
+  "filename": "26\\.1\\.2-NeoForge-{mod_version}-\\d{8}-\\d{6}"
+}
