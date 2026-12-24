@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.client.render.entity;
 
+import net.minecraft.resources.Identifier;
+import top.ctnstudio.yearecho.client.render.geo.SimpleGeoModel;
+import top.ctnstudio.yearecho.common.resource.ModGeoResources;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
@@ -13,13 +16,22 @@ import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
 public class RocketChairRenderer<State extends EntityRenderState & GeoRenderState> extends FestivalGeoRenderer<RocketChairEntity, State> {
 	private static final DataTicket<Quaternionf> ATTITUDE = DataTicket.create("yearecho:chair_attitude", Quaternionf.class);
 
-	public RocketChairRenderer(EntityRendererProvider.Context context, String name) {
-		super(context, name);
-		shadowRadius = 0.55F;
+	private static final Identifier OAK = ModGeoResources.texture("oak_rocket_chair");
+	private static final Identifier BAMBOO = ModGeoResources.texture("bamboo_rocket_chair");
+	private static final DataTicket<Boolean> BAMBOO_VARIANT = DataTicket.create("yearecho:chair_bamboo", Boolean.class);
+
+	public RocketChairRenderer(EntityRendererProvider.Context context) {
+		super(context, new SimpleGeoModel<RocketChairEntity>("rocket_chair") {
+			@Override
+			public Identifier getTextureResource(GeoRenderState state) {
+				return Boolean.TRUE.equals(state.getGeckolibData(BAMBOO_VARIANT)) ? BAMBOO : OAK;
+			}
+		});
 	}
 
 	@Override
 	public void addRenderData(RocketChairEntity chair, Void unused, State state, float partialTick) {
+		state.addGeckolibData(BAMBOO_VARIANT, chair.bamboo());
 		super.addRenderData(chair, unused, state, partialTick);
 		state.addGeckolibData(ATTITUDE, chair.attitude(partialTick).rotateY(Mth.PI));
 	}

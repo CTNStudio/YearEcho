@@ -274,8 +274,7 @@ public class FirecrackerClientEvents {
 	public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
 		FuseWireBlock.registerClientTicker(FuseSound::tickWire);
 		PlayerInteractionEvents.setPaperEditor(PaperRenderer::open);
-		event.registerEntityRenderer(YearEchoEntityTypes.OAK_ROCKET_CHAIR.get(), context -> new RocketChairRenderer<>(context, "oak_rocket_chair"));
-		event.registerEntityRenderer(YearEchoEntityTypes.BAMBOO_ROCKET_CHAIR.get(), context -> new RocketChairRenderer<>(context, "bamboo_rocket_chair"));
+		event.registerEntityRenderer(YearEchoEntityTypes.ROCKET_CHAIR.get(), RocketChairRenderer::new);
 		event.registerEntityRenderer(YearEchoEntityTypes.BIG_RED_FIRECRACKER.get(), BigRedFirecrackerRenderer::new);
 		FestivalGiftClient.renderers(event);
 		CaishenRenderer.register(event);

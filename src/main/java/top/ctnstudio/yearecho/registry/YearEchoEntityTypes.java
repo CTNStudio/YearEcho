@@ -26,6 +26,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class YearEchoEntityTypes {
+	public static final AABB BIG_RED_FIRECRACKER_BOUNDS = body(6.0, 3.0, 6.0);
 	public static final AABB BIG_FIRECRACKER_BOUNDS = body(6.0, 12.0, 6.0);
 	public static final AABB FIREWORK_ROCKET_BOUNDS = body(5.0, 22.4, 5.0);
 	public static final double FIRECRACKER_WIDTH = 3.0;
@@ -47,12 +48,11 @@ public class YearEchoEntityTypes {
 
 	public static final DeferredRegister<EntityType<?>> ENTITIES =
 			DeferredRegister.create(Registries.ENTITY_TYPE, YearEcho.MOD_ID);
-	public static final DeferredHolder<EntityType<?>, EntityType<RocketChairEntity>> OAK_ROCKET_CHAIR = registerMiscEntity(
-			"oak_rocket_chair", RocketChairEntity::new, 1.25F, 1.35F, 12, 1);
-	public static final DeferredHolder<EntityType<?>, EntityType<RocketChairEntity>> BAMBOO_ROCKET_CHAIR = registerMiscEntity(
-			"bamboo_rocket_chair", RocketChairEntity::new, 1.25F, 1.35F, 12, 1);
+	public static final DeferredHolder<EntityType<?>, EntityType<RocketChairEntity>> ROCKET_CHAIR = registerMiscEntity(
+			"rocket_chair", RocketChairEntity::new, 1.25F, 1.35F, 12, 1);
 	public static final DeferredHolder<EntityType<?>, EntityType<BigRedFirecracker>> BIG_RED_FIRECRACKER = registerMiscEntity(
-			"big_red_firecracker", BigRedFirecracker::new, 0.36F, BigRedFirecracker.HEIGHT, 12, 1);
+			"big_red_firecracker", BigRedFirecracker::new, (float) BIG_RED_FIRECRACKER_BOUNDS.getXsize(),
+			(float) BIG_RED_FIRECRACKER_BOUNDS.getYsize(), 8, 1);
 	public static final DeferredHolder<EntityType<?>, EntityType<FestivalChild>> FESTIVAL_CHILD = registerMiscEntity(
 			"festival_child", FestivalChild::new, 0.55F, 1.25F, 8, 3);
 
