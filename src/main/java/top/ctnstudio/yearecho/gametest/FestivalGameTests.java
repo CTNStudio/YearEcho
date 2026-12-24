@@ -331,16 +331,20 @@ public final class FestivalGameTests {
 		var hand = InteractionHand.MAIN_HAND;
 		long now = FuseState.now(level);
 		player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
-		for (var item : List.of(YearEchoItems.FIRECRACKER_NORMAL.get(), YearEchoItems.FIRECRACKER_MATCH.get())) {
+		for (var item : List.of(YearEchoItems.FIRECRACKER_NORMAL.get(), YearEchoItems.FIRECRACKER_MATCH.get(),
+				YearEchoItems.FIRECRACKER_LARGE.get(), YearEchoItems.FIRECRACKER_CHAIN.get())) {
 			ItemStack stack = new ItemStack(item, 3);
 			player.setItemInHand(hand, stack);
 			helper.assertTrue(FuseIgnitionUtil.canIgnite(stack, incense), "Hand incense rejected " + item);
 			helper.assertTrue(IncenseItem.interact(level, target, player, hand), "Placed incense rejected " + item);
 			var fuse = FuseStackUtil.fuse(stack);
 			int ticks = FirecrackerItem.isMatchCracker(stack) ? 20 : 100;
+			if (item == YearEchoItems.FIRECRACKER_CHAIN.get()) {
+				ticks = 46;
+			}
 			helper.assertTrue(stack.getCount() == 3 && fuse != null && fuse.remaining(now) == ticks, "Stack ignition " + item);
 		}
-		for (var item : List.of(YearEchoItems.FIRECRACKER_SNAP.get(), YearEchoItems.FIRECRACKER_LARGE.get(), YearEchoItems.FIREWORK_TUBE_LARGE.get(),
+		for (var item : List.of(YearEchoItems.FIRECRACKER_SNAP.get(), YearEchoItems.FIREWORK_TUBE_LARGE.get(),
 				YearEchoItems.FIREWORK_TUBE_NORMAL.get(), YearEchoItems.FIRECRACKER_TWO_STAGE.get(), Items.FIREWORK_ROCKET)) {
 			ItemStack stack = new ItemStack(item);
 			player.setItemInHand(hand, stack);

@@ -104,10 +104,10 @@ final class SalvoChecks {
 			int fuse = tube.getFuseTicks();
 			int seen = 0;
 			var ports = new HashSet<Vec3>();
-			for (int tick = 1; tick <= fuse + (count - 1) * 5; tick++) {
+			for (int tick = 1; tick <= fuse + (count - 1) * FireworkProgram.DEFAULT_INTERVAL; tick++) {
 				tube.tick();
 				var spawned = level.getEntitiesOfClass(FireworkRocketEntity.class, new AABB(pos).inflate(3));
-				int expected = tick >= fuse && (tick - fuse) % 5 == 0 ? 1 : 0;
+				int expected = tick >= fuse && (tick - fuse) % FireworkProgram.DEFAULT_INTERVAL == 0 ? 1 : 0;
 				helper.assertTrue(spawned.size() == expected, "Wrong volley at tick " + tick + " for " + item);
 				for (var rocket : spawned) {
 					helper.assertTrue(ports.add(rocket.position()), "Repeated launch position at shot " + seen);
@@ -208,7 +208,7 @@ final class SalvoChecks {
 		for (int round = 0; round < 2; round++) {
 			candle.use(level, player, hand);
 			helper.assertTrue(player.isUsingItem() && player.getUsedItemHand() == hand, "Offhand ignition failed");
-			for (int tick = 0; tick <= 26; tick++) candle.onUseTick(level, player, handheld, 72000 - tick);
+			for (int tick = 0; tick <= 16 + 2 * FireworkProgram.DEFAULT_INTERVAL; tick++) { candle.onUseTick(level, player, handheld, 72000 - tick); }
 			helper.assertTrue(player.getOffhandItem().getCount() == 1 - round, "Expected one fire charge per ignition");
 			player.stopUsingItem();
 			var rockets = level.getEntitiesOfClass(FireworkRocketEntity.class, new AABB(pos).inflate(5));

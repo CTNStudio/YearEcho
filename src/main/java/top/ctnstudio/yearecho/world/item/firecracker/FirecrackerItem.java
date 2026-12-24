@@ -25,6 +25,7 @@ import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
+import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
 import top.ctnstudio.yearecho.registry.YearEchoSounds;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerScheduler;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
@@ -55,6 +56,10 @@ public class FirecrackerItem extends FirecrackerPropItem {
 		return stack.getItem() instanceof FirecrackerItem || stack.is(YearEchoItems.FIRECRACKER_LARGE.get());
 	}
 
+	public static boolean canLight(ItemStack stack) {
+		return isThrowable(stack) || stack.is(YearEchoItems.FIRECRACKER_CHAIN.get());
+	}
+
 	public static EntityType<ThrownFirecracker> projectileType(ItemStack stack) {
 		return stack.is(YearEchoItems.FIRECRACKER_LARGE.get())
 				? YearEchoEntityTypes.FIRECRACKER_LARGE.get() : YearEchoEntityTypes.FIRECRACKER_NORMAL.get();
@@ -65,10 +70,11 @@ public class FirecrackerItem extends FirecrackerPropItem {
 	}
 
 	public static boolean igniteStack(ItemStack stack, Player player) {
-		if (!isThrowable(stack) || stack.has(YearEchoDataComponents.FUSE.get())) return false;
+		if (!canLight(stack) || stack.has(YearEchoDataComponents.FUSE.get())) return false;
 		int duration = isMatchCracker(stack) ? FuseState.MATCH_CRACKER_DURATION : FuseState.STANDARD_DURATION;
 		if (player.level() instanceof ServerLevel server) {
 			stack.set(YearEchoDataComponents.FUSE.get(), FuseState.ignite(server, player.getUUID(), duration));
+			FirecrackerChainEntity.startHeld(server, player, stack);
 			YearEchoSounds.ignite(server, player);
 			PyroProgress.lit(server, player.getUUID());
 		} else {
