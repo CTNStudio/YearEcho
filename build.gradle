@@ -16,6 +16,20 @@ sourceSets.main.resources {
 	exclude('**/.cache/**', '**/*.bbmodel')
 }
 
+sourceSets.create('verification') {
+	compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+	runtimeClasspath += compileClasspath
+}
+
+def verifySimulation = tasks.register('verifySimulation', JavaExec) {
+	group = 'verification'
+	workingDir = layout.buildDirectory.get().asFile
+	classpath = sourceSets.verification.runtimeClasspath
+	mainClass = 'top.ctnstudio.yearecho.server.firecracker.SimulationChecks'
+}
+
+tasks.named('check') { dependsOn verifySimulation }
+
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 println "Java: ${providers.systemProperty('java.version').get()}, " +
@@ -29,6 +43,8 @@ minecraft {
 		configureEach {
 			workingDir.convention layout.projectDirectory.dir('run')
 			// ForgeGradle runs use named classes and already remapped development jars.
+			systemProperty 'mixin.env.disableRefMap', 'true'
+			args '-mixin.config=' + mod_id + '.mixins.json'
 		}
 
 		register('client') {
@@ -57,6 +73,20 @@ repositories {
 	minecraft.mavenizer(it)
 	maven fg.forgeMaven
 	maven fg.minecraftLibsMaven
+	maven {
+		url = 'https://maven.confluence.ink/releases'
+		content { includeModule 'org.mesdag', "ParticleStorm-forge-${minecraft_version}" }
+	}
+	maven { url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+	maven { url = 'https://maven.blamejared.com/'; content { includeGroup 'mezz.jei' } }
+	maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
+}
+
+configurations {
+	runtimeClasspath.extendsFrom localRuntime
+	clientRuntime {
+		canBeConsumed = false
+	}
 }
 
 // Forge 1.20 places GameTest structures at Y=-60 regardless of the spawn position.
@@ -74,10 +104,24 @@ tasks.withType(JavaExec).configureEach {
 			args '--world', "test-${UUID.randomUUID()}"
 		}
 	}
+	if (name == 'runClient') {
+		classpath(configurations.clientRuntime)
+	}
 }
 
 dependencies {
+	annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 	implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+	implementation renamer.dependency("org.mesdag:ParticleStorm-forge-${minecraft_version}:${particlestorm_version}")
+	implementation renamer.dependency("curse.maven:geckolib-388172:${geckolib_file_id}")
+	compileOnly renamer.dependency("curse.maven:curios-309927:${curios_compile_file_id}")
+	def jei = renamer.dependency("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
+	compileOnly jei
+	localRuntime renamer.dependency("curse.maven:curios-309927:${curios_runtime_file_id}")
+	localRuntime jei
+	localRuntime renamer.dependency("curse.maven:jade-324717:${jade_file_id}")
+	clientRuntime renamer.dependency("maven.modrinth:embeddium:${embeddium_version}")
+	clientRuntime renamer.dependency("maven.modrinth:oculus:${oculus_version}")
 }
 
 tasks.named('processResources', ProcessResources) {
@@ -96,8 +140,10 @@ tasks.named('processResources', ProcessResources) {
 }
 
 tasks.named('jar', Jar) {
+	inputs.property('mixinRefmap', "${mod_id}.refmap.json")
 	manifest {
 		attributes([
+				'MixinConfigs'          : "${mod_id}.mixins.json",
 				'Specification-Title'   : mod_id,
 				'Specification-Vendor'  : mod_authors,
 				'Specification-Version' : '1',
@@ -109,7 +155,13 @@ tasks.named('jar', Jar) {
 	archiveClassifier = 'unobfuscated'
 }
 renamer.mappings.from minecraft.dependency.toSrgFile
+renamer.enableMixinRefmaps {
+	source sourceSets.main, mod_id
+	jar tasks.named('jar', Jar)
+}
+
 renamer.classes(tasks.named('jar', Jar)) {
+	mappings renamer.mixin.generatedMappings
 	archiveClassifier = ''
 }
 
@@ -122,6 +174,11 @@ tasks.register('releaseMod', Copy) {
 	from releaseJar
 	into layout.buildDirectory.dir('release')
 	rename { filename }
+}
+
+verifySimulation.configure {
+	inputs.file(releaseJar)
+	args releaseJar.get().asFile.absolutePath
 }
 
 publishing {
