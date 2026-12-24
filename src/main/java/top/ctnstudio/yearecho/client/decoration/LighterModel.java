@@ -17,7 +17,7 @@ public final class LighterModel {
 	private LighterModel() {}
 
 	public static void reload(ResourceManager resources) {
-		var geometry = FixtureMesh.geometry(resources, ModGeoResources.model("lighter"));
+		var geometry = FixtureMesh.geometry(resources, "lighter");
 		ResourceLocation texture = ModGeoResources.texture("lighter");
 		body = new FixtureMesh(texture);
 		body.bake(geometry, "body", 0);
