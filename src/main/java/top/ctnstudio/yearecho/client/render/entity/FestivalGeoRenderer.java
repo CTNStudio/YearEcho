@@ -8,6 +8,10 @@ import top.ctnstudio.yearecho.world.entity.firework.FestivalGeoEntity;
 public class FestivalGeoRenderer<T extends FestivalGeoEntity>
 		extends GeoEntityRenderer<T> {
 	public FestivalGeoRenderer(EntityRendererProvider.Context context, String name) {
-		super(context, new SimpleGeoModel<>(name));
+		this(context, new SimpleGeoModel<>(name));
+	}
+
+	protected FestivalGeoRenderer(EntityRendererProvider.Context context, SimpleGeoModel<T> model) {
+		super(context, model);
 	}
 }

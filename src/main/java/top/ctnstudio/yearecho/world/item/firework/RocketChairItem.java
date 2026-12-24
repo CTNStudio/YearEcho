@@ -32,7 +32,7 @@ public class RocketChairItem extends Item {
 		var level = context.getLevel();
 		var stack = context.getItemInHand();
 		var point = context.getClickLocation();
-		var chair = new RocketChairEntity(bamboo ? YearEchoEntityTypes.BAMBOO_ROCKET_CHAIR.get() : YearEchoEntityTypes.OAK_ROCKET_CHAIR.get(), level);
+		var chair = new RocketChairEntity(YearEchoEntityTypes.ROCKET_CHAIR.get(), level);
 		chair.moveTo(point.x, point.y, point.z, context.getRotation(), 0);
 		if (!level.noCollision(chair) || !level.isUnobstructed(chair)) return InteractionResult.FAIL;
 		if (!level.isClientSide) {

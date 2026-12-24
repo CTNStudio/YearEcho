@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.client.render.entity;
 
+import net.minecraft.resources.ResourceLocation;
+import top.ctnstudio.yearecho.client.render.geo.SimpleGeoModel;
+import top.ctnstudio.yearecho.common.resource.ModGeoResources;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -8,9 +11,16 @@ import net.minecraft.util.Mth;
 import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
 
 public class RocketChairRenderer extends FestivalGeoRenderer<RocketChairEntity> {
-	public RocketChairRenderer(EntityRendererProvider.Context context, String name) {
-		super(context, name);
-		shadowRadius = 0.55F;
+	private static final ResourceLocation OAK = ModGeoResources.texture("oak_rocket_chair");
+	private static final ResourceLocation BAMBOO = ModGeoResources.texture("bamboo_rocket_chair");
+
+	public RocketChairRenderer(EntityRendererProvider.Context context) {
+		super(context, new SimpleGeoModel<RocketChairEntity>("rocket_chair") {
+			@Override
+			public ResourceLocation getTextureResource(RocketChairEntity chair) {
+				return chair.bamboo() ? BAMBOO : OAK;
+			}
+		});
 	}
 
 	@Override
