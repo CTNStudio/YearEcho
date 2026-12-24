@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "yearecho:item/firework/bamboo_rocket_chair"
-  }
-}
