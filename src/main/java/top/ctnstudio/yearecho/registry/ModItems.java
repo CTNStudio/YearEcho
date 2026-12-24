@@ -132,6 +132,7 @@ public final class ModItems {
 	public static final RegistryObject<BlockItem> YUCHI_GONG_PRINT = paperItem(ModBlocks.YUCHI_GONG_PRINT);
 	public static final RegistryObject<BlockItem> ZHONG_KUI_PRINT = paperItem(ModBlocks.ZHONG_KUI_PRINT);
 	public static final RegistryObject<BlockItem> CAISHEN_PRINT = paperItem(ModBlocks.CAISHEN_PRINT);
+	public static final RegistryObject<BlockItem> PORCELAIN_PLATE = blockItem(ModBlocks.PORCELAIN_PLATE);
 	public static final RegistryObject<BlockItem> WHOLE_FISH = blockItem(ModBlocks.WHOLE_FISH);
 	public static final RegistryObject<BlockItem> POON_CHOI = blockItem(ModBlocks.POON_CHOI);
 	public static final RegistryObject<BlockItem> RICE_CAKE = blockItem(ModBlocks.RICE_CAKE);

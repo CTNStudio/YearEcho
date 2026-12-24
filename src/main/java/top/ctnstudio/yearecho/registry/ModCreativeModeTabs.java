@@ -78,7 +78,7 @@ public final class ModCreativeModeTabs {
 					ModItems.BRAISED_LIONS_HEAD.get(), ModItems.CANDIED_SWEET_POTATO.get(),
 					ModItems.LANGFANG_PORK_GARLIC_SCAPES.get(), ModItems.BAODING_BRAISED_CHICKEN.get(),
 					ModItems.CRISPY_PORK.get(), ModItems.JIANFU_PORK.get(), ModItems.ROAST_CHICKEN.get(),
-					ModItems.WHOLE_FISH.get(), ModItems.POON_CHOI.get(), ModItems.RICE_CAKE.get());
+					ModItems.WHOLE_FISH.get(), ModItems.PORCELAIN_PLATE.get(), ModItems.POON_CHOI.get(), ModItems.RICE_CAKE.get());
 			add(Section.DECORATION,
 					ModItems.INCENSE_BURNER.get(), ModItems.INCENSE.get(),
 					ModItems.RED_LANTERN.get(), ModItems.FESTIVAL_LANTERN.get(),
