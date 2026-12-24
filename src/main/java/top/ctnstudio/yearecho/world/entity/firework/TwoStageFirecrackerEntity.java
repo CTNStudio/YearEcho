@@ -101,6 +101,7 @@ public class TwoStageFirecrackerEntity extends FireworkCarrierEntity implements 
 		ownerUuid = null;
 	}
 
+	@Override
 	public void ignite(@Nullable UUID owner) {
 		freezePhysicsRotation();
 		this.ownerUuid = owner;
@@ -135,6 +136,7 @@ public class TwoStageFirecrackerEntity extends FireworkCarrierEntity implements 
 		return entityData.get(FUSE_TICKS);
 	}
 
+	@Override
 	public void setFuseTicks(int fuseTicks) {
 		entityData.set(FUSE_TICKS, Math.max(0, fuseTicks));
 	}

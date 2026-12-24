@@ -210,6 +210,14 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		this.nextPopDelay = STRING_POP_INTERVAL_TICKS;
 	}
 
+	public void igniteFromWire(ServerLevel server, @Nullable UUID owner) {
+		if (isRemoved() || isBurning()) {
+			return;
+		}
+		ignite(server, owner);
+		nextPopDelay = 1;
+	}
+
 	public void igniteForChain(ServerLevel server, @Nullable UUID owner) {
 		igniteForChainDetonation(server, owner);
 	}

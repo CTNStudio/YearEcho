@@ -65,6 +65,7 @@ public class LargeFireworkTubeEntity extends FireworkCarrierEntity implements Ge
 		return entityData.get(FUSE_TICKS);
 	}
 
+	@Override
 	public void setFuseTicks(int fuseTicks) {
 		entityData.set(FUSE_TICKS, Math.max(0, fuseTicks));
 	}
@@ -78,6 +79,7 @@ public class LargeFireworkTubeEntity extends FireworkCarrierEntity implements Ge
 		entityData.set(FLIGHT_TICKS, Math.max(0, flightTicks));
 	}
 
+	@Override
 	public void ignite(@Nullable UUID owner) {
 		if (isSpentTube()) return;
 		freezePhysicsRotation();

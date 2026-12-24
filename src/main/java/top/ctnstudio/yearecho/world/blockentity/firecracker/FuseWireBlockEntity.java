@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.world.blockentity.firecracker;
 
+import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
+import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.world.block.firecracker.BigRedCrackerBlock;
 import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
@@ -519,7 +522,13 @@ public class FuseWireBlockEntity extends BlockEntity {
 			}
 		}
 		AABB activationBox = getBlockState().getShape(server, worldPosition).bounds().move(worldPosition).inflate(0.1);
-		List<Entity> entities = server.getEntities((Entity) null, activationBox, Entity::isAlive);
+		List<Entity> entities = server.getEntities((Entity) null, activationBox,
+				entity -> entity.isAlive() && !(entity instanceof BigRedFirecracker));
+		for (var red : BigRedFirecracker.near(server, activationBox)) {
+			if (red.touches(activationBox)) {
+				activateTargetEntity(server, red);
+			}
+		}
 		for (Entity entity : entities) {
 			activateTargetEntity(server, entity);
 		}
@@ -606,9 +615,15 @@ public class FuseWireBlockEntity extends BlockEntity {
 	}
 
 	private void activateTargetEntity(ServerLevel server, Entity entity) {
+		BigRedFirecracker red = BigRedFirecracker.from(entity);
+		if (red != null) {
+			// 以引线的位置选择最近的节段，使火从实际接触处开始传递。
+			red.igniteNear(server, ownerUuid, worldPosition.getCenter(), 1);
+			return;
+		}
 		if (entity instanceof ThrownFirecracker thrown && !thrown.isLit()) {
 			ItemStack lit = thrown.getItem().copyWithCount(1);
-			YearEchoDataComponents.FUSE.set(lit, FuseState.ignite(server, ownerUuid, thrown.fuseDuration()));
+			YearEchoDataComponents.FUSE.set(lit, FuseState.ignite(server, ownerUuid, 1));
 			thrown.setItem(lit);
 			PyroProgress.fuseLit(server, FuseStackUtil.explosiveFuse(lit));
 			thrown.checkFuse(server);
@@ -616,22 +631,16 @@ public class FuseWireBlockEntity extends BlockEntity {
 			return;
 		}
 		if (entity instanceof FirecrackerChainEntity simple && !simple.isBurning()) {
-			simple.ignite(server, ownerUuid);
+			simple.igniteFromWire(server, ownerUuid);
 			return;
 		}
-		if (entity instanceof FireworkTubeEntity festival && !festival.isIgnited()) {
-			festival.ignite(ownerUuid);
-			YearEchoSounds.ignite(server, festival);
+		if (entity instanceof RocketChairEntity chair) {
+			chair.launch();
 			return;
 		}
-		if (entity instanceof LargeFireworkTubeEntity rideable && !rideable.isIgnited()) {
-			rideable.ignite(ownerUuid);
-			YearEchoSounds.ignite(server, rideable);
-			return;
-		}
-		if (entity instanceof TwoStageFirecrackerEntity twoStage && !twoStage.isIgnited()) {
-			twoStage.ignite(ownerUuid);
-			YearEchoSounds.ignite(server, twoStage);
+		if (entity instanceof FireworkCarrierEntity carrier && !carrier.isIgnited() && !carrier.isSpentTube()) {
+			carrier.igniteFromWire(ownerUuid);
+			YearEchoSounds.ignite(server, carrier);
 		}
 	}
 
