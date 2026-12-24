@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.registry;
 
+import top.ctnstudio.yearecho.world.item.firecracker.LargeFirecrackerItem;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
@@ -74,7 +75,7 @@ public class YearEchoItems {
 	public static final RegistryObject<Item> KITCHEN_GOD_CANDY =
 			ITEMS.register("kitchen_god_candy", () -> new Item(new Item.Properties()));
 
-	public static final RegistryObject<Item> FIRECRACKER_LARGE = ITEMS.register("firecracker_large", () -> new Item(new Item.Properties()));
+	public static final RegistryObject<Item> FIRECRACKER_LARGE = ITEMS.register("firecracker_large", () -> new LargeFirecrackerItem(new Item.Properties()));
 	public static final RegistryObject<SkyMonkeyItem> SKY_MONKEY =
 			ITEMS.register("sky_monkey", () -> new SkyMonkeyItem(new Item.Properties()));
 	public static final RegistryObject<GrainTool> BROOM = ITEMS.register("broom", GrainTool::new);

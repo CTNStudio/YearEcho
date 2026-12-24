@@ -53,7 +53,7 @@ public class FirecrackerTrajectoryPreview {
 		Minecraft minecraft = Minecraft.getInstance();
 		Player player = minecraft.player;
 		if (player == null || minecraft.screen != null || !player.isUsingItem()
-				|| !(player.getUseItem().getItem() instanceof FirecrackerItem)) {
+				|| !(FirecrackerItem.isThrowable(player.getUseItem()))) {
 			return;
 		}
 

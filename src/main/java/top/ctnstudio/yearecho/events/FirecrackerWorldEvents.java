@@ -111,7 +111,7 @@ public class FirecrackerWorldEvents {
 	public static void arrowLoose(ArrowLooseEvent event) {
 		Player player = event.getEntity();
 		ItemStack offhand = player.getOffhandItem();
-		boolean isFirecracker = offhand.getItem() instanceof FirecrackerItem;
+		boolean isFirecracker = FirecrackerItem.isThrowable(offhand);
 		boolean isSnapCracker = offhand.getItem() instanceof SnapCrackerItem;
 		if (!isFirecracker && !isSnapCracker) {
 			return;
@@ -144,7 +144,7 @@ public class FirecrackerWorldEvents {
 
 		boolean spawned;
 		if (isFirecracker) {
-			ThrownFirecracker thrown = new ThrownFirecracker(YearEchoEntityTypes.FIRECRACKER_NORMAL.get(), server);
+			ThrownFirecracker thrown = new ThrownFirecracker(FirecrackerItem.projectileType(ammo), server);
 			thrown.setOwner(player);
 			thrown.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
 			thrown.setItem(ammo);

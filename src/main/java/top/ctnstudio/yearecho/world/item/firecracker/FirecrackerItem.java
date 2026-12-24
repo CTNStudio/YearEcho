@@ -1,16 +1,13 @@
 package top.ctnstudio.yearecho.world.item.firecracker;
 
-import net.minecraft.world.Container;
-import net.minecraft.world.CompoundContainer;
-import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
-import top.ctnstudio.yearecho.util.firecracker.FirecrackerAdhesion;
-import net.minecraft.network.chat.Component;
-import top.ctnstudio.yearecho.registry.YearEchoSounds;
-import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.CompoundContainer;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
@@ -24,15 +21,19 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.NotNull;
-import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
+import top.ctnstudio.yearecho.registry.YearEchoSounds;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerScheduler;
+import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
+import top.ctnstudio.yearecho.util.TimeUnits;
+import top.ctnstudio.yearecho.util.firecracker.FirecrackerAdhesion;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerTrajectoryUtil;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
-import top.ctnstudio.yearecho.util.TimeUnits;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
 
 @SuppressWarnings("deprecation")
 public class FirecrackerItem extends FirecrackerPropItem {
@@ -50,12 +51,21 @@ public class FirecrackerItem extends FirecrackerPropItem {
 		return FirecrackerAdhesion.isSticky(stack) ? Component.translatable(FirecrackerAdhesion.NAME) : super.getName(stack);
 	}
 
+	public static boolean isThrowable(ItemStack stack) {
+		return stack.getItem() instanceof FirecrackerItem || stack.is(YearEchoItems.FIRECRACKER_LARGE.get());
+	}
+
+	public static EntityType<ThrownFirecracker> projectileType(ItemStack stack) {
+		return stack.is(YearEchoItems.FIRECRACKER_LARGE.get())
+				? YearEchoEntityTypes.FIRECRACKER_LARGE.get() : YearEchoEntityTypes.FIRECRACKER_NORMAL.get();
+	}
+
 	public static boolean isMatchCracker(ItemStack stack) {
 		return stack.is(YearEchoItems.FIRECRACKER_MATCH.get());
 	}
 
 	public static boolean igniteStack(ItemStack stack, Player player) {
-		if (!(stack.getItem() instanceof FirecrackerItem) || YearEchoDataComponents.FUSE.has(stack)) return false;
+		if (!isThrowable(stack) || YearEchoDataComponents.FUSE.has(stack)) return false;
 		int duration = isMatchCracker(stack) ? FuseState.MATCH_CRACKER_DURATION : FuseState.STANDARD_DURATION;
 		if (player.level() instanceof ServerLevel server) {
 			YearEchoDataComponents.FUSE.set(stack, FuseState.ignite(server, player.getUUID(), duration));
@@ -70,7 +80,7 @@ public class FirecrackerItem extends FirecrackerPropItem {
 		return true;
 	}
 
-	private static boolean igniteStackInGui(ItemStack stack, ItemStack source, Slot slot, Player player) {
+	static boolean igniteStackInGui(ItemStack stack, ItemStack source, Slot slot, Player player) {
 		if (!FuseIgnitionUtil.canIgnite(stack, source) || !igniteStack(stack, player)) return false;
 		if (player.level() instanceof ServerLevel server) {
 			if (slot.getItem() == stack && (slot.container instanceof BlockEntity || slot.container instanceof CompoundContainer)) {
@@ -158,6 +168,13 @@ public class FirecrackerItem extends FirecrackerPropItem {
 			@NotNull Level level,
 			Player player,
 			@NotNull InteractionHand hand) {
+		return useInHand(level, player, hand);
+	}
+
+	static @NotNull InteractionResultHolder<ItemStack> useInHand(
+			@NotNull Level level,
+			Player player,
+			@NotNull InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
 		if (YearEchoDataComponents.FUSE.has(stack)) {
 			player.startUsingItem(hand);
@@ -214,6 +231,14 @@ public class FirecrackerItem extends FirecrackerPropItem {
 			@NotNull Level level,
 			@NotNull LivingEntity user,
 			int timeLeft) {
+		releaseThrow(stack, level, user, timeLeft);
+	}
+
+	static void releaseThrow(
+			@NotNull ItemStack stack,
+			@NotNull Level level,
+			@NotNull LivingEntity user,
+			int timeLeft) {
 		if (!(level instanceof ServerLevel server) || !(user instanceof Player player)) {
 			return;
 		}
@@ -223,7 +248,7 @@ public class FirecrackerItem extends FirecrackerPropItem {
 			return;
 		}
 
-		ThrownFirecracker thrown = new ThrownFirecracker(YearEchoEntityTypes.FIRECRACKER_NORMAL.get(), server);
+		ThrownFirecracker thrown = new ThrownFirecracker(projectileType(stack), server);
 		thrown.setOwner(player);
 		thrown.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
 		thrown.setItem(stack.copyWithCount(1));
