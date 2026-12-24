@@ -1,9 +1,7 @@
 package top.ctnstudio.yearecho.world.entity.firework;
 
-import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
-import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
-import top.ctnstudio.yearecho.common.resource.FireworkLocators;
-import top.ctnstudio.yearecho.registry.YearEchoSounds;
+import java.util.ArrayList;
+import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -15,6 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -28,23 +27,30 @@ import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 import top.ctnstudio.yearecho.api.firecracker.IChainIgnitable;
-import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
+import top.ctnstudio.yearecho.common.resource.FireworkLocators;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Style;
 import top.ctnstudio.yearecho.registry.YearEchoBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
+import top.ctnstudio.yearecho.registry.YearEchoSounds;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
+import top.ctnstudio.yearecho.server.firecracker.FuseExposure;
+import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.util.entity.PropInteractionUtil;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
-
-import java.util.UUID;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
+import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 
 public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEntity, IChainIgnitable {
 	public static final int STRING_CRACKER_COUNT = FireworkLocators.BURSTS.size();
 	public static final int STRING_POP_INTERVAL_TICKS = 2;
+	public static final int SECTIONS = 6;
+	public static final int PER_SECTION = STRING_CRACKER_COUNT / SECTIONS;
 	private static final String ITEM_TAG = "Item";
 	private static final String BURNING_TAG = "Burning";
 	private static final String POPPED_COUNT_TAG = "PoppedCount";
@@ -62,6 +68,8 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 
 	private final AnimatableInstanceCache animatableCache = GeckoLibUtil.createInstanceCache(this);
 	private int nextPopDelay;
+	private ChainBodyPhysics body;
+	private int simulatedPops;
 	private long chainTriggerTick = UNSET_CHAIN_TRIGGER_TICK;
 	@Nullable
 	private UUID burnOwner;
@@ -69,6 +77,75 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 
 	public FirecrackerChainEntity(EntityType<? extends FirecrackerChainEntity> type, Level level) {
 		super(type, level);
+	}
+
+	public static void startHeld(ServerLevel server, Player player, ItemStack stack) {
+		if (!stack.is(YearEchoItems.FIRECRACKER_CHAIN.get())) {
+			return;
+		}
+		if (player.getMainHandItem() != stack && player.getOffhandItem() != stack) {
+			return;
+		}
+		FuseState fuse = YearEchoDataComponents.FUSE.get(stack);
+		if (fuse == null) {
+			return;
+		}
+		int duration = (FirecrackerChainItem.remaining(stack) - 1) * STRING_POP_INTERVAL_TICKS;
+		YearEchoDataComponents.FUSE.set(stack, new FuseState(fuse.id(), Math.max(1, duration),
+				FuseState.now(server) + duration, fuse.owner()));
+		popHeld(server, stack, fuse, grip(player, stack));
+	}
+
+	public static boolean isPopping(ItemStack stack) {
+		FuseState fuse = YearEchoDataComponents.FUSE.get(stack);
+		if (fuse == null || fuse.isBlastIgnited()) {
+			return false;
+		}
+		int initialPops = fuse.duration() / STRING_POP_INTERVAL_TICKS;
+		return initialPops >= FirecrackerChainItem.remaining(stack) && initialPops < STRING_CRACKER_COUNT;
+	}
+
+	public static boolean tickHeld(ServerLevel server, Player player, ItemStack stack, long now) {
+		FuseState fuse = YearEchoDataComponents.FUSE.get(stack);
+		if (fuse == null) {
+			return false;
+		}
+		if (!isPopping(stack)) {
+			startHeld(server, player, stack);
+			return true;
+		}
+		int afterNext = FirecrackerChainItem.remaining(stack) - 1;
+		if (now < fuse.deadline() - (long) afterNext * STRING_POP_INTERVAL_TICKS) {
+			return false;
+		}
+		popHeld(server, stack, fuse, grip(player, stack));
+		return true;
+	}
+
+	private static Vec3 grip(Player player, ItemStack stack) {
+		if (player.getMainHandItem() == stack) {
+			return FuseExposure.handPoint(player, InteractionHand.MAIN_HAND);
+		}
+		if (player.getOffhandItem() == stack) {
+			return FuseExposure.handPoint(player, InteractionHand.OFF_HAND);
+		}
+		return player.getEyePosition();
+	}
+
+	private static void popHeld(ServerLevel server, ItemStack stack, FuseState fuse, Vec3 grip) {
+		int index = FirecrackerChainItem.popped(stack);
+		Vec3 point = grip.add(0, -1, 0).add(FireworkLocators.BURSTS.get(index));
+		if (index == 0) {
+			PyroProgress.settle(server, fuse, true, null, () -> PyroProgress.stringPop(server, null, fuse.owner()));
+		}
+		boolean finale = index + 1 == STRING_CRACKER_COUNT;
+		// 手持时只发送声音和粒子效果。
+		FirecrackerExplosion.sendEffect(server, point, finale ? Style.STRING_FINALE : Style.STRING_POP);
+		if (finale) {
+			stack.setCount(0);
+		} else {
+			FirecrackerChainItem.setRemaining(stack, STRING_CRACKER_COUNT - index - 1);
+		}
 	}
 
 	public void markSlimePlacement(UUID placer) {
@@ -79,6 +156,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		EntityType<FirecrackerChainEntity> type = YearEchoEntityTypes.FIRECRACKER_CHAIN.get();
 		FirecrackerChainEntity entity = new FirecrackerChainEntity(type, level);
 		entity.setItem(stack);
+		entity.entityData.set(POPPED_COUNT, FirecrackerChainItem.popped(stack));
 		return entity;
 	}
 
@@ -116,10 +194,9 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 
 	public ItemStack recoveryStack() {
 		ItemStack item = entityData.get(ITEM);
-		if (!item.isEmpty()) {
-			return item.copyWithCount(1);
-		}
-		return new ItemStack(YearEchoItems.FIRECRACKER_CHAIN.get());
+		ItemStack result = item.isEmpty() ? new ItemStack(YearEchoItems.FIRECRACKER_CHAIN.get()) : item.copyWithCount(1);
+		FirecrackerChainItem.setRemaining(result, STRING_CRACKER_COUNT - getPoppedCount());
+		return result;
 	}
 
 	public void ignite(ServerLevel server, @Nullable UUID owner) {
@@ -130,7 +207,6 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		YearEchoSounds.ignite(server, this);
 		entityData.set(BURNING, true);
 		PyroProgress.entityLit(this, burnOwner);
-		entityData.set(POPPED_COUNT, 0);
 		this.nextPopDelay = STRING_POP_INTERVAL_TICKS;
 	}
 
@@ -148,7 +224,6 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		}
 		entityData.set(BURNING, true);
 		PyroProgress.entityLit(this, burnOwner);
-		entityData.set(POPPED_COUNT, 0);
 		nextPopDelay = STRING_POP_INTERVAL_TICKS;
 		if (chainTriggerTick == UNSET_CHAIN_TRIGGER_TICK || targetTick < chainTriggerTick) {
 			chainTriggerTick = targetTick;
@@ -162,8 +237,66 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		ignite(server, owner);
 	}
 
+	public ChainBodyPhysics chainBody() {
+		if (body == null) {
+			resetChainBody();
+		}
+		copyPhysicsRotation(body.orientation);
+		return body;
+	}
+
+	public void resetChainBody() {
+		Vec3 top = EntityContactBoxes.localToWorldPosition(this, localTop(), 1);
+		Vec3 down = EntityContactBoxes.localToWorldVector(this, new Vec3(0, -1, 0), 1);
+		if (body == null) {
+			body = new ChainBodyPhysics(top, down);
+		} else {
+			body.reset(top, down);
+		}
+		simulatedPops = getPoppedCount();
+	}
+
+	private void tickChain() {
+		var chain = chainBody();
+		Vec3 top = EntityContactBoxes.localToWorldPosition(this, localTop(), 1);
+		var bounds = chain.bounds(top).inflate(0.25);
+		var blocks = new ArrayList<AABB>();
+		boolean pinned = isGlued() || isAirborne();
+		for (var shape : level().getBlockCollisions(this, bounds)) {
+			for (var box : shape.toAabbs()) {
+				blocks.add(box.inflate(ChainBodyPhysics.NODE_RADIUS));
+				if (box.minY >= top.y - 1E-5 && box.distanceToSqr(top) < 0.01) {
+					pinned = true;
+				}
+			}
+		}
+		for (var living : level().getEntitiesOfClass(LivingEntity.class, bounds, entity -> !entity.isSpectator())) {
+			Vec3 motion = living.position().subtract(living.xo, living.yo, living.zo);
+			if (motion.horizontalDistanceSqr() > 1E-6) {
+				chain.brush(living.getBoundingBox(), motion);
+			}
+		}
+		while (simulatedPops < getPoppedCount()) {
+			chain.recoil(SECTIONS - 1 - simulatedPops / PER_SECTION,
+					getUUID().getLeastSignificantBits() ^ (simulatedPops * 0x9E3779B97F4A7C15L));
+			simulatedPops++;
+		}
+		chain.advance(top, EntityContactBoxes.localToWorldVector(this, new Vec3(0, -1, 0), 1), pinned, blocks);
+	}
+
+	public Vec3 burstPosition(int index) {
+		return chainBody().locator(SECTIONS - 1 - index / PER_SECTION, FireworkLocators.BURSTS.get(index), 1);
+	}
+
+	public Vec3 sparkPosition() {
+		return chainBody().locator(SECTIONS - 1, FireworkLocators.CHAIN_SPARK, 1);
+	}
+
 	@Override
 	protected void afterPhysicsTick() {
+		if (!isRemoved()) {
+			tickChain();
+		}
 		if (isRemoved() || !(level() instanceof ServerLevel server)) {
 			return;
 		}
@@ -191,7 +324,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 			discard();
 			return;
 		}
-		Vec3 popPos = EntityContactBoxes.localToWorldPosition(this, FireworkLocators.BURSTS.get(popped), 1.0F);
+		Vec3 popPos = burstPosition(popped);
 		boolean finale = popped == STRING_CRACKER_COUNT - 1;
 		entityData.set(POPPED_COUNT, popped + 1);
 		if (popped == 0) {

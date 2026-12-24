@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import org.joml.Matrix4f;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import com.google.gson.JsonArray;
@@ -27,7 +28,7 @@ final class FixtureMesh {
 	final ResourceLocation texture;
 	private final List<Vertex> vertices = new ArrayList<>();
 
-	private record Vertex(Vector3f point, Vector3f normal, float horizontal, float vertical) {}
+
 
 	FixtureMesh(String name) {
 		this(YearEcho.identifier("textures/block/" + name + ".png"));
@@ -72,13 +73,10 @@ final class FixtureMesh {
 	}
 
 	void bake(JsonObject geometry, String group, float offsetY) {
-		var description = geometry.getAsJsonObject("description");
-		float width = description.get("texture_width").getAsFloat();
-		float height = description.get("texture_height").getAsFloat();
 		for (JsonElement entry : geometry.getAsJsonArray("bones")) {
 			JsonObject bone = entry.getAsJsonObject();
 			if (!bone.has("cubes") || !group.equals(bone.get("name").getAsString())) continue;
-			for (JsonElement cube : bone.getAsJsonArray("cubes")) bakeCube(cube.getAsJsonObject(), width, height, offsetY, group.equals("xiang1") || group.equals("xiang2"));
+			bakeBone(geometry, bone, new Matrix4f().translation(0, offsetY / 16, 0));
 		}
 	}
 
@@ -88,18 +86,29 @@ final class FixtureMesh {
 		return new Vector3f(values.get(0).getAsFloat(), values.get(1).getAsFloat(), values.get(2).getAsFloat());
 	}
 
-	private void bakeCube(JsonObject cube, float width, float height, float offsetY, boolean sideStick) {
+	void bakeBone(JsonObject geometry, JsonObject bone, Matrix4f transform) {
+		var description = geometry.getAsJsonObject("description");
+		float width = description.get("texture_width").getAsFloat();
+		float height = description.get("texture_height").getAsFloat();
+		String group = bone.get("name").getAsString();
+		boolean sideStick = group.equals("xiang1") || group.equals("xiang2");
+		for (JsonElement cube : bone.getAsJsonArray("cubes")) {
+			bakeCube(cube.getAsJsonObject(), width, height, transform, sideStick);
+		}
+	}
+
+	private void bakeCube(JsonObject cube, float width, float height, Matrix4f transform, boolean sideStick) {
 		Vector3f size = vector(cube, "size");
 		Vector3f center = vector(cube, "origin").fma(0.5F, size);
 		Vector3f pivot = vector(cube, "pivot");
 		Vector3f angles = vector(cube, "rotation").mul((float) Math.PI / 180);
 		Quaternionf rotation = new Quaternionf().rotationZYX(sideStick ? -angles.z : angles.z, angles.y, angles.x);
 		float inflate = cube.has("inflate") ? cube.get("inflate").getAsFloat() : 0;
-		bakeBox(cube.get("uv"), size, center, pivot, rotation, width, height, offsetY, inflate);
+		bakeBox(cube.get("uv"), size, center, pivot, rotation, width, height, transform, inflate);
 	}
 
 	private void bakeBox(JsonElement mapping, Vector3f size, Vector3f center, Vector3f pivot, Quaternionf rotation,
-	                     float width, float height, float offsetY, float inflate) {
+	                     float width, float height, Matrix4f transform, float inflate) {
 		Vector3f half = new Vector3f(size).mul(0.5F).add(inflate, inflate, inflate);
 		for (Direction face : Direction.values()) {
 			float[] uv = uv(mapping, face, size);
@@ -108,11 +117,13 @@ final class FixtureMesh {
 			Vector3f up = face.getAxis().isVertical() ? new Vector3f(0, 0, -face.getStepY()) : new Vector3f(0, 1, 0);
 			Vector3f right = new Vector3f(up).cross(normal);
 			Vector3f transformed = rotation.transform(new Vector3f(normal));
+			transform.transformDirection(transformed).normalize();
 			for (int corner = 0; corner < 4; corner++) {
 				int column = CORNER_U[corner];
 				int row = CORNER_V[corner];
 				Vector3f point = new Vector3f(normal).fma(column * 2 - 1, right).fma(1 - row * 2, up)
-						.mul(half).add(center).sub(pivot).rotate(rotation).add(pivot).add(0, offsetY, 0).div(16);
+						.mul(half).add(center).sub(pivot).rotate(rotation).add(pivot).div(16);
+				transform.transformPosition(point);
 				vertices.add(new Vertex(point, transformed, (uv[0] + column * uv[2]) / width, (uv[1] + row * uv[3]) / height));
 			}
 		}
@@ -160,4 +171,6 @@ final class FixtureMesh {
 					.overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(pose.normal(), normal.x, normal.y, normal.z).endVertex();
 		}
 	}
+
+	private record Vertex(Vector3f point, Vector3f normal, float horizontal, float vertical) {}
 }

@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.server.firecracker;
 
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
+import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -163,6 +165,10 @@ public class FirecrackerScheduler {
 				changed |= FuseExposure.tickStack(level, held, handPosition, new AABB(handPosition, handPosition));
 			} else {
 				changed |= FuseExposure.clearEnvironmentExposure(held);
+			}
+			if (held.getItem() instanceof FirecrackerChainItem && (hand != null || FirecrackerChainEntity.isPopping(held))) {
+				changed |= FirecrackerChainEntity.tickHeld(level, player, held, now);
+				continue;
 			}
 			changed |= ticker.tickSlot(inventory, slot);
 		}

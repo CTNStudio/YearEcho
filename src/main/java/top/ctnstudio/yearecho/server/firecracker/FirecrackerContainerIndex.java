@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.server.firecracker;
 
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 import top.ctnstudio.yearecho.registry.YearEchoItemTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -137,7 +138,7 @@ public class FirecrackerContainerIndex {
 		} else {
 			if (stack.is(YearEchoItems.FIRECRACKER_CHAIN.get())
 					|| stack.is(YearEchoItems.FIRECRACKER_BIG_RED.get())) {
-				FirecrackerChainBlock.trigger(level, center, owner);
+				FirecrackerChainBlock.trigger(level, center, owner, FirecrackerChainItem.popped(stack));
 			} else {
 				if (stack.is(YearEchoItems.FIREWORK_TUBE_LARGE.get())) {
 					FirecrackerExplosion.burst(level, center, null, owner, FirecrackerExplosion.DAMAGE_PEAK);

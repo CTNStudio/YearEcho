@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.events.client;
 
+import top.ctnstudio.yearecho.client.decoration.HeldChainModel;
 import top.ctnstudio.yearecho.client.render.blockentity.PorcelainPlateBlockEntityRenderer;
 import top.ctnstudio.yearecho.client.decoration.FirstPersonParticleManager;
 import top.ctnstudio.yearecho.events.PlayerInteractionEvents;
@@ -233,6 +234,7 @@ public class FirecrackerClientEvents {
 			SparklerModel.reload(resources);
 		PyroVisuals.reload(resources);
 		BigRedModel.reload(resources);
+		HeldChainModel.reload(resources);
 		LighterModel.reload(resources);
 		}
 

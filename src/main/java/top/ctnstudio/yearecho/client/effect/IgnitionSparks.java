@@ -43,7 +43,7 @@ public final class IgnitionSparks {
 		} else if (entity instanceof FireworkCarrierEntity carrier && carrier.isIgnited() && carrier.getFuseTicks() > 0) {
 			tip = carrierTip(carrier);
 		} else if (entity instanceof FirecrackerChainEntity simple && simple.isBurning() && simple.getPoppedCount() == 0) {
-			tip = EntityContactBoxes.localToWorldPosition(simple, FireworkLocators.CHAIN_SPARK, 1.0F);
+			tip = simple.sparkPosition();
 		} else {
 			return;
 		}

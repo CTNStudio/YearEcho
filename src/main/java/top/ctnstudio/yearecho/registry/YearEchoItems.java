@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.registry;
 
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
@@ -55,7 +56,8 @@ public class YearEchoItems {
 	public static final RegistryObject<LighterItem> LIGHTER = ITEMS.register(
 			"lighter",
 			() -> new LighterItem(new Item.Properties()));
-	public static final RegistryObject<BlockItem> FIRECRACKER_CHAIN = registerFirecrackerPropItem(YearEchoBlocks.FIRECRACKER_CHAIN);
+	public static final RegistryObject<BlockItem> FIRECRACKER_CHAIN = ITEMS.register("firecracker_chain",
+			() -> new FirecrackerChainItem(YearEchoBlocks.FIRECRACKER_CHAIN.get(), new Item.Properties()));
 	public static final RegistryObject<BlockItem> GREEN_FUSE = blockItem(YearEchoBlocks.GREEN_FUSE);
 	public static final RegistryObject<BlockItem> YELLOW_FUSE = blockItem(YearEchoBlocks.YELLOW_FUSE);
 	public static final RegistryObject<BlockItem> RED_FUSE = blockItem(YearEchoBlocks.RED_FUSE);
