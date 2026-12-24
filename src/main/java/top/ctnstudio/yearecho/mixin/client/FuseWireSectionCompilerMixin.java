@@ -4,7 +4,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import top.ctnstudio.yearecho.common.block.firecracker.FuseWireBlock;
+import top.ctnstudio.yearecho.world.block.firecracker.FuseWireBlock;
 
 @Mixin(targets = "net.minecraft.client.renderer.chunk.ChunkRenderDispatcher$RenderChunk$RebuildTask")
 public abstract class FuseWireSectionCompilerMixin {

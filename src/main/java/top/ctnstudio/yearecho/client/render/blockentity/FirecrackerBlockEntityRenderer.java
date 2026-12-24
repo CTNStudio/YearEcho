@@ -7,8 +7,8 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-import top.ctnstudio.yearecho.common.block.firecracker.FirecrackerBlock;
-import top.ctnstudio.yearecho.common.blockentity.firecracker.FirecrackerBlockEntity;
+import top.ctnstudio.yearecho.world.block.firecracker.FirecrackerBlock;
+import top.ctnstudio.yearecho.world.blockentity.firecracker.FirecrackerBlockEntity;
 
 import java.util.Map;
 import java.util.WeakHashMap;

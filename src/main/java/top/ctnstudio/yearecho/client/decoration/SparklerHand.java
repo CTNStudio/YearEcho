@@ -10,13 +10,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.event.RenderHandEvent;
-import top.ctnstudio.yearecho.common.decoration.IncenseItem;
-import top.ctnstudio.yearecho.common.firework.LongFireworkTubeItem;
-import top.ctnstudio.yearecho.common.item.firecracker.SparklerItem;
-import top.ctnstudio.yearecho.common.item.firecracker.LighterItem;
-import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
+import top.ctnstudio.yearecho.world.item.firework.LongFireworkTubeItem;
+import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
+import top.ctnstudio.yearecho.world.item.firecracker.LighterItem;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 public final class SparklerHand {
 
@@ -25,8 +25,8 @@ public final class SparklerHand {
 		boolean sparkler = stack.getItem() instanceof SparklerItem;
 		boolean tube = stack.getItem() instanceof LongFireworkTubeItem;
 		boolean lighter = stack.getItem() instanceof LighterItem;
-		boolean throwable = (stack.getItem() instanceof FirecrackerItem || stack.is(ModItems.FIRECRACKER_LARGE.get()))
-				&& ModDataComponents.FUSE.has(stack);
+		boolean throwable = (stack.getItem() instanceof FirecrackerItem || stack.is(YearEchoItems.FIRECRACKER_LARGE.get()))
+				&& YearEchoDataComponents.FUSE.has(stack);
 		if (!tube && !sparkler && !lighter && !throwable && !(stack.getItem() instanceof IncenseItem)) return;
 		Minecraft minecraft = Minecraft.getInstance();
 		var player = minecraft.player;
@@ -83,7 +83,7 @@ public final class SparklerHand {
 
 	private static void renderFirstPersonParticle(HumanoidArm arm, ItemStack stack, Vector3f tip,
 	                                              net.minecraft.client.renderer.MultiBufferSource buffers, float size) {
-		boolean active = ModDataComponents.FUSE.has(stack)
+		boolean active = YearEchoDataComponents.FUSE.has(stack)
 				|| (stack.getItem() instanceof SparklerItem && SparklerItem.isLit(stack))
 				|| (stack.getItem() instanceof IncenseItem && IncenseItem.isLit(stack));
 		if (!active) {

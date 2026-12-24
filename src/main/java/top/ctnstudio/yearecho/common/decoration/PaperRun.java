@@ -1,5 +1,9 @@
 package top.ctnstudio.yearecho.common.decoration;
 
+import top.ctnstudio.yearecho.world.block.decoration.DoorPrintBlock;
+import top.ctnstudio.yearecho.world.block.decoration.PaperBlock;
+import top.ctnstudio.yearecho.world.blockentity.decoration.PaperEntity;
+import top.ctnstudio.yearecho.world.item.decoration.PaperItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -10,8 +14,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
-import top.ctnstudio.yearecho.registry.ModBlocks;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +34,7 @@ public final class PaperRun {
 	}
 
 	public static @Nullable PaperRun find(Level level, BlockPos pos) {
-		if (!(level.getBlockEntity(pos) instanceof PaperEntity paper) || paper.getBlockState().is(ModBlocks.FU.get())
+		if (!(level.getBlockEntity(pos) instanceof PaperEntity paper) || paper.getBlockState().is(YearEchoBlocks.FU.get())
 				|| paper.getBlockState().getBlock() instanceof DoorPrintBlock) return null;
 		return scan(level, pos, paper.getBlockState(), paper);
 	}
@@ -59,7 +63,7 @@ public final class PaperRun {
 		return new PaperRun(start, state, tiles);
 	}
 
-	static int count(Level level, BlockState state, BlockPos pos, Direction step) {
+	public static int count(Level level, BlockState state, BlockPos pos, Direction step) {
 		if (!state.hasProperty(PaperBlock.PART)) return 0;
 		for (int distance = 1; distance <= Ink.MAX_LENGTH; distance++) {
 			BlockPos next = pos.relative(step, distance);
@@ -85,7 +89,7 @@ public final class PaperRun {
 	public static @Nullable PaperRun editable(Player player, BlockPos pos, int revision) {
 		Level level = player.level();
 		if (player.distanceToSqr(pos.getCenter()) > 64 || !level.hasChunkAt(pos)
-				|| !player.isHolding(ModItems.WRITING_BRUSH.get())) return null;
+				|| !player.isHolding(YearEchoItems.WRITING_BRUSH.get())) return null;
 		PaperRun run = find(level, pos);
 		return run != null && run.revision() == revision && run.writable(level, player) ? run : null;
 	}
@@ -112,8 +116,8 @@ public final class PaperRun {
 		}
 	}
 
-	static boolean collect(Level level, BlockPos pos, BlockState state, PaperEntity paper, Player player) {
-		if (level.isClientSide() || state.is(ModBlocks.FU.get()) || state.getBlock() instanceof DoorPrintBlock) return false;
+	public static boolean collect(Level level, BlockPos pos, BlockState state, PaperEntity paper, Player player) {
+		if (level.isClientSide() || state.is(YearEchoBlocks.FU.get()) || state.getBlock() instanceof DoorPrintBlock) return false;
 		PaperRun run = player.isShiftKeyDown() ? null : scan(level, pos, state, paper);
 		if (run == null || !run.writable(level, player)) run = new PaperRun(pos, state, List.of(paper.ink()));
 		if (run.tiles.stream().allMatch(String::isEmpty)) return false;

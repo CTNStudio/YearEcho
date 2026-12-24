@@ -22,12 +22,12 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import top.ctnstudio.yearecho.common.decoration.Ink;
-import top.ctnstudio.yearecho.common.decoration.PaperBlock;
-import top.ctnstudio.yearecho.common.decoration.PaperEntity;
-import top.ctnstudio.yearecho.common.decoration.PaperItem;
+import top.ctnstudio.yearecho.world.block.decoration.PaperBlock;
+import top.ctnstudio.yearecho.world.blockentity.decoration.PaperEntity;
+import top.ctnstudio.yearecho.world.item.decoration.PaperItem;
 import top.ctnstudio.yearecho.common.decoration.PaperRun;
 import top.ctnstudio.yearecho.common.decoration.PaperSurface;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 import java.util.List;
 
@@ -36,7 +36,7 @@ public final class PaperRenderer implements BlockEntityRenderer<PaperEntity> {
 	private static List<String> previewTiles = List.of();
 
 	public static void open(PlayerInteractEvent.RightClickBlock event) {
-		if (!event.getLevel().isClientSide() || !event.getItemStack().is(ModItems.WRITING_BRUSH.get())
+		if (!event.getLevel().isClientSide() || !event.getItemStack().is(YearEchoItems.WRITING_BRUSH.get())
 				|| !event.getEntity().mayBuild() || event.getEntity().isSpectator()) return;
 		PaperRun run = PaperRun.find(event.getLevel(), event.getPos());
 		if (run == null) return;

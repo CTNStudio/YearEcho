@@ -10,11 +10,11 @@ import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelResource;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.blockentity.firecracker.FuseWireBlockEntity;
+import top.ctnstudio.yearecho.world.blockentity.firecracker.FuseWireBlockEntity;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
-import top.ctnstudio.yearecho.registry.ModBlocks;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
@@ -45,7 +45,7 @@ final class ChainProgressChecks {
 		ServerLevel level = helper.getLevel();
 		UUID owner = player.getUUID();
 		level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
-		level.setBlockAndUpdate(pos, ModBlocks.GREEN_FUSE.get().defaultBlockState());
+		level.setBlockAndUpdate(pos, YearEchoBlocks.GREEN_FUSE.get().defaultBlockState());
 		var wire = (FuseWireBlockEntity) level.getBlockEntity(pos);
 		helper.assertTrue(wire != null && wire.startBurningFromEdge(level, null, owner), "Wire failed to light");
 		// Forward the active branch through 31 steps; keep only its live endpoint at the save boundary.
@@ -92,7 +92,7 @@ final class ChainProgressChecks {
 		ServerLevel level = helper.getLevel();
 		level.setBlockAndUpdate(pos, Blocks.BARREL.defaultBlockState());
 		var barrel = (BarrelBlockEntity) level.getBlockEntity(pos);
-		for (int slot = 0; slot < 4; slot++) barrel.setItem(slot, new ItemStack(ModItems.FIRECRACKER_NORMAL.get()));
+		for (int slot = 0; slot < 4; slot++) { barrel.setItem(slot, new ItemStack(YearEchoItems.FIRECRACKER_NORMAL.get())); }
 		FirecrackerExplosion.burst(level, pos.getCenter(), null, player.getUUID());
 		FuseState[] fuses = new FuseState[4];
 		for (int slot = 0; slot < fuses.length; slot++) {

@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import top.ctnstudio.yearecho.client.render.geo.SimpleGeoModel;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkTubeEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 
 public class FireworkTubeRenderer extends GeoEntityRenderer<FireworkTubeEntity> {

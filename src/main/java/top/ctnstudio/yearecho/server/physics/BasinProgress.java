@@ -14,7 +14,7 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.api.physics.BlastField;
-import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
+import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.mixin.entity.ServerPlayerTeleportSequenceAccessor;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;

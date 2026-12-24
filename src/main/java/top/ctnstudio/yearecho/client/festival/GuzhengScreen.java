@@ -7,7 +7,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import org.lwjgl.glfw.GLFW;
-import top.ctnstudio.yearecho.common.gameplay.festival.GuzhengMenu;
+import top.ctnstudio.yearecho.world.menu.GuzhengMenu;
 
 public final class GuzhengScreen extends AbstractContainerScreen<GuzhengMenu> {
 	private static final String PREFIX = "gui.yearecho.guzheng.";

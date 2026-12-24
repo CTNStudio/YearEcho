@@ -4,7 +4,7 @@ import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.inventory.RedEnvelopeMenu;
+import top.ctnstudio.yearecho.world.menu.RedEnvelopeMenu;
 
 public final class SealEnvelopePayload {
 	private static final String PROTOCOL = "1";

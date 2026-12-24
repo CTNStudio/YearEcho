@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import org.lwjgl.glfw.GLFW;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.inventory.RedEnvelopeMenu;
+import top.ctnstudio.yearecho.world.menu.RedEnvelopeMenu;
 import top.ctnstudio.yearecho.network.serverbound.SealEnvelopePayload;
 
 public final class RedEnvelopeScreen extends AbstractContainerScreen<RedEnvelopeMenu> {

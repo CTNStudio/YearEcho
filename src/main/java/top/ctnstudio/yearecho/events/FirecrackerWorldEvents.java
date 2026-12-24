@@ -51,43 +51,43 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.block.firecracker.BigRedCrackerBlock;
-import top.ctnstudio.yearecho.common.block.firecracker.FirecrackerBlock;
-import top.ctnstudio.yearecho.common.block.firecracker.FuseWireBlock;
-import top.ctnstudio.yearecho.common.block.firework.FirecrackerChainBlock;
-import top.ctnstudio.yearecho.common.block.firework.FireworkTubeBlock;
-import top.ctnstudio.yearecho.common.block.firework.LargeFireworkTubeBlock;
-import top.ctnstudio.yearecho.common.block.firework.TwoStageFirecrackerBlock;
-import top.ctnstudio.yearecho.common.blockentity.firecracker.FirecrackerBlockEntity;
-import top.ctnstudio.yearecho.common.blockentity.firecracker.FuseWireBlockEntity;
-import top.ctnstudio.yearecho.common.blockentity.geo.GeoPropBlockEntity;
+import top.ctnstudio.yearecho.world.block.firecracker.BigRedCrackerBlock;
+import top.ctnstudio.yearecho.world.block.firecracker.FirecrackerBlock;
+import top.ctnstudio.yearecho.world.block.firecracker.FuseWireBlock;
+import top.ctnstudio.yearecho.world.block.firework.FirecrackerChainBlock;
+import top.ctnstudio.yearecho.world.block.firework.FireworkTubeBlock;
+import top.ctnstudio.yearecho.world.block.firework.LargeFireworkTubeBlock;
+import top.ctnstudio.yearecho.world.block.firework.TwoStageFirecrackerBlock;
+import top.ctnstudio.yearecho.world.blockentity.firecracker.FirecrackerBlockEntity;
+import top.ctnstudio.yearecho.world.blockentity.firecracker.FuseWireBlockEntity;
+import top.ctnstudio.yearecho.world.blockentity.geo.GeoPropBlockEntity;
 import top.ctnstudio.yearecho.common.decoration.HomeDecoration;
-import top.ctnstudio.yearecho.common.decoration.IncenseItem;
-import top.ctnstudio.yearecho.common.decoration.PaperItem;
-import top.ctnstudio.yearecho.common.entity.firecracker.BigRedFirecracker;
-import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
-import top.ctnstudio.yearecho.common.entity.firework.FirecrackerChainEntity;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkCarrierEntity;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkTubeEntity;
-import top.ctnstudio.yearecho.common.entity.firework.LargeFireworkTubeEntity;
-import top.ctnstudio.yearecho.common.entity.firework.TwoStageFirecrackerEntity;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownSnapCracker;
-import top.ctnstudio.yearecho.common.firework.ShowBlock;
+import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
+import top.ctnstudio.yearecho.world.item.decoration.PaperItem;
+import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
+import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
+import top.ctnstudio.yearecho.world.entity.firework.LargeFireworkTubeEntity;
+import top.ctnstudio.yearecho.world.entity.firework.TwoStageFirecrackerEntity;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownSnapCracker;
+import top.ctnstudio.yearecho.world.block.firework.ShowBlock;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
 import top.ctnstudio.yearecho.common.gameplay.placement.PropPlacement;
-import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
-import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerPropItem;
-import top.ctnstudio.yearecho.common.item.firecracker.SnapCrackerItem;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerPropItem;
+import top.ctnstudio.yearecho.world.item.firecracker.SnapCrackerItem;
 import top.ctnstudio.yearecho.mixin.entity.ExplosionAccess;
-import top.ctnstudio.yearecho.registry.ModBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.registry.ModCommonItemTags;
-import top.ctnstudio.yearecho.registry.ModCriteriaTriggers;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
-import top.ctnstudio.yearecho.registry.ModEntityTypes;
-import top.ctnstudio.yearecho.registry.ModItems;
-import top.ctnstudio.yearecho.registry.ModSounds;
+import top.ctnstudio.yearecho.registry.YearEchoCriteriaTriggers;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
+import top.ctnstudio.yearecho.registry.YearEchoSounds;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerContainerIndex;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerScheduler;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
@@ -131,20 +131,20 @@ public class FirecrackerWorldEvents {
 		ItemStack ammo = offhand.copyWithCount(1);
 		Enchantment flame = Enchantments.FLAMING_ARROWS;
 		boolean flameShot = false;
-		if (isFirecracker && !ModDataComponents.FUSE.has(ammo)) {
+		if (isFirecracker && !YearEchoDataComponents.FUSE.has(ammo)) {
 			if (FirecrackerItem.isMatchCracker(ammo)) {
-				ModDataComponents.FUSE.set(ammo,
+				YearEchoDataComponents.FUSE.set(ammo,
 						FuseState.ignite(server, player.getUUID(), FuseState.MATCH_CRACKER_DURATION));
 			} else if (EnchantmentHelper.getItemEnchantmentLevel(flame, event.getBow()) > 0) {
-				flameShot = ammo.is(ModItems.FIRECRACKER_NORMAL.get());
-				ModDataComponents.FUSE.set(ammo, FuseState.ignite(server, player.getUUID()));
+				flameShot = ammo.is(YearEchoItems.FIRECRACKER_NORMAL.get());
+				YearEchoDataComponents.FUSE.set(ammo, FuseState.ignite(server, player.getUUID()));
 			}
-			if (ModDataComponents.FUSE.has(ammo)) ModSounds.ignite(server, player);
+			if (YearEchoDataComponents.FUSE.has(ammo)) { YearEchoSounds.ignite(server, player); }
 		}
 
 		boolean spawned;
 		if (isFirecracker) {
-			ThrownFirecracker thrown = new ThrownFirecracker(ModEntityTypes.FIRECRACKER_NORMAL.get(), server);
+			ThrownFirecracker thrown = new ThrownFirecracker(YearEchoEntityTypes.FIRECRACKER_NORMAL.get(), server);
 			thrown.setOwner(player);
 			thrown.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
 			thrown.setItem(ammo);
@@ -155,7 +155,7 @@ public class FirecrackerWorldEvents {
 				thrown.checkFuse(server);
 			}
 		} else {
-			ThrownSnapCracker snap = new ThrownSnapCracker(ModEntityTypes.FIRECRACKER_SNAP.get(), server);
+			ThrownSnapCracker snap = new ThrownSnapCracker(YearEchoEntityTypes.FIRECRACKER_SNAP.get(), server);
 			snap.setOwner(player);
 			snap.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
 			snap.setItem(ammo);
@@ -176,7 +176,7 @@ public class FirecrackerWorldEvents {
 					SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F,
 					1.0F / (server.getRandom().nextFloat() * 0.4F + 1.2F) + power * 0.5F);
 			if (player instanceof ServerPlayer serverPlayer) {
-				ModCriteriaTriggers.BOW_SHOT.trigger(serverPlayer);
+				YearEchoCriteriaTriggers.BOW_SHOT.trigger(serverPlayer);
 				if (flameShot) FestivalProgress.trigger(serverPlayer, "flame_bow_auto_ignite");
 			}
 		}
@@ -191,7 +191,7 @@ public class FirecrackerWorldEvents {
 		if (event.getItemStack().getItem() instanceof PaperItem paper) {
 			Block support = event.getLevel().getBlockState(event.getPos()).getBlock();
 			if (support instanceof DoorBlock || support instanceof TrapDoorBlock
-					|| (paper.getBlock() == ModBlocks.FU.get() || paper.getBlock() == ModBlocks.CAISHEN_PRINT.get())
+					|| (paper.getBlock() == YearEchoBlocks.FU.get() || paper.getBlock() == YearEchoBlocks.CAISHEN_PRINT.get())
 					&& HomeDecoration.chestFront(event.getLevel().getBlockState(event.getPos()), event.getHitVec().getDirection())) {
 				event.setUseBlock(Event.Result.DENY);
 				return;
@@ -376,7 +376,7 @@ public class FirecrackerWorldEvents {
 			return;
 		} else if (block instanceof FirecrackerChainBlock simple) {
 			if (server.removeBlock(pos, false)) {
-				FirecrackerChainEntity entity = new FirecrackerChainEntity(ModEntityTypes.FIRECRACKER_CHAIN.get(), server);
+				FirecrackerChainEntity entity = new FirecrackerChainEntity(YearEchoEntityTypes.FIRECRACKER_CHAIN.get(), server);
 				entity.setPos(Vec3.atBottomCenterOf(pos));
 				entity.setOldPosAndRot();
 				if (server.addFreshEntity(entity)) {
@@ -387,7 +387,7 @@ public class FirecrackerWorldEvents {
 		}
 		GeoPropBlockEntity propBlock = server.getBlockEntity(pos) instanceof GeoPropBlockEntity geo ? geo : null;
 		if (block instanceof FireworkTubeBlock) {
-			FireworkTubeEntity firework = new FireworkTubeEntity(ModEntityTypes.FIREWORK_TUBE_NORMAL.get(), server);
+			FireworkTubeEntity firework = new FireworkTubeEntity(YearEchoEntityTypes.FIREWORK_TUBE_NORMAL.get(), server);
 			firework.setIgnited(false);
 			firework.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
 			firework.setWaterproof(state.getValue(FirecrackerWaterproof.COATED));
@@ -398,7 +398,7 @@ public class FirecrackerWorldEvents {
 				firework.igniteForChainDetonation(server, owner);
 			}
 		} else if (block instanceof LargeFireworkTubeBlock) {
-			LargeFireworkTubeEntity firework = new LargeFireworkTubeEntity(ModEntityTypes.FIREWORK_TUBE_LARGE.get(), server);
+			LargeFireworkTubeEntity firework = new LargeFireworkTubeEntity(YearEchoEntityTypes.FIREWORK_TUBE_LARGE.get(), server);
 			firework.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
 			firework.setWaterproof(state.getValue(FirecrackerWaterproof.COATED));
 			if (propBlock != null) {
@@ -409,7 +409,7 @@ public class FirecrackerWorldEvents {
 			}
 		} else if (block instanceof TwoStageFirecrackerBlock) {
 			TwoStageFirecrackerEntity firecracker = new TwoStageFirecrackerEntity(
-					ModEntityTypes.FIRECRACKER_TWO_STAGE.get(), server);
+					YearEchoEntityTypes.FIRECRACKER_TWO_STAGE.get(), server);
 			firecracker.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
 			firecracker.setWaterproof(state.getValue(FirecrackerWaterproof.COATED));
 			if (propBlock != null) {

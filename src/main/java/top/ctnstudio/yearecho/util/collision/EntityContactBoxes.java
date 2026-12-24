@@ -1,20 +1,21 @@
 package top.ctnstudio.yearecho.util.collision;
 
+import top.ctnstudio.yearecho.common.collision.OrientedBox;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkTubeEntity;
-import top.ctnstudio.yearecho.common.entity.firework.LargeFireworkTubeEntity;
-import top.ctnstudio.yearecho.common.entity.firework.FirecrackerChainEntity;
-import top.ctnstudio.yearecho.common.entity.firework.TwoStageFirecrackerEntity;
-import top.ctnstudio.yearecho.common.entity.physics.PhysicsItemEntity;
-import top.ctnstudio.yearecho.api.physics.PhysicsBody;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownSnapCracker;
-import top.ctnstudio.yearecho.registry.ModEntityTypes;
+import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
+import top.ctnstudio.yearecho.world.entity.firework.LargeFireworkTubeEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
+import top.ctnstudio.yearecho.world.entity.firework.TwoStageFirecrackerEntity;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsItemEntity;
+import top.ctnstudio.yearecho.api.physics.IPhysicsBody;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownSnapCracker;
+import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +46,7 @@ public final class EntityContactBoxes {
 		if (entity instanceof FlyingBasinEntity basin) {
 			return basinBox(basin, position, partialTick, true);
 		}
-		if (entity instanceof PhysicsBody prop) {
+		if (entity instanceof IPhysicsBody prop) {
 			AABB local = bodyBounds(prop);
 			if (local != null) {
 				Quaternionf rotation = rotation(prop, partialTick);
@@ -64,11 +65,11 @@ public final class EntityContactBoxes {
 		return OrientedBox.fromAabb(bounds);
 	}
 
-	public static Quaternionf rotation(PhysicsBody prop, float partialTick) {
+	public static Quaternionf rotation(IPhysicsBody prop, float partialTick) {
 		return prop.getPhysicsRotation(partialTick);
 	}
 
-	public static double pivotY(PhysicsBody prop) {
+	public static double pivotY(IPhysicsBody prop) {
 		if (prop instanceof FlyingBasinEntity basin) {
 			return basinHeight(basin) * basinScale(basin) * MODEL_UNIT * 0.5;
 		}
@@ -77,19 +78,19 @@ public final class EntityContactBoxes {
 	}
 
 	public static float basinScale(FlyingBasinEntity basin) {
-		return basin.isBucket() ? ModEntityTypes.BUCKET_SCALE : 1.0F;
+		return basin.isBucket() ? YearEchoEntityTypes.BUCKET_SCALE : 1.0F;
 	}
 
 	public static double basinOffsetZ(FlyingBasinEntity basin) {
-		return basin.isBucket() ? ModEntityTypes.BUCKET_OFFSET_Z : 0.0;
+		return basin.isBucket() ? YearEchoEntityTypes.BUCKET_OFFSET_Z : 0.0;
 	}
 
 	private static double basinHeight(FlyingBasinEntity basin) {
-		return basin.isBucket() ? ModEntityTypes.BUCKET_HEIGHT : ModEntityTypes.BASIN_HEIGHT;
+		return basin.isBucket() ? YearEchoEntityTypes.BUCKET_HEIGHT : YearEchoEntityTypes.BASIN_HEIGHT;
 	}
 
 	private static double bodyWidth(FlyingBasinEntity basin) {
-		return basin.isBucket() ? ModEntityTypes.BUCKET_WIDTH : ModEntityTypes.BASIN_BODY_WIDTH;
+		return basin.isBucket() ? YearEchoEntityTypes.BUCKET_WIDTH : YearEchoEntityTypes.BASIN_BODY_WIDTH;
 	}
 
 	// Grain positions are relative to the geometric pivot. BodyMass integrates the actual parts separately.
@@ -148,7 +149,7 @@ public final class EntityContactBoxes {
 		double unit = MODEL_UNIT * basinScale(basin);
 		double width = bodyWidth(basin);
 		double height = basinHeight(basin);
-		double outerHalf = (basin.isBucket() ? width : ModEntityTypes.BASIN_WIDTH) * unit * 0.5;
+		double outerHalf = (basin.isBucket() ? width : YearEchoEntityTypes.BASIN_WIDTH) * unit * 0.5;
 		double pivot = height * unit * 0.5;
 		double offsetZ = basinOffsetZ(basin);
 		Quaternionf rotation = rotation(basin, partialTick);
@@ -186,11 +187,11 @@ public final class EntityContactBoxes {
 		parts.add(new OrientedBox(center.add(x.scale(offset)), side, x, y, z));
 	}
 
-	public static <Body extends Entity & PhysicsBody> Vec3 localToWorldPosition(Body prop, Vec3 local, float partialTick) {
+	public static <Body extends Entity & IPhysicsBody> Vec3 localToWorldPosition(Body prop, Vec3 local, float partialTick) {
 		return transformPosition(local, position(prop, partialTick), pivotY(prop), rotation(prop, partialTick));
 	}
 
-	public static Vec3 localToWorldVector(PhysicsBody prop, Vec3 local, float partialTick) {
+	public static Vec3 localToWorldVector(IPhysicsBody prop, Vec3 local, float partialTick) {
 		return axis(rotation(prop, partialTick), new Vector3f((float) local.x, (float) local.y, (float) local.z));
 	}
 
@@ -203,25 +204,25 @@ public final class EntityContactBoxes {
 		return new Vec3(entity.xo, entity.yo, entity.zo).lerp(entity.position(), partialTick);
 	}
 
-	private static AABB bodyBounds(PhysicsBody prop) {
+	private static AABB bodyBounds(IPhysicsBody prop) {
 		if (prop instanceof ThrownFirecracker thrown) {
-			return thrown.isLarge() ? ModEntityTypes.BIG_FIRECRACKER_BOUNDS
-					: ModEntityTypes.FIRECRACKER_NORMAL_BOUNDS;
+			return thrown.isLarge() ? YearEchoEntityTypes.BIG_FIRECRACKER_BOUNDS
+					: YearEchoEntityTypes.FIRECRACKER_NORMAL_BOUNDS;
 		}
 		if (prop instanceof FirecrackerChainEntity firework) {
 			return firework.localContactBounds();
 		}
 		if (prop instanceof FireworkTubeEntity carrier) {
-			return carrier.isLongTube() ? ModEntityTypes.FIREWORK_TUBE_LONG_BOUNDS : carrier.isRocket() ? ModEntityTypes.FIREWORK_ROCKET_BOUNDS : ModEntityTypes.FIREWORK_TUBE_NORMAL_BOUNDS;
+			return carrier.isLongTube() ? YearEchoEntityTypes.FIREWORK_TUBE_LONG_BOUNDS : carrier.isRocket() ? YearEchoEntityTypes.FIREWORK_ROCKET_BOUNDS : YearEchoEntityTypes.FIREWORK_TUBE_NORMAL_BOUNDS;
 		}
 		if (prop instanceof TwoStageFirecrackerEntity) {
-			return ModEntityTypes.FIRECRACKER_TWO_STAGE_BOUNDS;
+			return YearEchoEntityTypes.FIRECRACKER_TWO_STAGE_BOUNDS;
 		}
 		if (prop instanceof LargeFireworkTubeEntity) {
-			return ModEntityTypes.FIREWORK_TUBE_LARGE_BOUNDS;
+			return YearEchoEntityTypes.FIREWORK_TUBE_LARGE_BOUNDS;
 		}
 		if (prop instanceof PhysicsItemEntity) {
-			return ModEntityTypes.PHYSICS_ITEM_BOUNDS;
+			return YearEchoEntityTypes.PHYSICS_ITEM_BOUNDS;
 		}
 		return null;
 	}

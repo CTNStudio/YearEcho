@@ -8,8 +8,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.event.TickEvent;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.decoration.ClusterLantern;
-import top.ctnstudio.yearecho.common.decoration.FestivalFixture;
+import top.ctnstudio.yearecho.world.block.decoration.ClusterLantern;
+import top.ctnstudio.yearecho.world.block.decoration.FestivalFixture;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 
 @EventBusSubscriber(modid = YearEcho.MOD_ID)

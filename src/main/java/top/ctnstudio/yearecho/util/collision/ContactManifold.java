@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.util.collision;
 
+import top.ctnstudio.yearecho.common.collision.OrientedBox;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;

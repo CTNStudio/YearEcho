@@ -1,6 +1,6 @@
 package top.ctnstudio.yearecho.server.firecracker;
 
-import top.ctnstudio.yearecho.registry.ModItemTags;
+import top.ctnstudio.yearecho.registry.YearEchoItemTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,24 +17,24 @@ import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import top.ctnstudio.yearecho.common.block.firework.FirecrackerChainBlock;
-import top.ctnstudio.yearecho.common.entity.physics.PhysicsItemEntity;
-import top.ctnstudio.yearecho.api.firecracker.ChainIgnitable;
-import top.ctnstudio.yearecho.api.physics.PhysicsBody;
+import top.ctnstudio.yearecho.world.block.firework.FirecrackerChainBlock;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsItemEntity;
+import top.ctnstudio.yearecho.api.firecracker.IChainIgnitable;
+import top.ctnstudio.yearecho.api.physics.IPhysicsBody;
 import top.ctnstudio.yearecho.api.tick.StackTicker;
 import top.ctnstudio.yearecho.common.firework.ShowItems;
 import top.ctnstudio.yearecho.common.gameplay.placement.PropPlacement;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownSnapCracker;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownSnapCracker;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
-import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
-import top.ctnstudio.yearecho.common.item.firecracker.SnapCrackerItem;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
+import top.ctnstudio.yearecho.world.item.firecracker.SnapCrackerItem;
 import top.ctnstudio.yearecho.mixin.container.LootTableAccess;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Style;
-import top.ctnstudio.yearecho.registry.ModCriteriaTriggers;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
-import top.ctnstudio.yearecho.registry.ModEntityTypes;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoCriteriaTriggers;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
 
 import java.util.*;
@@ -78,14 +78,14 @@ public class FirecrackerContainerIndex {
 	public static boolean isExplosiveStack(ItemStack stack) {
 		if (ShowItems.isSpentTube(stack)) return false;
 		return stack.getItem() instanceof FirecrackerItem
-				|| stack.is(ModItems.FIRECRACKER_LARGE.get())
+				|| stack.is(YearEchoItems.FIRECRACKER_LARGE.get())
 				|| stack.getItem() instanceof SnapCrackerItem
-				|| stack.is(ModItems.FIREWORK_TUBE_LONG.get())
-				|| stack.is(ModItems.FIREWORK_TUBE_NORMAL.get())
-				|| stack.is(ModItems.FIREWORK_TUBE_LARGE.get())
-				|| stack.is(ModItems.FIRECRACKER_TWO_STAGE.get())
-				|| stack.is(ModItems.FIRECRACKER_BIG_RED.get())
-				|| stack.is(ModItems.FIRECRACKER_CHAIN.get());
+				|| stack.is(YearEchoItems.FIREWORK_TUBE_LONG.get())
+				|| stack.is(YearEchoItems.FIREWORK_TUBE_NORMAL.get())
+				|| stack.is(YearEchoItems.FIREWORK_TUBE_LARGE.get())
+				|| stack.is(YearEchoItems.FIRECRACKER_TWO_STAGE.get())
+				|| stack.is(YearEchoItems.FIRECRACKER_BIG_RED.get())
+				|| stack.is(YearEchoItems.FIRECRACKER_CHAIN.get());
 	}
 
 	public static void detonateStackBurst(
@@ -114,7 +114,7 @@ public class FirecrackerContainerIndex {
 	}
 
 	static void settleStack(ServerLevel level, Vec3 center, ItemStack stack, FuseState fuse, @Nullable BlockPos container) {
-		PyroProgress.settle(level, fuse, stack.is(ModItemTags.FIRECRACKERS), container,
+		PyroProgress.settle(level, fuse, stack.is(YearEchoItemTags.FIRECRACKERS), container,
 				() -> detonateContainerExplosiveStack(level, center, stack, stack.getCount(), fuse.owner()));
 	}
 
@@ -123,7 +123,7 @@ public class FirecrackerContainerIndex {
 			Vec3 center,
 			ItemStack stack,
 			int count, @Nullable UUID owner) {
-		if (stack.is(ModItems.FIRECRACKER_LARGE.get())) {
+		if (stack.is(YearEchoItems.FIRECRACKER_LARGE.get())) {
 			FirecrackerExplosion.burstLargeCracker(level, center, null, owner);
 		} else if (stack.getItem() instanceof FirecrackerItem) {
 			Style style = FirecrackerItem.isMatchCracker(stack) ? Style.MATCH
@@ -134,13 +134,17 @@ public class FirecrackerContainerIndex {
 			for (int i = 0; i < pops; i++) {
 				FirecrackerExplosion.burstLight(level, center, null, owner, Style.SNAP);
 			}
-		} else if (stack.is(ModItems.FIRECRACKER_CHAIN.get())
-				|| stack.is(ModItems.FIRECRACKER_BIG_RED.get())) {
-			FirecrackerChainBlock.trigger(level, center, owner);
-		} else if (stack.is(ModItems.FIREWORK_TUBE_LARGE.get())) {
-			FirecrackerExplosion.burst(level, center, null, owner, FirecrackerExplosion.DAMAGE_PEAK);
 		} else {
-			FirecrackerExplosion.burst(level, center, null, owner, FirecrackerExplosion.DAMAGE_HEAVY);
+			if (stack.is(YearEchoItems.FIRECRACKER_CHAIN.get())
+					|| stack.is(YearEchoItems.FIRECRACKER_BIG_RED.get())) {
+				FirecrackerChainBlock.trigger(level, center, owner);
+			} else {
+				if (stack.is(YearEchoItems.FIREWORK_TUBE_LARGE.get())) {
+					FirecrackerExplosion.burst(level, center, null, owner, FirecrackerExplosion.DAMAGE_PEAK);
+				} else {
+					FirecrackerExplosion.burst(level, center, null, owner, FirecrackerExplosion.DAMAGE_HEAVY);
+				}
+			}
 		}
 	}
 
@@ -158,7 +162,7 @@ public class FirecrackerContainerIndex {
 		if (owner != null) {
 			ServerPlayer ownerPlayer = level.getServer().getPlayerList().getPlayer(owner);
 			if (ownerPlayer != null) {
-				ModCriteriaTriggers.CHEST_PRANK.trigger(ownerPlayer);
+				YearEchoCriteriaTriggers.CHEST_PRANK.trigger(ownerPlayer);
 			}
 		}
 	}
@@ -259,7 +263,7 @@ public class FirecrackerContainerIndex {
 	                                         @Nullable UUID owner, RandomSource random) {
 		Entity entity;
 		if (single.getItem() instanceof SnapCrackerItem) {
-			ThrownSnapCracker snap = new ThrownSnapCracker(ModEntityTypes.FIRECRACKER_SNAP.get(), level);
+			ThrownSnapCracker snap = new ThrownSnapCracker(YearEchoEntityTypes.FIRECRACKER_SNAP.get(), level);
 			snap.setItem(single);
 			entity = snap;
 		} else {
@@ -268,14 +272,14 @@ public class FirecrackerContainerIndex {
 				int duration = FirecrackerItem.isMatchCracker(single)
 						? FuseState.MATCH_CRACKER_DURATION : FuseState.STANDARD_DURATION;
 				int remaining = Math.max(8, 1 + random.nextInt(duration));
-				ModDataComponents.FUSE.set(single,
+				YearEchoDataComponents.FUSE.set(single,
 						FuseState.ignite(level, owner, duration).withRemaining(FuseState.now(level), remaining));
 			}
 			entity = PropPlacement.create(level, single, null);
 		}
 		entity.setPos(origin.x, origin.y, origin.z);
 		entity.setOldPosAndRot();
-		if (entity instanceof PhysicsBody body) {
+		if (entity instanceof IPhysicsBody body) {
 			body.launchWithSpin(velocity, random, 26.0F);
 		} else {
 			entity.setDeltaMovement(velocity);
@@ -285,10 +289,12 @@ public class FirecrackerContainerIndex {
 		}
 		if (entity instanceof ThrownFirecracker cracker) {
 			cracker.checkFuse(level);
-		} else if (entity instanceof ChainIgnitable ignitable) {
-			FuseState fuse = FuseStackUtil.explosiveFuse(single);
-			if (fuse != null) {
-				ignitable.armChainFuse(level, fuse.owner(), fuse.deadline());
+		} else {
+			if (entity instanceof IChainIgnitable ignitable) {
+				FuseState fuse = FuseStackUtil.explosiveFuse(single);
+				if (fuse != null) {
+					ignitable.armChainFuse(level, fuse.owner(), fuse.deadline());
+				}
 			}
 		}
 		return true;
@@ -375,7 +381,7 @@ public class FirecrackerContainerIndex {
 
 		for (int slot = 0; slot < container.getContainerSize(); slot++) {
 			ItemStack stack = container.getItem(slot);
-			if (stack.isEmpty() || !ModDataComponents.FUSE.has(stack)) {
+			if (stack.isEmpty() || !YearEchoDataComponents.FUSE.has(stack)) {
 				continue;
 			}
 			FuseState storedFuse = FuseStackUtil.fuse(stack);

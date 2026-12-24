@@ -5,7 +5,7 @@ import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
-import top.ctnstudio.yearecho.registry.ModSounds;
+import top.ctnstudio.yearecho.registry.YearEchoSounds;
 
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -16,7 +16,7 @@ public final class FuseSound extends AbstractTickableSoundInstance {
 	private int remaining;
 
 	private FuseSound(boolean sparkler) {
-		super(sparkler ? ModSounds.FIREWORK_SPARKLER.get() : ModSounds.BURN.get(), SoundSource.BLOCKS, RandomSource.create());
+		super(sparkler ? YearEchoSounds.FIREWORK_SPARKLER.get() : YearEchoSounds.BURN.get(), SoundSource.BLOCKS, RandomSource.create());
 		looping = true;
 		volume = sparkler ? 0.55F : 0.38F;
 	}

@@ -5,8 +5,8 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSnapshot;
-import top.ctnstudio.yearecho.common.gameplay.granular.GrainTool;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.world.item.granular.GrainTool;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 /** Applied after vanilla arm animation, before ItemInHandLayer supplies world-space grips. */
 public final class GrainPose {
@@ -20,7 +20,7 @@ public final class GrainPose {
 		ItemStack primary = player.getMainHandItem(), secondary = player.getOffhandItem();
 		if (GrainTool.vessel(primary)) carry(player, primary, main, off, secondary.isEmpty(), leftMain);
 		if (GrainTool.vessel(secondary)) carry(player, secondary, off, main, primary.isEmpty(), !leftMain);
-		if (player.isUsingItem() && player.getUseItem().is(ModItems.GRAIN_SHOVEL.get())) {
+		if (player.isUsingItem() && player.getUseItem().is(YearEchoItems.GRAIN_SHOVEL.get())) {
 			main.xRot = -1.2f + (float)Math.toRadians(pitch * .65);
 			main.yRot = leftMain ? -.14f : .14f;
 		}
@@ -29,11 +29,11 @@ public final class GrainPose {
 		double phase = GranularPass.strokePhase(player, time - player.tickCount);
 		double progress = phase > 1 ? (1.25 - phase) * 4 : phase;
 		float arc = (float)((path.reversed() ? -1 : 1) * (progress - .5));
-		ModelPart brush = primary.is(ModItems.BROOM.get()) ? main : off;
+		ModelPart brush = primary.is(YearEchoItems.BROOM.get()) ? main : off;
 		body.yRot += arc * .58f;
 		brush.xRot = -.86f + (float)Math.toRadians(pitch * .3) - (phase > 1 ? .32f : 0);
 		brush.yRot = arc * 1.35f;
-		if (path.gather() && secondary.is(ModItems.DUSTPAN.get())) {
+		if (path.gather() && secondary.is(YearEchoItems.DUSTPAN.get())) {
 			body.xRot = Math.max(.72f, body.xRot);
 			off.xRot = -.42f;
 			off.yRot = leftMain ? -.35f : .35f;
@@ -41,10 +41,10 @@ public final class GrainPose {
 	}
 
 	private static void carry(Player player, ItemStack item, ModelPart arm, ModelPart other, boolean free, boolean left) {
-		boolean basin = item.is(ModItems.IRON_BASIN.get());
+		boolean basin = item.is(YearEchoItems.IRON_BASIN.get());
 		boolean loaded = GrainSnapshot.hasLoad(item);
 		boolean pouring = player.isUsingItem() && player.getUseItem() == item;
-		boolean low = player.isShiftKeyDown() && !basin && player.getMainHandItem().is(ModItems.BROOM.get());
+		boolean low = player.isShiftKeyDown() && !basin && player.getMainHandItem().is(YearEchoItems.BROOM.get());
 		if (!loaded && !pouring && !low) return;
 		float sign = left ? -1 : 1;
 		arm.xRot = low ? -.46f : pouring ? -1.43f : -1.16f;

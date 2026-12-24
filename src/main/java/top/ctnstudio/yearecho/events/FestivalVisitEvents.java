@@ -11,17 +11,17 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.entity.festival.FestivalChild;
+import top.ctnstudio.yearecho.world.entity.festival.FestivalChild;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalTrade;
-import top.ctnstudio.yearecho.common.item.festival.RedEnvelopeItem;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.world.item.festival.RedEnvelopeItem;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 @EventBusSubscriber(modid = YearEcho.MOD_ID)
 public final class FestivalVisitEvents {
 	public static void visit(PlayerInteractEvent.EntityInteract event) {
 		if (!(event.getTarget() instanceof Villager villager) || villager.isBaby() || !villager.isAlive()
-				|| event.getEntity().isSpectator() || !event.getItemStack().is(ModItems.RED_ENVELOPE.get())
+				|| event.getEntity().isSpectator() || !event.getItemStack().is(YearEchoItems.RED_ENVELOPE.get())
 				|| !RedEnvelopeItem.sealed(event.getItemStack())) return;
 		event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide()));
 		event.setCanceled(true);
@@ -38,7 +38,7 @@ public final class FestivalVisitEvents {
 		data.put(Player.PERSISTED_NBT_TAG, saved);
 		event.getItemStack().shrink(1);
 		villager.getGossips().add(player.getUUID(), GossipType.MINOR_POSITIVE, 25);
-		player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.COPPER_COIN.get(), 3));
+		player.getInventory().placeItemBackInInventory(new ItemStack(YearEchoItems.COPPER_COIN.get(), 3));
 		player.sendSystemMessage(Component.translatable("message.yearecho.envelope.thanks"));
 		FestivalProgress.trigger(player, "red_envelope_visit");
 		FestivalChild.visit(villager);

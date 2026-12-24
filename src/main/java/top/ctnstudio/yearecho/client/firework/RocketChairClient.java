@@ -11,7 +11,7 @@ import org.joml.Quaternionf;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram.Shape;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram.Shot;
-import top.ctnstudio.yearecho.common.entity.firework.RocketChairEntity;
+import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
 import top.ctnstudio.yearecho.common.firework.ShowItems;
 import top.ctnstudio.yearecho.common.gameplay.firework.Fireworks;
 import top.ctnstudio.yearecho.events.FirecrackerPayloadEvents;

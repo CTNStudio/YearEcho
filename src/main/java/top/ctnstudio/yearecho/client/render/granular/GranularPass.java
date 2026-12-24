@@ -14,10 +14,10 @@ import net.minecraft.world.item.ItemStack;
 import top.ctnstudio.yearecho.client.effect.firecracker.PaperDebris;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainMessage;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainClear;
-import top.ctnstudio.yearecho.common.gameplay.granular.GrainTool;
+import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSync;
 import top.ctnstudio.yearecho.common.gameplay.granular.SweepPath;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Blast;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
@@ -136,8 +136,8 @@ public final class GranularPass {
 
 	public static boolean worldHeld(Player player, ItemStack stack) {
 		return GrainTool.vessel(stack)
-				|| stack.is(ModItems.GRAIN_SHOVEL.get()) && player.isUsingItem() && player.getUseItem().is(ModItems.GRAIN_SHOVEL.get())
-				|| stack.is(ModItems.BROOM.get()) && world != null && world.tools.sweeping(player.getId());
+				|| stack.is(YearEchoItems.GRAIN_SHOVEL.get()) && player.isUsingItem() && player.getUseItem().is(YearEchoItems.GRAIN_SHOVEL.get())
+				|| stack.is(YearEchoItems.BROOM.get()) && world != null && world.tools.sweeping(player.getId());
 	}
 
 	public static void finish(RenderLevelStageEvent event) {

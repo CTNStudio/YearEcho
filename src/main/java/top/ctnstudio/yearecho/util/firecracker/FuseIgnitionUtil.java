@@ -17,22 +17,22 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
-import top.ctnstudio.yearecho.common.decoration.IncenseItem;
-import top.ctnstudio.yearecho.common.entity.firework.FirecrackerChainEntity;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkCarrierEntity;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
-import top.ctnstudio.yearecho.common.firework.LongFireworkTubeItem;
+import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
+import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.world.item.firework.LongFireworkTubeItem;
 import top.ctnstudio.yearecho.common.firework.ShowItems;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
-import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
-import top.ctnstudio.yearecho.common.item.firecracker.SnapCrackerItem;
-import top.ctnstudio.yearecho.common.item.firecracker.SparklerItem;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
-import top.ctnstudio.yearecho.registry.ModItemTags;
-import top.ctnstudio.yearecho.registry.ModSounds;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
+import top.ctnstudio.yearecho.world.item.firecracker.SnapCrackerItem;
+import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.registry.YearEchoItemTags;
+import top.ctnstudio.yearecho.registry.YearEchoSounds;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
-import top.ctnstudio.yearecho.util.collision.OrientedBox;
+import top.ctnstudio.yearecho.common.collision.OrientedBox;
 
 @SuppressWarnings("deprecation")
 public final class FuseIgnitionUtil {
@@ -115,11 +115,11 @@ public final class FuseIgnitionUtil {
 
 	public static boolean isIgniter(ItemStack stack) {
 		if (stack.getItem() instanceof IncenseItem) return IncenseItem.isLit(stack);
-		return stack.is(ModItemTags.IGNITERS);
+		return stack.is(YearEchoItemTags.IGNITERS);
 	}
 
 	public static void consumeLaunched(Player player, ItemStack stack) {
-		if (!player.getAbilities().instabuild || ModDataComponents.FUSE.has(stack)) {
+		if (!player.getAbilities().instabuild || YearEchoDataComponents.FUSE.has(stack)) {
 			stack.shrink(1);
 		}
 	}
@@ -129,7 +129,7 @@ public final class FuseIgnitionUtil {
 			return;
 		}
 
-		if (stack.isDamageableItem() && stack.is(ModItemTags.IGNITERS)) {
+		if (stack.isDamageableItem() && stack.is(YearEchoItemTags.IGNITERS)) {
 			EquipmentSlot slot = hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
 			stack.hurtAndBreak(1, player, owner -> owner.broadcastBreakEvent(slot));
 		} else if (stack.is(Items.FIRE_CHARGE)) {
@@ -146,7 +146,7 @@ public final class FuseIgnitionUtil {
 		ItemStack lit = stack.copyWithCount(1);
 		FuseState fuse = stack.getItem() instanceof SparklerItem ? SparklerItem.resume(lit, server, player)
 				: FuseState.ignite(server, player.getUUID(), duration);
-		ModDataComponents.FUSE.set(lit, fuse);
+		YearEchoDataComponents.FUSE.set(lit, fuse);
 		if (stack.getCount() > 1 && !canReturnRemainder(player.getInventory(), stack)) {
 			ItemEntity drop = new ItemEntity(server, player.getX(), player.getY(), player.getZ(), lit);
 			drop.setDefaultPickUpDelay();
@@ -161,7 +161,7 @@ public final class FuseIgnitionUtil {
 			returnUnlitRemainder(player.getInventory(), stack);
 		}
 		if (lit.getItem() instanceof FirecrackerItem) PyroProgress.lit(server, player.getUUID());
-		ModSounds.ignite(server, player);
+		YearEchoSounds.ignite(server, player);
 		return false;
 	}
 

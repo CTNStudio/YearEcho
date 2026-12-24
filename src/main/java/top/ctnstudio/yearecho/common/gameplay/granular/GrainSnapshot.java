@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.common.gameplay.granular;
 
+import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -119,7 +120,7 @@ public record GrainSnapshot(List<Bin> bins) {
 		return result.valid(vessel) ? result : EMPTY;
 	}
 
-	static GrainSnapshot legacyPan(CompoundTag contents) {
+	public static GrainSnapshot legacyPan(CompoundTag contents) {
 		if (contents.isEmpty()) return EMPTY;
 		var bins = new ArrayList<Bin>();
 		int remaining = CAPACITY;

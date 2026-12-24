@@ -5,9 +5,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
-import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
-import top.ctnstudio.yearecho.common.item.firecracker.SparklerItem;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
+import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerContainerIndex;
 
 import java.util.Set;
@@ -16,19 +16,19 @@ import java.util.function.Consumer;
 
 public final class FuseStackUtil {
 	public static @Nullable FuseState explosiveFuse(ItemStack stack) {
-		return FirecrackerContainerIndex.isExplosiveStack(stack) ? ModDataComponents.FUSE.get(stack) : null;
+		return FirecrackerContainerIndex.isExplosiveStack(stack) ? YearEchoDataComponents.FUSE.get(stack) : null;
 	}
 
 	public static @Nullable FuseState fuse(ItemStack stack) {
 		return stack.getItem() instanceof SparklerItem
-				? ModDataComponents.FUSE.get(stack)
+				? YearEchoDataComponents.FUSE.get(stack)
 				: explosiveFuse(stack);
 	}
 
 	public static ItemStack igniteForChain(ServerLevel level, ItemStack stack, @Nullable UUID owner) {
 		long now = FuseState.now(level);
 		int blastDuration = FuseState.DEFAULT_BLAST_DURATION;
-		FuseState existing = ModDataComponents.FUSE.get(stack);
+		FuseState existing = YearEchoDataComponents.FUSE.get(stack);
 		FuseState next;
 		if (existing != null && existing.deadline() <= now + blastDuration) {
 			if (existing.wasEnvironmentExposed()) {
@@ -46,7 +46,7 @@ public final class FuseStackUtil {
 			PyroProgress.fuseLit(level, next);
 		}
 		ItemStack lit = stack.copy();
-		ModDataComponents.FUSE.set(lit, next.withEnvironmentExposed(true));
+		YearEchoDataComponents.FUSE.set(lit, next.withEnvironmentExposed(true));
 		return lit;
 	}
 
@@ -66,7 +66,7 @@ public final class FuseStackUtil {
 				? ItemStack.EMPTY
 				: stack.copyWithCount(stack.getCount() - 1);
 		if (!remainder.isEmpty()) {
-			ModDataComponents.FUSE.remove(remainder);
+			YearEchoDataComponents.FUSE.remove(remainder);
 		}
 
 		write.accept(remainder);

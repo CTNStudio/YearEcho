@@ -3,7 +3,7 @@ package top.ctnstudio.yearecho.events;
 import top.ctnstudio.yearecho.client.firework.RocketChairClient;
 import top.ctnstudio.yearecho.network.clientbound.RocketChairBloomPayload;
 import top.ctnstudio.yearecho.network.serverbound.RocketChairInputPayload;
-import top.ctnstudio.yearecho.common.entity.firework.RocketChairEntity;
+import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSync;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainMessage;
 import top.ctnstudio.yearecho.network.clientbound.GuidePayload;

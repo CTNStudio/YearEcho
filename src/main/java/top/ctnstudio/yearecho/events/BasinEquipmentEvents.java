@@ -8,7 +8,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.event.ItemAttributeModifierEvent;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.item.firecracker.IronBasinItem;
+import top.ctnstudio.yearecho.world.item.firecracker.IronBasinItem;
 
 import java.util.UUID;
 

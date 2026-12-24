@@ -16,8 +16,8 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.Vec3;
-import top.ctnstudio.yearecho.common.entity.festival.NianBeast;
-import top.ctnstudio.yearecho.registry.ModEntityTypes;
+import top.ctnstudio.yearecho.world.entity.festival.NianBeast;
+import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 
 public final class NianEncounter {
 	private static final int WINDOW = 40;
@@ -66,7 +66,7 @@ public final class NianEncounter {
 	}
 
 	private static void summon(ServerLevel level, ServerPlayer player) {
-		NianBeast beast = new NianBeast(ModEntityTypes.NIAN_BEAST.get(), level);
+		NianBeast beast = new NianBeast(YearEchoEntityTypes.NIAN_BEAST.get(), level);
 		for (int i = 0; i < 24; i++) {
 			double angle = level.getRandom().nextDouble() * Math.PI * 2;
 			BlockPos start = player.blockPosition().offset((int) (8 * Math.sin(angle)), 4, (int) (8 * Math.cos(angle)));

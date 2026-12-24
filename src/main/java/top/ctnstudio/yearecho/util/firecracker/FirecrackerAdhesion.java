@@ -1,7 +1,7 @@
 package top.ctnstudio.yearecho.util.firecracker;
 
 import net.minecraft.world.item.ItemStack;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 
 public final class FirecrackerAdhesion {
 	public static final String NAME = "item.yearecho.sticky_firecracker";
@@ -9,13 +9,13 @@ public final class FirecrackerAdhesion {
 	private FirecrackerAdhesion() {}
 
 	public static boolean isSticky(ItemStack stack) {
-		return Boolean.TRUE.equals(ModDataComponents.STICKY.get(stack));
+		return Boolean.TRUE.equals(YearEchoDataComponents.STICKY.get(stack));
 	}
 
 	public static ItemStack apply(ItemStack stack) {
 		if (stack.isEmpty()) return ItemStack.EMPTY;
 		ItemStack result = stack.copyWithCount(1);
-		ModDataComponents.STICKY.set(result, true);
+		YearEchoDataComponents.STICKY.set(result, true);
 		return result;
 	}
 }

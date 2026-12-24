@@ -3,7 +3,7 @@ package top.ctnstudio.yearecho.client.render.entity;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.entity.firework.TwoStageFirecrackerEntity;
+import top.ctnstudio.yearecho.world.entity.firework.TwoStageFirecrackerEntity;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
 
 public final class TwoStageFirecrackerModel extends GeoModel<TwoStageFirecrackerEntity> {

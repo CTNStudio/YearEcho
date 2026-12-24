@@ -5,8 +5,8 @@ import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.block.firecracker.FuseWireBlock;
-import top.ctnstudio.yearecho.registry.ModBlocks;
+import top.ctnstudio.yearecho.world.block.firecracker.FuseWireBlock;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 
 @EventBusSubscriber(modid = YearEcho.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class FuseWireColorEvents {
@@ -15,6 +15,6 @@ public final class FuseWireColorEvents {
 		event.register((state, level, pos, tintIndex) ->
 						tintIndex == 0 && state.getBlock() instanceof FuseWireBlock wire
 								? 0xFF000000 | wire.tier().colorRgb() : -1,
-				ModBlocks.GREEN_FUSE.get(), ModBlocks.YELLOW_FUSE.get(), ModBlocks.RED_FUSE.get(), ModBlocks.WHITE_FUSE.get());
+				YearEchoBlocks.GREEN_FUSE.get(), YearEchoBlocks.YELLOW_FUSE.get(), YearEchoBlocks.RED_FUSE.get(), YearEchoBlocks.WHITE_FUSE.get());
 	}
 }

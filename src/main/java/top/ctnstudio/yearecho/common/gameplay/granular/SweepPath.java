@@ -3,7 +3,7 @@ package top.ctnstudio.yearecho.common.gameplay.granular;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.entity.player.Player;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -24,10 +24,10 @@ public record SweepPath(Vec3 center, Vec3 forward, double radius, boolean gather
 	}
 
 	public boolean valid(Player player, float partial) {
-		boolean paired = gather && player.getOffhandItem().is(ModItems.DUSTPAN.get());
+		boolean paired = gather && player.getOffhandItem().is(YearEchoItems.DUSTPAN.get());
 		double reach = paired ? 1.65 : player.getBlockReach() + .25;
 		return player.isShiftKeyDown() == gather && player.getPosition(partial).distanceToSqr(center) <= reach * reach
-				&& (player.getMainHandItem().is(ModItems.BROOM.get()) || player.getOffhandItem().is(ModItems.BROOM.get()));
+				&& (player.getMainHandItem().is(YearEchoItems.BROOM.get()) || player.getOffhandItem().is(YearEchoItems.BROOM.get()));
 	}
 
 	public double brushReach() { return Mth.clamp(radius * .4, .22, .72); }
@@ -60,7 +60,7 @@ public record SweepPath(Vec3 center, Vec3 forward, double radius, boolean gather
 	}
 
 	public static Vec3 target(Player player, Vec3 aim, float partial) {
-		if (!player.isShiftKeyDown() || !player.getOffhandItem().is(ModItems.DUSTPAN.get())) return aim;
+		if (!player.isShiftKeyDown() || !player.getOffhandItem().is(YearEchoItems.DUSTPAN.get())) return aim;
 		Vec3 feet = player.getPosition(partial);
 		Vec3 offset = aim.subtract(feet).multiply(1, 0, 1);
 		if (offset.lengthSqr() <= 1.44 && Math.abs(aim.y - feet.y) <= .56) return aim;

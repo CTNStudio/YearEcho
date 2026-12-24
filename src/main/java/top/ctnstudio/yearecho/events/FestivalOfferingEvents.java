@@ -12,17 +12,17 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
-import top.ctnstudio.yearecho.registry.ModBlocks;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 @EventBusSubscriber(modid = YearEcho.MOD_ID)
 public final class FestivalOfferingEvents {
 	private static final int BLESSING_DURATION_TICKS = 200;
 
 	public static void offerKitchenGodCandy(PlayerInteractEvent.RightClickBlock event) {
-		if (event.getEntity().isSpectator() || !event.getItemStack().is(ModItems.KITCHEN_GOD_CANDY.get())) return;
+		if (event.getEntity().isSpectator() || !event.getItemStack().is(YearEchoItems.KITCHEN_GOD_CANDY.get())) return;
 		var target = event.getLevel().getBlockState(event.getPos());
-		if (!target.is(Blocks.SMOKER) && !target.is(ModBlocks.KITCHEN_GOD_ALTAR.get())) {
+		if (!target.is(Blocks.SMOKER) && !target.is(YearEchoBlocks.KITCHEN_GOD_ALTAR.get())) {
 			return;
 		}
 

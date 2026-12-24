@@ -12,13 +12,13 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
-import top.ctnstudio.yearecho.common.gameplay.granular.GrainTool;
+import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import top.ctnstudio.yearecho.client.render.entity.GranularRenderer;
-import top.ctnstudio.yearecho.registry.ModBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -78,7 +78,7 @@ final class GrainFallback {
 			previous=position;
 			BlockPos pos=BlockPos.containing(position);
 			if (!level.hasChunkAt(pos)) return false;
-			if (level.getBlockState(pos).is(ModBlocks.TRASH_BIN.get())) retire();
+			if (level.getBlockState(pos).is(YearEchoBlocks.TRASH_BIN.get())) { retire(); }
 			var fluid=level.getFluidState(pos);
 			if (!fluid.isEmpty()) {
 				if (snow || fluid.is(FluidTags.LAVA)) retire();

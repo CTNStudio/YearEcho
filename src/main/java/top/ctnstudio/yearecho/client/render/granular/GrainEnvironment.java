@@ -17,11 +17,11 @@ import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Blast;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
-import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
-import top.ctnstudio.yearecho.common.entity.physics.PhysicsPropEntity;
-import top.ctnstudio.yearecho.registry.ModBlocks;
+import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
-import top.ctnstudio.yearecho.util.collision.OrientedBox;
+import top.ctnstudio.yearecho.common.collision.OrientedBox;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -124,7 +124,7 @@ final class GrainEnvironment {
 					var box = new AABB(pos).contract(0, 1 - fluid.getHeight(level, pos), 0);
 					surfaces.add(new Box(box, fluid.getFlow(level, pos).scale(.08), fluid.is(FluidTags.WATER) ? WATER : LAVA));
 				}
-				if (level.getBlockState(pos).is(ModBlocks.TRASH_BIN.get())) {
+				if (level.getBlockState(pos).is(YearEchoBlocks.TRASH_BIN.get())) {
 					surfaces.add(new Box(new AABB(pos).deflate(.14), Vec3.ZERO, BIN));
 				}
 			}

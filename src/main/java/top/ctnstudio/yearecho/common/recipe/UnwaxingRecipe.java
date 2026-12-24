@@ -10,8 +10,8 @@ import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
-import top.ctnstudio.yearecho.registry.ModItemTags;
-import top.ctnstudio.yearecho.registry.ModRecipeSerializers;
+import top.ctnstudio.yearecho.registry.YearEchoItemTags;
+import top.ctnstudio.yearecho.registry.YearEchoRecipeSerializers;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
 
 public final class UnwaxingRecipe extends CustomRecipe {
@@ -27,7 +27,7 @@ public final class UnwaxingRecipe extends CustomRecipe {
 		boolean hasTool = false;
 		for (int slot = 0; slot < input.getContainerSize(); slot++) {
 			ItemStack stack = input.getItem(slot);
-			if (stack.is(ModItemTags.UNWAXABLE_ITEMS) && FirecrackerWaterproof.hasCoating(stack)) {
+			if (stack.is(YearEchoItemTags.UNWAXABLE_ITEMS) && FirecrackerWaterproof.hasCoating(stack)) {
 				target = stack;
 			} else if (FirecrackerWaterproof.isUnwaxTool(stack)) {
 				hasTool = true;
@@ -52,7 +52,7 @@ public final class UnwaxingRecipe extends CustomRecipe {
 		NonNullList<ItemStack> remaining = NonNullList.withSize(input.getContainerSize(), ItemStack.EMPTY);
 		for (int slot = 0; slot < input.getContainerSize(); slot++) {
 			ItemStack stack = input.getItem(slot);
-			if (!(stack.is(ModItemTags.UNWAXABLE_ITEMS) && FirecrackerWaterproof.hasCoating(stack))
+			if (!(stack.is(YearEchoItemTags.UNWAXABLE_ITEMS) && FirecrackerWaterproof.hasCoating(stack))
 					&& FirecrackerWaterproof.isUnwaxTool(stack)) {
 				ItemStack tool = stack.copyWithCount(1);
 				if (!tool.isDamageableItem()) {
@@ -73,6 +73,6 @@ public final class UnwaxingRecipe extends CustomRecipe {
 
 	@Override
 	public @NotNull RecipeSerializer<?> getSerializer() {
-		return ModRecipeSerializers.UNWAXING.get();
+		return YearEchoRecipeSerializers.UNWAXING.get();
 	}
 }

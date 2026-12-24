@@ -20,19 +20,19 @@ public final class YearEcho {
 	public YearEcho() {
 		IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
 		if (FMLEnvironment.dist == Dist.CLIENT) GrainClient.register();
-		ModBlocks.BLOCKS.register(modBus);
-		ModItems.ITEMS.register(modBus);
-		ModSounds.SOUNDS.register(modBus);
-		ModBlockEntityTypes.BLOCK_ENTITIES.register(modBus);
-		ModEntityTypes.ENTITIES.register(modBus);
+		YearEchoBlocks.BLOCKS.register(modBus);
+		YearEchoItems.ITEMS.register(modBus);
+		YearEchoSounds.SOUNDS.register(modBus);
+		YearEchoBlockEntityTypes.BLOCK_ENTITIES.register(modBus);
+		YearEchoEntityTypes.ENTITIES.register(modBus);
 		GuzhengMenus.MENUS.register(modBus);
 		EnvelopeMenus.MENUS.register(modBus);
 		modBus.addListener(FestivalChildAttributes::register);
 		SealEnvelopePayload.register();
-		modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(ModCriteriaTriggers::register));
+		modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(YearEchoCriteriaTriggers::register));
 		FirecrackerPayloadEvents.register();
-		ModRecipeSerializers.SERIALIZERS.register(modBus);
-		ModCreativeModeTabs.register(modBus);
+		YearEchoRecipeSerializers.SERIALIZERS.register(modBus);
+		YearEchoCreativeModeTabs.register(modBus);
 	}
 
 	public static ResourceLocation identifier(String path) {

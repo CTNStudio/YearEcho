@@ -1,7 +1,7 @@
 package top.ctnstudio.yearecho.client.decoration;
 
 import com.mojang.math.Axis;
-import top.ctnstudio.yearecho.common.firework.LongFireworkTubeItem;
+import top.ctnstudio.yearecho.world.item.firework.LongFireworkTubeItem;
 import org.joml.Quaternionf;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.CameraType;
@@ -18,11 +18,11 @@ import top.ctnstudio.yearecho.client.effect.firecracker.FirecrackerEffects;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Style;
 import top.ctnstudio.yearecho.network.clientbound.HeldTubeLaunchPayload;
 import top.ctnstudio.yearecho.client.effect.IgnitionSparks;
-import top.ctnstudio.yearecho.common.decoration.IncenseItem;
-import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
-import top.ctnstudio.yearecho.common.item.firecracker.SparklerItem;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
+import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -74,8 +74,8 @@ public final class HeldEffects {
 			emit(player, arm, stack, tip, false);
 			return true;
 		}
-		if (!(stack.getItem() instanceof FirecrackerItem || stack.is(ModItems.FIRECRACKER_LARGE.get()))
-				|| !ModDataComponents.FUSE.has(stack)) return false;
+		if (!(stack.getItem() instanceof FirecrackerItem || stack.is(YearEchoItems.FIRECRACKER_LARGE.get()))
+				|| !YearEchoDataComponents.FUSE.has(stack)) return false;
 		var tip = new Vector3f(0.55F * 4.5F / 16, (3 + 0.55F * 6.5F) / 16, 1.0F / 16);
 		poses.last().pose().transformPosition(tip);
 		emit(player, arm, stack, tip, false);
@@ -147,7 +147,7 @@ public final class HeldEffects {
 	static void emit(Player player, HumanoidArm arm, ItemStack stack, Vector3f tip, boolean firstPerson) {
 		boolean tube = stack.getItem() instanceof LongFireworkTubeItem;
 		boolean incense = stack.getItem() instanceof IncenseItem;
-		boolean lit = incense ? IncenseItem.isLit(stack) : ModDataComponents.FUSE.has(stack);
+		boolean lit = incense ? IncenseItem.isLit(stack) : YearEchoDataComponents.FUSE.has(stack);
 		if (!tube && !lit) return;
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.isPaused() || minecraft.level != player.level() || !matchesView(minecraft, player, firstPerson)) return;

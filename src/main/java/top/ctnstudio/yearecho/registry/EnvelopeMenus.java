@@ -6,7 +6,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.registries.RegistryObject;
 import net.minecraftforge.registries.DeferredRegister;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.inventory.RedEnvelopeMenu;
+import top.ctnstudio.yearecho.world.menu.RedEnvelopeMenu;
 
 public final class EnvelopeMenus {
 	public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, YearEcho.MOD_ID);

@@ -19,14 +19,14 @@ import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainMessage;
-import top.ctnstudio.yearecho.common.gameplay.granular.GrainTool;
+import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import top.ctnstudio.yearecho.common.gameplay.granular.SweepArea;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 @EventBusSubscriber(modid = YearEcho.MOD_ID, value = Dist.CLIENT)
 public final class GrainControls {
 	private static boolean adjustable(ItemStack stack) {
-		return stack.is(ModItems.BROOM.get()) || stack.is(ModItems.GRAIN_SHOVEL.get());
+		return stack.is(YearEchoItems.BROOM.get()) || stack.is(YearEchoItems.GRAIN_SHOVEL.get());
 	}
 
 	@SubscribeEvent
@@ -46,7 +46,7 @@ public final class GrainControls {
 	@SubscribeEvent
 	public static void toss(InputEvent.InteractionKeyMappingTriggered event) {
 		var client = Minecraft.getInstance();
-		if (!event.isAttack() || client.player == null || !client.player.getMainHandItem().is(ModItems.GRAIN_SHOVEL.get())) return;
+		if (!event.isAttack() || client.player == null || !client.player.getMainHandItem().is(YearEchoItems.GRAIN_SHOVEL.get())) return;
 		event.setCanceled(true);
 		event.setSwingHand(true);
 		FirecrackerPayloadEvents.CHANNEL.sendToServer(new GrainMessage(GrainMessage.THROW, false));
@@ -60,7 +60,7 @@ public final class GrainControls {
 		if (player == null || client.screen != null || player.isSpectator() || client.options.hideGui
 				|| !(client.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
 		var tool = player.getMainHandItem().getItem() instanceof GrainTool ? player.getMainHandItem() : player.getOffhandItem();
-		if (!tool.is(ModItems.BROOM.get())) return;
+		if (!tool.is(YearEchoItems.BROOM.get())) return;
 		var poses = event.getPoseStack();
 		Vec3 camera = event.getCamera().getPosition();
 		poses.pushPose();

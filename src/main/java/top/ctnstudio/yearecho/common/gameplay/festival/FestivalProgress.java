@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.registry.ModCriteriaTriggers;
+import top.ctnstudio.yearecho.registry.YearEchoCriteriaTriggers;
 
 public final class FestivalProgress {
 	public static final ResourceLocation LABA_PREP = YearEcho.identifier("laba_prep");
@@ -34,10 +34,10 @@ public final class FestivalProgress {
 	public static void trigger(ServerPlayer player, String event) {
 		if (player == null) return;
 		if (KITCHEN_GOD_BLESSING.getPath().equals(event)) {
-			ModCriteriaTriggers.KITCHEN_GOD_OFFERING.trigger(player);
+			YearEchoCriteriaTriggers.KITCHEN_GOD_OFFERING.trigger(player);
 			return;
 		}
-		ModCriteriaTriggers.festival(event).trigger(player);
+		YearEchoCriteriaTriggers.festival(event).trigger(player);
 		if (event.equals("hang_lantern") || event.equals("decorate_home")) checkGreenNewYear(player);
 	}
 

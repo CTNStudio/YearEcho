@@ -64,28 +64,28 @@ import top.ctnstudio.yearecho.client.render.geo.CaishenRenderer;
 import top.ctnstudio.yearecho.client.render.geo.FirecrackerBlockGeoRenderer;
 import top.ctnstudio.yearecho.client.render.geo.GeoPropBlockRenderer;
 import top.ctnstudio.yearecho.client.render.granular.GranularPass;
-import top.ctnstudio.yearecho.client.render.hud.BasinOverlay;
+import top.ctnstudio.yearecho.client.gui.hud.BasinOverlay;
 import top.ctnstudio.yearecho.client.render.item.FirecrackerFuseBar;
 import top.ctnstudio.yearecho.client.render.placement.PropPlacementPreview;
 import top.ctnstudio.yearecho.client.render.trajectory.FirecrackerTrajectoryPreview;
-import top.ctnstudio.yearecho.common.block.firecracker.FuseWireBlock;
-import top.ctnstudio.yearecho.common.decoration.IncenseItem;
-import top.ctnstudio.yearecho.common.decoration.PaperItem;
+import top.ctnstudio.yearecho.world.block.firecracker.FuseWireBlock;
+import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
+import top.ctnstudio.yearecho.world.item.decoration.PaperItem;
 import top.ctnstudio.yearecho.common.firework.ShowItems;
 import top.ctnstudio.yearecho.common.gameplay.firework.Fireworks;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainMessage;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSync;
-import top.ctnstudio.yearecho.common.item.firecracker.SparklerItem;
+import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload;
 import top.ctnstudio.yearecho.network.clientbound.FireworkBurstPayload;
 import top.ctnstudio.yearecho.network.clientbound.GuidePayload;
 import top.ctnstudio.yearecho.network.clientbound.HeldTubeLaunchPayload;
 import top.ctnstudio.yearecho.network.clientbound.TwoStageBurstPayload;
-import top.ctnstudio.yearecho.registry.ModBlockEntityTypes;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
-import top.ctnstudio.yearecho.registry.ModEntityTypes;
-import top.ctnstudio.yearecho.registry.ModItemTags;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoBlockEntityTypes;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
+import top.ctnstudio.yearecho.registry.YearEchoItemTags;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
 
 @EventBusSubscriber(modid = YearEcho.MOD_ID, value = Dist.CLIENT)
@@ -185,8 +185,8 @@ public class FirecrackerClientEvents {
 						.withStyle(ChatFormatting.GRAY));
 			}
 		}
-		if (stack.is(ModItemTags.FIREWORK_TUBES)) {
-			Fireworks fireworks = ModDataComponents.FIREWORKS.get(stack);
+		if (stack.is(YearEchoItemTags.FIREWORK_TUBES)) {
+			Fireworks fireworks = YearEchoDataComponents.FIREWORKS.get(stack);
 			if (fireworks != null) {
 				Items.FIREWORK_ROCKET.appendHoverText(stack, Minecraft.getInstance().level, event.getToolTip(), event.getFlags());
 			}
@@ -200,7 +200,7 @@ public class FirecrackerClientEvents {
 			FestivalGiftClient.setup(event);
 			event.enqueueWork(GranularPass::prepare);
 			event.enqueueWork(() -> ItemProperties.register(
-					ModItems.FIREWORK_SPARKLER.get(),
+					YearEchoItems.FIREWORK_SPARKLER.get(),
 					YearEcho.identifier("lit"),
 					(stack, level, entity, seed) -> SparklerItem.isLit(stack) ? 1.0F : 0.0F));
 		}
@@ -208,15 +208,15 @@ public class FirecrackerClientEvents {
 		@SubscribeEvent
 		public static void registerDecorations(RegisterItemDecorationsEvent event) {
 			var contents = new VesselIcon();
-			event.register(ModItems.DUSTPAN.get(), contents);
-			event.register(ModItems.IRON_BASIN.get(), contents);
+			event.register(YearEchoItems.DUSTPAN.get(), contents);
+			event.register(YearEchoItems.IRON_BASIN.get(), contents);
 			IItemDecorator fuseBar = (graphics, font, stack, itemX, itemY) -> {
 				FirecrackerFuseBar.draw(graphics, stack, itemX + 2, itemY + 13);
 				return false;
 			};
-			event.register(ModItems.FIRECRACKER_NORMAL.get(), fuseBar);
-			event.register(ModItems.FIRECRACKER_MATCH.get(), fuseBar);
-			event.register(ModItems.FIREWORK_SPARKLER.get(), fuseBar);
+			event.register(YearEchoItems.FIRECRACKER_NORMAL.get(), fuseBar);
+			event.register(YearEchoItems.FIRECRACKER_MATCH.get(), fuseBar);
+			event.register(YearEchoItems.FIREWORK_SPARKLER.get(), fuseBar);
 		}
 
 		@SubscribeEvent
@@ -239,31 +239,31 @@ public class FirecrackerClientEvents {
 		@SubscribeEvent
 		public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
 			PlayerInteractionEvents.setPaperEditor(PaperRenderer::open);
-			event.registerEntityRenderer(ModEntityTypes.OAK_ROCKET_CHAIR.get(), context -> new FestivalGeoRenderer<>(context, "oak_rocket_chair"));
-			event.registerEntityRenderer(ModEntityTypes.BAMBOO_ROCKET_CHAIR.get(), context -> new FestivalGeoRenderer<>(context, "bamboo_rocket_chair"));
-			event.registerEntityRenderer(ModEntityTypes.BIG_RED_FIRECRACKER.get(), BigRedFirecrackerRenderer::new);
+			event.registerEntityRenderer(YearEchoEntityTypes.OAK_ROCKET_CHAIR.get(), context -> new FestivalGeoRenderer<>(context, "oak_rocket_chair"));
+			event.registerEntityRenderer(YearEchoEntityTypes.BAMBOO_ROCKET_CHAIR.get(), context -> new FestivalGeoRenderer<>(context, "bamboo_rocket_chair"));
+			event.registerEntityRenderer(YearEchoEntityTypes.BIG_RED_FIRECRACKER.get(), BigRedFirecrackerRenderer::new);
 			CaishenRenderer.register(event);
 			FestivalGiftClient.renderers(event);
-			event.registerEntityRenderer(ModEntityTypes.FIRECRACKER_NORMAL.get(), ThrownFirecrackerRenderer::new);
-			event.registerEntityRenderer(ModEntityTypes.FIRECRACKER_LARGE.get(), context -> new ThrownFirecrackerRenderer(context, true));
-			event.registerEntityRenderer(ModEntityTypes.FIRECRACKER_SNAP.get(), ThrownSnapCrackerRenderer::new);
-			event.registerEntityRenderer(ModEntityTypes.FIREWORK_TUBE_NORMAL.get(), FireworkTubeRenderer::new);
-			event.registerEntityRenderer(ModEntityTypes.FIREWORK_TUBE_LONG.get(), context -> new FireworkTubeRenderer(context, "firework_tube_long"));
-			event.registerEntityRenderer(ModEntityTypes.FIREWORK_ROCKET.get(), context -> new FireworkTubeRenderer(context, "firework_rocket"));
-			event.registerEntityRenderer(ModEntityTypes.FIRECRACKER_TWO_STAGE.get(), TwoStageFirecrackerRenderer::new);
-			event.registerEntityRenderer(ModEntityTypes.FIRECRACKER_CHAIN.get(),
+			event.registerEntityRenderer(YearEchoEntityTypes.FIRECRACKER_NORMAL.get(), ThrownFirecrackerRenderer::new);
+			event.registerEntityRenderer(YearEchoEntityTypes.FIRECRACKER_LARGE.get(), context -> new ThrownFirecrackerRenderer(context, true));
+			event.registerEntityRenderer(YearEchoEntityTypes.FIRECRACKER_SNAP.get(), ThrownSnapCrackerRenderer::new);
+			event.registerEntityRenderer(YearEchoEntityTypes.FIREWORK_TUBE_NORMAL.get(), FireworkTubeRenderer::new);
+			event.registerEntityRenderer(YearEchoEntityTypes.FIREWORK_TUBE_LONG.get(), context -> new FireworkTubeRenderer(context, "firework_tube_long"));
+			event.registerEntityRenderer(YearEchoEntityTypes.FIREWORK_ROCKET.get(), context -> new FireworkTubeRenderer(context, "firework_rocket"));
+			event.registerEntityRenderer(YearEchoEntityTypes.FIRECRACKER_TWO_STAGE.get(), TwoStageFirecrackerRenderer::new);
+			event.registerEntityRenderer(YearEchoEntityTypes.FIRECRACKER_CHAIN.get(),
 					context -> new FirecrackerChainRenderer(context));
-			event.registerEntityRenderer(ModEntityTypes.FIREWORK_TUBE_LARGE.get(), LargeFireworkTubeRenderer::new);
-			event.registerEntityRenderer(ModEntityTypes.FLYING_BASIN.get(), FlyingBasinRenderer::new);
-			event.registerEntityRenderer(ModEntityTypes.GRANULAR_PILE.get(), GranularRenderer::new);
-		event.registerEntityRenderer(ModEntityTypes.NIAN_BEAST.get(), NianBeastRenderer::new);
-			event.registerEntityRenderer(ModEntityTypes.PHYSICS_ITEM.get(), PhysicsItemRenderer::new);
-			event.registerBlockEntityRenderer(ModBlockEntityTypes.PORCELAIN_PLATE.get(), PorcelainPlateBlockEntityRenderer::new);
-			event.registerBlockEntityRenderer(ModBlockEntityTypes.FIRECRACKER_NORMAL.get(), FirecrackerBlockGeoRenderer::new);
-			event.registerBlockEntityRenderer(ModBlockEntityTypes.GEO_PROP.get(), GeoPropBlockRenderer::new);
-			event.registerBlockEntityRenderer(ModBlockEntityTypes.FUSE_WIRE.get(), FuseWireBlockEntityRenderer::new);
-			event.registerBlockEntityRenderer(ModBlockEntityTypes.PAPER.get(), context -> new PaperRenderer());
-			event.registerBlockEntityRenderer(ModBlockEntityTypes.FESTIVAL_FIXTURE.get(), context -> new FixtureRenderer());
+			event.registerEntityRenderer(YearEchoEntityTypes.FIREWORK_TUBE_LARGE.get(), LargeFireworkTubeRenderer::new);
+			event.registerEntityRenderer(YearEchoEntityTypes.FLYING_BASIN.get(), FlyingBasinRenderer::new);
+			event.registerEntityRenderer(YearEchoEntityTypes.GRANULAR_PILE.get(), GranularRenderer::new);
+		event.registerEntityRenderer(YearEchoEntityTypes.NIAN_BEAST.get(), NianBeastRenderer::new);
+			event.registerEntityRenderer(YearEchoEntityTypes.PHYSICS_ITEM.get(), PhysicsItemRenderer::new);
+			event.registerBlockEntityRenderer(YearEchoBlockEntityTypes.PORCELAIN_PLATE.get(), PorcelainPlateBlockEntityRenderer::new);
+			event.registerBlockEntityRenderer(YearEchoBlockEntityTypes.FIRECRACKER_NORMAL.get(), FirecrackerBlockGeoRenderer::new);
+			event.registerBlockEntityRenderer(YearEchoBlockEntityTypes.GEO_PROP.get(), GeoPropBlockRenderer::new);
+			event.registerBlockEntityRenderer(YearEchoBlockEntityTypes.FUSE_WIRE.get(), FuseWireBlockEntityRenderer::new);
+			event.registerBlockEntityRenderer(YearEchoBlockEntityTypes.PAPER.get(), context -> new PaperRenderer());
+			event.registerBlockEntityRenderer(YearEchoBlockEntityTypes.FESTIVAL_FIXTURE.get(), context -> new FixtureRenderer());
 		}
 	}
 

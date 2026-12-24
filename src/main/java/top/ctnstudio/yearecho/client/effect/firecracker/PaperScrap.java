@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import top.ctnstudio.yearecho.client.render.granular.ToolParticle;
-import top.ctnstudio.yearecho.registry.ModBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 
 final class PaperScrap extends ToolParticle {
 	private static final int REST_LIFETIME = 60 * 20;
@@ -100,7 +100,7 @@ final class PaperScrap extends ToolParticle {
 		if (resting && (age + checkOffset) % 5 != 0) return false;
 		BlockPos pos = BlockPos.containing(position);
 		if (!level.hasChunkAt(pos)) return true;
-		if (level.getBlockState(pos).is(BlockTags.FIRE) || level.getBlockState(pos).is(ModBlocks.TRASH_BIN.get())) retire();
+		if (level.getBlockState(pos).is(BlockTags.FIRE) || level.getBlockState(pos).is(YearEchoBlocks.TRASH_BIN.get())) { retire(); }
 		light = lightAt(level, pos);
 		var fluid = level.getFluidState(pos);
 		if (fluid.is(FluidTags.WATER)) {

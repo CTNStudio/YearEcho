@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.util.collision;
 
+import top.ctnstudio.yearecho.common.collision.OrientedBox;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;

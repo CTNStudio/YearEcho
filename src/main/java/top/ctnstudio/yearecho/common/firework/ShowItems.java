@@ -1,7 +1,7 @@
 package top.ctnstudio.yearecho.common.firework;
 
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkCarrierEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
 import top.ctnstudio.yearecho.events.FirecrackerPayloadEvents;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.core.BlockPos;
@@ -21,8 +21,8 @@ import top.ctnstudio.yearecho.common.gameplay.firework.Fireworks;
 import net.minecraft.world.phys.Vec3;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram.Shot;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 import java.util.List;
 import java.util.Objects;
@@ -30,21 +30,21 @@ import java.util.Objects;
 public final class ShowItems {
 	public static int count(ItemStack stack) {
 		if (stack.is(Items.FIREWORK_ROCKET)) return 1;
-		if (stack.is(ModItems.FIREWORK_TUBE_NORMAL.get())) return 4;
-		if (stack.is(ModItems.FIREWORK_TUBE_LARGE.get())) return 8;
-		return stack.is(ModItems.FIREWORK_TUBE_LONG.get()) ? 6 : 0;
+		if (stack.is(YearEchoItems.FIREWORK_TUBE_NORMAL.get())) return 4;
+		if (stack.is(YearEchoItems.FIREWORK_TUBE_LARGE.get())) return 8;
+		return stack.is(YearEchoItems.FIREWORK_TUBE_LONG.get()) ? 6 : 0;
 	}
 
 	public static String data(ItemStack stack) {
-		return Objects.requireNonNullElse(ModDataComponents.SHOW.get(stack), "");
+		return Objects.requireNonNullElse(YearEchoDataComponents.SHOW.get(stack), "");
 	}
 
 	public static Fireworks inherited(ItemStack stack) {
-		return ModDataComponents.FIREWORKS.get(stack);
+		return YearEchoDataComponents.FIREWORKS.get(stack);
 	}
 
 	public static int progress(ItemStack stack) {
-		int fired = Objects.requireNonNullElse(ModDataComponents.SALVO_INDEX.get(stack), 0);
+		int fired = Objects.requireNonNullElse(YearEchoDataComponents.SALVO_INDEX.get(stack), 0);
 		if (fired <= 0) return 0;
 		int capacity = count(stack);
 		return capacity > 1 ? Math.min(capacity, fired) : 0;
@@ -56,13 +56,13 @@ public final class ShowItems {
 	}
 
 	public static void progress(ItemStack stack, int index) {
-		if (index == 0) ModDataComponents.SALVO_INDEX.remove(stack);
-		else ModDataComponents.SALVO_INDEX.set(stack, index);
+		if (index == 0) { YearEchoDataComponents.SALVO_INDEX.remove(stack); }
+		else { YearEchoDataComponents.SALVO_INDEX.set(stack, index); }
 	}
 
 	public static void write(ItemStack stack, String data) {
-		if (data == null || data.isEmpty()) ModDataComponents.SHOW.remove(stack);
-		else ModDataComponents.SHOW.set(stack, data);
+		if (data == null || data.isEmpty()) { YearEchoDataComponents.SHOW.remove(stack); }
+		else { YearEchoDataComponents.SHOW.set(stack, data); }
 	}
 
 	public static Fireworks effects(Shot shot) {
@@ -85,7 +85,7 @@ public final class ShowItems {
 			effects = new Fireworks(effects.flightDuration(), stars);
 		}
 		write(stack, program.encode());
-		ModDataComponents.FIREWORKS.set(stack, effects);
+		YearEchoDataComponents.FIREWORKS.set(stack, effects);
 	}
 
 	public static Shot initial(ItemStack stack) {
@@ -125,9 +125,9 @@ public final class ShowItems {
 		if (program != null) {
 			apply(payload, new FireworkProgram(1, program.interval(), List.of(program.shot(index))), inherited);
 		} else {
-			ModDataComponents.FIREWORKS.set(payload, inherited == null ? effects(Shot.festival()) : inherited);
+			YearEchoDataComponents.FIREWORKS.set(payload, inherited == null ? effects(Shot.festival()) : inherited);
 		}
-		ModDataComponents.TUBE_LAUNCH.set(payload, true);
+		YearEchoDataComponents.TUBE_LAUNCH.set(payload, true);
 		var rocket = new FireworkRocketEntity(level, payload, origin.x, origin.y, origin.z, true);
 		if (owner != null) rocket.setOwner(owner);
 		rocket.setDeltaMovement(axis.normalize().scale(program == null ? 1.0 : program.shot(index).speed() / 10.0));

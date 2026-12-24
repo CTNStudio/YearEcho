@@ -11,10 +11,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
-import top.ctnstudio.yearecho.common.block.firecracker.FirecrackerBlock;
-import top.ctnstudio.yearecho.common.blockentity.firecracker.FirecrackerBlockEntity;
+import top.ctnstudio.yearecho.world.block.firecracker.FirecrackerBlock;
+import top.ctnstudio.yearecho.world.blockentity.firecracker.FirecrackerBlockEntity;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
-import top.ctnstudio.yearecho.registry.ModBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -59,7 +59,7 @@ public class FirecrackerBlockGeoRenderer implements BlockEntityRenderer<Firecrac
 
 		@Override
 		public ResourceLocation getTextureResource(FirecrackerBlockEntity animatable) {
-			return animatable.getBlockState().is(ModBlocks.FIRECRACKER_MATCH.get())
+			return animatable.getBlockState().is(YearEchoBlocks.FIRECRACKER_MATCH.get())
 					? MATCH_TEXTURE : super.getTextureResource(animatable);
 		}
 	}

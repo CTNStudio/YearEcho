@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.common.gameplay.granular;
 
+import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import top.ctnstudio.yearecho.events.FirecrackerPayloadEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;

@@ -21,8 +21,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
-import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerTrajectoryUtil;
 
 import java.util.ArrayList;
@@ -58,7 +58,7 @@ public class FirecrackerTrajectoryPreview {
 		}
 
 		Level level = player.level();
-		FuseState fuse = ModDataComponents.FUSE.get(player.getUseItem());
+		FuseState fuse = YearEchoDataComponents.FUSE.get(player.getUseItem());
 		boolean lit = fuse != null;
 		int maxSteps = PREVIEW_TICKS;
 		boolean fuseLimited = false;

@@ -4,7 +4,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
-import top.ctnstudio.yearecho.common.blockentity.geo.GeoPropBlockEntity;
+import top.ctnstudio.yearecho.world.blockentity.geo.GeoPropBlockEntity;
 
 public class GeoPropBlockRenderer extends GeoBlockRenderer<GeoPropBlockEntity> {
 	public GeoPropBlockRenderer(BlockEntityRendererProvider.Context context) {
