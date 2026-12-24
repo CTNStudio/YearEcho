@@ -99,6 +99,10 @@ final prepareTestWorld = tasks.register('prepareTestWorld', Copy) {
 tasks.withType(JavaExec).configureEach {
 	if (name == 'runGameTestServer') {
 		dependsOn prepareTestWorld
+		doFirst {
+			// A reused world retains drops from previous GameTest structures.
+			args '--world', "test-${UUID.randomUUID()}"
+		}
 	}
 	if (name == 'runClient') {
 		classpath(configurations.clientRuntime)
