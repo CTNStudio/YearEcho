@@ -58,6 +58,7 @@ public class FuseWireBlock extends BaseEntityBlock {
 	public static final float MODEL_HEIGHT = 1.2F;
 	public static final float MODEL_BASE_Y = 0.006F * 16.0F;
 
+	private static BlockEntityTicker<FuseWireBlockEntity> clientTicker;
 	private static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 1.5, 16.0);
 	private final Tier tier;
 
@@ -343,6 +344,10 @@ public class FuseWireBlock extends BaseEntityBlock {
 		return new FuseWireBlockEntity(pos, state);
 	}
 
+	public static void registerClientTicker(BlockEntityTicker<FuseWireBlockEntity> ticker) {
+		clientTicker = ticker;
+	}
+
 	@Override
 	@Nullable
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
@@ -356,8 +361,7 @@ public class FuseWireBlock extends BaseEntityBlock {
 			return createTickerHelper(type, YearEchoBlockEntityTypes.FUSE_WIRE.get(),
 					(world, pos, blockState, blockEntity) -> blockEntity.tickServer(server));
 		}
-		return createTickerHelper(type, YearEchoBlockEntityTypes.FUSE_WIRE.get(),
-				(world, pos, blockState, blockEntity) -> blockEntity.tickClient(world));
+		return createTickerHelper(type, YearEchoBlockEntityTypes.FUSE_WIRE.get(), clientTicker);
 	}
 
 	public enum Tier implements StringRepresentable {
