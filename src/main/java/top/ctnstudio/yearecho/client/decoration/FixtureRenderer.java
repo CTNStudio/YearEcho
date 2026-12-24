@@ -29,8 +29,8 @@ public final class FixtureRenderer implements BlockEntityRenderer<FestivalFixtur
 	private static FixtureMesh redLantern;
 	private final FixtureMesh burner = new FixtureMesh("incense_burner");
 	private final FixtureMesh ash = new FixtureMesh("sanzhuxiang");
-	private final FixtureMesh stick = new FixtureMesh("sanzhuxiang");
-	private final FixtureMesh litStick = new FixtureMesh("sanzhuxiang_lit");
+	private final FixtureMesh stick = new FixtureMesh("incense");
+	private final FixtureMesh litStick = new FixtureMesh("incense_lit");
 	private final FixtureMesh[] litSticks = new FixtureMesh[3];
 	private final FixtureMesh[] sticks = new FixtureMesh[3];
 
@@ -43,8 +43,9 @@ public final class FixtureRenderer implements BlockEntityRenderer<FestivalFixtur
 		var model = FixtureMesh.geometry(resources, "incense_burner");
 		for (String group : List.of("jiao", "shen", "shen1", "top", "wo")) burner.bake(model, group, 0);
 		ash.bake(model, "xiang", 0);
-		stick.bake(model, "xiang0", -4.6F);
-		litStick.bake(model, "xiang0", -4.6F);
+		var single = FixtureMesh.geometry(resources, "held_incense");
+		stick.bake(single, "stick", 6.5F);
+		litStick.bake(single, "stick", 6.5F);
 		for (int index = 0; index < sticks.length; index++) {
 			sticks[index] = new FixtureMesh("sanzhuxiang");
 			sticks[index].bake(model, "xiang" + index, 0);

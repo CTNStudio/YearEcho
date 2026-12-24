@@ -90,7 +90,7 @@ public class YearEchoBlocks {
 			"incense_burner", id -> new FestivalFixture.Burner(blockProperties(0.5F, SoundType.STONE).setId(ResourceKey.create(Registries.BLOCK, id))
 					.lightLevel(FestivalFixture::light)));
 	public static final DeferredBlock<FestivalFixture.Stick> INCENSE = BLOCKS.register(
-			"sanzhuxiang", id -> new FestivalFixture.Stick(fuseProperties().setId(ResourceKey.create(Registries.BLOCK, id))
+			"incense", id -> new FestivalFixture.Stick(fuseProperties().setId(ResourceKey.create(Registries.BLOCK, id))
 					.lightLevel(FestivalFixture::light)));
 
 	public static final DeferredBlock<Block> FIRECRACKER_BIG_RED = BLOCKS.register(

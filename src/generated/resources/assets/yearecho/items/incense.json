@@ -1,18 +1,18 @@
 {
   "model": {
-    "component": "yearecho:sanzhuxiang_lit",
+    "component": "yearecho:incense_lit",
     "on_false": {
       "cases": [
         {
           "model": {
-            "model": "yearecho:festival/gui/sanzhuxiang",
+            "model": "yearecho:festival/gui/incense",
             "type": "minecraft:model"
           },
           "when": "gui"
         }
       ],
       "fallback": {
-        "model": "yearecho:item/sanzhuxiang",
+        "model": "yearecho:item/incense",
         "type": "minecraft:model"
       },
       "property": "minecraft:display_context",
@@ -22,14 +22,14 @@
       "cases": [
         {
           "model": {
-            "model": "yearecho:festival/gui/sanzhuxiang_lit",
+            "model": "yearecho:festival/gui/incense_lit",
             "type": "minecraft:model"
           },
           "when": "gui"
         }
       ],
       "fallback": {
-        "model": "yearecho:item/sanzhuxiang_lit",
+        "model": "yearecho:item/incense_lit",
         "type": "minecraft:model"
       },
       "property": "minecraft:display_context",

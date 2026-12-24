@@ -227,9 +227,9 @@ public final class ModModelProvider extends ModelProvider {
 				continue;
 			}
 			if (item == YearEchoItems.INCENSE) {
-				Identifier lit = YearEcho.identifier("item/sanzhuxiang_lit");
-				blockModels.modelOutput.accept(model, fixtureItem("sanzhuxiang"));
-				blockModels.modelOutput.accept(lit, fixtureItem("sanzhuxiang_lit"));
+				Identifier lit = YearEcho.identifier("item/incense_lit");
+				blockModels.modelOutput.accept(model, fixtureItem("incense"));
+				blockModels.modelOutput.accept(lit, fixtureItem("incense_lit"));
 				itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.conditional(
 						ItemModelUtils.hasComponent(YearEchoDataComponents.INCENSE_LIT.get()),
 						heldModel(lit), heldModel(model)));
