@@ -195,7 +195,6 @@ public class FirecrackerWorldEvents {
 		}
 	}
 
-	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void rightClickBlock(PlayerInteractEvent.RightClickBlock event) {
 		if (!event.getEntity().isShiftKeyDown() && event.getItemStack().is(ModItemTags.FIRECRACKERS)
 				&& event.getLevel().getBlockState(event.getPos()).is(Blocks.DECORATED_POT)) {
@@ -239,7 +238,6 @@ public class FirecrackerWorldEvents {
 		}
 	}
 
-	@SubscribeEvent
 	public static void entityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
 		Entity target = event.getTarget();
 		EntityHitResult hit = new EntityHitResult(target, target.position().add(event.getLocalPos()));

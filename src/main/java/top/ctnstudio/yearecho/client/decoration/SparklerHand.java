@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import org.joml.Vector3f;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -56,14 +57,14 @@ public final class SparklerHand {
 					arm == HumanoidArm.RIGHT ? net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
 							: net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_LEFT_HAND, player);
 			model.submit(poses, event.getSubmitNodeCollector(), event.getPackedLight(), OverlayTexture.NO_OVERLAY, 0);
-			var tip = new org.joml.Vector3f(0.55F * 4.5F / 16, (3 + 0.55F * 6.5F) / 16, 1.0F / 16);
+			var tip = new Vector3f(0.55F * 4.5F / 16, (3 + 0.55F * 6.5F) / 16, 1.0F / 16);
 			poses.last().pose().transformPosition(tip);
-			renderFirstPersonParticle(stack, tip, event.getSubmitNodeCollector(), 0.10F);
+			renderFirstPersonParticle(arm, stack, tip, event.getSubmitNodeCollector(), 0.10F);
 		} else if (tube) {
 			tubePose(poses, side, event.getEquipProgress());
 			SparklerModel.shoulderTube.draw(poses, event.getSubmitNodeCollector(), event.getPackedLight());
 			var tip = SparklerModel.tubeMouth(poses);
-			renderFirstPersonParticle(stack, tip, event.getSubmitNodeCollector(), 0.09F);
+			renderFirstPersonParticle(arm, stack, tip, event.getSubmitNodeCollector(), 0.09F);
 			HeldEffects.emit(player, arm, stack, tip, true);
 		} else {
 			float time = player.tickCount + event.getPartialTick();
@@ -74,18 +75,23 @@ public final class SparklerHand {
 			poses.scale(0.64F, 0.64F, 0.64F);
 			poses.translate(0, 0.29, 0);
 			var tip = SparklerModel.render(stack, player.level().getGameTime(), poses, event.getSubmitNodeCollector(), event.getPackedLight());
-			renderFirstPersonParticle(stack, tip, event.getSubmitNodeCollector(), 0.10F);
+			renderFirstPersonParticle(arm, stack, tip, event.getSubmitNodeCollector(), 0.10F);
 			HeldEffects.emit(player, arm, stack, tip, true);
 		}
 		poses.popPose();
 	}
 
-	private static void renderFirstPersonParticle(ItemStack stack, org.joml.Vector3f tip,
+	private static void renderFirstPersonParticle(HumanoidArm arm, ItemStack stack, Vector3f tip,
 	                                              SubmitNodeCollector buffers, float size) {
 		boolean active = stack.has(ModDataComponents.FUSE.get())
 				|| (stack.getItem() instanceof SparklerItem && SparklerItem.isLit(stack))
 				|| (stack.getItem() instanceof IncenseItem && IncenseItem.isLit(stack));
-		if (active) FirstPersonParticleRenderer.fireViewSpace(buffers, tip, size, 0.95F);
+		if (!active) {
+			FirstPersonParticleManager.stop(arm);
+			return;
+		}
+		FirstPersonParticleManager.render(arm, stack.getItem(), tip, buffers, size,
+				stack.getItem() instanceof SparklerItem, stack.getItem() instanceof IncenseItem);
 	}
 
 	static void tubePose(PoseStack poses, int side, float equip) {

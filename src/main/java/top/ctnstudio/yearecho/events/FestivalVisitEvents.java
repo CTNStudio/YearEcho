@@ -19,7 +19,6 @@ import top.ctnstudio.yearecho.registry.ModItems;
 
 @EventBusSubscriber(modid = YearEcho.MOD_ID)
 public final class FestivalVisitEvents {
-	@SubscribeEvent
 	public static void visit(PlayerInteractEvent.EntityInteract event) {
 		if (!(event.getTarget() instanceof Villager villager) || villager.isBaby() || !villager.isAlive()
 				|| event.getEntity().isSpectator() || !event.getItemStack().is(ModItems.RED_ENVELOPE.get())
