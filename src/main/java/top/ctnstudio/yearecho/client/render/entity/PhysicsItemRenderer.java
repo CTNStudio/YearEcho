@@ -1,7 +1,7 @@
 package top.ctnstudio.yearecho.client.render.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import top.ctnstudio.yearecho.common.entity.physics.PhysicsItemEntity;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsItemEntity;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;

@@ -2,29 +2,29 @@ package top.ctnstudio.yearecho.gametest;
 
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
-import top.ctnstudio.yearecho.registry.ModEntityTypes;
-import top.ctnstudio.yearecho.common.entity.festival.FestivalChild;
-import top.ctnstudio.yearecho.common.entity.festival.Caishen;
-import top.ctnstudio.yearecho.common.entity.festival.NianBeast;
-import top.ctnstudio.yearecho.common.blockentity.firecracker.FuseWireBlockEntity;
-import top.ctnstudio.yearecho.common.block.firecracker.BigRedCrackerBlock;
-import top.ctnstudio.yearecho.common.block.festival.GuzhengStandBlock;
-import top.ctnstudio.yearecho.common.block.festival.FeastBlock;
-import top.ctnstudio.yearecho.common.item.festival.RedEnvelopeItem;
+import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
+import top.ctnstudio.yearecho.world.entity.festival.FestivalChild;
+import top.ctnstudio.yearecho.world.entity.festival.Caishen;
+import top.ctnstudio.yearecho.world.entity.festival.NianBeast;
+import top.ctnstudio.yearecho.world.blockentity.firecracker.FuseWireBlockEntity;
+import top.ctnstudio.yearecho.world.block.firecracker.BigRedCrackerBlock;
+import top.ctnstudio.yearecho.world.block.festival.GuzhengStandBlock;
+import top.ctnstudio.yearecho.world.block.festival.FeastBlock;
+import top.ctnstudio.yearecho.world.item.festival.RedEnvelopeItem;
 import net.minecraft.world.level.block.Block;
-import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
+import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.item.component.FireworkExplosion;
 import it.unimi.dsi.fastutil.ints.IntList;
-import top.ctnstudio.yearecho.common.decoration.ClusterLantern;
+import top.ctnstudio.yearecho.world.block.decoration.ClusterLantern;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
-import top.ctnstudio.yearecho.common.item.firecracker.SparklerItem;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
 import net.minecraft.core.BlockPos;
@@ -40,15 +40,15 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
-import top.ctnstudio.yearecho.common.decoration.FestivalFixture;
-import top.ctnstudio.yearecho.common.decoration.IncenseItem;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkTubeEntity;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownSnapCracker;
+import top.ctnstudio.yearecho.world.block.decoration.FestivalFixture;
+import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownSnapCracker;
 import top.ctnstudio.yearecho.common.gameplay.placement.PropPlacement;
-import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
-import top.ctnstudio.yearecho.registry.ModBlocks;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
@@ -59,35 +59,35 @@ public final class FestivalGameTests {
 	public static void festivalSettlement(GameTestHelper helper) {
 		var level = helper.getLevel();
 		var pos = helper.absolutePos(new BlockPos(0, 28, 0));
-		var blank = new ItemStack(ModItems.RED_ENVELOPE.get(), 2);
-		var gift = new ItemStack(ModItems.COPPER_COIN.get(), 6);
+		var blank = new ItemStack(YearEchoItems.RED_ENVELOPE.get(), 2);
+		var gift = new ItemStack(YearEchoItems.COPPER_COIN.get(), 6);
 		var sealed = RedEnvelopeItem.seal(blank, gift, "新春快乐");
 		helper.assertTrue(!RedEnvelopeItem.sealed(blank) && sealed.getCount() == 1
 				&& !RedEnvelopeItem.accepts(sealed), "Envelope mutated its template or allowed nesting");
 		var taken = RedEnvelopeItem.gift(sealed);
-		helper.assertTrue(taken.is(ModItems.COPPER_COIN.get()) && taken.getCount() == 6, "Wrong envelope contents");
+		helper.assertTrue(taken.is(YearEchoItems.COPPER_COIN.get()) && taken.getCount() == 6, "Wrong envelope contents");
 		taken.shrink(1);
 		helper.assertTrue(RedEnvelopeItem.gift(sealed).getCount() == 6, "Gift aliases the sealed contents");
-		for (var dish : List.of(ModBlocks.WHOLE_FISH.get(), ModBlocks.POON_CHOI.get(), ModBlocks.RICE_CAKE.get())) {
+		for (var dish : List.of(YearEchoBlocks.WHOLE_FISH.get(), YearEchoBlocks.POON_CHOI.get(), YearEchoBlocks.RICE_CAKE.get())) {
 			var full = dish.defaultBlockState();
 			helper.assertTrue(full.getValue(FeastBlock.SERVINGS) == 4 && Block.getDrops(full, level, pos, null).size() == 1,
 					"Full platter must be recoverable");
 			helper.assertTrue(Block.getDrops(full.setValue(FeastBlock.SERVINGS, 3), level, pos, null).isEmpty(),
 					"A partly eaten dish must not yield a fresh one");
 		}
-		var stand = ModBlocks.GUZHENG_STAND.get().defaultBlockState();
+		var stand = YearEchoBlocks.GUZHENG_STAND.get().defaultBlockState();
 		var fullStand = stand.setValue(GuzhengStandBlock.HAS_GUZHENG, true);
 		helper.assertTrue(Block.getDrops(stand, level, pos, null).size() == 1 && Block.getDrops(fullStand, level, pos, null)
-				.stream().filter(stack -> stack.is(ModItems.GUZHENG.get())).count() == 1, "Incorrect guzheng return");
-		helper.assertTrue(new NianBeast(ModEntityTypes.NIAN_BEAST.get(), level).isAlive()
-				&& new Caishen(ModEntityTypes.CAISHEN.get(), level).isAlive()
-				&& new FestivalChild(ModEntityTypes.FESTIVAL_CHILD.get(), level).isAlive(), "Missing festival attributes");
+				.stream().filter(stack -> stack.is(YearEchoItems.GUZHENG.get())).count() == 1, "Incorrect guzheng return");
+		helper.assertTrue(new NianBeast(YearEchoEntityTypes.NIAN_BEAST.get(), level).isAlive()
+				&& new Caishen(YearEchoEntityTypes.CAISHEN.get(), level).isAlive()
+				&& new FestivalChild(YearEchoEntityTypes.FESTIVAL_CHILD.get(), level).isAlive(), "Missing festival attributes");
 		level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
-		level.setBlockAndUpdate(pos, ModBlocks.GREEN_FUSE.get().defaultBlockState());
+		level.setBlockAndUpdate(pos, YearEchoBlocks.GREEN_FUSE.get().defaultBlockState());
 		var wire = (FuseWireBlockEntity) level.getBlockEntity(pos);
 		helper.assertTrue(wire != null && wire.startBurningFromEdge(level, null, null) && wire.extinguish(level)
 				&& !wire.isBurning() && !wire.extinguish(level), "Extinguishing a fuse must be idempotent");
-		level.setBlockAndUpdate(pos, ModBlocks.FIRECRACKER_BIG_RED.get().defaultBlockState());
+		level.setBlockAndUpdate(pos, YearEchoBlocks.FIRECRACKER_BIG_RED.get().defaultBlockState());
 		helper.assertTrue(BigRedCrackerBlock.ignite(level, pos, null) && !BigRedCrackerBlock.ignite(level, pos, null),
 				"Big Red was not lit exactly once");
 		helper.assertTrue(Block.getDrops(level.getBlockState(pos), level, pos, null).isEmpty(), "Lit Big Red duplicated");
@@ -108,12 +108,12 @@ public final class FestivalGameTests {
 		var feast = YearEcho.identifier("reunion_dumpling_luck");
 		helper.assertTrue(FestivalProgress.guidePage(player).equals("prepare"), "Unexpected starting page");
 		var level = helper.getLevel();
-		var dumpling = new ItemStack(ModItems.DUMPLING.get());
+		var dumpling = new ItemStack(YearEchoItems.DUMPLING.get());
 		dumpling.finishUsingItem(level, player);
 		helper.assertTrue(!FestivalProgress.hasCompleted(player, feast), "Missing platter condition");
 		var pos = helper.absolutePos(new BlockPos(0, 30, 0));
 		level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
-		var platter = ModBlocks.RICE_CAKE.get().defaultBlockState();
+		var platter = YearEchoBlocks.RICE_CAKE.get().defaultBlockState();
 		level.setBlockAndUpdate(pos, platter);
 		player.setPos(pos.east().getCenter());
 		var hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
@@ -124,7 +124,7 @@ public final class FestivalGameTests {
 		level.removeBlock(pos.below(), false);
 		helper.assertTrue(FestivalProgress.hasCompleted(player, feast), "Reunion conditions did not combine");
 		for (String path : List.of("watch_lantern", "solve_riddle", "eat_yuanxiao")) {
-			if (path.equals("eat_yuanxiao")) new ItemStack(ModItems.YUANXIAO.get()).finishUsingItem(level, player);
+			if (path.equals("eat_yuanxiao")) { new ItemStack(YearEchoItems.YUANXIAO.get()).finishUsingItem(level, player); }
 			else FestivalProgress.trigger(player, path);
 			helper.assertTrue(FestivalProgress.guidePage(player).equals("reunion"), "Finale failed for " + path);
 			player.getAdvancements().revoke(finale, path);
@@ -142,7 +142,7 @@ public final class FestivalGameTests {
 		player.setPos(pos.getCenter());
 		level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
 		level.removeBlock(pos.east(), false);
-		for (var lantern : List.of(ModBlocks.RED_LANTERN.get(), ModBlocks.FESTIVAL_LANTERN.get())) {
+		for (var lantern : List.of(YearEchoBlocks.RED_LANTERN.get(), YearEchoBlocks.FESTIVAL_LANTERN.get())) {
 			var lamp = new ItemStack(lantern);
 			for (var face : Direction.values()) {
 				var support = pos.relative(face.getOpposite());
@@ -167,8 +167,8 @@ public final class FestivalGameTests {
 			level.removeBlock(pos.above(), false);
 			helper.assertTrue(level.isEmptyBlock(pos), "Floating lamp after ceiling removal");
 		}
-		level.setBlockAndUpdate(pos, ModBlocks.INCENSE_BURNER.get().defaultBlockState());
-		player.setItemInHand(hand, new ItemStack(ModItems.INCENSE.get(), 4));
+		level.setBlockAndUpdate(pos, YearEchoBlocks.INCENSE_BURNER.get().defaultBlockState());
+		player.setItemInHand(hand, new ItemStack(YearEchoItems.INCENSE.get(), 4));
 		for (int count = 1; count <= 3; count++) {
 			IncenseItem.interact(level, pos, player, hand);
 			helper.assertTrue(level.getBlockState(pos).getValue(FestivalFixture.COUNT) == count, "Incense count " + count);
@@ -182,13 +182,13 @@ public final class FestivalGameTests {
 					"Lit burner brightness " + count);
 		}
 		level.removeBlock(pos, false);
-		var incense = ModItems.INCENSE.get();
+		var incense = YearEchoItems.INCENSE.get();
 		player.setItemInHand(hand, new ItemStack(incense));
 		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH));
 		incense.use(level, player, hand);
 		ItemStack litIncense = player.getItemInHand(hand).copy();
 		helper.assertTrue(IncenseItem.isLit(litIncense) && !litIncense.isDamageableItem()
-				&& !litIncense.has(ModDataComponents.FUSE.get()), "Incense must have no burn timer or durability");
+				&& !litIncense.has(YearEchoDataComponents.FUSE.get()), "Incense must have no burn timer or durability");
 		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(incense, 2));
 		incense.use(level, player, InteractionHand.OFF_HAND);
 		helper.assertTrue(IncenseItem.isLit(player.getOffhandItem()) && player.getOffhandItem().getCount() == 1
@@ -218,9 +218,9 @@ public final class FestivalGameTests {
 			helper.assertTrue(IncenseItem.interact(level, target, player, hand) && IncenseItem.isLit(player.getItemInHand(hand)),
 					"Placed incense failed to light held incense");
 			helper.assertTrue(!IncenseItem.interact(level, target, player, hand), "Relit burning incense");
-			for (var item : List.of(ModItems.FIRECRACKER_LARGE.get(), ModItems.FIRECRACKER_TWO_STAGE.get(),
-					ModItems.FIRECRACKER_CHAIN.get(), ModItems.FIREWORK_TUBE_LARGE.get(),
-					ModItems.FIREWORK_TUBE_NORMAL.get(), Items.FIREWORK_ROCKET)) {
+			for (var item : List.of(YearEchoItems.FIRECRACKER_LARGE.get(), YearEchoItems.FIRECRACKER_TWO_STAGE.get(),
+					YearEchoItems.FIRECRACKER_CHAIN.get(), YearEchoItems.FIREWORK_TUBE_LARGE.get(),
+					YearEchoItems.FIREWORK_TUBE_NORMAL.get(), Items.FIREWORK_ROCKET)) {
 				var prop = PropPlacement.createPreview(player, new ItemStack(item));
 				prop.setPos(target.getCenter());
 				helper.assertTrue(FuseIgnitionUtil.isTouchingFireHazard(level, prop), "Incense contact missed " + item);
@@ -239,8 +239,8 @@ public final class FestivalGameTests {
 		for (var cell : BlockPos.betweenClosed(origin.offset(-1, -2, -1), origin.offset(2, 0, 1))) {
 			level.removeBlock(cell, false);
 		}
-		for (ClusterLantern lantern : List.of(ModBlocks.MEDIUM_RED_LANTERN.get(), ModBlocks.LARGE_RED_LANTERN.get(),
-				ModBlocks.MEDIUM_FESTIVAL_LANTERN.get(), ModBlocks.LARGE_FESTIVAL_LANTERN.get())) {
+		for (ClusterLantern lantern : List.of(YearEchoBlocks.MEDIUM_RED_LANTERN.get(), YearEchoBlocks.LARGE_RED_LANTERN.get(),
+				YearEchoBlocks.MEDIUM_FESTIVAL_LANTERN.get(), YearEchoBlocks.LARGE_FESTIVAL_LANTERN.get())) {
 			var stack = new ItemStack(lantern, 2);
 			player.setItemInHand(hand, stack);
 			var item = (BlockItem) stack.getItem();
@@ -286,9 +286,9 @@ public final class FestivalGameTests {
 		var hand = InteractionHand.MAIN_HAND;
 		level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
 		var hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
-		for (var wire : List.of(ModBlocks.GREEN_FUSE.get(), ModBlocks.YELLOW_FUSE.get(), ModBlocks.RED_FUSE.get(), ModBlocks.WHITE_FUSE.get())) {
+		for (var wire : List.of(YearEchoBlocks.GREEN_FUSE.get(), YearEchoBlocks.YELLOW_FUSE.get(), YearEchoBlocks.RED_FUSE.get(), YearEchoBlocks.WHITE_FUSE.get())) {
 			level.setBlockAndUpdate(pos, wire.defaultBlockState());
-			player.setItemInHand(hand, new ItemStack(ModItems.INCENSE.get()));
+			player.setItemInHand(hand, new ItemStack(YearEchoItems.INCENSE.get()));
 			level.getBlockState(pos).useItemOn(player.getItemInHand(hand), level, player, hand, hit);
 			helper.assertTrue(!level.getBlockState(pos).getValue(BlockStateProperties.LIT), "Unlit incense started wire");
 			player.setItemInHand(hand, incense);
@@ -296,7 +296,7 @@ public final class FestivalGameTests {
 			helper.assertTrue(level.getBlockState(pos).getValue(BlockStateProperties.LIT), "Incense did not start " + wire);
 			level.removeBlock(pos, false);
 		}
-		for (var item : List.of(ModItems.FIRECRACKER_NORMAL.get(), ModItems.FIRECRACKER_LARGE.get(), ModItems.FIREWORK_TUBE_NORMAL.get())) {
+		for (var item : List.of(YearEchoItems.FIRECRACKER_NORMAL.get(), YearEchoItems.FIRECRACKER_LARGE.get(), YearEchoItems.FIREWORK_TUBE_NORMAL.get())) {
 			var prop = PropPlacement.createPreview(player, new ItemStack(item));
 			helper.assertTrue(prop != null, "Missing placed form " + item);
 			prop.setPos(pos.getCenter());
@@ -310,7 +310,7 @@ public final class FestivalGameTests {
 	private static void checkHeadArmor(GameTestHelper helper) {
 		var position = helper.absolutePos(new BlockPos(0, 34, 0)).getCenter();
 		var stand = new ArmorStand(helper.getLevel(), position.x, position.y, position.z);
-		for (var item : List.of(ModItems.IRON_BASIN.get(), Items.BUCKET)) {
+		for (var item : List.of(YearEchoItems.IRON_BASIN.get(), Items.BUCKET)) {
 			stand.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item));
 			stand.tick();
 			helper.assertTrue(stand.getArmorValue() == 0, "Hand armor bonus " + item);
@@ -331,7 +331,7 @@ public final class FestivalGameTests {
 		var hand = InteractionHand.MAIN_HAND;
 		long now = FuseState.now(level);
 		player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
-		for (var item : List.of(ModItems.FIRECRACKER_NORMAL.get(), ModItems.FIRECRACKER_MATCH.get())) {
+		for (var item : List.of(YearEchoItems.FIRECRACKER_NORMAL.get(), YearEchoItems.FIRECRACKER_MATCH.get())) {
 			ItemStack stack = new ItemStack(item, 3);
 			player.setItemInHand(hand, stack);
 			helper.assertTrue(FuseIgnitionUtil.canIgnite(stack, incense), "Hand incense rejected " + item);
@@ -340,8 +340,8 @@ public final class FestivalGameTests {
 			int ticks = FirecrackerItem.isMatchCracker(stack) ? 20 : 100;
 			helper.assertTrue(stack.getCount() == 3 && fuse != null && fuse.remaining(now) == ticks, "Stack ignition " + item);
 		}
-		for (var item : List.of(ModItems.FIRECRACKER_SNAP.get(), ModItems.FIRECRACKER_LARGE.get(), ModItems.FIREWORK_TUBE_LARGE.get(),
-				ModItems.FIREWORK_TUBE_NORMAL.get(), ModItems.FIRECRACKER_TWO_STAGE.get(), Items.FIREWORK_ROCKET)) {
+		for (var item : List.of(YearEchoItems.FIRECRACKER_SNAP.get(), YearEchoItems.FIRECRACKER_LARGE.get(), YearEchoItems.FIREWORK_TUBE_LARGE.get(),
+				YearEchoItems.FIREWORK_TUBE_NORMAL.get(), YearEchoItems.FIRECRACKER_TWO_STAGE.get(), Items.FIREWORK_ROCKET)) {
 			ItemStack stack = new ItemStack(item);
 			player.setItemInHand(hand, stack);
 			helper.assertTrue(!FuseIgnitionUtil.canIgnite(stack, incense), "Hand incense accepted " + item);
@@ -349,8 +349,8 @@ public final class FestivalGameTests {
 					"Placed incense accepted " + item);
 		}
 		var torch = new ItemStack(Items.TORCH);
-		helper.assertTrue(!FuseIgnitionUtil.canIgnite(new ItemStack(ModItems.FIRECRACKER_SNAP.get()), torch), "Lit snap cracker");
-		var sparkler = ModItems.FIREWORK_SPARKLER.get();
+		helper.assertTrue(!FuseIgnitionUtil.canIgnite(new ItemStack(YearEchoItems.FIRECRACKER_SNAP.get()), torch), "Lit snap cracker");
+		var sparkler = YearEchoItems.FIREWORK_SPARKLER.get();
 		for (var source : List.of(torch, incense, incense)) {
 			player.setItemInHand(hand, new ItemStack(sparkler, 2));
 			player.setItemInHand(InteractionHand.OFF_HAND, source);
@@ -382,7 +382,7 @@ public final class FestivalGameTests {
 		shooter.setPos(release);
 		helper.assertTrue(helper.getLevel().addFreshEntity(shooter) && helper.getLevel().getEntity(shooter.getId()) == shooter,
 				"Missing launch test entity");
-		var thrown = (ThrownFirecracker) PropPlacement.createPreview(player, new ItemStack(ModItems.FIRECRACKER_NORMAL.get()));
+		var thrown = (ThrownFirecracker) PropPlacement.createPreview(player, new ItemStack(YearEchoItems.FIRECRACKER_NORMAL.get()));
 		thrown.setPos(release.add(0, 0.8, 0));
 		thrown.shootFromRotation(shooter, 0, 0, 0, 0.01F, 0);
 		helper.assertTrue(thrown.ignoresLaunchContact(shooter) && !thrown.ignoresLaunchContact(player), "Incorrect launch exclusion");
@@ -397,9 +397,9 @@ public final class FestivalGameTests {
 		checkHeadArmor(helper);
 		FestivalInteractionChecks.verify(helper);
 		checkBasinImpulse(helper, player, center);
-		ItemStack lighter = new ItemStack(ModItems.LIGHTER.get());
+		ItemStack lighter = new ItemStack(YearEchoItems.LIGHTER.get());
 		helper.assertTrue(!(lighter.getItem() instanceof BlockItem) && FuseIgnitionUtil.isIgniter(lighter), "Lighter is a tool only");
-		ItemStack large = new ItemStack(ModItems.FIRECRACKER_LARGE.get());
+		ItemStack large = new ItemStack(YearEchoItems.FIRECRACKER_LARGE.get());
 		helper.assertTrue(!(large.getItem() instanceof FirecrackerItem) && PropPlacement.isPlaceable(large), "Large cracker throw path");
 		var prop = (ThrownFirecracker) PropPlacement.createPreview(player, large);
 		helper.assertTrue(prop.isLarge() && prop.getItem().is(large.getItem()), "Large cracker identity");
@@ -431,7 +431,7 @@ public final class FestivalGameTests {
 
 	private static void checkSnapThrows(GameTestHelper helper, Player player, Vec3 origin) {
 		var level = helper.getLevel();
-		var snap = ModItems.FIRECRACKER_SNAP.get();
+		var snap = YearEchoItems.FIRECRACKER_SNAP.get();
 		var stack = new ItemStack(snap, 3);
 		player.setPos(origin);
 		player.setItemInHand(InteractionHand.MAIN_HAND, stack);
@@ -451,7 +451,7 @@ public final class FestivalGameTests {
 	}
 
 	private static void checkBasinImpulse(GameTestHelper helper, Player player, BlockPos center) {
-		for (var item : List.of(ModItems.IRON_BASIN.get(), Items.BUCKET)) {
+		for (var item : List.of(YearEchoItems.IRON_BASIN.get(), Items.BUCKET)) {
 			var stack = new ItemStack(item);
 			var origin = center.getCenter();
 			var open = launchBasin(player, stack, origin);

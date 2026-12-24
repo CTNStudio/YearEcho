@@ -1,16 +1,16 @@
 package top.ctnstudio.yearecho.client.effect;
 
 import top.ctnstudio.yearecho.client.decoration.BigRedModel;
-import top.ctnstudio.yearecho.common.entity.firecracker.BigRedFirecracker;
+import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
 import top.ctnstudio.yearecho.common.resource.FireworkLocators;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkTubeEntity;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkCarrierEntity;
-import top.ctnstudio.yearecho.common.entity.firework.FirecrackerChainEntity;
-import top.ctnstudio.yearecho.common.entity.firework.TwoStageFirecrackerEntity;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
+import top.ctnstudio.yearecho.world.entity.firework.TwoStageFirecrackerEntity;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
 import top.ctnstudio.yearecho.common.resource.ModParticleEffects;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 

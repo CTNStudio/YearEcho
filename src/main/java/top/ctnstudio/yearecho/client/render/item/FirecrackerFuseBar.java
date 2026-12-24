@@ -1,7 +1,7 @@
 package top.ctnstudio.yearecho.client.render.item;
 
-import top.ctnstudio.yearecho.common.item.firecracker.SparklerItem;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
+import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
@@ -12,8 +12,8 @@ public class FirecrackerFuseBar {
 
 	public static void draw(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y) {
 		var level = Minecraft.getInstance().level;
-		var fuse = stack.get(ModDataComponents.FUSE.get());
-		if (level == null || (fuse == null && !stack.has(ModDataComponents.SPARKLER_REMAINING.get()))) {
+		var fuse = stack.get(YearEchoDataComponents.FUSE.get());
+		if (level == null || (fuse == null && !stack.has(YearEchoDataComponents.SPARKLER_REMAINING.get()))) {
 			return;
 		}
 

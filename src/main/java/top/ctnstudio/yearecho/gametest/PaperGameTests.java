@@ -21,13 +21,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 
 
-import top.ctnstudio.yearecho.common.decoration.DoorPrintBlock;
+import top.ctnstudio.yearecho.world.block.decoration.DoorPrintBlock;
 import top.ctnstudio.yearecho.common.decoration.Ink;
-import top.ctnstudio.yearecho.common.decoration.PaperBlock;
-import top.ctnstudio.yearecho.common.decoration.PaperEntity;
-import top.ctnstudio.yearecho.common.decoration.PaperItem;
+import top.ctnstudio.yearecho.world.block.decoration.PaperBlock;
+import top.ctnstudio.yearecho.world.blockentity.decoration.PaperEntity;
+import top.ctnstudio.yearecho.world.item.decoration.PaperItem;
 import top.ctnstudio.yearecho.common.decoration.PaperRun;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 import java.util.Collections;
 import java.util.List;
@@ -52,7 +52,7 @@ public final class PaperGameTests {
 		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 		BlockPos start = helper.absolutePos(new BlockPos(0, 24, 0));
 		player.setPos(start.getCenter());
-		var item = (PaperItem) ModItems.VERTICAL_COUPLET.get();
+		var item = (PaperItem) YearEchoItems.VERTICAL_COUPLET.get();
 		for (int index = 0; index <= Ink.MAX_LENGTH; index++) {
 			BlockPos pos = start.below(index);
 			level.setBlockAndUpdate(pos.north(), Blocks.STONE.defaultBlockState());
@@ -66,7 +66,7 @@ public final class PaperGameTests {
 		}
 		BlockPos middle = start.below(6);
 		player.setPos(middle.getCenter());
-		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.WRITING_BRUSH.get()));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(YearEchoItems.WRITING_BRUSH.get()));
 		byte[] pixels = new byte[Ink.PIXELS];
 		Arrays.fill(pixels, 32 * Ink.SIZE + 12, 32 * Ink.SIZE + 58, (byte) 255);
 		String ink = Ink.encode(pixels);
@@ -81,7 +81,7 @@ public final class PaperGameTests {
 		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		PaperRun.save(player, middle, run.revision(), data);
 		helper.assertTrue(PaperRun.find(level, middle).tiles.equals(run.tiles), "Rejected edits must not write partial ink");
-		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.WRITING_BRUSH.get()));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(YearEchoItems.WRITING_BRUSH.get()));
 		PaperRun.save(player, middle, run.revision(), data);
 		PaperRun.save(player, middle, run.revision(), ".".repeat(14));
 		helper.assertTrue(PaperRun.find(level, middle).tiles.get(0).equals(ink), "Write or stale edit protection failed");
@@ -119,7 +119,7 @@ public final class PaperGameTests {
 		BlockPos back = lower.south();
 		for (BlockPos pos : List.of(lower, upper, upper.above(), back.above(2))) level.removeBlock(pos, false);
 		level.setBlockAndUpdate(lower.below(), Blocks.STONE.defaultBlockState());
-		var print = (PaperItem) ModItems.QIN_QIONG_PRINT.get();
+		var print = (PaperItem) YearEchoItems.QIN_QIONG_PRINT.get();
 		level.setBlockAndUpdate(back, Blocks.STONE.defaultBlockState());
 		level.setBlockAndUpdate(back.above(), Blocks.STONE.defaultBlockState());
 		ItemStack stack = new ItemStack(print);
@@ -162,7 +162,7 @@ public final class PaperGameTests {
 		level.setBlock(back, door, 18);
 		level.setBlock(back.above(), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 18);
 		level.setBlockAndUpdate(back.above(2), Blocks.STONE.defaultBlockState());
-		var second = (PaperItem) ModItems.YUCHI_GONG_PRINT.get();
+		var second = (PaperItem) YearEchoItems.YUCHI_GONG_PRINT.get();
 		second.place(placement(player, upper, Direction.NORTH, new ItemStack(second)));
 		helper.assertTrue(level.getBlockState(lower).is(second.getBlock()) && level.getBlockState(upper).getValue(PaperBlock.SPECIAL), "Upper door alignment");
 		var paper = (PaperEntity) level.getBlockEntity(upper);
@@ -183,8 +183,8 @@ public final class PaperGameTests {
 		BlockPos relativeCenter = new BlockPos(0, 22, 0);
 		BlockPos center = helper.absolutePos(relativeCenter);
 		level.setBlockAndUpdate(center, Blocks.STONE.defaultBlockState());
-		var fu = (PaperItem) ModItems.FU.get();
-		var banner = (PaperItem) ModItems.COUPLET_BANNER.get();
+		var fu = (PaperItem) YearEchoItems.FU.get();
+		var banner = (PaperItem) YearEchoItems.COUPLET_BANNER.get();
 		helper.assertTrue(fu.getDescriptionId().equals(fu.getBlock().getDescriptionId()), "Fu item translation must use its block name");
 		for (Direction face : Direction.values()) {
 			BlockPos pos = center.relative(face);
@@ -201,7 +201,7 @@ public final class PaperGameTests {
 				helper.useBlock(relativeCenter.relative(face), player);
 			}
 			level.removeBlock(pos, false);
-			var diamond = (PaperItem) ModItems.DIAMOND_PAINTING.get();
+			var diamond = (PaperItem) YearEchoItems.DIAMOND_PAINTING.get();
 			diamond.place(placement(player, pos, face, new ItemStack(diamond)));
 			helper.assertTrue(level.getBlockState(pos).getShape(level, pos).bounds().equals(bounds), "Diamond outline " + face);
 			level.removeBlock(pos, false);

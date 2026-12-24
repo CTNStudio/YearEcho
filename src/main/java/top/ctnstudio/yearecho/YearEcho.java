@@ -13,20 +13,20 @@ public final class YearEcho {
 	public static final String MOD_ID = "yearecho";
 
 	public YearEcho(IEventBus modBus) {
-		ModDataComponents.SERIALIZERS.register(modBus);
-		ModDataComponents.COMPONENTS.register(modBus);
-		ModBlocks.BLOCKS.register(modBus);
-		ModItems.ITEMS.register(modBus);
-		ModSounds.SOUNDS.register(modBus);
-		ModBlockEntityTypes.BLOCK_ENTITIES.register(modBus);
-		ModEntityTypes.ENTITIES.register(modBus);
+		YearEchoDataComponents.SERIALIZERS.register(modBus);
+		YearEchoDataComponents.COMPONENTS.register(modBus);
+		YearEchoBlocks.BLOCKS.register(modBus);
+		YearEchoItems.ITEMS.register(modBus);
+		YearEchoSounds.SOUNDS.register(modBus);
+		YearEchoBlockEntityTypes.BLOCK_ENTITIES.register(modBus);
+		YearEchoEntityTypes.ENTITIES.register(modBus);
 		EnvelopeMenus.MENUS.register(modBus);
 		modBus.addListener(FestivalChildAttributes::register);
 		modBus.addListener(SealEnvelopePayload::register);
 		GuzhengMenus.MENUS.register(modBus);
-		ModCriteriaTriggers.TRIGGERS.register(modBus);
-		ModRecipeSerializers.SERIALIZERS.register(modBus);
-		ModCreativeModeTabs.register(modBus);
+		YearEchoCriteriaTriggers.TRIGGERS.register(modBus);
+		YearEchoRecipeSerializers.SERIALIZERS.register(modBus);
+		YearEchoCreativeModeTabs.register(modBus);
 		PropPhysicsGameTests.register(modBus);
 	}
 

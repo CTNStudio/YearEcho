@@ -5,7 +5,7 @@ import top.ctnstudio.yearecho.common.resource.ModGeoResources;
 import org.joml.Quaternionf;
 import javax.imageio.ImageIO;
 import net.minecraft.client.CameraType;
-import top.ctnstudio.yearecho.client.render.hud.BasinOverlay;
+import top.ctnstudio.yearecho.client.gui.hud.BasinOverlay;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Vector3f;
 import com.google.gson.JsonObject;

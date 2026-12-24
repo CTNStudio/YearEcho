@@ -13,8 +13,8 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import org.joml.Quaternionf;
-import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
-import top.ctnstudio.yearecho.common.entity.granular.GranularPile;
+import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
+import top.ctnstudio.yearecho.world.entity.granular.GranularPile;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 
 public final class GranularRenderer extends EntityRenderer<GranularPile, GranularRenderer.State> {

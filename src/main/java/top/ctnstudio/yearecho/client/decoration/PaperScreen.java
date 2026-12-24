@@ -19,11 +19,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.lwjgl.glfw.GLFW;
 import top.ctnstudio.yearecho.common.decoration.Ink;
-import top.ctnstudio.yearecho.common.decoration.PaperBlock;
+import top.ctnstudio.yearecho.world.block.decoration.PaperBlock;
 import top.ctnstudio.yearecho.common.decoration.PaperPayload;
 import top.ctnstudio.yearecho.common.decoration.PaperRun;
 import top.ctnstudio.yearecho.common.decoration.PaperSurface;
-import top.ctnstudio.yearecho.registry.ModBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -56,8 +56,8 @@ public final class PaperScreen extends Screen {
 		this.pos = pos;
 		this.run = run;
 		var tiles = run.tiles;
-		this.horizontal = run.state.is(ModBlocks.COUPLET_BANNER.get());
-		canvas = new PixelCanvas(tiles, horizontal, run.state.is(ModBlocks.DIAMOND_PAINTING.get()));
+		this.horizontal = run.state.is(YearEchoBlocks.COUPLET_BANNER.get());
+		canvas = new PixelCanvas(tiles, horizontal, run.state.is(YearEchoBlocks.DIAMOND_PAINTING.get()));
 		previews = new InkTextures.Preview[tiles.size()];
 		paper = new Identifier[tiles.size()];
 		for (int index = 0; index < paper.length; index++) {

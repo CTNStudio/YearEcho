@@ -6,7 +6,7 @@ import com.geckolib.renderer.base.GeoRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.client.render.geo.SimpleGeoModel;
-import top.ctnstudio.yearecho.common.entity.festival.NianBeast;
+import top.ctnstudio.yearecho.world.entity.festival.NianBeast;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
 
 public final class NianBeastRenderer<State extends LivingEntityRenderState & GeoRenderState> extends GeoEntityRenderer<NianBeast, State> {

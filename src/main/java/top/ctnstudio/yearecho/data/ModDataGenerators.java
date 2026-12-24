@@ -1,7 +1,7 @@
 package top.ctnstudio.yearecho.data;
 
-import top.ctnstudio.yearecho.registry.ModEntityTypes;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
@@ -49,9 +49,9 @@ public final class ModDataGenerators {
 		event.addProvider(new LootTableProvider(output, Set.of(),
 				List.of(new LootTableProvider.SubProviderEntry(ModBlockLoot::new, LootContextParamSets.BLOCK),
 						new LootTableProvider.SubProviderEntry(lookup -> tables -> {
-							var coins = LootItem.lootTableItem(ModItems.COPPER_COIN.get())
+							var coins = LootItem.lootTableItem(YearEchoItems.COPPER_COIN.get())
 									.apply(SetItemCountFunction.setCount(UniformGenerator.between(3, 6)));
-							tables.accept(ModEntityTypes.NIAN_BEAST.get().getDefaultLootTable().orElseThrow(),
+							tables.accept(YearEchoEntityTypes.NIAN_BEAST.get().getDefaultLootTable().orElseThrow(),
 									LootTable.lootTable().withPool(LootPool.lootPool().add(coins)));
 						}, LootContextParamSets.ENTITY)),
 				registries));

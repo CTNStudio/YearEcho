@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import top.ctnstudio.yearecho.client.decoration.BigRedModel;
-import top.ctnstudio.yearecho.common.entity.firecracker.BigRedFirecracker;
+import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
 
 public class BigRedFirecrackerRenderer extends EntityRenderer<BigRedFirecracker, BigRedModel.State> {
 	public BigRedFirecrackerRenderer(EntityRendererProvider.Context context) {

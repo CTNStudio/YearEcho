@@ -1,16 +1,16 @@
 package top.ctnstudio.yearecho.server.firecracker;
 
-import top.ctnstudio.yearecho.common.blockentity.firecracker.FuseWireBlockEntity;
+import top.ctnstudio.yearecho.world.blockentity.firecracker.FuseWireBlockEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.server.level.ServerPlayer;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
-import top.ctnstudio.yearecho.common.blockentity.firecracker.FirecrackerBlockEntity;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkCarrierEntity;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.world.blockentity.firecracker.FirecrackerBlockEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
-import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
-import top.ctnstudio.yearecho.common.item.firecracker.SparklerItem;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
+import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
 import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
 import net.minecraft.core.BlockPos;
@@ -26,7 +26,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
-import top.ctnstudio.yearecho.common.entity.granular.GranularPile;
+import top.ctnstudio.yearecho.world.entity.granular.GranularPile;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
@@ -64,7 +64,7 @@ public final class FuseExposure {
 			if (stack.getItem() instanceof FirecrackerItem) weatherDud(level, fuse, point, chance);
 			SparklerItem.extinguish(updated, FuseState.now(level));
 		} else {
-			updated.set(ModDataComponents.FUSE.get(), fuse.withEnvironmentExposed(exposed));
+			updated.set(YearEchoDataComponents.FUSE.get(), fuse.withEnvironmentExposed(exposed));
 		}
 		return updated;
 	}
@@ -74,7 +74,7 @@ public final class FuseExposure {
 		if (fuse == null || !fuse.wasEnvironmentExposed()) {
 			return false;
 		}
-		stack.set(ModDataComponents.FUSE.get(), fuse.withEnvironmentExposed(false));
+		stack.set(YearEchoDataComponents.FUSE.get(), fuse.withEnvironmentExposed(false));
 		return true;
 	}
 
@@ -220,6 +220,6 @@ public final class FuseExposure {
 	private static FuseState vulnerableFuse(ItemStack stack) {
 		return (stack.getItem() instanceof FirecrackerItem || stack.getItem() instanceof SparklerItem)
 				&& !FirecrackerWaterproof.isWaterproof(stack)
-				? stack.get(ModDataComponents.FUSE.get()) : null;
+				? stack.get(YearEchoDataComponents.FUSE.get()) : null;
 	}
 }

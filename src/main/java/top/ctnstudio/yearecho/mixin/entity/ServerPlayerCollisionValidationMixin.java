@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import top.ctnstudio.yearecho.server.physics.BasinContacts;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.util.collision.EntityMovementContacts;
-import top.ctnstudio.yearecho.util.collision.OrientedBox;
+import top.ctnstudio.yearecho.common.collision.OrientedBox;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;

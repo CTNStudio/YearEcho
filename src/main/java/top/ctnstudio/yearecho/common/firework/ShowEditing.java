@@ -5,7 +5,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram;
-import top.ctnstudio.yearecho.registry.ModBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 
 import java.util.Objects;
 
@@ -26,7 +26,7 @@ public final class ShowEditing {
 		var level = player.level();
 		if (!player.isAlive() || !player.mayBuild() || player.isSpectator() || player.isUsingItem()
 				|| player.distanceToSqr(pos.getCenter()) > 36 || !level.hasChunkAt(pos)
-				|| !level.getBlockState(pos).is(ModBlocks.FIREWORK_WORKBENCH.get())) return;
+				|| !level.getBlockState(pos).is(YearEchoBlocks.FIREWORK_WORKBENCH.get())) return;
 		ItemStack stack = player.getMainHandItem();
 		int capacity = ShowItems.count(stack);
 		if (capacity == 0 || revision != revision(stack)) return;

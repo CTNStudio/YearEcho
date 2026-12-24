@@ -7,7 +7,7 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
 import top.ctnstudio.yearecho.client.render.geo.PropGeoRenderer;
 import top.ctnstudio.yearecho.client.render.geo.SimpleGeoModel;
-import top.ctnstudio.yearecho.common.entity.firework.FirecrackerChainEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 

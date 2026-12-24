@@ -10,14 +10,14 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.api.physics.BlastField;
-import top.ctnstudio.yearecho.api.physics.PhysicsBody;
-import top.ctnstudio.yearecho.common.entity.firecracker.BigRedFirecracker;
-import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkCarrierEntity;
-import top.ctnstudio.yearecho.common.entity.physics.PhysicsItemEntity;
+import top.ctnstudio.yearecho.api.physics.IPhysicsBody;
+import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
+import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsItemEntity;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
-import top.ctnstudio.yearecho.util.collision.OrientedBox;
+import top.ctnstudio.yearecho.common.collision.OrientedBox;
 import top.ctnstudio.yearecho.util.entity.BasinHeadLandingUtil;
 
 public class BlastPhysics {
@@ -35,7 +35,7 @@ public class BlastPhysics {
 
 		AABB area = new AABB(center, center).inflate(range);
 		List<Entity> bodies = server.getEntities((Entity) null, area,
-				entity -> entity instanceof PhysicsBody && !(entity instanceof BigRedFirecracker)
+				entity -> entity instanceof IPhysicsBody && !(entity instanceof BigRedFirecracker)
 						&& entity.isAlive() && entity.position().distanceToSqr(center) <= rangeSqr);
 		bodies.addAll(BigRedFirecracker.near(server, area));
 		protectRiders(affected, bodies, center, rangeSqr);
@@ -71,7 +71,7 @@ public class BlastPhysics {
 				basin.launchFromBlast(field, launcher);
 				continue;
 			}
-			if (body == explosion.getDirectSourceEntity() || !(body instanceof PhysicsBody prop)) {
+			if (body == explosion.getDirectSourceEntity() || !(body instanceof IPhysicsBody prop)) {
 				continue;
 			}
 			boolean pushed = prop.applyBlastImpulse(field, 1.0F, 1.2F);

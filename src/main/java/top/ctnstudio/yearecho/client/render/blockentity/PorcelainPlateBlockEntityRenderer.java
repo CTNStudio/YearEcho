@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
-import top.ctnstudio.yearecho.common.blockentity.festival.PorcelainPlateBlockEntity;
+import top.ctnstudio.yearecho.world.blockentity.festival.PorcelainPlateBlockEntity;
 
 public class PorcelainPlateBlockEntityRenderer implements BlockEntityRenderer<PorcelainPlateBlockEntity, PorcelainPlateBlockEntityRenderer.State> {
 	private final ItemModelResolver items;

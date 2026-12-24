@@ -7,9 +7,9 @@ import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.GeoRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.entity.festival.Caishen;
+import top.ctnstudio.yearecho.world.entity.festival.Caishen;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
-import top.ctnstudio.yearecho.registry.ModEntityTypes;
+import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 
 public final class CaishenRenderer<State extends EntityRenderState & GeoRenderState> extends GeoEntityRenderer<Caishen, State> {
 	public CaishenRenderer(EntityRendererProvider.Context context) {
@@ -18,7 +18,7 @@ public final class CaishenRenderer<State extends EntityRenderState & GeoRenderSt
 	}
 
 	public static void register(EntityRenderersEvent.RegisterRenderers event) {
-		event.registerEntityRenderer(ModEntityTypes.CAISHEN.get(), CaishenRenderer::new);
-		event.registerEntityRenderer(ModEntityTypes.CAISHEN_PROJECTILE.get(), context -> new ThrownItemRenderer<>(context, 1.5F, true));
+		event.registerEntityRenderer(YearEchoEntityTypes.CAISHEN.get(), CaishenRenderer::new);
+		event.registerEntityRenderer(YearEchoEntityTypes.CAISHEN_PROJECTILE.get(), context -> new ThrownItemRenderer<>(context, 1.5F, true));
 	}
 }

@@ -2,10 +2,10 @@ package top.ctnstudio.yearecho.server.firecracker;
 
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.api.tick.StackTicker;
-import top.ctnstudio.yearecho.common.blockentity.firecracker.FirecrackerBlockEntity;
+import top.ctnstudio.yearecho.world.blockentity.firecracker.FirecrackerBlockEntity;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
-import top.ctnstudio.yearecho.common.item.firecracker.SparklerItem;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
+import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -153,7 +153,7 @@ public class FirecrackerScheduler {
 
 		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
 			ItemStack held = inventory.getItem(slot);
-			if (held.isEmpty() || !held.has(ModDataComponents.FUSE.get())) {
+			if (held.isEmpty() || !held.has(YearEchoDataComponents.FUSE.get())) {
 				continue;
 			}
 			InteractionHand hand = slot == inventory.getSelectedSlot() ? InteractionHand.MAIN_HAND
@@ -168,7 +168,7 @@ public class FirecrackerScheduler {
 		}
 
 		ItemStack carried = menu.getCarried();
-		if (!carried.isEmpty() && carried.has(ModDataComponents.FUSE.get())) {
+		if (!carried.isEmpty() && carried.has(YearEchoDataComponents.FUSE.get())) {
 			changed |= FuseExposure.clearEnvironmentExposure(carried);
 			changed |= ticker.tickCarried(menu);
 		}

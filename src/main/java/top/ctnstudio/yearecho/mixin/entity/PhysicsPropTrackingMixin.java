@@ -1,7 +1,7 @@
 package top.ctnstudio.yearecho.mixin.entity;
 
-import top.ctnstudio.yearecho.common.entity.physics.PhysicsPropEntity;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownSnapCracker;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownSnapCracker;
 import top.ctnstudio.yearecho.server.physics.BasinContacts;
 import top.ctnstudio.yearecho.server.physics.SnapCrackerTicks;
 import net.minecraft.world.level.entity.EntityAccess;

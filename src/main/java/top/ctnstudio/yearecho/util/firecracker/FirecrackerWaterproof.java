@@ -1,7 +1,7 @@
 package top.ctnstudio.yearecho.util.firecracker;
 
-import top.ctnstudio.yearecho.registry.ModDataComponents;
-import top.ctnstudio.yearecho.registry.ModItemTags;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.registry.YearEchoItemTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -17,11 +17,11 @@ public final class FirecrackerWaterproof {
 	}
 
 	public static boolean canCoat(ItemStack stack) {
-		return stack.is(ModItemTags.WAXABLE_ITEMS);
+		return stack.is(YearEchoItemTags.WAXABLE_ITEMS);
 	}
 
 	public static boolean hasCoating(ItemStack stack) {
-		return canCoat(stack) && Boolean.TRUE.equals(stack.get(ModDataComponents.HONEYCOMB_WATERPROOF.get()));
+		return canCoat(stack) && Boolean.TRUE.equals(stack.get(YearEchoDataComponents.HONEYCOMB_WATERPROOF.get()));
 	}
 
 	public static ItemStack applyCoating(ItemStack stack) {
@@ -29,13 +29,13 @@ public final class FirecrackerWaterproof {
 			return stack;
 		}
 		ItemStack coated = stack.copyWithCount(1);
-		coated.set(ModDataComponents.HONEYCOMB_WATERPROOF.get(), true);
+		coated.set(YearEchoDataComponents.HONEYCOMB_WATERPROOF.get(), true);
 		return coated;
 	}
 
 	public static ItemStack removeCoating(ItemStack stack) {
 		ItemStack uncoated = stack.copyWithCount(1);
-		uncoated.remove(ModDataComponents.HONEYCOMB_WATERPROOF.get());
+		uncoated.remove(YearEchoDataComponents.HONEYCOMB_WATERPROOF.get());
 		return uncoated;
 	}
 

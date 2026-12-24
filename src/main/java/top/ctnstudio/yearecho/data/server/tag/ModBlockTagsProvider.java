@@ -6,8 +6,8 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import org.jetbrains.annotations.NotNull;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.registry.ModBlockTags;
-import top.ctnstudio.yearecho.registry.ModBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoBlockTags;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -17,31 +17,31 @@ public final class ModBlockTagsProvider extends BlockTagsProvider {
 	}
 
 	static Block[] fuses() {
-		return new Block[]{ModBlocks.GREEN_FUSE.get(), ModBlocks.YELLOW_FUSE.get(), ModBlocks.RED_FUSE.get(), ModBlocks.WHITE_FUSE.get()};
+		return new Block[]{YearEchoBlocks.GREEN_FUSE.get(), YearEchoBlocks.YELLOW_FUSE.get(), YearEchoBlocks.RED_FUSE.get(), YearEchoBlocks.WHITE_FUSE.get()};
 	}
 
 	static Block[] multiblockLanterns() {
-		return new Block[]{ModBlocks.MEDIUM_RED_LANTERN.get(), ModBlocks.MEDIUM_FESTIVAL_LANTERN.get(),
-				ModBlocks.LARGE_RED_LANTERN.get(), ModBlocks.LARGE_FESTIVAL_LANTERN.get()};
+		return new Block[]{YearEchoBlocks.MEDIUM_RED_LANTERN.get(), YearEchoBlocks.MEDIUM_FESTIVAL_LANTERN.get(),
+				YearEchoBlocks.LARGE_RED_LANTERN.get(), YearEchoBlocks.LARGE_FESTIVAL_LANTERN.get()};
 	}
 
 	static Block[] writablePapers() {
-		return new Block[]{ModBlocks.VERTICAL_COUPLET.get(), ModBlocks.COUPLET_BANNER.get(), ModBlocks.DIAMOND_PAINTING.get()};
+		return new Block[]{YearEchoBlocks.VERTICAL_COUPLET.get(), YearEchoBlocks.COUPLET_BANNER.get(), YearEchoBlocks.DIAMOND_PAINTING.get()};
 	}
 
 	@Override
 	protected void addTags(HolderLookup.@NotNull Provider lookup) {
-		tag(ModBlockTags.FIRECRACKERS).add(
-				ModBlocks.FIRECRACKER_NORMAL.get(), ModBlocks.FIRECRACKER_MATCH.get(), ModBlocks.FIRECRACKER_BIG_RED.get(),
-				ModBlocks.FIRECRACKER_TWO_STAGE.get(), ModBlocks.FIRECRACKER_CHAIN.get());
-		tag(ModBlockTags.FIREWORKS).addTag(ModBlockTags.FIRECRACKERS).add(ModBlocks.FIREWORK_TUBE_NORMAL.get(), ModBlocks.FIREWORK_TUBE_LARGE.get());
-		tag(ModBlockTags.PYROTECHNICS).addTag(ModBlockTags.FIREWORKS);
-		tag(ModBlockTags.FUSES).add(fuses());
-		tag(ModBlockTags.MULTIBLOCK_LANTERNS).add(multiblockLanterns());
-		tag(ModBlockTags.LANTERNS).addTag(ModBlockTags.MULTIBLOCK_LANTERNS)
-				.add(ModBlocks.RED_LANTERN.get(), ModBlocks.FESTIVAL_LANTERN.get());
-		tag(ModBlockTags.WRITABLE_PAPERS).add(writablePapers());
-		tag(ModBlockTags.PAPER_DECORATIONS).addTag(ModBlockTags.WRITABLE_PAPERS)
-				.add(ModBlocks.FU.get(), ModBlocks.PAPER_CUT.get());
+		tag(YearEchoBlockTags.FIRECRACKERS).add(
+				YearEchoBlocks.FIRECRACKER_NORMAL.get(), YearEchoBlocks.FIRECRACKER_MATCH.get(), YearEchoBlocks.FIRECRACKER_BIG_RED.get(),
+				YearEchoBlocks.FIRECRACKER_TWO_STAGE.get(), YearEchoBlocks.FIRECRACKER_CHAIN.get());
+		tag(YearEchoBlockTags.FIREWORKS).addTag(YearEchoBlockTags.FIRECRACKERS).add(YearEchoBlocks.FIREWORK_TUBE_NORMAL.get(), YearEchoBlocks.FIREWORK_TUBE_LARGE.get());
+		tag(YearEchoBlockTags.PYROTECHNICS).addTag(YearEchoBlockTags.FIREWORKS);
+		tag(YearEchoBlockTags.FUSES).add(fuses());
+		tag(YearEchoBlockTags.MULTIBLOCK_LANTERNS).add(multiblockLanterns());
+		tag(YearEchoBlockTags.LANTERNS).addTag(YearEchoBlockTags.MULTIBLOCK_LANTERNS)
+				.add(YearEchoBlocks.RED_LANTERN.get(), YearEchoBlocks.FESTIVAL_LANTERN.get());
+		tag(YearEchoBlockTags.WRITABLE_PAPERS).add(writablePapers());
+		tag(YearEchoBlockTags.PAPER_DECORATIONS).addTag(YearEchoBlockTags.WRITABLE_PAPERS)
+				.add(YearEchoBlocks.FU.get(), YearEchoBlocks.PAPER_CUT.get());
 	}
 }

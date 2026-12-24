@@ -1,7 +1,7 @@
 package top.ctnstudio.yearecho.server.physics;
 
-import top.ctnstudio.yearecho.common.entity.physics.PhysicsPropEntity;
-import top.ctnstudio.yearecho.common.entity.physics.PropRopeSolver;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
+import top.ctnstudio.yearecho.world.entity.physics.PropRopeSolver;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;

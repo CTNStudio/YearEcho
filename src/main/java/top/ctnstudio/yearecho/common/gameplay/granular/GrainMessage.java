@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.common.gameplay.granular;
 
+import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -27,7 +28,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 /** Only size adjustments and a discrete left click originate on the client. */
 @EventBusSubscriber(modid = YearEcho.MOD_ID)
@@ -68,11 +69,13 @@ public record GrainMessage(int size, boolean offhand) implements CustomPacketPay
 		InteractionHand hand = offhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
 		var stack = player.getItemInHand(hand);
 		if (size == THROW) {
-			if (offhand || !stack.is(ModItems.GRAIN_SHOVEL.get()) || player.getCooldowns().isOnCooldown(stack)) return;
+			if (offhand || !stack.is(YearEchoItems.GRAIN_SHOVEL.get()) || player.getCooldowns().isOnCooldown(stack)) return;
 			player.getCooldowns().addCooldown(stack, 5);
 			emit(server, player, hand, GrainTool.amount(stack) * 2, true);
-		} else if (stack.is(ModItems.GRAIN_SHOVEL.get()) || stack.is(ModItems.BROOM.get())) {
-			GrainTool.configure(stack, size);
+		} else {
+			if (stack.is(YearEchoItems.GRAIN_SHOVEL.get()) || stack.is(YearEchoItems.BROOM.get())) {
+				GrainTool.configure(stack, size);
+			}
 		}
 	}
 
@@ -93,7 +96,7 @@ public record GrainMessage(int size, boolean offhand) implements CustomPacketPay
 		}
 	}
 
-	static void emit(ServerLevel level, Player player, InteractionHand hand, int count, boolean toss) {
+	public static void emit(ServerLevel level, Player player, InteractionHand hand, int count, boolean toss) {
 		if (hand != InteractionHand.MAIN_HAND) return;
 		var material = GrainTool.output(player.getOffhandItem());
 		if (material.isAir()) {
@@ -113,7 +116,7 @@ public record GrainMessage(int size, boolean offhand) implements CustomPacketPay
 		send(level, player, toss ? TOSS : SPRINKLE, tip, state, count);
 	}
 
-	static void send(ServerLevel level, Player player, int kind, Vec3 position, int value, int extra) {
+	public static void send(ServerLevel level, Player player, int kind, Vec3 position, int value, int extra) {
 		Vec3 direction = kind == SWEEP ? Vec3.directionFromRotation(0, player.getYRot()) : player.getLookAngle();
 		PacketDistributor.sendToPlayersNear(level, null, position.x, position.y, position.z, 64,
 				new Action(player.getId(), kind, position, direction, value, extra));

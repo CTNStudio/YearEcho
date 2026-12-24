@@ -4,8 +4,8 @@ import top.ctnstudio.yearecho.util.firecracker.FirecrackerAdhesion;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
-import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerTrajectoryUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -56,7 +56,7 @@ public class FirecrackerTrajectoryPreview {
 		}
 
 		Level level = player.level();
-		FuseState fuse = player.getUseItem().get(ModDataComponents.FUSE.get());
+		FuseState fuse = player.getUseItem().get(YearEchoDataComponents.FUSE.get());
 		boolean lit = fuse != null;
 		int maxSteps = PREVIEW_TICKS;
 		boolean fuseLimited = false;

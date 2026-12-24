@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.common.gameplay.granular;
 
+import top.ctnstudio.yearecho.world.blockentity.granular.GrainCell;
+import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -15,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
+import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
 
 import java.util.ArrayList;
 import java.util.Map;

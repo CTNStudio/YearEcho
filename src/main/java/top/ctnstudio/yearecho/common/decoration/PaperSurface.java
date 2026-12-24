@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.common.decoration;
 
+import top.ctnstudio.yearecho.world.block.decoration.DoorPrintBlock;
+import top.ctnstudio.yearecho.world.block.decoration.PaperBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,7 +13,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.phys.Vec3;
-import top.ctnstudio.yearecho.registry.ModBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 
 public final class PaperSurface {
 	public final BlockState state;
@@ -39,9 +41,9 @@ public final class PaperSurface {
 			return BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath() + "_"
 					+ state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF).getSerializedName();
 		}
-		if (state.is(ModBlocks.FU.get())) return "fu";
-		if (state.is(ModBlocks.DIAMOND_PAINTING.get())) return "diamond_painting";
-		String name = state.is(ModBlocks.VERTICAL_COUPLET.get()) ? "vertical_couplet" : "couplet_banner";
+		if (state.is(YearEchoBlocks.FU.get())) return "fu";
+		if (state.is(YearEchoBlocks.DIAMOND_PAINTING.get())) return "diamond_painting";
+		String name = state.is(YearEchoBlocks.VERTICAL_COUPLET.get()) ? "vertical_couplet" : "couplet_banner";
 		return name + "_" + state.getValue(PaperBlock.PART);
 	}
 

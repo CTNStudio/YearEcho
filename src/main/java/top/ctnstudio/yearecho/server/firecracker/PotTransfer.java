@@ -14,8 +14,8 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
-import top.ctnstudio.yearecho.registry.ModItemTags;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.registry.YearEchoItemTags;
 import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
 
 public final class PotTransfer {
@@ -27,7 +27,7 @@ public final class PotTransfer {
 	}
 
 	public static void dropped(ServerLevel level, ItemEntity item) {
-		if (item.isRemoved() || !item.onGround() || !item.getItem().is(ModItemTags.FIRECRACKERS)) return;
+		if (item.isRemoved() || !item.onGround() || !item.getItem().is(YearEchoItemTags.FIRECRACKERS)) return;
 		if (atMouth(level, item.position(), item.getItem(), item.getOwner())) item.discard();
 	}
 
@@ -37,7 +37,7 @@ public final class PotTransfer {
 	}
 
 	private static boolean insert(ServerLevel level, BlockPos pos, ItemStack stack, @Nullable Entity owner) {
-		if (!stack.is(ModItemTags.FIRECRACKERS) || !level.hasChunkAt(pos)
+		if (!stack.is(YearEchoItemTags.FIRECRACKERS) || !level.hasChunkAt(pos)
 				|| !(level.getBlockEntity(pos) instanceof DecoratedPotBlockEntity pot) || pot.getLootTable() != null) return false;
 		if (owner instanceof Player player && (!player.mayBuild() || !level.mayInteract(player, pos))) return false;
 		ItemStack stored = pot.getTheItem();
@@ -47,7 +47,7 @@ public final class PotTransfer {
 		ItemStack deposit = stack.copyWithCount(count);
 		FuseState fuse = FuseStackUtil.explosiveFuse(deposit);
 		if (stored.isEmpty() && fuse != null) {
-			deposit.set(ModDataComponents.FUSE.get(), fuse.withNewId().withEnvironmentExposed(false));
+			deposit.set(YearEchoDataComponents.FUSE.get(), fuse.withNewId().withEnvironmentExposed(false));
 		}
 		pot.setTheItem(deposit);
 		pot.setChanged();

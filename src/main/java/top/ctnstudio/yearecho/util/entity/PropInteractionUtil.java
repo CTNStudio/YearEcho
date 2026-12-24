@@ -1,6 +1,6 @@
 package top.ctnstudio.yearecho.util.entity;
 
-import top.ctnstudio.yearecho.common.entity.physics.PhysicsPropEntity;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 import net.minecraft.core.particles.ParticleTypes;

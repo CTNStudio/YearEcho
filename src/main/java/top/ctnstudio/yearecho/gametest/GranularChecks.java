@@ -15,9 +15,9 @@ import net.minecraft.world.InteractionResult;
 import org.joml.Vector3f;
 import top.ctnstudio.yearecho.common.gameplay.placement.PropPlacement;
 import net.minecraft.world.entity.player.Player;
-import top.ctnstudio.yearecho.common.entity.firework.LargeFireworkTubeEntity;
-import top.ctnstudio.yearecho.common.entity.physics.PhysicsItemEntity;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.world.entity.firework.LargeFireworkTubeEntity;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsItemEntity;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
 import top.ctnstudio.yearecho.server.physics.GrainToolContacts;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.phys.Vec3;
@@ -29,16 +29,16 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import top.ctnstudio.yearecho.common.gameplay.granular.GrainCell;
+import top.ctnstudio.yearecho.world.blockentity.granular.GrainCell;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainClear;
-import top.ctnstudio.yearecho.common.gameplay.granular.GrainTool;
+import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import top.ctnstudio.yearecho.common.gameplay.granular.SweepArea;
 import top.ctnstudio.yearecho.common.gameplay.granular.SweepPath;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import net.minecraft.world.item.context.UseOnContext;
-import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
-import top.ctnstudio.yearecho.common.entity.granular.GranularPile;
-import top.ctnstudio.yearecho.registry.ModEntityTypes;
+import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
+import top.ctnstudio.yearecho.world.entity.granular.GranularPile;
+import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 
 import java.util.List;
 
@@ -54,13 +54,13 @@ public final class GranularChecks {
 			// The first of three interpolated poses used to exceed the unit-axis tolerance
 			// even in an empty area. Exercise the held pan independently of the paired stroke.
 			var carrier = helper.makeMockPlayer(GameType.SURVIVAL);
-			carrier.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DUSTPAN.get()));
+			carrier.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(YearEchoItems.DUSTPAN.get()));
 			carrier.snapTo(base.getBottomCenter(), 207.4f, 0);
 			GrainToolContacts.tick(level, carrier);
 			checkObstruction(helper, base, false);
 			checkObstruction(helper, base, true);
 			var player = helper.makeMockPlayer(GameType.SURVIVAL);
-			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BROOM.get()));
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(YearEchoItems.BROOM.get()));
 			player.snapTo(base.getBottomCenter(), 0, 60);
 			Vec3 aim = player.pick(player.blockInteractionRange(), 1, false).getLocation();
 			var path = new SweepPath(aim, new Vec3(0,0,1), 1.5, false, false);
@@ -69,7 +69,7 @@ public final class GranularChecks {
 			checkHit(helper, player, path.point(.05).add(direction.scale(.16)), direction, "brush");
 			player.stopUsingItem();
 			player.setShiftKeyDown(true);
-			player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.DUSTPAN.get()));
+			player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(YearEchoItems.DUSTPAN.get()));
 			helper.runAfterDelay(1, () -> {
 				carrier.snapTo(base.getBottomCenter().add(.13, 0, 0), 208.4f, 0);
 				GrainToolContacts.tick(level, carrier);
@@ -89,12 +89,12 @@ public final class GranularChecks {
 	private static void checkObstruction(GameTestHelper helper, BlockPos base, boolean blocked) {
 		var level = helper.getLevel();
 		var player = helper.makeMockPlayer(GameType.SURVIVAL);
-		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BROOM.get()));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(YearEchoItems.BROOM.get()));
 		player.snapTo(base.getBottomCenter(), 0, 30);
 		Vec3 aim = player.pick(player.blockInteractionRange(), 1, false).getLocation();
 		var path = new SweepPath(aim, new Vec3(0, 0, 1), 1.5, false, false);
 		player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND);
-		var target = new ThrownFirecracker(ModEntityTypes.FIRECRACKER_NORMAL.get(), level);
+		var target = new ThrownFirecracker(YearEchoEntityTypes.FIRECRACKER_NORMAL.get(), level);
 		target.setPos(path.point(.05).add(path.tangent(.05).scale(.16 + target.getBbWidth() / 2)));
 		target.setDeltaMovement(Vec3.ZERO);
 		var wall = BlockPos.betweenClosed(base.offset(-1, 0, 1), base.offset(0, 1, 1));
@@ -112,12 +112,12 @@ public final class GranularChecks {
 
 	private static void checkHit(GameTestHelper helper, Player player, Vec3 front, Vec3 direction, String tool) {
 		var level = helper.getLevel();
-		var light = new ThrownFirecracker(ModEntityTypes.FIRECRACKER_NORMAL.get(), level);
-		var heavy = new LargeFireworkTubeEntity(ModEntityTypes.FIREWORK_TUBE_LARGE.get(), level);
-		var fixed = new LargeFireworkTubeEntity(ModEntityTypes.FIREWORK_TUBE_LARGE.get(), level);
+		var light = new ThrownFirecracker(YearEchoEntityTypes.FIRECRACKER_NORMAL.get(), level);
+		var heavy = new LargeFireworkTubeEntity(YearEchoEntityTypes.FIREWORK_TUBE_LARGE.get(), level);
+		var fixed = new LargeFireworkTubeEntity(YearEchoEntityTypes.FIREWORK_TUBE_LARGE.get(), level);
 		var item = PhysicsItemEntity.create(level, new ItemStack(Items.STONE), 40);
-		var miss = new ThrownFirecracker(ModEntityTypes.FIRECRACKER_NORMAL.get(), level);
-		var graze = new ThrownFirecracker(ModEntityTypes.FIRECRACKER_NORMAL.get(), level);
+		var miss = new ThrownFirecracker(YearEchoEntityTypes.FIRECRACKER_NORMAL.get(), level);
+		var graze = new ThrownFirecracker(YearEchoEntityTypes.FIRECRACKER_NORMAL.get(), level);
 		light.setPos(front.add(direction.scale(light.getBbWidth() / 2)));
 		heavy.setPos(front.add(direction.scale(.3125)));
 		fixed.mount(BlockPos.containing(front), new Vec3(0,1,0));
@@ -164,7 +164,7 @@ public final class GranularChecks {
 	private static void checkBasinPlacement(GameTestHelper helper, Player player, BlockHitResult hit,
 	                                        boolean sneak, GrainSnapshot cargo, int expectedUp) {
 		var hand = InteractionHand.MAIN_HAND;
-		var stack = new ItemStack(ModItems.IRON_BASIN.get());
+		var stack = new ItemStack(YearEchoItems.IRON_BASIN.get());
 		GrainTool.identify(stack, 117);
 		cargo.write(stack);
 		player.setItemInHand(hand, stack);
@@ -198,11 +198,11 @@ public final class GranularChecks {
 		var burst = GrainMessage.snowImpactAction(snowball, wallHit);
 		helper.assertTrue(burst != null && burst.kind() == GrainMessage.SNOW_IMPACT && burst.extra() > 0
 				&& burst.direction().equals(new Vec3(-1, 0, 0)) && Block.stateById(burst.value()).is(Blocks.SNOW_BLOCK), "Snowball impact");
-		snowball.setItem(new ItemStack(ModItems.SKY_MONKEY.get()));
+		snowball.setItem(new ItemStack(YearEchoItems.SKY_MONKEY.get()));
 		helper.assertTrue(GrainMessage.snowImpactAction(snowball, wallHit) == null, "Custom projectile scattered snow");
 		var wallSnow = new GrainSnapshot(List.of(new GrainSnapshot.Bin(2 << 26, Blocks.SNOW_BLOCK.defaultBlockState(), 18)));
 		helper.assertTrue(wallSnow.equals(GrainSnapshot.load(wallSnow.save(), false)), "Wall normal lost on reload");
-		var shovel = new ItemStack(ModItems.GRAIN_SHOVEL.get());
+		var shovel = new ItemStack(YearEchoItems.GRAIN_SHOVEL.get());
 		var powder = new ItemStack(Items.BLUE_CONCRETE_POWDER, 2);
 		player.setItemInHand(hand,shovel);
 		player.setItemInHand(InteractionHand.OFF_HAND,powder);
@@ -255,7 +255,7 @@ public final class GranularChecks {
 		var source = world.getServer().createCommandSourceStack().withLevel(world);
 		helper.assertTrue(!commands.parse("yearecho clear snow", source).getReader().canRead()
 				&& commands.parse("yearecho clear", source.withPermission(PermissionSet.NO_PERMISSIONS)).getReader().canRead(), "Clear permissions");
-		var basin = new FlyingBasinEntity(ModEntityTypes.FLYING_BASIN.get(),world);
+		var basin = new FlyingBasinEntity(YearEchoEntityTypes.FLYING_BASIN.get(),world);
 		basin.setPos(origin.getBottomCenter());
 		basin.vesselId(117);
 		basin.cargo(cargo);
@@ -274,7 +274,7 @@ public final class GranularChecks {
 		checkBasinPlacement(helper, player, hit, false, GrainSnapshot.EMPTY, 1);
 		checkBasinPlacement(helper, player, hit, true, GrainSnapshot.EMPTY, -1);
 		checkBasinPlacement(helper, player, hit, true, cargo, 1);
-		var pan = new ItemStack(ModItems.DUSTPAN.get());
+		var pan = new ItemStack(YearEchoItems.DUSTPAN.get());
 		GrainTool.identify(pan,221);
 		cargo.write(pan);
 		player.setItemInHand(hand,pan);
@@ -306,8 +306,8 @@ public final class GranularChecks {
 		helper.assertTrue(GrainSnapshot.read(player.getMainHandItem()).equals(cargo), "Pan pickup lost cargo");
 		GrainSnapshot.EMPTY.write(player.getMainHandItem());
 		helper.assertTrue(GrainSnapshot.read(player.getMainHandItem()).empty() && GrainTool.vesselId(player.getMainHandItem()) == 221, "Clear lost vessel identity");
-		player.setItemInHand(hand, new ItemStack(ModItems.BROOM.get()));
-		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.DUSTPAN.get()));
+		player.setItemInHand(hand, new ItemStack(YearEchoItems.BROOM.get()));
+		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(YearEchoItems.DUSTPAN.get()));
 		player.setShiftKeyDown(true);
 		Vec3 far = player.position().add(0, 0, 4);
 		helper.assertTrue(SweepPath.target(player, far, 1).subtract(player.position()).horizontalDistance() <= 1.201,

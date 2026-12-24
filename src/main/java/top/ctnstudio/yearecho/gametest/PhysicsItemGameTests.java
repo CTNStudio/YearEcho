@@ -17,15 +17,15 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import top.ctnstudio.yearecho.api.physics.PhysicsBody;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkTubeEntity;
-import top.ctnstudio.yearecho.common.entity.physics.PhysicsItemEntity;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownSnapCracker;
+import top.ctnstudio.yearecho.api.physics.IPhysicsBody;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsItemEntity;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownSnapCracker;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
-import top.ctnstudio.yearecho.registry.ModEntityTypes;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerContainerIndex;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
 import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
@@ -48,39 +48,39 @@ public final class PhysicsItemGameTests {
 	private static void checkPlayer(GameTestHelper helper, Player player) {
 		ServerLevel level = helper.getLevel();
 		Container inventory = player.getInventory();
-		List<Item> items = List.of(ModItems.FIRECRACKER_NORMAL.get(), ModItems.FIRECRACKER_MATCH.get(),
-				ModItems.FIRECRACKER_LARGE.get(), ModItems.FIRECRACKER_SNAP.get(), ModItems.FIREWORK_TUBE_NORMAL.get(),
-				ModItems.FIREWORK_TUBE_LARGE.get(), ModItems.FIRECRACKER_TWO_STAGE.get(), ModItems.FIRECRACKER_CHAIN.get(),
+		List<Item> items = List.of(YearEchoItems.FIRECRACKER_NORMAL.get(), YearEchoItems.FIRECRACKER_MATCH.get(),
+				YearEchoItems.FIRECRACKER_LARGE.get(), YearEchoItems.FIRECRACKER_SNAP.get(), YearEchoItems.FIREWORK_TUBE_NORMAL.get(),
+				YearEchoItems.FIREWORK_TUBE_LARGE.get(), YearEchoItems.FIRECRACKER_TWO_STAGE.get(), YearEchoItems.FIRECRACKER_CHAIN.get(),
 				Items.FIREWORK_ROCKET);
 		for (int slot = 0; slot < 36; slot++) {
 			inventory.setItem(slot, new ItemStack(slot < items.size() ? items.get(slot) : Items.COBBLESTONE));
 		}
 		FuseState fuse = FuseState.ignite(level, player.getUUID());
-		inventory.getItem(1).set(ModDataComponents.FUSE.get(), fuse);
+		inventory.getItem(1).set(YearEchoDataComponents.FUSE.get(), fuse);
 		FirecrackerContainerIndex.scrambleAndEjectPlayer(level, player, 1);
 		List<Entity> entities = nearby(level, player.position());
 		helper.assertTrue(entities.size() == items.size() && inventory.countItem(Items.COBBLESTONE) == 36 - items.size(),
 				"Ordinary slots displaced fireworks");
-		for (var type : List.of(ModEntityTypes.FIRECRACKER_LARGE.get(), ModEntityTypes.FIRECRACKER_SNAP.get(),
-				ModEntityTypes.FIREWORK_TUBE_NORMAL.get(), ModEntityTypes.FIREWORK_TUBE_LARGE.get(),
-				ModEntityTypes.FIRECRACKER_TWO_STAGE.get(), ModEntityTypes.FIRECRACKER_CHAIN.get(),
-				ModEntityTypes.FIREWORK_ROCKET.get())) {
+		for (var type : List.of(YearEchoEntityTypes.FIRECRACKER_LARGE.get(), YearEchoEntityTypes.FIRECRACKER_SNAP.get(),
+				YearEchoEntityTypes.FIREWORK_TUBE_NORMAL.get(), YearEchoEntityTypes.FIREWORK_TUBE_LARGE.get(),
+				YearEchoEntityTypes.FIRECRACKER_TWO_STAGE.get(), YearEchoEntityTypes.FIRECRACKER_CHAIN.get(),
+				YearEchoEntityTypes.FIREWORK_ROCKET.get())) {
 			helper.assertTrue(entities.stream().filter(entity -> entity.getType() == type).count() == 1,
 					"Missing or duplicate ejection: " + type);
 		}
 		helper.assertTrue(entities.stream().anyMatch(entity -> entity instanceof ThrownFirecracker cracker
 				&& cracker.isMatchCracker() && fuse.equals(FuseStackUtil.fuse(cracker.getItem()))), "Match fuse changed");
 		helper.assertTrue(entities.stream().anyMatch(entity -> entity instanceof ThrownFirecracker cracker
-				&& cracker.getItem().is(ModItems.FIRECRACKER_NORMAL.get())), "Missing regular cracker");
+				&& cracker.getItem().is(YearEchoItems.FIRECRACKER_NORMAL.get())), "Missing regular cracker");
 		entities.forEach(Entity::discard);
 
 		for (int slot = 0; slot < 36; slot++) {
-			inventory.setItem(slot, new ItemStack(ModItems.FIRECRACKER_LARGE.get(), 32));
+			inventory.setItem(slot, new ItemStack(YearEchoItems.FIRECRACKER_LARGE.get(), 32));
 		}
 		FirecrackerContainerIndex.scrambleAndEjectPlayer(level, player, 64);
 		entities = nearby(level, player.position());
 		helper.assertTrue(entities.size() == 16 && entities.stream().allMatch(entity -> entity instanceof ThrownFirecracker cracker
-				&& cracker.isLarge()) && inventory.countItem(ModItems.FIRECRACKER_LARGE.get()) + entities.size() == 36 * 32,
+				&& cracker.isLarge()) && inventory.countItem(YearEchoItems.FIRECRACKER_LARGE.get()) + entities.size() == 36 * 32,
 				"Burst budget or inventory remainder lost");
 		entities.forEach(Entity::discard);
 		inventory.clearContent();
@@ -91,10 +91,10 @@ public final class PhysicsItemGameTests {
 		level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
 		ChestBlockEntity chest = (ChestBlockEntity) level.getBlockEntity(pos);
 		long now = FuseState.now(level);
-		ItemStack trigger = new ItemStack(ModItems.FIRECRACKER_NORMAL.get());
-		trigger.set(ModDataComponents.FUSE.get(), FuseState.igniteAt(now - 1, null, 1));
+		ItemStack trigger = new ItemStack(YearEchoItems.FIRECRACKER_NORMAL.get());
+		trigger.set(YearEchoDataComponents.FUSE.get(), FuseState.igniteAt(now - 1, null, 1));
 		chest.setItem(0, trigger);
-		chest.setItem(1, new ItemStack(ModItems.FIRECRACKER_LARGE.get(), 9));
+		chest.setItem(1, new ItemStack(YearEchoItems.FIRECRACKER_LARGE.get(), 9));
 		Fireworks payload = new Fireworks(2, List.of());
 		ItemStack rocket = new ItemStack(Items.FIREWORK_ROCKET, 9);
 		rocket.set(DataComponents.FIREWORKS, payload);
@@ -114,8 +114,8 @@ public final class PhysicsItemGameTests {
 				&& firework.isRocket() && payload.equals(firework.getFireworks())).count();
 		helper.assertTrue(entities.size() <= 16 && large == 6 && rockets == 6,
 				"Mixed chest missed priority slots, payload or caps");
-		helper.assertTrue(chest.countItem(ModItems.FIRECRACKER_LARGE.get()) == 0 && chest.countItem(Items.FIREWORK_ROCKET) == 0
-				&& large + remaining(chest, entities, ModItems.FIRECRACKER_LARGE.get()) == 9
+		helper.assertTrue(chest.countItem(YearEchoItems.FIRECRACKER_LARGE.get()) == 0 && chest.countItem(Items.FIREWORK_ROCKET) == 0
+				&& large + remaining(chest, entities, YearEchoItems.FIRECRACKER_LARGE.get()) == 9
 				&& rockets + remaining(chest, entities, Items.FIREWORK_ROCKET) == 9
 				&& remaining(chest, entities, Items.COBBLESTONE) == (chest.getContainerSize() - 3) * 4,
 				"Mixed chest item counts changed");
@@ -132,7 +132,7 @@ public final class PhysicsItemGameTests {
 
 	private static List<Entity> nearby(ServerLevel level, Vec3 center) {
 		return level.getEntities((Entity) null, new AABB(center, center).inflate(2.0), entity -> !entity.isRemoved()
-				&& (entity instanceof PhysicsBody || entity instanceof ItemEntity || entity instanceof ThrownSnapCracker));
+				&& (entity instanceof IPhysicsBody || entity instanceof ItemEntity || entity instanceof ThrownSnapCracker));
 	}
 
 	private static void checkDrop(GameTestHelper helper, Player player) {

@@ -15,7 +15,7 @@ import top.ctnstudio.yearecho.client.effect.firecracker.PaperDebris;
 import net.minecraft.world.phys.Vec3;
 import top.ctnstudio.yearecho.client.granular.GrainOptions;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainMessage;
-import top.ctnstudio.yearecho.common.gameplay.granular.GrainTool;
+import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainClear;

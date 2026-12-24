@@ -2,8 +2,8 @@ package top.ctnstudio.yearecho.client.effect.firework;
 
 import top.ctnstudio.yearecho.client.effect.FestivalParticles;
 import top.ctnstudio.yearecho.client.effect.firecracker.FirecrackerEffects;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkCarrierEntity;
-import top.ctnstudio.yearecho.common.entity.firework.LargeFireworkTubeEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
+import top.ctnstudio.yearecho.world.entity.firework.LargeFireworkTubeEntity;
 import top.ctnstudio.yearecho.common.resource.ModParticleEffects;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.util.firecracker.FireworkFlightUtil;
@@ -16,7 +16,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -59,7 +59,7 @@ public final class FireworkEffects {
 			// Vanilla draws the near trail. Only supplement distant tube shots.
 			if (!inDistantRange(cameraDistanceSquared(rocket.position()))) return;
 			var stack = rocket.getItem();
-			if (!stack.has(ModDataComponents.TUBE_LAUNCH.get())) return;
+			if (!stack.has(YearEchoDataComponents.TUBE_LAUNCH.get())) return;
 			Vec3 speed = rocket.getDeltaMovement().scale(-0.5);
 			rocket.level().addParticle(ParticleTypes.FIREWORK, true, false, rocket.getX(), rocket.getY(), rocket.getZ(),
 					speed.x, speed.y, speed.z);

@@ -11,13 +11,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
-import top.ctnstudio.yearecho.common.decoration.IncenseItem;
-import top.ctnstudio.yearecho.common.firework.LongFireworkTubeItem;
-import top.ctnstudio.yearecho.common.item.firecracker.SparklerItem;
-import top.ctnstudio.yearecho.common.item.firecracker.LighterItem;
-import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
+import top.ctnstudio.yearecho.world.item.firework.LongFireworkTubeItem;
+import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
+import top.ctnstudio.yearecho.world.item.firecracker.LighterItem;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 public final class SparklerHand {
 
@@ -26,8 +26,8 @@ public final class SparklerHand {
 		boolean sparkler = stack.getItem() instanceof SparklerItem;
 		boolean tube = stack.getItem() instanceof LongFireworkTubeItem;
 		boolean lighter = stack.getItem() instanceof LighterItem;
-		boolean throwable = (stack.getItem() instanceof FirecrackerItem || stack.is(ModItems.FIRECRACKER_LARGE.get()))
-				&& stack.has(ModDataComponents.FUSE.get());
+		boolean throwable = (stack.getItem() instanceof FirecrackerItem || stack.is(YearEchoItems.FIRECRACKER_LARGE.get()))
+				&& stack.has(YearEchoDataComponents.FUSE.get());
 		if (!tube && !sparkler && !lighter && !throwable && !(stack.getItem() instanceof IncenseItem)) return;
 		Minecraft minecraft = Minecraft.getInstance();
 		var player = minecraft.player;
@@ -83,7 +83,7 @@ public final class SparklerHand {
 
 	private static void renderFirstPersonParticle(HumanoidArm arm, ItemStack stack, Vector3f tip,
 	                                              SubmitNodeCollector buffers, float size) {
-		boolean active = stack.has(ModDataComponents.FUSE.get())
+		boolean active = stack.has(YearEchoDataComponents.FUSE.get())
 				|| (stack.getItem() instanceof SparklerItem && SparklerItem.isLit(stack))
 				|| (stack.getItem() instanceof IncenseItem && IncenseItem.isLit(stack));
 		if (!active) {

@@ -1,7 +1,7 @@
 package top.ctnstudio.yearecho.gametest;
 
 import net.minecraft.network.chat.Component;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
@@ -26,16 +26,16 @@ import net.minecraft.world.phys.Vec3;
 import top.ctnstudio.yearecho.api.firework.BloomPattern;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram.Shot;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkTubeEntity;
-import top.ctnstudio.yearecho.common.entity.firework.FirecrackerChainEntity;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkCarrierEntity;
-import top.ctnstudio.yearecho.common.entity.firework.LargeFireworkTubeEntity;
-import top.ctnstudio.yearecho.common.firework.ShowBlock;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
+import top.ctnstudio.yearecho.world.entity.firework.LargeFireworkTubeEntity;
+import top.ctnstudio.yearecho.world.block.firework.ShowBlock;
 import top.ctnstudio.yearecho.common.firework.ShowEditing;
 import top.ctnstudio.yearecho.common.firework.ShowItems;
 import top.ctnstudio.yearecho.common.gameplay.placement.PropPlacement;
-import top.ctnstudio.yearecho.registry.ModBlocks;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -45,7 +45,7 @@ final class SalvoChecks {
 	static void run(GameTestHelper helper, Player player, BlockPos pos) {
 		var level = helper.getLevel();
 		var chain = (FirecrackerChainEntity) PropPlacement.create(level,
-				new ItemStack(ModItems.FIRECRACKER_CHAIN.get()), player);
+				new ItemStack(YearEchoItems.FIRECRACKER_CHAIN.get()), player);
 		chain.setPos(pos.getCenter());
 		var box = chain.localContactBounds();
 		helper.assertTrue(box.getXsize() == 0.5 && box.getYsize() == 1 && box.getZsize() == 0.5,
@@ -93,9 +93,9 @@ final class SalvoChecks {
 			}
 		}
 		helper.assertTrue(FireworkProgram.decode("v1;1;0;" + Shot.festival().encode()) == null, "Invalid interval accepted");
-		for (var item : List.of(ModItems.FIREWORK_TUBE_NORMAL.get(), ModItems.FIREWORK_TUBE_LARGE.get(), ModItems.FIREWORK_TUBE_LONG.get())) {
+		for (var item : List.of(YearEchoItems.FIREWORK_TUBE_NORMAL.get(), YearEchoItems.FIREWORK_TUBE_LARGE.get(), YearEchoItems.FIREWORK_TUBE_LONG.get())) {
 			var stack = new ItemStack(item);
-			int count = stack.is(ModItems.FIREWORK_TUBE_LARGE.get()) ? 8 : stack.is(ModItems.FIREWORK_TUBE_LONG.get()) ? 6 : 4;
+			int count = stack.is(YearEchoItems.FIREWORK_TUBE_LARGE.get()) ? 8 : stack.is(YearEchoItems.FIREWORK_TUBE_LONG.get()) ? 6 : 4;
 			helper.assertTrue(ShowItems.count(stack) == count, "Bad capacity");
 			var tube = (FireworkCarrierEntity)PropPlacement.create(level, stack, player);
 			tube.setPos(pos.getCenter());
@@ -111,7 +111,7 @@ final class SalvoChecks {
 				helper.assertTrue(spawned.size() == expected, "Wrong volley at tick " + tick + " for " + item);
 				for (var rocket : spawned) {
 					helper.assertTrue(ports.add(rocket.position()), "Repeated launch position at shot " + seen);
-					helper.assertTrue(rocket.getItem().has(ModDataComponents.TUBE_LAUNCH.get()), "Missing tube-only launch marker");
+					helper.assertTrue(rocket.getItem().has(YearEchoDataComponents.TUBE_LAUNCH.get()), "Missing tube-only launch marker");
 					var colors = ShowItems.initial(rocket.getItem());
 					helper.assertTrue(colors.primary() == FireworkProgram.RED && colors.secondary() == FireworkProgram.GOLD, "Default colors lost");
 					rocket.discard();
@@ -136,7 +136,7 @@ final class SalvoChecks {
 			helper.assertTrue(empty.isSpentTube() && !empty.isIgnited() && ShowItems.progress(empty.recoveryStack()) == count,
 					"Spent tube lost its state on reload or chain ignition");
 		}
-		level.setBlockAndUpdate(pos, ModBlocks.FIREWORK_WORKBENCH.get().defaultBlockState());
+		level.setBlockAndUpdate(pos, YearEchoBlocks.FIREWORK_WORKBENCH.get().defaultBlockState());
 		var rocket = new ItemStack(Items.FIREWORK_ROCKET);
 		var firstStar = ShowItems.effects(Shot.festival()).explosions().get(0);
 		var stars = new Fireworks(3, List.of(firstStar, firstStar));
@@ -148,7 +148,7 @@ final class SalvoChecks {
 		ShowEditing.save(player, pos, ShowEditing.revision(rocket), data);
 		helper.assertTrue(ShowItems.data(rocket).equals(data), "Workbench didn't apply");
 		helper.assertTrue(ShowItems.inherited(rocket).explosions().size() == 2, "Workbench removed second star");
-		for (var item : List.of(Items.FIREWORK_ROCKET, ModItems.FIREWORK_TUBE_NORMAL.get(), ModItems.FIREWORK_TUBE_LARGE.get(), ModItems.FIREWORK_TUBE_LONG.get())) {
+		for (var item : List.of(Items.FIREWORK_ROCKET, YearEchoItems.FIREWORK_TUBE_NORMAL.get(), YearEchoItems.FIREWORK_TUBE_LARGE.get(), YearEchoItems.FIREWORK_TUBE_LONG.get())) {
 			var stack = new ItemStack(item, 2);
 			stack.set(DataComponents.CUSTOM_NAME, Component.literal("Sample"));
 			stack.set(DataComponents.FIREWORKS, stars);
@@ -170,7 +170,7 @@ final class SalvoChecks {
 			restored.setWaterproof(false);
 			helper.assertTrue(ItemStack.isSameItemSameComponents(stack, restored.recoveryStack()), "Stale coating in recovered stack");
 		}
-		level.setBlockAndUpdate(pos, ModBlocks.FIREWORK_RACK.get().defaultBlockState());
+		level.setBlockAndUpdate(pos, YearEchoBlocks.FIREWORK_RACK.get().defaultBlockState());
 		ShowBlock.interact(level, pos, player, InteractionHand.MAIN_HAND);
 		var mounted = level.getEntitiesOfClass(FireworkCarrierEntity.class, new AABB(pos).inflate(2), holder -> holder.onRack(pos));
 		helper.assertTrue(mounted.size() == 1 && rocket.isEmpty(), "Rack did not load: " + mounted.size() + " / " + rocket + " / " + level.getBlockState(pos.above()));
@@ -198,7 +198,7 @@ final class SalvoChecks {
 		helper.assertTrue(standalone.getFlightTicks() == 1 && standalone.getY() > pos.getY() + 1, "Physical rocket did not fly");
 		standalone.discard();
 		var hand = InteractionHand.MAIN_HAND;
-		var candle = ModItems.FIREWORK_TUBE_LONG.get();
+		var candle = YearEchoItems.FIREWORK_TUBE_LONG.get();
 		ItemStack handheld = new ItemStack(candle);
 		player.setItemInHand(hand, handheld);
 		player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
@@ -221,7 +221,7 @@ final class SalvoChecks {
 		candle.use(level, player, hand);
 		helper.assertTrue(!player.isUsingItem() && player.getOffhandItem().getCount() == 1, "Spent tube used an igniter");
 		player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
-		player.setItemInHand(hand, new ItemStack(ModItems.FIREWORK_TUBE_LARGE.get()));
+		player.setItemInHand(hand, new ItemStack(YearEchoItems.FIREWORK_TUBE_LARGE.get()));
 		ShowBlock.interact(level, pos, player, hand);
 		var large = level.getEntitiesOfClass(LargeFireworkTubeEntity.class, new AABB(pos).inflate(3)).get(0);
 		helper.assertTrue(!player.startRiding(large), "Large tube still rideable");

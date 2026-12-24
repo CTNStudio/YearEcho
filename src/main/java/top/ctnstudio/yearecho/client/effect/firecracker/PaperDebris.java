@@ -3,7 +3,7 @@ package top.ctnstudio.yearecho.client.effect.firecracker;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Blast;
 import net.minecraft.client.Minecraft;
-import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
+import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
 import top.ctnstudio.yearecho.client.render.granular.GranularPass;
 import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.core.BlockPos;

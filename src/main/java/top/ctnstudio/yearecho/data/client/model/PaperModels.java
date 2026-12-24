@@ -9,7 +9,7 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.registry.ModBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -50,8 +50,8 @@ public final class PaperModels implements DataProvider {
 			tasks.add(DataProvider.saveStable(cache, states, assets.resolve("blockstates/" + name + ".json")));
 		}
 		windowCutout(cache, tasks);
-		for (var print : List.of(ModBlocks.QIN_QIONG_PRINT, ModBlocks.YUCHI_GONG_PRINT,
-				ModBlocks.ZHONG_KUI_PRINT, ModBlocks.CAISHEN_PRINT)) {
+		for (var print : List.of(YearEchoBlocks.QIN_QIONG_PRINT, YearEchoBlocks.YUCHI_GONG_PRINT,
+				YearEchoBlocks.ZHONG_KUI_PRINT, YearEchoBlocks.CAISHEN_PRINT)) {
 			String name = print.getId().getPath();
 			JsonObject variants = new JsonObject();
 			for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
@@ -74,7 +74,7 @@ public final class PaperModels implements DataProvider {
 	}
 
 	private void windowCutout(CachedOutput cache, List<CompletableFuture<?>> tasks) {
-		String name = ModBlocks.PAPER_CUT.getId().getPath();
+		String name = YearEchoBlocks.PAPER_CUT.getId().getPath();
 		JsonObject variants = new JsonObject();
 		String pane = name + "_pane";
 		JsonObject paper = faceModel(BLOCK + name + "_panel", 0, false);

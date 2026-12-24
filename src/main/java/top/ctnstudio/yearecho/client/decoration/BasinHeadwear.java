@@ -16,7 +16,7 @@ import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 public enum BasinHeadwear {
 	BASIN("iron_basin", 6, 1.0F),
@@ -46,7 +46,7 @@ public enum BasinHeadwear {
 	}
 
 	public static @Nullable BasinHeadwear of(ItemStack head) {
-		if (head.is(ModItems.IRON_BASIN.get())) return BASIN;
+		if (head.is(YearEchoItems.IRON_BASIN.get())) return BASIN;
 		return head.is(Items.BUCKET) ? BUCKET : null;
 	}
 

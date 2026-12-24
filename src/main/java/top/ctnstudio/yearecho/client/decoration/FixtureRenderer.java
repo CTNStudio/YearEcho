@@ -1,7 +1,7 @@
 package top.ctnstudio.yearecho.client.decoration;
 
 import net.minecraft.world.phys.AABB;
-import top.ctnstudio.yearecho.common.decoration.ClusterLantern;
+import top.ctnstudio.yearecho.world.block.decoration.ClusterLantern;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.phys.BlockHitResult;
@@ -19,8 +19,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import top.ctnstudio.yearecho.common.decoration.FestivalFixture;
-import top.ctnstudio.yearecho.registry.ModBlocks;
+import top.ctnstudio.yearecho.world.block.decoration.FestivalFixture;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 
 import java.util.List;
 
@@ -107,8 +107,8 @@ public final class FixtureRenderer implements BlockEntityRenderer<FestivalFixtur
 		poses.mulPose(Axis.ZP.rotationDegrees(sway));
 		poses.scale(size, size, size);
 		poses.translate(0, -1, 0);
-		boolean round = state.is(ModBlocks.RED_LANTERN.get()) || state.is(ModBlocks.MEDIUM_RED_LANTERN.get())
-				|| state.is(ModBlocks.LARGE_RED_LANTERN.get());
+		boolean round = state.is(YearEchoBlocks.RED_LANTERN.get()) || state.is(YearEchoBlocks.MEDIUM_RED_LANTERN.get())
+				|| state.is(YearEchoBlocks.LARGE_RED_LANTERN.get());
 		(round ? redLantern : lantern).draw(poses, buffers, state.getValue(FestivalFixture.LIT) ? 0xF000F0 : light, color);
 	}
 

@@ -8,22 +8,22 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
-final class GuzhengScore {
-	static final int MAX_NOTES = 512;
-	static final int MAX_TICKS = 20 * 180;
-	static final int KEYS = 21;
+public class GuzhengScore {
+	public static final int MAX_NOTES = 512;
+	public static final int MAX_TICKS = 20 * 180;
+	public static final int KEYS = 21;
 	private static final String TAG = "yearecho_guzheng";
 	private static final int[] SCALE = {0, 2, 4, 5, 7, 9, 11};
 
 	// The low byte stores the key. The remaining bits store the server tick offset.
-	static int encode(int tick, int key) {
+	public static int encode(int tick, int key) {
 		return (tick << 8) | key;
 	}
 
-	static int[] read(ItemStack sheet) {
-		if (!sheet.is(ModItems.SHEET_MUSIC.get())) return new int[0];
+	public static int[] read(ItemStack sheet) {
+		if (!sheet.is(YearEchoItems.SHEET_MUSIC.get())) return new int[0];
 		int[] notes = sheet.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getIntArray(TAG).orElseGet(() -> new int[0]);
 		if (notes.length > MAX_NOTES) return new int[0];
 		int previous = -1;
@@ -40,13 +40,13 @@ final class GuzhengScore {
 		return notes;
 	}
 
-	static ItemStack write(int[] notes) {
-		ItemStack sheet = new ItemStack(ModItems.SHEET_MUSIC.get());
+	public static ItemStack write(int[] notes) {
+		ItemStack sheet = new ItemStack(YearEchoItems.SHEET_MUSIC.get());
 		CustomData.update(DataComponents.CUSTOM_DATA, sheet, tag -> tag.putIntArray(TAG, notes));
 		return sheet;
 	}
 
-	static void play(ServerLevel level, BlockPos pos, int key) {
+	public static void play(ServerLevel level, BlockPos pos, int key) {
 		var sound = switch (key / 7) {
 			case 0 -> SoundEvents.NOTE_BLOCK_GUITAR;
 			case 1 -> SoundEvents.NOTE_BLOCK_HARP;

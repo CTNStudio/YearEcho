@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 public final class FestivalTrade {
 	public static final String DISCOUNT_UNTIL = "yearecho_visit_until";
@@ -39,16 +39,16 @@ public final class FestivalTrade {
 		merchant.setPos(player.getX(), player.getY(), player.getZ());
 		MerchantOffers offers = merchant.getOffers();
 		offers.clear();
-		Item coin = ModItems.COPPER_COIN.get();
-		Item sycee = ModItems.GOLD_INGOT_SYCEE.get();
+		Item coin = YearEchoItems.COPPER_COIN.get();
+		Item sycee = YearEchoItems.GOLD_INGOT_SYCEE.get();
 		boolean discount = player.getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG)
 				.getLongOr(DISCOUNT_UNTIL, 0) > player.level().getGameTime();
 		offer(offers, coin, EXCHANGE_RATE, sycee, 1, false);
 		offer(offers, sycee, 1, coin, EXCHANGE_RATE, false);
-		offer(offers, coin, 2, ModItems.RED_ENVELOPE.get(), 1, discount);
-		offer(offers, coin, 3, ModItems.CANDY.get(), 4, discount);
-		offer(offers, coin, 4, ModItems.FIREWORK_SPARKLER.get(), 1, discount);
-		offer(offers, sycee, 2, ModItems.FIREWORK_TUBE_LARGE.get(), 1, discount);
+		offer(offers, coin, 2, YearEchoItems.RED_ENVELOPE.get(), 1, discount);
+		offer(offers, coin, 3, YearEchoItems.CANDY.get(), 4, discount);
+		offer(offers, coin, 4, YearEchoItems.FIREWORK_SPARKLER.get(), 1, discount);
+		offer(offers, sycee, 2, YearEchoItems.FIREWORK_TUBE_LARGE.get(), 1, discount);
 		merchant.setTradingPlayer(player);
 		merchant.openTradingScreen(player, Component.translatable("screen.yearecho.festival_trade"), 0);
 	}

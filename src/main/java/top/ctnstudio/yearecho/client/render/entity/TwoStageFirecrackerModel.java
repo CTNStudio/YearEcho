@@ -3,7 +3,7 @@ package top.ctnstudio.yearecho.client.render.entity;
 import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.base.GeoRenderState;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.entity.firework.TwoStageFirecrackerEntity;
+import top.ctnstudio.yearecho.world.entity.firework.TwoStageFirecrackerEntity;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
 import net.minecraft.resources.Identifier;
 

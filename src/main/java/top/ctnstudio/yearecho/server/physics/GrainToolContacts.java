@@ -15,17 +15,17 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Quaterniond;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
-import top.ctnstudio.yearecho.common.entity.physics.BodyMass;
-import top.ctnstudio.yearecho.common.entity.physics.PhysicsItemEntity;
-import top.ctnstudio.yearecho.common.entity.physics.PhysicsPropEntity;
+import top.ctnstudio.yearecho.world.entity.physics.BodyMass;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsItemEntity;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSnapshot;
-import top.ctnstudio.yearecho.common.gameplay.granular.GrainTool;
+import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import top.ctnstudio.yearecho.common.gameplay.granular.SweepPath;
 import top.ctnstudio.yearecho.server.physics.EntityMotion;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.util.collision.ContactManifold;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
-import top.ctnstudio.yearecho.util.collision.OrientedBox;
+import top.ctnstudio.yearecho.common.collision.OrientedBox;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -54,7 +54,7 @@ public final class GrainToolContacts {
 	}
 
 	public static void tick(ServerLevel level, Player player) {
-		boolean pan = player.getMainHandItem().is(ModItems.DUSTPAN.get()) || player.getOffhandItem().is(ModItems.DUSTPAN.get());
+		boolean pan = player.getMainHandItem().is(YearEchoItems.DUSTPAN.get()) || player.getOffhandItem().is(YearEchoItems.DUSTPAN.get());
 		if (!pan && !ACTIVE.containsKey(player)) return;
 		var state = ACTIVE.computeIfAbsent(player, GrainToolContacts::new);
 		if (!player.isAlive() || player.isSpectator() || !player.mayBuild() || state.dimension != level.dimension()
@@ -76,7 +76,7 @@ public final class GrainToolContacts {
 		if (state.stroke != null) brush(level, state.stroke, state.strokeAge++, surfaces);
 		for (InteractionHand hand : InteractionHand.values()) {
 			Pan old = state.pans.remove(hand);
-			if (!player.getItemInHand(hand).is(ModItems.DUSTPAN.get())) continue;
+			if (!player.getItemInHand(hand).is(YearEchoItems.DUSTPAN.get())) continue;
 			Pan current = state.pan(player, hand, old);
 			if (current == null) continue;
 			state.pans.put(hand, current);
@@ -110,7 +110,7 @@ public final class GrainToolContacts {
 		var stack = player.getItemInHand(hand);
 		int id = GrainTool.vesselId(stack);
 		Vec3 forward = Vec3.directionFromRotation(0, player.getYRot());
-		if (hand == InteractionHand.OFF_HAND && player.isShiftKeyDown() && player.getMainHandItem().is(ModItems.BROOM.get())) {
+		if (hand == InteractionHand.OFF_HAND && player.isShiftKeyDown() && player.getMainHandItem().is(YearEchoItems.BROOM.get())) {
 			SweepPath path = stroke;
 			if (path == null) {
 				var hit = player.pick(player.blockInteractionRange(), 1, false);

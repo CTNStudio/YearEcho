@@ -1,25 +1,33 @@
 package top.ctnstudio.yearecho.common.gameplay.placement;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import net.minecraft.world.entity.LivingEntity;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkCarrierEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
 import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerAdhesion;
-import top.ctnstudio.yearecho.registry.ModItemTags;
+import top.ctnstudio.yearecho.registry.YearEchoItemTags;
 import net.neoforged.neoforge.common.Tags;
-import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
-import top.ctnstudio.yearecho.common.entity.firework.*;
-import top.ctnstudio.yearecho.common.entity.physics.PhysicsPropEntity;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
-import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
-import top.ctnstudio.yearecho.registry.ModBlocks;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
-import top.ctnstudio.yearecho.registry.ModEntityTypes;
-import top.ctnstudio.yearecho.registry.ModItems;
-import top.ctnstudio.yearecho.common.gameplay.granular.GrainTool;
+import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
+import top.ctnstudio.yearecho.world.entity.firework.LargeFireworkTubeEntity;
+import top.ctnstudio.yearecho.world.entity.firework.TwoStageFirecrackerEntity;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
+import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSnapshot;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
-import top.ctnstudio.yearecho.util.collision.OrientedBox;
+import top.ctnstudio.yearecho.common.collision.OrientedBox;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 import net.minecraft.core.BlockPos;
@@ -43,12 +51,16 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.*;
+
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 @SuppressWarnings("deprecation")
 public final class PropPlacement {
@@ -59,7 +71,7 @@ public final class PropPlacement {
 	private static final List<Vec3> FACE_OFFSETS = faceOffsets();
 
 	public static InteractionResult place(Player player, InteractionHand hand, HitResult hit) {
-		if (hand != InteractionHand.MAIN_HAND && !player.getItemInHand(hand).is(ModItems.IRON_BASIN.get())) {
+		if (hand != InteractionHand.MAIN_HAND && !player.getItemInHand(hand).is(YearEchoItems.IRON_BASIN.get())) {
 			return InteractionResult.PASS;
 		}
 		ItemStack stack = player.getItemInHand(hand);
@@ -89,17 +101,17 @@ public final class PropPlacement {
 			return InteractionResult.FAIL;
 		}
 		var activeFuse = FuseStackUtil.explosiveFuse(stack);
-		if (stack.has(ModDataComponents.FUSE.get())) {
-			if (prop instanceof FireworkTubeEntity firework) firework.ignite(player.getUUID());
-			if (prop instanceof TwoStageFirecrackerEntity cracker) cracker.ignite(player.getUUID());
+		if (stack.has(YearEchoDataComponents.FUSE.get())) {
+			if (prop instanceof FireworkTubeEntity firework) { firework.ignite(player.getUUID()); }
+			if (prop instanceof TwoStageFirecrackerEntity cracker) { cracker.ignite(player.getUUID()); }
 			if (prop instanceof LargeFireworkTubeEntity rideable) rideable.ignite(player.getUUID());
 			if (prop instanceof FirecrackerChainEntity simple) simple.ignite(server, player.getUUID());
 		}
 		if (!server.addFreshEntity(prop) || prop.isRemoved()) {
 			return InteractionResult.FAIL;
 		}
-		if (player.getAbilities().instabuild && stack.is(ModItems.IRON_BASIN.get())) GrainTool.identify(stack, 0);
-		if (!player.getAbilities().instabuild || stack.has(ModDataComponents.FUSE.get())) {
+		if (player.getAbilities().instabuild && stack.is(YearEchoItems.IRON_BASIN.get())) { GrainTool.identify(stack, 0); }
+		if (!player.getAbilities().instabuild || stack.has(YearEchoDataComponents.FUSE.get())) {
 			stack.shrink(1);
 		}
 		if (slime && prop instanceof TwoStageFirecrackerEntity stage && contact.support instanceof LivingEntity) {
@@ -165,10 +177,10 @@ public final class PropPlacement {
 		Level level = player.level();
 		boolean slime = player.getOffhandItem().is(Tags.Items.SLIME_BALLS);
 		if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK && !player.isShiftKeyDown()
-				&& stack.is(ModItemTags.FIRECRACKERS) && level.getBlockState(block.getBlockPos()).is(Blocks.DECORATED_POT)) return null;
-		if ((stack.getItem() instanceof FirecrackerItem || stack.is(ModItems.FIREWORK_TUBE_LONG.get()))
+				&& stack.is(YearEchoItemTags.FIRECRACKERS) && level.getBlockState(block.getBlockPos()).is(Blocks.DECORATED_POT)) return null;
+		if ((stack.getItem() instanceof FirecrackerItem || stack.is(YearEchoItems.FIREWORK_TUBE_LONG.get()))
 				&& !player.isShiftKeyDown() && !slime
-				&& (stack.has(ModDataComponents.FUSE.get()) || FuseIgnitionUtil.canIgnite(stack, player.getOffhandItem()))) {
+				&& (stack.has(YearEchoDataComponents.FUSE.get()) || FuseIgnitionUtil.canIgnite(stack, player.getOffhandItem()))) {
 			return null;
 		}
 		Vec3 eye = player.getEyePosition(partialTick);
@@ -190,7 +202,7 @@ public final class PropPlacement {
 		if (hit.getType() == HitResult.Type.BLOCK && hit instanceof BlockHitResult block) {
 			BlockPos pos = block.getBlockPos();
 			var state = level.getBlockState(pos);
-			if (stack.is(ModItems.IRON_BASIN.get()) && state.is(ModBlocks.TRASH_BIN.get())) return null;
+			if (stack.is(YearEchoItems.IRON_BASIN.get()) && state.is(YearEchoBlocks.TRASH_BIN.get())) return null;
 			if (stack.is(Items.BUCKET) && (state.getBlock() instanceof AbstractCauldronBlock || state.is(Blocks.POWDER_SNOW))) {
 				return null;
 			}
@@ -213,7 +225,7 @@ public final class PropPlacement {
 	}
 
 	private static boolean naturalHang(ItemStack stack, Contact contact) {
-		return stack.is(ModItems.FIRECRACKER_CHAIN.get()) && contact.support == null && contact.normal.y < 0.5;
+		return stack.is(YearEchoItems.FIRECRACKER_CHAIN.get()) && contact.support == null && contact.normal.y < 0.5;
 	}
 
 	private static @Nullable Contact resolve(Player player, ItemStack stack, PhysicsPropEntity prop, Contact contact,
@@ -422,11 +434,11 @@ public final class PropPlacement {
 	}
 
 	private static boolean isBasin(ItemStack stack) {
-		return stack.is(ModItems.IRON_BASIN.get()) || stack.is(Items.BUCKET);
+		return stack.is(YearEchoItems.IRON_BASIN.get()) || stack.is(Items.BUCKET);
 	}
 
 	private static boolean loadedBasin(ItemStack stack) {
-		return stack.is(ModItems.IRON_BASIN.get()) && GrainSnapshot.hasLoad(stack);
+		return stack.is(YearEchoItems.IRON_BASIN.get()) && GrainSnapshot.hasLoad(stack);
 	}
 
 	public static boolean canPlace(Player player, ItemStack stack) {
@@ -436,13 +448,13 @@ public final class PropPlacement {
 	public static boolean isPlaceable(ItemStack stack) {
 		return isBasin(stack)
 				|| stack.is(Items.FIREWORK_ROCKET)
-				|| stack.is(ModItems.FIRECRACKER_LARGE.get())
+				|| stack.is(YearEchoItems.FIRECRACKER_LARGE.get())
 				|| stack.getItem() instanceof FirecrackerItem
-				|| stack.is(ModItems.FIRECRACKER_CHAIN.get())
-				|| stack.is(ModItems.FIREWORK_TUBE_LONG.get())
-				|| stack.is(ModItems.FIREWORK_TUBE_NORMAL.get())
-				|| stack.is(ModItems.FIRECRACKER_TWO_STAGE.get())
-				|| stack.is(ModItems.FIREWORK_TUBE_LARGE.get());
+				|| stack.is(YearEchoItems.FIRECRACKER_CHAIN.get())
+				|| stack.is(YearEchoItems.FIREWORK_TUBE_LONG.get())
+				|| stack.is(YearEchoItems.FIREWORK_TUBE_NORMAL.get())
+				|| stack.is(YearEchoItems.FIRECRACKER_TWO_STAGE.get())
+				|| stack.is(YearEchoItems.FIREWORK_TUBE_LARGE.get());
 	}
 
 	private static PhysicsPropEntity create(Player player, ItemStack stack) {
@@ -454,7 +466,7 @@ public final class PropPlacement {
 			throw new IllegalArgumentException("Not a physical prop: " + stack);
 		}
 		if (isBasin(stack)) {
-			FlyingBasinEntity basin = new FlyingBasinEntity(ModEntityTypes.FLYING_BASIN.get(), level);
+			FlyingBasinEntity basin = new FlyingBasinEntity(YearEchoEntityTypes.FLYING_BASIN.get(), level);
 			basin.setBucket(stack.is(Items.BUCKET));
 			if (!basin.isBucket()) {
 				basin.vesselId(GrainTool.vesselId(stack));
@@ -462,33 +474,35 @@ public final class PropPlacement {
 			}
 			return basin;
 		}
-		boolean large = stack.is(ModItems.FIRECRACKER_LARGE.get());
+		boolean large = stack.is(YearEchoItems.FIRECRACKER_LARGE.get());
 		if (large || stack.getItem() instanceof FirecrackerItem) {
-			var type = large ? ModEntityTypes.FIRECRACKER_LARGE : ModEntityTypes.FIRECRACKER_NORMAL;
+			var type = large ? YearEchoEntityTypes.FIRECRACKER_LARGE : YearEchoEntityTypes.FIRECRACKER_NORMAL;
 			ThrownFirecracker cracker = new ThrownFirecracker(type.get(), level);
 			cracker.setOwner(player);
 			cracker.setItem(stack.copyWithCount(1));
 			return cracker;
 		}
-		if (stack.is(ModItems.FIRECRACKER_CHAIN.get())) {
+		if (stack.is(YearEchoItems.FIRECRACKER_CHAIN.get())) {
 			return FirecrackerChainEntity.create(level, stack);
 		}
 		FireworkCarrierEntity carrier;
 		boolean rocket = stack.is(Items.FIREWORK_ROCKET);
-		boolean tube = stack.is(ModItems.FIREWORK_TUBE_LONG.get());
-		if (rocket || tube || stack.is(ModItems.FIREWORK_TUBE_NORMAL.get())) {
-			var type = tube ? ModEntityTypes.FIREWORK_TUBE_LONG : rocket ? ModEntityTypes.FIREWORK_ROCKET : ModEntityTypes.FIREWORK_TUBE_NORMAL;
+		boolean tube = stack.is(YearEchoItems.FIREWORK_TUBE_LONG.get());
+		if (rocket || tube || stack.is(YearEchoItems.FIREWORK_TUBE_NORMAL.get())) {
+			var type = tube ? YearEchoEntityTypes.FIREWORK_TUBE_LONG : rocket ? YearEchoEntityTypes.FIREWORK_ROCKET : YearEchoEntityTypes.FIREWORK_TUBE_NORMAL;
 			FireworkTubeEntity firework = new FireworkTubeEntity(type.get(), level);
 			firework.setIgnited(false);
 			firework.setFuseTicks(0);
 			carrier = firework;
-		} else if (stack.is(ModItems.FIRECRACKER_TWO_STAGE.get())) {
-			TwoStageFirecrackerEntity cracker = new TwoStageFirecrackerEntity(ModEntityTypes.FIRECRACKER_TWO_STAGE.get(), level);
-			cracker.setIgnited(false);
-			cracker.setFuseTicks(0);
-			carrier = cracker;
 		} else {
-			carrier = new LargeFireworkTubeEntity(ModEntityTypes.FIREWORK_TUBE_LARGE.get(), level);
+			if (stack.is(YearEchoItems.FIRECRACKER_TWO_STAGE.get())) {
+				TwoStageFirecrackerEntity cracker = new TwoStageFirecrackerEntity(YearEchoEntityTypes.FIRECRACKER_TWO_STAGE.get(), level);
+				cracker.setIgnited(false);
+				cracker.setFuseTicks(0);
+				carrier = cracker;
+			} else {
+				carrier = new LargeFireworkTubeEntity(YearEchoEntityTypes.FIREWORK_TUBE_LARGE.get(), level);
+			}
 		}
 		carrier.setWaterproof(FirecrackerWaterproof.hasCoating(stack));
 		carrier.loadProgram(stack);

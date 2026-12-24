@@ -1,16 +1,16 @@
 package top.ctnstudio.yearecho.gametest;
 
-import top.ctnstudio.yearecho.util.collision.OrientedBox;
+import top.ctnstudio.yearecho.common.collision.OrientedBox;
 import net.minecraft.world.phys.AABB;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkTubeEntity;
-import top.ctnstudio.yearecho.common.entity.firework.FirecrackerChainEntity;
-import top.ctnstudio.yearecho.common.entity.physics.PhysicsPropEntity;
-import top.ctnstudio.yearecho.common.entity.physics.PropRopeSolver;
+import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
+import top.ctnstudio.yearecho.world.entity.physics.PropRopeSolver;
 import top.ctnstudio.yearecho.util.collision.ContactManifold;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
-import top.ctnstudio.yearecho.registry.ModEntityTypes;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,8 +37,8 @@ import java.util.function.Supplier;
 public final class PropPhysicsGameTests {
 	private static final String EMPTY_TEMPLATE = "bastion/mobs/empty";
 	private static final String BATCH = "yearecho_prop_physics";
-	private static final double CHAIN_HEIGHT = ModEntityTypes.FIRECRACKER_CHAIN_BOUNDS.getYsize();
-	private static final double CHAIN_RADIUS = ModEntityTypes.FIRECRACKER_CHAIN_BOUNDS.getXsize() * 0.5;
+	private static final double CHAIN_HEIGHT = YearEchoEntityTypes.FIRECRACKER_CHAIN_BOUNDS.getYsize();
+	private static final double CHAIN_RADIUS = YearEchoEntityTypes.FIRECRACKER_CHAIN_BOUNDS.getXsize() * 0.5;
 	private static final int LONG_CHAIN_SIZE = 8;
 	private static final double ROPE_LENGTH = 0.06;
 	private static final double JOINT_LENGTH_TOLERANCE = 0.02;
@@ -85,7 +85,7 @@ public final class PropPhysicsGameTests {
 
 	public static void propBoundsReadyAfterConstruction(GameTestHelper helper) {
 		var level = helper.getLevel();
-		var basin = new FlyingBasinEntity(ModEntityTypes.FLYING_BASIN.get(), level);
+		var basin = new FlyingBasinEntity(YearEchoEntityTypes.FLYING_BASIN.get(), level);
 		var shape = EntityContactBoxes.at(basin);
 		helper.assertTrue(shape.halfExtents().equals(new Vec3(7.0 / 16, 3.0 / 16, 7.0 / 16)), "Wrong basin bounds");
 		Vec3 foot = basin.position();
@@ -94,10 +94,10 @@ public final class PropPhysicsGameTests {
 		helper.assertTrue(inside.isPresent() && Math.abs(inside.get().position().y - foot.y - 1.0 / 16) < 1e-6, "Basin opening blocked");
 		helper.assertTrue(lip.isPresent() && Math.abs(lip.get().position().y - foot.y - 5.9 / 16) < 1e-6, "Basin rim missed");
 		List<PhysicsPropEntity> props = List.of(
-				new ThrownFirecracker(ModEntityTypes.FIRECRACKER_NORMAL.get(), level),
+				new ThrownFirecracker(YearEchoEntityTypes.FIRECRACKER_NORMAL.get(), level),
 				basin,
-				new FireworkTubeEntity(ModEntityTypes.FIREWORK_TUBE_NORMAL.get(), level),
-				new FirecrackerChainEntity(ModEntityTypes.FIRECRACKER_CHAIN.get(), level));
+				new FireworkTubeEntity(YearEchoEntityTypes.FIREWORK_TUBE_NORMAL.get(), level),
+				new FirecrackerChainEntity(YearEchoEntityTypes.FIRECRACKER_CHAIN.get(), level));
 		for (PhysicsPropEntity prop : props) {
 			helper.assertTrue(prop.getBoundingBox().equals(EntityContactBoxes.at(prop).bounds()),
 					"Missing initial contact bounds: " + prop.getType());
@@ -127,8 +127,8 @@ public final class PropPhysicsGameTests {
 					"Continuous ground collision failed: " + prop.getType() + " / " + prop.position());
 		}
 		level.setBlockAndUpdate(floor, Blocks.AIR.defaultBlockState());
-		var left = new ThrownFirecracker(ModEntityTypes.FIRECRACKER_NORMAL.get(), level);
-		var right = new ThrownFirecracker(ModEntityTypes.FIRECRACKER_NORMAL.get(), level);
+		var left = new ThrownFirecracker(YearEchoEntityTypes.FIRECRACKER_NORMAL.get(), level);
+		var right = new ThrownFirecracker(YearEchoEntityTypes.FIRECRACKER_NORMAL.get(), level);
 		Vec3 origin = floor.getCenter().add(0, 3, 0);
 		left.setPos(origin.add(-1.5, 0, 0));
 		right.setPos(origin.add(1.5, 0, 0));
@@ -139,7 +139,7 @@ public final class PropPhysicsGameTests {
 				"Fast bodies crossed or failed to rebound");
 		helper.assertTrue(Math.abs(left.getDeltaMovement().x + right.getDeltaMovement().x) < 1.0E-5,
 				"Pair impulse changed total horizontal momentum");
-		var block = new FirecrackerChainEntity(ModEntityTypes.FIRECRACKER_CHAIN.get(), level);
+		var block = new FirecrackerChainEntity(YearEchoEntityTypes.FIRECRACKER_CHAIN.get(), level);
 		block.setPos(origin);
 		Vec3 center = EntityContactBoxes.at(block).center();
 		block.applyImpulseAt(center, new Vec3(0.1, 0, 0));
@@ -433,7 +433,7 @@ public final class PropPhysicsGameTests {
 	}
 
 	private static FirecrackerChainEntity spawnChain(GameTestHelper helper, Vec3 relativePosition) {
-		FirecrackerChainEntity body = new FirecrackerChainEntity(ModEntityTypes.FIRECRACKER_CHAIN.get(), helper.getLevel());
+		FirecrackerChainEntity body = new FirecrackerChainEntity(YearEchoEntityTypes.FIRECRACKER_CHAIN.get(), helper.getLevel());
 		Vec3 position = helper.absoluteVec(relativePosition);
 		body.setPos(position.x, position.y, position.z);
 		check(helper, BlockPos.ZERO, List.of(body), helper.getLevel().addFreshEntity(body),

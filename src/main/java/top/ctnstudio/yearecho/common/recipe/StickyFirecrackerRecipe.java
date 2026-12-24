@@ -1,8 +1,8 @@
 package top.ctnstudio.yearecho.common.recipe;
 
 import net.neoforged.neoforge.common.Tags;
-import top.ctnstudio.yearecho.registry.ModItemTags;
-import top.ctnstudio.yearecho.registry.ModRecipeSerializers;
+import top.ctnstudio.yearecho.registry.YearEchoItemTags;
+import top.ctnstudio.yearecho.registry.YearEchoRecipeSerializers;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerAdhesion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -31,10 +31,12 @@ public final class StickyFirecrackerRecipe extends CustomRecipe {
 			if (stack.isEmpty()) continue;
 			if (!hasSlime && stack.is(Tags.Items.SLIME_BALLS)) {
 				hasSlime = true;
-			} else if (target.isEmpty() && stack.is(ModItemTags.STICKY_TARGETS) && !FirecrackerAdhesion.isSticky(stack)) {
-				target = stack;
 			} else {
-				return ItemStack.EMPTY;
+				if (target.isEmpty() && stack.is(YearEchoItemTags.STICKY_TARGETS) && !FirecrackerAdhesion.isSticky(stack)) {
+					target = stack;
+				} else {
+					return ItemStack.EMPTY;
+				}
 			}
 		}
 		return hasSlime ? target : ItemStack.EMPTY;
@@ -42,6 +44,6 @@ public final class StickyFirecrackerRecipe extends CustomRecipe {
 
 	@Override
 	public @NotNull RecipeSerializer<? extends CustomRecipe> getSerializer() {
-		return ModRecipeSerializers.STICKY_FIRECRACKER.get();
+		return YearEchoRecipeSerializers.STICKY_FIRECRACKER.get();
 	}
 }

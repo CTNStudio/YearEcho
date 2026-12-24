@@ -5,8 +5,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.entity.firework.RocketChairEngine;
-import top.ctnstudio.yearecho.common.entity.firework.RocketChairEntity;
+import top.ctnstudio.yearecho.world.entity.firework.RocketChairEngine;
+import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
 
 public class RocketChairHud {
 	private static final Identifier OAK = YearEcho.identifier("textures/gui/rocket_chair_oak.png");

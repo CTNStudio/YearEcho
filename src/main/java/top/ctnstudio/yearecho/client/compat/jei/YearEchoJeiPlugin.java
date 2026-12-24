@@ -3,7 +3,7 @@ package top.ctnstudio.yearecho.client.compat.jei;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerAdhesion;
 import net.neoforged.neoforge.common.Tags;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.registry.ModItemTags;
+import top.ctnstudio.yearecho.registry.YearEchoItemTags;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -63,7 +63,7 @@ public final class YearEchoJeiPlugin implements IModPlugin {
 	}
 
 	private static List<Item> coatingItems() {
-		return Stream.concat(taggedItems(ModItemTags.WAXABLE_ITEMS), taggedItems(ModItemTags.UNWAXABLE_ITEMS)).distinct().toList();
+		return Stream.concat(taggedItems(YearEchoItemTags.WAXABLE_ITEMS), taggedItems(YearEchoItemTags.UNWAXABLE_ITEMS)).distinct().toList();
 	}
 
 	private static ItemStack displayTarget(DynamicTagCraftingRecipe.Mode mode, ItemStack source) {
@@ -118,7 +118,7 @@ public final class YearEchoJeiPlugin implements IModPlugin {
 
 	@Override
 	public void registerExtraIngredients(IExtraIngredientRegistration registration) {
-		registration.addExtraItemStacks(taggedItems(ModItemTags.STICKY_TARGETS)
+		registration.addExtraItemStacks(taggedItems(YearEchoItemTags.STICKY_TARGETS)
 				.map(ItemStack::new).map(FirecrackerAdhesion::apply).toList());
 		registration.addExtraItemStacks(coatingItems().stream()
 				.map(ItemStack::new).map(FirecrackerWaterproof::applyCoating).toList());
@@ -132,16 +132,16 @@ public final class YearEchoJeiPlugin implements IModPlugin {
 	@Override
 	public void registerRecipes(IRecipeRegistration registration) {
 		List<RecipeHolder<CraftingRecipe>> craftingRecipes = new ArrayList<>();
-		addDynamicRecipe(craftingRecipes, "sticky_firecracker/tag", DynamicTagCraftingRecipe.Mode.STICKY, ModItemTags.STICKY_TARGETS,
-				taggedIngredient(ModItemTags.STICKY_TARGETS), taggedIngredient(Tags.Items.SLIME_BALLS));
-		addDynamicRecipe(craftingRecipes, "waxing/tag", DynamicTagCraftingRecipe.Mode.WAX, ModItemTags.WAXABLE_ITEMS,
-				taggedIngredient(ModItemTags.WAXABLE_ITEMS), Ingredient.of(Items.HONEYCOMB));
+		addDynamicRecipe(craftingRecipes, "sticky_firecracker/tag", DynamicTagCraftingRecipe.Mode.STICKY, YearEchoItemTags.STICKY_TARGETS,
+				taggedIngredient(YearEchoItemTags.STICKY_TARGETS), taggedIngredient(Tags.Items.SLIME_BALLS));
+		addDynamicRecipe(craftingRecipes, "waxing/tag", DynamicTagCraftingRecipe.Mode.WAX, YearEchoItemTags.WAXABLE_ITEMS,
+				taggedIngredient(YearEchoItemTags.WAXABLE_ITEMS), Ingredient.of(Items.HONEYCOMB));
 		Ingredient axes = taggedIngredient(ItemTags.AXES);
-		addDynamicRecipe(craftingRecipes, "unwaxing/tag", DynamicTagCraftingRecipe.Mode.UNWAX, ModItemTags.UNWAXABLE_ITEMS,
-				taggedIngredient(ModItemTags.UNWAXABLE_ITEMS), axes);
+		addDynamicRecipe(craftingRecipes, "unwaxing/tag", DynamicTagCraftingRecipe.Mode.UNWAX, YearEchoItemTags.UNWAXABLE_ITEMS,
+				taggedIngredient(YearEchoItemTags.UNWAXABLE_ITEMS), axes);
 		registration.addRecipes(RecipeTypes.CRAFTING, craftingRecipes);
 
-		List<ItemStack> worldItems = taggedItems(ModItemTags.PYROTECHNICS)
+		List<ItemStack> worldItems = taggedItems(YearEchoItemTags.PYROTECHNICS)
 				.map(ItemStack::new).filter(FirecrackerWaterproof::canCoat).toList();
 		if (!worldItems.isEmpty()) {
 			List<ItemStack> waxedWorldItems = worldItems.stream().map(FirecrackerWaterproof::applyCoating).toList();

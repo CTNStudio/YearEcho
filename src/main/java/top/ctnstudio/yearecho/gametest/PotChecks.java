@@ -5,12 +5,12 @@ import net.minecraft.world.entity.player.Player;
 import java.util.HashSet;
 import java.util.ArrayList;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
 import top.ctnstudio.yearecho.server.firecracker.PotTransfer;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerContainerIndex;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
-import top.ctnstudio.yearecho.registry.ModEntityTypes;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -25,13 +25,13 @@ final class PotChecks {
 	static void checkScheduledInsert(GameTestHelper helper, Player player, BlockPos pos) {
 		var level = helper.getLevel();
 		level.setBlockAndUpdate(pos, Blocks.DECORATED_POT.defaultBlockState());
-		var stack = new ItemStack(ModItems.FIRECRACKER_MATCH.get(), 2);
+		var stack = new ItemStack(YearEchoItems.FIRECRACKER_MATCH.get(), 2);
 		var fuse = FuseState.ignite(level, null, 4);
-		stack.set(ModDataComponents.FUSE.get(), fuse);
+		stack.set(YearEchoDataComponents.FUSE.get(), fuse);
 		PotTransfer.placeLit(level, pos, player, stack);
 		var stored = ((DecoratedPotBlockEntity)level.getBlockEntity(pos)).getTheItem();
-		helper.assertTrue(stored.getCount() == 1 && stack.getCount() == 1 && stored.get(ModDataComponents.FUSE.get()).deadline() == fuse.deadline()
-				&& !stack.get(ModDataComponents.FUSE.get()).id().equals(stored.get(ModDataComponents.FUSE.get()).id()), "Pot insert lost or shared the fuse");
+		helper.assertTrue(stored.getCount() == 1 && stack.getCount() == 1 && stored.get(YearEchoDataComponents.FUSE.get()).deadline() == fuse.deadline()
+				&& !stack.get(YearEchoDataComponents.FUSE.get()).id().equals(stored.get(YearEchoDataComponents.FUSE.get()).id()), "Pot insert lost or shared the fuse");
 		helper.runAfterDelay(2, () -> helper.assertTrue(level.getBlockState(pos).is(Blocks.DECORATED_POT), "Early scheduled pot burst"));
 		helper.runAfterDelay(6, () -> {
 			helper.assertTrue(level.getBlockState(pos).isAir(), "Pot change did not reach server scheduler");
@@ -54,7 +54,7 @@ final class PotChecks {
 		var pot = (DecoratedPotBlockEntity)level.getBlockEntity(pos);
 		helper.assertTrue(FirecrackerContainerIndex.isSupported(pot), "Untracked pot");
 		var mouth = pos.getCenter().add(0, 0.5, 0);
-		var stack = new ItemStack(ModItems.FIRECRACKER_NORMAL.get());
+		var stack = new ItemStack(YearEchoItems.FIRECRACKER_NORMAL.get());
 		helper.assertTrue(!PotTransfer.atMouth(level, mouth.add(0.4, 0, 0), stack, null), "Rim accepted a throw");
 		pot.setTheItem(new ItemStack(Items.APPLE));
 		helper.assertTrue(!PotTransfer.atMouth(level, mouth, stack, null) && pot.getTheItem().is(Items.APPLE), "Incompatible pot overwritten");
@@ -62,14 +62,14 @@ final class PotChecks {
 		helper.assertTrue(!PotTransfer.atMouth(level, mouth, stack, null), "Overfilled pot");
 		pot.setTheItem(ItemStack.EMPTY);
 		var fuse = FuseState.ignite(level, null);
-		stack.set(ModDataComponents.FUSE.get(), fuse);
-		var thrown = new ThrownFirecracker(ModEntityTypes.FIRECRACKER_NORMAL.get(), level);
+		stack.set(YearEchoDataComponents.FUSE.get(), fuse);
+		var thrown = new ThrownFirecracker(YearEchoEntityTypes.FIRECRACKER_NORMAL.get(), level);
 		thrown.setItem(stack);
 		thrown.setPos(mouth.add(0, 1, 0));
 		thrown.setAirborne(true);
 		thrown.setDeltaMovement(0, -3, 0);
 		thrown.tick();
-		var deposited = pot.getTheItem().get(ModDataComponents.FUSE.get());
+		var deposited = pot.getTheItem().get(YearEchoDataComponents.FUSE.get());
 		helper.assertTrue(thrown.isRemoved() && pot.getTheItem().is(stack.getItem()) && deposited != null
 				&& deposited.deadline() == fuse.deadline() && !deposited.id().equals(fuse.id()), "Lost or shared thrown fuse");
 		var index = new FirecrackerContainerIndex();
@@ -89,14 +89,14 @@ final class PotChecks {
 				&& drops.stream().mapToInt(drop -> drop.getItem().getCount()).sum() == 4, "Unexpected pot loot: " + drops);
 		drops.forEach(ItemEntity::discard);
 		level.setBlockAndUpdate(pos, Blocks.DECORATED_POT.defaultBlockState());
-		var stored = new ItemStack(ModItems.FIRECRACKER_SNAP.get(), 3);
+		var stored = new ItemStack(YearEchoItems.FIRECRACKER_SNAP.get(), 3);
 		var drop = new ItemEntity(level, mouth.x, mouth.y, mouth.z, stored);
 		drop.setOnGround(true);
 		PotTransfer.dropped(level, drop);
 		helper.assertTrue(drop.isRemoved(), "Dropped firecrackers missed pot");
 		FirecrackerExplosion.burstLight(level, pos.getCenter().add(0, 1, 0), null, null);
 		var contents = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(1));
-		helper.assertTrue(contents.stream().filter(item -> item.getItem().is(ModItems.FIRECRACKER_SNAP.get()))
+		helper.assertTrue(contents.stream().filter(item -> item.getItem().is(YearEchoItems.FIRECRACKER_SNAP.get()))
 				.mapToInt(item -> item.getItem().getCount()).sum() == 3, "Lost or duplicated contents");
 		contents.forEach(ItemEntity::discard);
 		level.setBlockAndUpdate(pos.west(), Blocks.AIR.defaultBlockState());

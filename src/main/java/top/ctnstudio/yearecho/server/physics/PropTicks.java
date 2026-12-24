@@ -2,8 +2,8 @@ package top.ctnstudio.yearecho.server.physics;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import top.ctnstudio.yearecho.common.entity.physics.PhysicsPropEntity;
-import top.ctnstudio.yearecho.common.entity.physics.PropRopeSolver;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
+import top.ctnstudio.yearecho.world.entity.physics.PropRopeSolver;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

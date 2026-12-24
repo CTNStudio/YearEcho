@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.common.gameplay.granular;
 
+import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;

@@ -7,7 +7,7 @@ import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownSnapCracker;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownSnapCracker;
 
 public class SnapCrackerTicks {
 	private static final Map<ServerLevel, Set<ThrownSnapCracker>> ACTIVE = new IdentityHashMap<>();

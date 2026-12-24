@@ -12,17 +12,17 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import top.ctnstudio.yearecho.api.physics.PhysicsBody;
-import top.ctnstudio.yearecho.util.collision.OrientedBox;
+import top.ctnstudio.yearecho.api.physics.IPhysicsBody;
+import top.ctnstudio.yearecho.common.collision.OrientedBox;
 import top.ctnstudio.yearecho.mixin.entity.ServerPlayerTeleportSequenceAccessor;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.util.collision.EntityMovementContacts;
-import top.ctnstudio.yearecho.common.entity.firecracker.BigRedContacts;
-import top.ctnstudio.yearecho.common.entity.firecracker.BigRedFirecracker;
-import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
-import top.ctnstudio.yearecho.common.entity.physics.ISegmentedBody;
-import top.ctnstudio.yearecho.common.entity.physics.PhysicsPropEntity;
-import top.ctnstudio.yearecho.common.entity.physics.SegmentContacts;
+import top.ctnstudio.yearecho.world.entity.firecracker.BigRedContacts;
+import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
+import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
+import top.ctnstudio.yearecho.world.entity.physics.ISegmentedBody;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
+import top.ctnstudio.yearecho.world.entity.physics.SegmentContacts;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -116,7 +116,7 @@ public class EntityMotion {
 		server.players().forEach(PLAYER_STEPS::remove);
 	}
 
-	public static <T extends Entity & PhysicsBody> void trackSleeping(T prop) {
+	public static <T extends Entity & IPhysicsBody> void trackSleeping(T prop) {
 		if (prop.level() instanceof ServerLevel server && !prop.isRemoved()) {
 			WakeState state = WAKE_STATES.computeIfAbsent(server, ignored -> new WakeState());
 			state.removeSleeper(prop);
@@ -131,7 +131,7 @@ public class EntityMotion {
 		}
 	}
 
-	public static <T extends Entity & PhysicsBody> void untrackSleeping(T prop) {
+	public static <T extends Entity & IPhysicsBody> void untrackSleeping(T prop) {
 		if (prop.level() instanceof ServerLevel server) {
 			WakeState state = WAKE_STATES.get(server);
 			if (state != null && state.sleepers.containsKey(prop)) {
@@ -353,7 +353,7 @@ public class EntityMotion {
 
 		if (sleeper instanceof PhysicsPropEntity prop && !EntityMovementContacts.canWakeSleepingProp(entity, prop)) return false;
 
-		return !(sleeper instanceof ISegmentedBody) || entity instanceof LivingEntity || entity instanceof PhysicsBody;
+		return !(sleeper instanceof ISegmentedBody) || entity instanceof LivingEntity || entity instanceof IPhysicsBody;
 	}
 
 	private static boolean wakeContact(
@@ -411,7 +411,7 @@ public class EntityMotion {
 			}
 		}
 		Frame frame = frame(server);
-		if (frame != null && !(entity instanceof ISegmentedBody) && (frame.allEntities || entity instanceof PhysicsBody)) {
+		if (frame != null && !(entity instanceof ISegmentedBody) && (frame.allEntities || entity instanceof IPhysicsBody)) {
 			Sample start = new Sample().capture(entity);
 			frame.starts.put(entity, start);
 			if (entity.isPassenger()) {
@@ -581,12 +581,12 @@ public class EntityMotion {
 		}
 
 		private Sample capture(Entity entity) {
-			oriented = entity instanceof PhysicsBody && !(entity instanceof ISegmentedBody);
+			oriented = entity instanceof IPhysicsBody && !(entity instanceof ISegmentedBody);
 			if (entity instanceof PhysicsPropEntity prop) {
 				prop.copyPhysicsRotation(rotation);
 			} else {
 				if (oriented) {
-					rotation.set(((PhysicsBody) entity).getPhysicsRotation(1));
+					rotation.set(((IPhysicsBody) entity).getPhysicsRotation(1));
 				}
 			}
 			width = entity.getBbWidth();
@@ -622,7 +622,7 @@ public class EntityMotion {
 				return end.move(position.subtract(current.position));
 			}
 			Quaternionf delta = new Quaternionf(current.rotation).conjugate().premul(rotation);
-			double pivotY = EntityContactBoxes.pivotY((PhysicsBody) entity);
+			double pivotY = EntityContactBoxes.pivotY((IPhysicsBody) entity);
 			Vec3 currentPivot = current.position.add(0.0, pivotY, 0.0);
 			Vec3 previousPivot = position.add(0.0, pivotY, 0.0);
 			OrientedBox restored = rotateBox(end, currentPivot, previousPivot, delta);

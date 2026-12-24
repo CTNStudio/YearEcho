@@ -5,10 +5,10 @@ import top.ctnstudio.yearecho.client.effect.IgnitionSparks;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.GeoBlockRenderer;
 import com.geckolib.renderer.base.GeoRenderState;
-import top.ctnstudio.yearecho.common.block.firecracker.FirecrackerBlock;
-import top.ctnstudio.yearecho.common.blockentity.firecracker.FirecrackerBlockEntity;
+import top.ctnstudio.yearecho.world.block.firecracker.FirecrackerBlock;
+import top.ctnstudio.yearecho.world.blockentity.firecracker.FirecrackerBlockEntity;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
-import top.ctnstudio.yearecho.registry.ModBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.resources.Identifier;
@@ -32,7 +32,7 @@ public class FirecrackerBlockGeoRenderer<State extends BlockEntityRenderState & 
 	@Override
 	public void addRenderData(FirecrackerBlockEntity block, Void unused, State state, float partialTick) {
 		super.addRenderData(block, unused, state, partialTick);
-		state.addGeckolibData(MATCH, block.getBlockState().is(ModBlocks.FIRECRACKER_MATCH.get()));
+		state.addGeckolibData(MATCH, block.getBlockState().is(YearEchoBlocks.FIRECRACKER_MATCH.get()));
 
 		Level level = block.getLevel();
 		if (level == null || !block.getBlockState().getValue(FirecrackerBlock.LIT)) {

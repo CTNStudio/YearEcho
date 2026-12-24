@@ -16,7 +16,6 @@
     "entity.ServerPlayerTeleportSequenceAccessor",
     "entity.SplashWaterFuseMixin",
     "entity.ThrowableProjectileCollisionMixin",
-    "item.PaperPickMixin",
     "item.BucketEquipmentMixin"
   ],
   "client": [

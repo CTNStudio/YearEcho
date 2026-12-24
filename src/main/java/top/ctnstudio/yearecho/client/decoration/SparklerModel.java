@@ -3,14 +3,14 @@ package top.ctnstudio.yearecho.client.decoration;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
 import com.google.gson.JsonObject;
 import org.joml.Vector3f;
-import top.ctnstudio.yearecho.common.decoration.IncenseItem;
+import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.ItemStack;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.item.firecracker.SparklerItem;
+import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
 
 public final class SparklerModel {
 	static FixtureMesh shoulderTube;

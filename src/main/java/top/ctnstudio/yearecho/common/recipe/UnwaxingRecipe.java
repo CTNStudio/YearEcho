@@ -1,7 +1,7 @@
 package top.ctnstudio.yearecho.common.recipe;
 
-import top.ctnstudio.yearecho.registry.ModItemTags;
-import top.ctnstudio.yearecho.registry.ModRecipeSerializers;
+import top.ctnstudio.yearecho.registry.YearEchoItemTags;
+import top.ctnstudio.yearecho.registry.YearEchoRecipeSerializers;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
@@ -21,7 +21,7 @@ public final class UnwaxingRecipe extends CustomRecipe {
 		boolean hasTool = false;
 		for (int slot = 0; slot < input.size(); slot++) {
 			ItemStack stack = input.getItem(slot);
-			if (stack.is(ModItemTags.UNWAXABLE_ITEMS) && FirecrackerWaterproof.hasCoating(stack)) {
+			if (stack.is(YearEchoItemTags.UNWAXABLE_ITEMS) && FirecrackerWaterproof.hasCoating(stack)) {
 				target = stack;
 			} else if (FirecrackerWaterproof.isUnwaxTool(stack)) {
 				hasTool = true;
@@ -46,7 +46,7 @@ public final class UnwaxingRecipe extends CustomRecipe {
 		NonNullList<ItemStack> remaining = NonNullList.withSize(input.size(), ItemStack.EMPTY);
 		for (int slot = 0; slot < input.size(); slot++) {
 			ItemStack stack = input.getItem(slot);
-			if (!(stack.is(ModItemTags.UNWAXABLE_ITEMS) && FirecrackerWaterproof.hasCoating(stack))
+			if (!(stack.is(YearEchoItemTags.UNWAXABLE_ITEMS) && FirecrackerWaterproof.hasCoating(stack))
 					&& FirecrackerWaterproof.isUnwaxTool(stack)) {
 				ItemStack tool = stack.copyWithCount(1);
 				if (!tool.isDamageableItem()) {
@@ -62,6 +62,6 @@ public final class UnwaxingRecipe extends CustomRecipe {
 
 	@Override
 	public @NotNull RecipeSerializer<? extends CustomRecipe> getSerializer() {
-		return ModRecipeSerializers.UNWAXING.get();
+		return YearEchoRecipeSerializers.UNWAXING.get();
 	}
 }

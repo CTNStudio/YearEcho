@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.common.decoration;
 
+import top.ctnstudio.yearecho.world.block.decoration.DoorPrintBlock;
+import top.ctnstudio.yearecho.world.block.decoration.PaperBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -17,7 +19,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
-import top.ctnstudio.yearecho.registry.ModBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.DOUBLE_BLOCK_HALF;
 
@@ -31,14 +33,14 @@ public final class HomeDecoration {
 		return state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.FACING) == face;
 	}
 
-	static void chestBlessing(Level level, BlockPos pos, Direction face) {
+	public static void chestBlessing(Level level, BlockPos pos, Direction face) {
 		if (level instanceof ServerLevel server && chestFront(level.getBlockState(pos.relative(face.getOpposite())), face)) {
 			Vec3 center = pos.getCenter().add(-0.4 * face.getStepX(), -0.2, -0.4 * face.getStepZ());
 			server.sendParticles(ParticleTypes.HAPPY_VILLAGER, center.x, center.y, center.z, 12, 0.18, 0.16, 0.18, 0.02);
 		}
 	}
 
-	static void placed(ServerPlayer player, Level level, BlockPos pos, BlockState state, int length) {
+	public static void placed(ServerPlayer player, Level level, BlockPos pos, BlockState state, int length) {
 		Direction face = PaperBlock.face(state);
 		if (!face.getAxis().isHorizontal()) return;
 		if (DoorPrintBlock.onChest(state)) {
@@ -46,14 +48,16 @@ public final class HomeDecoration {
 		} else if (state.getBlock() instanceof DoorPrintBlock) {
 			BlockPos lower = state.getValue(DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
 			if (activeWard(level, lower, face)) FestivalProgress.trigger(player, "door_god_ward");
-		} else if (state.is(ModBlocks.FU.get()) || state.hasProperty(PaperBlock.PART)) {
-			Direction step = PaperBlock.along(state);
-			for (int index = 0; index < length; index++) {
-				BlockPos tile = pos.relative(step, index);
-				if (!paper(level, tile, state.getBlock(), face)) break;
-				if (completesEntrance(level, tile, state, face)) {
-					FestivalProgress.trigger(player, "decorate_home");
-					return;
+		} else {
+			if (state.is(YearEchoBlocks.FU.get()) || state.hasProperty(PaperBlock.PART)) {
+				Direction step = PaperBlock.along(state);
+				for (int index = 0; index < length; index++) {
+					BlockPos tile = pos.relative(step, index);
+					if (!paper(level, tile, state.getBlock(), face)) break;
+					if (completesEntrance(level, tile, state, face)) {
+						FestivalProgress.trigger(player, "decorate_home");
+						return;
+					}
 				}
 			}
 		}
@@ -67,10 +71,10 @@ public final class HomeDecoration {
 
 	private static boolean completesEntrance(Level level, BlockPos tile, BlockState state, Direction face) {
 		Direction side = face.getClockWise();
-		if (state.is(ModBlocks.COUPLET_BANNER.get())) return entrance(level, tile.below(2), face);
+		if (state.is(YearEchoBlocks.COUPLET_BANNER.get())) return entrance(level, tile.below(2), face);
 		for (int height = 0; height <= 1; height++) {
 			BlockPos base = tile.below(height);
-			if (state.is(ModBlocks.FU.get())) {
+			if (state.is(YearEchoBlocks.FU.get())) {
 				if (entrance(level, base, face)) return true;
 			} else if (entrance(level, base.relative(side), face) || entrance(level, base.relative(side.getOpposite()), face)) {
 				return true;
@@ -92,18 +96,18 @@ public final class HomeDecoration {
 	}
 
 	private static boolean vertical(Level level, BlockPos pos, Direction face) {
-		Block strip = ModBlocks.VERTICAL_COUPLET.get();
+		Block strip = YearEchoBlocks.VERTICAL_COUPLET.get();
 		return paper(level, pos, strip, face) || paper(level, pos.above(), strip, face);
 	}
 
 	private static boolean banner(Level level, BlockPos pos, Direction face) {
-		return paper(level, pos.above(2), ModBlocks.COUPLET_BANNER.get(), face);
+		return paper(level, pos.above(2), YearEchoBlocks.COUPLET_BANNER.get(), face);
 	}
 
 	private static boolean uprightFu(Level level, BlockPos pos, Direction face) {
 		for (int height = 0; height <= 1; height++) {
 			BlockPos tile = pos.above(height);
-			if (paper(level, tile, ModBlocks.FU.get(), face) && level.getBlockState(tile).getValue(PaperBlock.TURN) == 0) return true;
+			if (paper(level, tile, YearEchoBlocks.FU.get(), face) && level.getBlockState(tile).getValue(PaperBlock.TURN) == 0) return true;
 		}
 		return false;
 	}
@@ -143,25 +147,25 @@ public final class HomeDecoration {
 		BlockPos door = lower.relative(face.getOpposite());
 		if (!doorAt(level, door, face)) return false;
 		Direction side = partnerSide(level.getBlockState(door));
-		if (print(level, lower, ModBlocks.ZHONG_KUI_PRINT.get(), face)) {
+		if (print(level, lower, YearEchoBlocks.ZHONG_KUI_PRINT.get(), face)) {
 			BlockPos left = door.relative(side);
 			BlockPos right = door.relative(side.getOpposite());
 			return level.hasChunkAt(left) && level.hasChunkAt(right) && !doorAt(level, left, face) && !doorAt(level, right, face);
 		}
 		if (!doubleDoor(level, door, side)) return false;
 		BlockPos partner = lower.relative(side);
-		Block qin = ModBlocks.QIN_QIONG_PRINT.get();
-		Block yuchi = ModBlocks.YUCHI_GONG_PRINT.get();
+		Block qin = YearEchoBlocks.QIN_QIONG_PRINT.get();
+		Block yuchi = YearEchoBlocks.YUCHI_GONG_PRINT.get();
 		return print(level, lower, qin, face) && print(level, partner, yuchi, face)
 				|| print(level, lower, yuchi, face) && print(level, partner, qin, face);
 	}
 
 	// Only one lower half ticks per valid ward, even when the pictures trade sides.
-	static boolean wardAnchor(BlockState state) {
-		return state.is(ModBlocks.QIN_QIONG_PRINT.get()) || state.is(ModBlocks.ZHONG_KUI_PRINT.get());
+	public static boolean wardAnchor(BlockState state) {
+		return state.is(YearEchoBlocks.QIN_QIONG_PRINT.get()) || state.is(YearEchoBlocks.ZHONG_KUI_PRINT.get());
 	}
 
-	static void tickWard(Level level, BlockPos pos, BlockState state) {
+	public static void tickWard(Level level, BlockPos pos, BlockState state) {
 		if ((level.getGameTime() + pos.hashCode()) % WARD_INTERVAL != 0) return;
 		Direction face = PaperBlock.face(state);
 		if (!activeWard(level, pos, face)) return;

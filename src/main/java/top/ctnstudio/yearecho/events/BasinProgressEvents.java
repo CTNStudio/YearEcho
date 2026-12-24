@@ -12,7 +12,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.server.physics.BasinProgress;
 
 @EventBusSubscriber(modid = YearEcho.MOD_ID)
@@ -28,7 +28,7 @@ public class BasinProgressEvents {
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void killed(LivingDeathEvent event) {
 		if (event.getEntity() instanceof Enemy && event.getSource().getEntity() instanceof ServerPlayer killer
-				&& killer.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.IRON_BASIN.get())) {
+				&& killer.getItemBySlot(EquipmentSlot.HEAD).is(YearEchoItems.IRON_BASIN.get())) {
 			FestivalProgress.trigger(killer, "basin_helmet_combat");
 		}
 	}

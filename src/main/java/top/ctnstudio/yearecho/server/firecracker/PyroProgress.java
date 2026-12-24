@@ -8,7 +8,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.SavedDataStorage;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.blockentity.firecracker.FuseWireBlockEntity;
+import top.ctnstudio.yearecho.world.blockentity.firecracker.FuseWireBlockEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -21,12 +21,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import top.ctnstudio.yearecho.common.entity.firework.FireworkCarrierEntity;
-import top.ctnstudio.yearecho.common.entity.firework.TwoStageFirecrackerEntity;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
+import top.ctnstudio.yearecho.world.entity.firework.TwoStageFirecrackerEntity;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
-import top.ctnstudio.yearecho.registry.ModItemTags;
+import top.ctnstudio.yearecho.registry.YearEchoItemTags;
 import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
 
 import java.util.ArrayDeque;
@@ -240,7 +240,7 @@ public final class PyroProgress extends SavedData {
 
 	public static void containerRoute(ServerLevel level, ItemStack stack) {
 		FuseState fuse = FuseStackUtil.explosiveFuse(stack);
-		if (fuse == null || fuse.owner() == null || !stack.is(ModItemTags.FIRECRACKERS)) return;
+		if (fuse == null || fuse.owner() == null || !stack.is(YearEchoItemTags.FIRECRACKERS)) return;
 		Ignition device = edit(level).devices.computeIfAbsent(fuse.id(), key -> new Ignition(level, fuse.owner(), null, 0));
 		device.routed = true;
 	}

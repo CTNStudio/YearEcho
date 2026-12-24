@@ -9,8 +9,8 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ItemTagsProvider;
 import org.jetbrains.annotations.NotNull;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.registry.ModItemTags;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoItemTags;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
@@ -24,29 +24,29 @@ public final class ModItemTagsProvider extends ItemTagsProvider {
 
 	@Override
 	protected void addTags(HolderLookup.@NotNull Provider lookup) {
-		tag(ModItemTags.CHARGEABLE_FIRECRACKERS).add(ModItems.FIRECRACKER_NORMAL.get(), ModItems.FIRECRACKER_MATCH.get());
-		tag(ModItemTags.THROWABLE_FIRECRACKERS).addTag(ModItemTags.CHARGEABLE_FIRECRACKERS)
-				.add(ModItems.FIRECRACKER_SNAP.get());
-		tag(ModItemTags.PLACEABLE_FIRECRACKERS).addTag(ModItemTags.CHARGEABLE_FIRECRACKERS)
-				.add(ModItems.FIRECRACKER_LARGE.get(), ModItems.FIRECRACKER_BIG_RED.get(), ModItems.FIRECRACKER_TWO_STAGE.get(),
-						ModItems.FIRECRACKER_CHAIN.get());
-		tag(ModItemTags.FIRECRACKERS).addTag(ModItemTags.PLACEABLE_FIRECRACKERS).addTag(ModItemTags.THROWABLE_FIRECRACKERS);
-		tag(ModItemTags.FIREWORK_TUBES).add(ModItems.FIREWORK_TUBE_LONG.get(), ModItems.FIREWORK_TUBE_NORMAL.get(), ModItems.FIREWORK_TUBE_LARGE.get());
-		tag(ModItemTags.FIREWORKS).addTag(ModItemTags.FIRECRACKERS).addTag(ModItemTags.FIREWORK_TUBES)
-				.add(Items.FIREWORK_ROCKET, ModItems.FIREWORK_SPARKLER.get());
-		tag(ModItemTags.PYROTECHNICS).addTag(ModItemTags.FIREWORKS);
+		tag(YearEchoItemTags.CHARGEABLE_FIRECRACKERS).add(YearEchoItems.FIRECRACKER_NORMAL.get(), YearEchoItems.FIRECRACKER_MATCH.get());
+		tag(YearEchoItemTags.THROWABLE_FIRECRACKERS).addTag(YearEchoItemTags.CHARGEABLE_FIRECRACKERS)
+				.add(YearEchoItems.FIRECRACKER_SNAP.get());
+		tag(YearEchoItemTags.PLACEABLE_FIRECRACKERS).addTag(YearEchoItemTags.CHARGEABLE_FIRECRACKERS)
+				.add(YearEchoItems.FIRECRACKER_LARGE.get(), YearEchoItems.FIRECRACKER_BIG_RED.get(), YearEchoItems.FIRECRACKER_TWO_STAGE.get(),
+						YearEchoItems.FIRECRACKER_CHAIN.get());
+		tag(YearEchoItemTags.FIRECRACKERS).addTag(YearEchoItemTags.PLACEABLE_FIRECRACKERS).addTag(YearEchoItemTags.THROWABLE_FIRECRACKERS);
+		tag(YearEchoItemTags.FIREWORK_TUBES).add(YearEchoItems.FIREWORK_TUBE_LONG.get(), YearEchoItems.FIREWORK_TUBE_NORMAL.get(), YearEchoItems.FIREWORK_TUBE_LARGE.get());
+		tag(YearEchoItemTags.FIREWORKS).addTag(YearEchoItemTags.FIRECRACKERS).addTag(YearEchoItemTags.FIREWORK_TUBES)
+				.add(Items.FIREWORK_ROCKET, YearEchoItems.FIREWORK_SPARKLER.get());
+		tag(YearEchoItemTags.PYROTECHNICS).addTag(YearEchoItemTags.FIREWORKS);
 
-		tag(ModItemTags.STICKY_TARGETS).add(ModItems.FIRECRACKER_NORMAL.get());
-		tag(ModItemTags.WAXABLE_ITEMS).addTag(ModItemTags.PLACEABLE_FIRECRACKERS).addTag(ModItemTags.FIREWORK_TUBES);
-		tag(ModItemTags.UNWAXABLE_ITEMS).addTag(ModItemTags.WAXABLE_ITEMS);
-		tag(ModItemTags.FUSES).add(items(ModBlockTagsProvider.fuses()));
-		tag(ModItemTags.MULTIBLOCK_LANTERNS).add(items(ModBlockTagsProvider.multiblockLanterns()));
-		tag(ModItemTags.LANTERNS).addTag(ModItemTags.MULTIBLOCK_LANTERNS)
-				.add(ModItems.RED_LANTERN.get(), ModItems.FESTIVAL_LANTERN.get());
-		tag(ModItemTags.WRITABLE_PAPERS).add(items(ModBlockTagsProvider.writablePapers()));
-		tag(ModItemTags.PAPER_DECORATIONS).addTag(ModItemTags.WRITABLE_PAPERS)
-				.add(ModItems.FU.get(), ModItems.PAPER_CUT.get());
-		tag(ModItemTags.IGNITERS).add(Items.TORCH, Items.SOUL_TORCH, Items.FIRE_CHARGE, ModItems.LIGHTER.get())
+		tag(YearEchoItemTags.STICKY_TARGETS).add(YearEchoItems.FIRECRACKER_NORMAL.get());
+		tag(YearEchoItemTags.WAXABLE_ITEMS).addTag(YearEchoItemTags.PLACEABLE_FIRECRACKERS).addTag(YearEchoItemTags.FIREWORK_TUBES);
+		tag(YearEchoItemTags.UNWAXABLE_ITEMS).addTag(YearEchoItemTags.WAXABLE_ITEMS);
+		tag(YearEchoItemTags.FUSES).add(items(ModBlockTagsProvider.fuses()));
+		tag(YearEchoItemTags.MULTIBLOCK_LANTERNS).add(items(ModBlockTagsProvider.multiblockLanterns()));
+		tag(YearEchoItemTags.LANTERNS).addTag(YearEchoItemTags.MULTIBLOCK_LANTERNS)
+				.add(YearEchoItems.RED_LANTERN.get(), YearEchoItems.FESTIVAL_LANTERN.get());
+		tag(YearEchoItemTags.WRITABLE_PAPERS).add(items(ModBlockTagsProvider.writablePapers()));
+		tag(YearEchoItemTags.PAPER_DECORATIONS).addTag(YearEchoItemTags.WRITABLE_PAPERS)
+				.add(YearEchoItems.FU.get(), YearEchoItems.PAPER_CUT.get());
+		tag(YearEchoItemTags.IGNITERS).add(Items.TORCH, Items.SOUL_TORCH, Items.FIRE_CHARGE, YearEchoItems.LIGHTER.get())
 				.addTag(Tags.Items.TOOLS_IGNITER);
 	}
 

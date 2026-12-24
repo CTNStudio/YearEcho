@@ -4,8 +4,8 @@ import net.minecraft.world.entity.monster.Creeper;
 import top.ctnstudio.yearecho.api.physics.BlastField;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Style;
-import top.ctnstudio.yearecho.registry.ModCriteriaTriggers;
-import top.ctnstudio.yearecho.registry.ModEntityTypeTags;
+import top.ctnstudio.yearecho.registry.YearEchoCriteriaTriggers;
+import top.ctnstudio.yearecho.registry.YearEchoEntityTypeTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -178,7 +178,7 @@ public class FirecrackerExplosion {
 		}
 
 		ServerPlayer ownerPlayer = owner == null ? null : level.getServer().getPlayerList().getPlayer(owner);
-		if (shattered && ownerPlayer != null) ModCriteriaTriggers.SHATTER_FRAGILE.get().trigger(ownerPlayer);
+		if (shattered && ownerPlayer != null) { YearEchoCriteriaTriggers.SHATTER_FRAGILE.get().trigger(ownerPlayer); }
 		handleUnderwaterBlastFishing(level, pos, damageSource, ownerPlayer);
 		PyroProgress.afterDamage(level, explosion);
 
@@ -210,7 +210,7 @@ public class FirecrackerExplosion {
 		}
 
 		if (hitAny && ownerPlayer != null) {
-			ModCriteriaTriggers.BLAST_FISHING.get().trigger(ownerPlayer);
+			YearEchoCriteriaTriggers.BLAST_FISHING.get().trigger(ownerPlayer);
 		}
 	}
 
@@ -233,7 +233,7 @@ public class FirecrackerExplosion {
 	}
 
 	private static boolean canRetreat(Entity entity, Vec3 pos) {
-		return entity.getType().builtInRegistryHolder().is(ModEntityTypeTags.FRIGHTENED_BY_FIRECRACKERS)
+		return entity.getType().builtInRegistryHolder().is(YearEchoEntityTypeTags.FRIGHTENED_BY_FIRECRACKERS)
 				&& entity.isAlive() && entity.distanceToSqr(pos) <= RETREAT_RADIUS * RETREAT_RADIUS;
 	}
 

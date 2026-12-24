@@ -28,9 +28,9 @@ import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.entity.festival.NianBeast;
+import top.ctnstudio.yearecho.world.entity.festival.NianBeast;
 import top.ctnstudio.yearecho.common.gameplay.festival.NianEncounter;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 @EventBusSubscriber(modid = YearEcho.MOD_ID)
 public final class NianEvents {
@@ -38,7 +38,7 @@ public final class NianEvents {
 
 	@SubscribeEvent
 	public static void meal(LivingEntityUseItemEvent.Finish event) {
-		if (event.getEntity() instanceof ServerPlayer player && event.getItem().is(ModItems.DUMPLING.get())) {
+		if (event.getEntity() instanceof ServerPlayer player && event.getItem().is(YearEchoItems.DUMPLING.get())) {
 			NianEncounter.ateDumpling(player);
 		}
 	}
@@ -101,21 +101,23 @@ public final class NianEvents {
 		if (!(event.getProjectile() instanceof Snowball ball) || !(ball.level() instanceof ServerLevel level)) return;
 		Vec3 point = event.getRayTraceResult().getLocation();
 		if (ball.getOwner() instanceof NianBeast beast) {
-			if (ball.getItem().is(ModItems.FIRECRACKER_NORMAL.get())) {
+			if (ball.getItem().is(YearEchoItems.FIRECRACKER_NORMAL.get())) {
 				beast.impact(level, point);
 				event.setCanceled(true);
 				ball.discard();
 			} else if (event.getRayTraceResult() instanceof EntityHitResult hit && hit.getEntity() instanceof ServerPlayer) {
 				beast.playSound(SoundEvents.FOX_AMBIENT, 1, 1.6F);
 			}
-		} else if (ball.getItem().is(ModItems.SKY_MONKEY.get()) && ball.getOwner() instanceof ServerPlayer player) {
-			level.sendParticles(ParticleTypes.FIREWORK, point.x, point.y, point.z, 18, 0.4, 0.4, 0.4, 0.12);
-			for (NianBeast beast : level.getEntitiesOfClass(NianBeast.class, new AABB(point, point).inflate(3))) {
-				beast.interruptLaunch(player);
+		} else {
+			if (ball.getItem().is(YearEchoItems.SKY_MONKEY.get()) && ball.getOwner() instanceof ServerPlayer player) {
+				level.sendParticles(ParticleTypes.FIREWORK, point.x, point.y, point.z, 18, 0.4, 0.4, 0.4, 0.12);
+				for (NianBeast beast : level.getEntitiesOfClass(NianBeast.class, new AABB(point, point).inflate(3))) {
+					beast.interruptLaunch(player);
+				}
+				ball.playSound(SoundEvents.FIREWORK_ROCKET_BLAST, 1, 1.3F);
+				event.setCanceled(true);
+				ball.discard();
 			}
-			ball.playSound(SoundEvents.FIREWORK_ROCKET_BLAST, 1, 1.3F);
-			event.setCanceled(true);
-			ball.discard();
 		}
 	}
 

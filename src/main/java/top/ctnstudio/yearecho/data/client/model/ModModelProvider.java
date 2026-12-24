@@ -3,14 +3,14 @@ package top.ctnstudio.yearecho.data.client.model;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import top.ctnstudio.yearecho.common.block.firecracker.BigRedCrackerBlock;
-import top.ctnstudio.yearecho.common.block.festival.FeastBlock;
-import top.ctnstudio.yearecho.common.block.festival.GuzhengStandBlock;
-import top.ctnstudio.yearecho.common.decoration.FestivalFixture;
+import top.ctnstudio.yearecho.world.block.firecracker.BigRedCrackerBlock;
+import top.ctnstudio.yearecho.world.block.festival.FeastBlock;
+import top.ctnstudio.yearecho.world.block.festival.GuzhengStandBlock;
+import top.ctnstudio.yearecho.world.block.decoration.FestivalFixture;
 import java.util.stream.Stream;
 import net.minecraft.core.Holder;
-import top.ctnstudio.yearecho.common.decoration.PaperBlock;
-import top.ctnstudio.yearecho.common.decoration.WindowCutout;
+import top.ctnstudio.yearecho.world.block.decoration.PaperBlock;
+import top.ctnstudio.yearecho.world.block.decoration.WindowCutout;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.math.Quadrant;
@@ -35,11 +35,11 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.RedstoneSide;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import top.ctnstudio.yearecho.YearEcho;
-import top.ctnstudio.yearecho.common.block.firecracker.FuseWireBlock;
+import top.ctnstudio.yearecho.world.block.firecracker.FuseWireBlock;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
-import top.ctnstudio.yearecho.registry.ModBlocks;
-import top.ctnstudio.yearecho.registry.ModDataComponents;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 import java.util.List;
 
@@ -59,7 +59,7 @@ public final class ModModelProvider extends ModelProvider {
 
 	@Override
 	protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-		for (var block : List.of(ModBlocks.FIREWORK_RACK, ModBlocks.FIREWORK_WORKBENCH)) {
+		for (var block : List.of(YearEchoBlocks.FIREWORK_RACK, YearEchoBlocks.FIREWORK_WORKBENCH)) {
 			simpleBlock(blockModels, block.get(), blockModel(block));
 		}
 		registerGeoPropBlocks(blockModels);
@@ -82,7 +82,7 @@ public final class ModModelProvider extends ModelProvider {
 	}
 
 	private void registerFestivalBlocks(BlockModelGenerators blockModels) {
-		for (var dish : List.of(ModBlocks.WHOLE_FISH, ModBlocks.POON_CHOI, ModBlocks.RICE_CAKE)) {
+		for (var dish : List.of(YearEchoBlocks.WHOLE_FISH, YearEchoBlocks.POON_CHOI, YearEchoBlocks.RICE_CAKE)) {
 			MultiPartGenerator servings = MultiPartGenerator.multiPart(dish.get());
 			for (int n = 1; n <= 4; n++) {
 				servings.with(new ConditionBuilder().term(FeastBlock.SERVINGS, n).build(),
@@ -90,7 +90,7 @@ public final class ModModelProvider extends ModelProvider {
 			}
 			blockModels.blockStateOutput.accept(servings);
 		}
-		MultiPartGenerator red = MultiPartGenerator.multiPart(ModBlocks.FIRECRACKER_BIG_RED.get());
+		MultiPartGenerator red = MultiPartGenerator.multiPart(YearEchoBlocks.FIRECRACKER_BIG_RED.get());
 		for (int n = 1; n <= 4; n++) {
 			for (boolean hanging : List.of(false, true)) {
 				String kind = hanging ? "hanging" : "floor";
@@ -100,12 +100,12 @@ public final class ModModelProvider extends ModelProvider {
 			}
 		}
 		blockModels.blockStateOutput.accept(red);
-		simpleBlock(blockModels, ModBlocks.KITCHEN_GOD_ALTAR.get(), festival("kitchen_god_altar"));
-		simpleBlock(blockModels, ModBlocks.PORCELAIN_PLATE.get(), YearEcho.identifier("block/food/porcelain_plate"));
-		simpleBlock(blockModels, ModBlocks.TRASH_BIN.get(), YearEcho.identifier("block/trash_bin"));
-		MultiPartGenerator pan = MultiPartGenerator.multiPart(ModBlocks.DUSTPAN.get());
-		MultiPartGenerator statue = MultiPartGenerator.multiPart(ModBlocks.CAISHEN_STATUE.get());
-		MultiPartGenerator stand = MultiPartGenerator.multiPart(ModBlocks.GUZHENG_STAND.get());
+		simpleBlock(blockModels, YearEchoBlocks.KITCHEN_GOD_ALTAR.get(), festival("kitchen_god_altar"));
+		simpleBlock(blockModels, YearEchoBlocks.PORCELAIN_PLATE.get(), YearEcho.identifier("block/food/porcelain_plate"));
+		simpleBlock(blockModels, YearEchoBlocks.TRASH_BIN.get(), YearEcho.identifier("block/trash_bin"));
+		MultiPartGenerator pan = MultiPartGenerator.multiPart(YearEchoBlocks.DUSTPAN.get());
+		MultiPartGenerator statue = MultiPartGenerator.multiPart(YearEchoBlocks.CAISHEN_STATUE.get());
+		MultiPartGenerator stand = MultiPartGenerator.multiPart(YearEchoBlocks.GUZHENG_STAND.get());
 		for (Direction facing : Direction.Plane.HORIZONTAL) {
 			Quadrant rotation = switch (facing) {
 				case EAST -> Quadrant.R90;
@@ -128,10 +128,10 @@ public final class ModModelProvider extends ModelProvider {
 		blockModels.blockStateOutput.accept(statue);
 		blockModels.blockStateOutput.accept(stand);
 		for (var block : List.of(
-				ModBlocks.RED_LANTERN,
-				ModBlocks.MEDIUM_RED_LANTERN, ModBlocks.LARGE_RED_LANTERN,
-				ModBlocks.MEDIUM_FESTIVAL_LANTERN, ModBlocks.LARGE_FESTIVAL_LANTERN,
-				ModBlocks.FESTIVAL_LANTERN, ModBlocks.INCENSE_BURNER, ModBlocks.INCENSE)) {
+				YearEchoBlocks.RED_LANTERN,
+				YearEchoBlocks.MEDIUM_RED_LANTERN, YearEchoBlocks.LARGE_RED_LANTERN,
+				YearEchoBlocks.MEDIUM_FESTIVAL_LANTERN, YearEchoBlocks.LARGE_FESTIVAL_LANTERN,
+				YearEchoBlocks.FESTIVAL_LANTERN, YearEchoBlocks.INCENSE_BURNER, YearEchoBlocks.INCENSE)) {
 			Identifier model = blockModel(block);
 			if (block.get() instanceof FestivalFixture) {
 				Identifier particle = switch (block.getId().getPath()) {
@@ -171,7 +171,7 @@ public final class ModModelProvider extends ModelProvider {
 						{inner, top, 0.0F, outer, climbTop, climbDepth}}));
 		blockModels.modelOutput.accept(lit, wireModel(texture, new float[0][]));
 
-		for (var block : List.of(ModBlocks.GREEN_FUSE, ModBlocks.YELLOW_FUSE, ModBlocks.RED_FUSE, ModBlocks.WHITE_FUSE)) {
+		for (var block : List.of(YearEchoBlocks.GREEN_FUSE, YearEchoBlocks.YELLOW_FUSE, YearEchoBlocks.RED_FUSE, YearEchoBlocks.WHITE_FUSE)) {
 			MultiPartGenerator parts = MultiPartGenerator.multiPart(block.get());
 			parts.with(new ConditionBuilder().term(FuseWireBlock.LIT, false).build(),
 					BlockModelGenerators.plainVariant(center));
@@ -198,42 +198,42 @@ public final class ModModelProvider extends ModelProvider {
 	}
 
 	private void registerFlatItems(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-		for (var item : ModItems.ITEMS.getEntries()) {
-			if (item == ModItems.FIREWORK_SPARKLER) {
+		for (var item : YearEchoItems.ITEMS.getEntries()) {
+			if (item == YearEchoItems.FIREWORK_SPARKLER) {
 				continue;
 			}
 			Identifier model = YearEcho.identifier("item/" + item.getId().getPath());
-			if (item == ModItems.DUSTPAN || item == ModItems.TRASH_BIN || item == ModItems.GRAIN_SHOVEL) {
-				String folder = item == ModItems.GRAIN_SHOVEL ? "festival/" : "block/";
+			if (item == YearEchoItems.DUSTPAN || item == YearEchoItems.TRASH_BIN || item == YearEchoItems.GRAIN_SHOVEL) {
+				String folder = item == YearEchoItems.GRAIN_SHOVEL ? "festival/" : "block/";
 				blockModels.modelOutput.accept(model, parentModel(YearEcho.identifier(folder + item.getId().getPath())));
 				itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(model));
 				continue;
 			}
-			if (item == ModItems.PORCELAIN_PLATE) {
+			if (item == YearEchoItems.PORCELAIN_PLATE) {
 				blockModels.modelOutput.accept(model, texturedModel("minecraft:item/generated", "layer0", YearEcho.identifier("item/food/porcelain_plate")));
 				itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(model));
 				continue;
 			}
-			if (item == ModItems.WHOLE_FISH) {
+			if (item == YearEchoItems.WHOLE_FISH) {
 				blockModels.modelOutput.accept(model, parentModel(festival(item.getId().getPath() + "_4")));
 				itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(model));
 				continue;
 			}
 
-			if (item == ModItems.MEDIUM_RED_LANTERN || item == ModItems.LARGE_RED_LANTERN
-					|| item == ModItems.MEDIUM_FESTIVAL_LANTERN || item == ModItems.LARGE_FESTIVAL_LANTERN) {
+			if (item == YearEchoItems.MEDIUM_RED_LANTERN || item == YearEchoItems.LARGE_RED_LANTERN
+					|| item == YearEchoItems.MEDIUM_FESTIVAL_LANTERN || item == YearEchoItems.LARGE_FESTIVAL_LANTERN) {
 				blockModels.modelOutput.accept(model, fixtureItem(item.getId().getPath().replaceFirst("^(medium|large)_", "")));
 				itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(model));
 				continue;
 			}
-			if (item == ModItems.BROOM || item == ModItems.FIRECRACKER_LARGE || item == ModItems.RED_LANTERN || item == ModItems.FESTIVAL_LANTERN
-					|| item == ModItems.INCENSE_BURNER || item == ModItems.INCENSE) {
+			if (item == YearEchoItems.BROOM || item == YearEchoItems.FIRECRACKER_LARGE || item == YearEchoItems.RED_LANTERN || item == YearEchoItems.FESTIVAL_LANTERN
+					|| item == YearEchoItems.INCENSE_BURNER || item == YearEchoItems.INCENSE) {
 				blockModels.modelOutput.accept(model, fixtureItem(item.getId().getPath()));
-				itemModels.itemModelOutput.accept(item.get(), item == ModItems.BROOM || item == ModItems.FIRECRACKER_LARGE || item == ModItems.INCENSE
+				itemModels.itemModelOutput.accept(item.get(), item == YearEchoItems.BROOM || item == YearEchoItems.FIRECRACKER_LARGE || item == YearEchoItems.INCENSE
 						? heldModel(model) : ItemModelUtils.plainModel(model));
 				continue;
 			}
-			if (item == ModItems.RED_ENVELOPE) {
+			if (item == YearEchoItems.RED_ENVELOPE) {
 				Identifier sealed = YearEcho.identifier("item/red_envelope_sealed");
 				blockModels.modelOutput.accept(sealed, texturedModel("minecraft:item/generated", "layer0", sealed));
 				blockModels.modelOutput.accept(model, texturedModel("minecraft:item/generated", "layer0",
@@ -246,7 +246,7 @@ public final class ModModelProvider extends ModelProvider {
 			Identifier icon = model.withPath("item/" + ModGeoResources.path(item.getId().getPath()));
 			String texture = "/assets/" + model.getNamespace() + "/textures/" + icon.getPath() + ".png";
 			Identifier sprite = ModModelProvider.class.getResource(texture) == null ? PLACEHOLDER : icon;
-			String parent = item == ModItems.WRITING_BRUSH
+			String parent = item == YearEchoItems.WRITING_BRUSH
 					? YearEcho.identifier("festival/brush_handheld").toString() : "minecraft:item/generated";
 			blockModels.modelOutput.accept(model, texturedModel(parent, "layer0", sprite));
 			itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(model));
@@ -254,13 +254,13 @@ public final class ModModelProvider extends ModelProvider {
 	}
 
 	private void registerSparkler(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-		Item sparkler = ModItems.FIREWORK_SPARKLER.get();
+		Item sparkler = YearEchoItems.FIREWORK_SPARKLER.get();
 		Identifier plain = YearEcho.identifier("item/firework_sparkler");
 		Identifier lit = YearEcho.identifier("item/firework_sparkler_lit");
 		blockModels.modelOutput.accept(plain, fixtureItem("firework_sparkler"));
 		blockModels.modelOutput.accept(lit, fixtureItem("firework_sparkler_lit"));
 		itemModels.itemModelOutput.accept(sparkler, ItemModelUtils.conditional(
-				ItemModelUtils.hasComponent(ModDataComponents.FUSE.get()),
+				ItemModelUtils.hasComponent(YearEchoDataComponents.FUSE.get()),
 				heldModel(lit), heldModel(plain)));
 	}
 

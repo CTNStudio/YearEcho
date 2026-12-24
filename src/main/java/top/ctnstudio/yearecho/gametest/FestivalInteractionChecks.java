@@ -19,12 +19,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import top.ctnstudio.yearecho.common.decoration.IncenseItem;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
-import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownSnapCracker;
-import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
+import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownSnapCracker;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
 import top.ctnstudio.yearecho.events.FirecrackerWorldEvents;
-import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 import java.util.List;
 
@@ -48,7 +48,7 @@ public final class FestivalInteractionChecks {
 			checkWallIncense(helper, player, pos, incense);
 			checkDoorPriority(helper, player, pos, incense);
 			checkIgniter(helper, player, pos, incense.copy());
-			checkIgniter(helper, player, pos, new ItemStack(ModItems.LIGHTER.get()));
+			checkIgniter(helper, player, pos, new ItemStack(YearEchoItems.LIGHTER.get()));
 		} finally {
 			level.setBlockAndUpdate(pos.above(), above);
 			level.setBlockAndUpdate(pos, original);
@@ -60,11 +60,11 @@ public final class FestivalInteractionChecks {
 			shooter.setPos(pos.getCenter());
 			int unlitCount = shooter == creative ? 2 : 1;
 			for (boolean bow : List.of(false, true)) {
-				checkLaunch(helper, shooter, ModItems.FIRECRACKER_NORMAL.get(), false, bow, unlitCount);
-				checkLaunch(helper, shooter, ModItems.FIRECRACKER_NORMAL.get(), true, bow, 1);
-				checkLaunch(helper, shooter, ModItems.FIRECRACKER_SNAP.get(), false, bow, unlitCount);
+				checkLaunch(helper, shooter, YearEchoItems.FIRECRACKER_NORMAL.get(), false, bow, unlitCount);
+				checkLaunch(helper, shooter, YearEchoItems.FIRECRACKER_NORMAL.get(), true, bow, 1);
+				checkLaunch(helper, shooter, YearEchoItems.FIRECRACKER_SNAP.get(), false, bow, unlitCount);
 			}
-			checkLaunch(helper, shooter, ModItems.FIRECRACKER_MATCH.get(), false, true, unlitCount);
+			checkLaunch(helper, shooter, YearEchoItems.FIRECRACKER_MATCH.get(), false, true, unlitCount);
 		}
 	}
 
@@ -78,7 +78,7 @@ public final class FestivalInteractionChecks {
 
 	private static ItemStack lightIncense(GameTestHelper helper, Player player, BlockPos pos) {
 		var level = helper.getLevel();
-		var incense = ModItems.INCENSE.get();
+		var incense = YearEchoItems.INCENSE.get();
 		player.setItemInHand(MAIN, new ItemStack(incense));
 		helper.assertTrue(click(player, pos, Direction.UP) == InteractionResult.PASS && level.isEmptyBlock(pos.above()),
 				"Unlit incense used the block");
@@ -129,11 +129,11 @@ public final class FestivalInteractionChecks {
 		var level = helper.getLevel();
 		for (var block : List.of(Blocks.OAK_DOOR, Blocks.OAK_TRAPDOOR)) {
 			level.setBlock(pos, block.defaultBlockState(), 18);
-			for (var stack : List.of(incense.copy(), new ItemStack(ModItems.LIGHTER.get()), new ItemStack(ModItems.FU.get()))) {
+			for (var stack : List.of(incense.copy(), new ItemStack(YearEchoItems.LIGHTER.get()), new ItemStack(YearEchoItems.FU.get()))) {
 				player.setItemInHand(MAIN, stack);
 				var event = new PlayerInteractEvent.RightClickBlock(player, MAIN, pos, hit(pos, Direction.NORTH));
 				FirecrackerWorldEvents.rightClickBlock(event);
-				helper.assertTrue(!event.isCanceled() && (event.getUseBlock() == TriState.FALSE) == stack.is(ModItems.FU.get()),
+				helper.assertTrue(!event.isCanceled() && (event.getUseBlock() == TriState.FALSE) == stack.is(YearEchoItems.FU.get()),
 						"Door interaction priority: " + block + " / " + stack);
 			}
 		}
@@ -168,7 +168,7 @@ public final class FestivalInteractionChecks {
 		primed.forEach(PrimedTnt::discard);
 		helper.assertTrue(result.consumesAction() && level.isEmptyBlock(pos) && level.isEmptyBlock(pos.above()) && primed.size() == 1,
 				"Expected exactly one primed TNT: " + stack);
-		helper.assertTrue(stack.getCount() == 1 && (stack.is(ModItems.LIGHTER.get()) ? stack.getDamageValue() == 4
+		helper.assertTrue(stack.getCount() == 1 && (stack.is(YearEchoItems.LIGHTER.get()) ? stack.getDamageValue() == 4
 				: IncenseItem.isLit(stack) && stack.getDamageValue() == 0), "Wrong igniter cost: " + stack);
 	}
 
@@ -200,9 +200,9 @@ public final class FestivalInteractionChecks {
 			helper.assertTrue(shots.size() == 1, "Expected one projectile: " + label);
 			if (shots.get(0) instanceof ThrownFirecracker shot) {
 				helper.assertTrue(shot.getItem().is(item) && shot.getItem().getCount() == 1
-						&& shot.isLit() == (lit || item == ModItems.FIRECRACKER_MATCH.get()), "Wrong projectile: " + label);
+						&& shot.isLit() == (lit || item == YearEchoItems.FIRECRACKER_MATCH.get()), "Wrong projectile: " + label);
 			} else {
-				helper.assertTrue(item == ModItems.FIRECRACKER_SNAP.get(), "Unexpected snap cracker: " + label);
+				helper.assertTrue(item == YearEchoItems.FIRECRACKER_SNAP.get(), "Unexpected snap cracker: " + label);
 			}
 			helper.assertTrue(player.getItemInHand(bow ? OFF : MAIN).getCount() == expectedCount, "Wrong ammo cost: " + label);
 		} finally {
