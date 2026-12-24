@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import top.ctnstudio.yearecho.client.effect.EffectTextures;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
@@ -45,7 +45,6 @@ public class FirecrackerTrajectoryPreview {
 	private static final double AIRBURST_CORE_HALF_SIZE = 0.055;
 	private static final int AIRBURST_RING_ALPHA = 195;
 	private static final int AIRBURST_CORE_ALPHA = 220;
-	private static final Identifier WHITE_TEXTURE = Identifier.withDefaultNamespace("textures/misc/white.png");
 
 	public static void render(SubmitCustomGeometryEvent event) {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -83,7 +82,7 @@ public class FirecrackerTrajectoryPreview {
 		}
 
 		Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
-		RenderType renderType = RenderTypes.entityTranslucent(WHITE_TEXTURE, false);
+		RenderType renderType = RenderTypes.entityTranslucent(EffectTextures.WHITE, false);
 		event.getSubmitNodeCollector().submitCustomGeometry(event.getPoseStack(), renderType, (pose, vertices) -> {
 			int red = 255;
 			int green = lit ? 112 : 242;

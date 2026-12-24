@@ -65,10 +65,10 @@ public record GrainSync(int kind, Identifier dimension, UUID namespace, long key
 
 	public static void register(RegisterPayloadHandlersEvent event, IPayloadHandler<GrainSync> client) {
 		event.registrar("1").playBidirectional(TYPE, CODEC, (packet, context) -> {
-			if (context.player() instanceof ServerPlayer player) {
-				GrainSync reply = packet.apply(player);
-				if (reply != null) context.reply(reply);
-			} else if (packet.kind == DATA || packet.kind == ACK || packet.kind == CLEAR) client.handle(packet, context);
+			GrainSync reply = packet.apply((ServerPlayer) context.player());
+			if (reply != null) { context.reply(reply); }
+		}, (packet, context) -> {
+			if (packet.kind == DATA || packet.kind == ACK || packet.kind == CLEAR) { client.handle(packet, context); }
 		});
 	}
 

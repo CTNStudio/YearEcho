@@ -39,6 +39,7 @@ import top.ctnstudio.yearecho.client.decoration.RocketChairExhaust;
 import top.ctnstudio.yearecho.client.decoration.SparklerHand;
 import top.ctnstudio.yearecho.client.decoration.SparklerModel;
 import top.ctnstudio.yearecho.client.effect.CrossfadeLoopSound;
+import top.ctnstudio.yearecho.client.effect.EffectTextures;
 import top.ctnstudio.yearecho.client.effect.FuseSound;
 import top.ctnstudio.yearecho.client.effect.IgnitionSparks;
 import top.ctnstudio.yearecho.client.effect.firecracker.FirecrackerEffects;
@@ -254,6 +255,7 @@ public class FirecrackerClientEvents {
 	@SubscribeEvent
 	public static void bakeHeldModels(EntityRenderersEvent.AddLayers event) {
 		var resources = Minecraft.getInstance().getResourceManager();
+		EffectTextures.reload();
 		BasinHeadwear.reload(resources);
 		SparklerModel.reload(resources);
 		PyroVisuals.reload(resources);

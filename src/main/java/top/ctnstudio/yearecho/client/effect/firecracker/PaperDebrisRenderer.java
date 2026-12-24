@@ -6,14 +6,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import top.ctnstudio.yearecho.client.effect.EffectTextures;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
 import java.util.ArrayList;
 
 public final class PaperDebrisRenderer {
-	private static final Identifier WHITE = Identifier.withDefaultNamespace("textures/misc/white.png");
 
 	private PaperDebrisRenderer() {}
 
@@ -23,7 +22,7 @@ public final class PaperDebrisRenderer {
 		if (scraps.isEmpty()) return;
 		float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(true);
 		Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
-		RenderType type = RenderTypes.entityTranslucent(WHITE, false);
+		RenderType type = RenderTypes.entityTranslucent(EffectTextures.WHITE, false);
 		var visible = new ArrayList<Quad>();
 		for (PaperScrap scrap : scraps) {
 			if (PaperDebris.visible(scrap, camera)) {
