@@ -89,7 +89,7 @@ public class YearEchoBlocks {
 			"incense_burner", () -> new FestivalFixture.Burner(blockProperties(0.5F, SoundType.STONE)
 					.lightLevel(FestivalFixture::light)));
 	public static final RegistryObject<FestivalFixture.Stick> INCENSE = BLOCKS.register(
-			"sanzhuxiang", () -> new FestivalFixture.Stick(fuseProperties()
+			"incense", () -> new FestivalFixture.Stick(fuseProperties()
 					.lightLevel(FestivalFixture::light)));
 
 	public static final RegistryObject<Block> FIRECRACKER_BIG_RED = BLOCKS.register(

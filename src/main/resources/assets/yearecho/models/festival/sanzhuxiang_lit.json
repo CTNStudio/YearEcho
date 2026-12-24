@@ -1,6 +1,0 @@
-{
-  "parent": "yearecho:festival/sanzhuxiang",
-  "textures": {
-    "base": "yearecho:block/sanzhuxiang_lit"
-  }
-}

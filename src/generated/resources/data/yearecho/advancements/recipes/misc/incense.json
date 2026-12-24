@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "yearecho:sanzhuxiang"
+        "recipe": "yearecho:incense"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "yearecho:sanzhuxiang"
+      "yearecho:incense"
     ]
   }
 }
