@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "yearecho:firecracker_big_red"
+        "recipe": "yearecho:big_red_firecracker"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "yearecho:firecracker_big_red"
+      "yearecho:big_red_firecracker"
     ]
   }
 }
