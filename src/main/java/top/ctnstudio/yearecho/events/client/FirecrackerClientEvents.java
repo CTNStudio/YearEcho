@@ -39,6 +39,7 @@ import top.ctnstudio.yearecho.client.decoration.RocketChairExhaust;
 import top.ctnstudio.yearecho.client.decoration.SparklerHand;
 import top.ctnstudio.yearecho.client.decoration.SparklerModel;
 import top.ctnstudio.yearecho.client.effect.CrossfadeLoopSound;
+import top.ctnstudio.yearecho.client.effect.FuseSound;
 import top.ctnstudio.yearecho.client.effect.IgnitionSparks;
 import top.ctnstudio.yearecho.client.effect.firecracker.FirecrackerEffects;
 import top.ctnstudio.yearecho.client.effect.firecracker.PaperDebris;
@@ -251,6 +252,12 @@ public class FirecrackerClientEvents {
 
 	@SubscribeEvent
 	public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+		FuseWireBlock.registerClientTicker((level, pos, state, wire) -> {
+			wire.tickClient(level);
+			if (wire.isBurning() && !wire.isClientFinished() && !wire.isRemoved()) {
+				FuseSound.sustain(wire, pos.getCenter(), false);
+			}
+		});
 		PlayerInteractionEvents.setPaperEditor(PaperRenderer::open);
 		event.registerEntityRenderer(YearEchoEntityTypes.OAK_ROCKET_CHAIR.get(), context -> new RocketChairRenderer<>(context, "oak_rocket_chair"));
 		event.registerEntityRenderer(YearEchoEntityTypes.BAMBOO_ROCKET_CHAIR.get(), context -> new RocketChairRenderer<>(context, "bamboo_rocket_chair"));
