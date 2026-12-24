@@ -57,6 +57,7 @@ minecraft {
 		}
 
 		register('gameTestServer') {
+			workingDir = layout.buildDirectory.dir('game-test')
 			systemProperty 'forge.enabledGameTestNamespaces', "${mod_id},minecraft"
 		}
 
@@ -88,7 +89,17 @@ configurations {
 	}
 }
 
+// Forge 1.20 places GameTest structures at Y=-60 regardless of the spawn position.
+final gameTestHome = layout.buildDirectory.dir('game-test')
+final prepareTestWorld = tasks.register('prepareTestWorld', Copy) {
+	from('src/gametest/server.properties')
+	into(gameTestHome)
+}
+
 tasks.withType(JavaExec).configureEach {
+	if (name == 'runGameTestServer') {
+		dependsOn prepareTestWorld
+	}
 	if (name == 'runClient') {
 		classpath(configurations.clientRuntime)
 	}
