@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.world.blockentity.firecracker;
 
+import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
+import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.world.block.firecracker.BigRedCrackerBlock;
 import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
@@ -523,7 +526,13 @@ public class FuseWireBlockEntity extends BlockEntity {
 			}
 		}
 		AABB activationBox = getBlockState().getShape(server, worldPosition).bounds().move(worldPosition).inflate(0.1);
-		List<Entity> entities = server.getEntities((Entity) null, activationBox, Entity::isAlive);
+		List<Entity> entities = server.getEntities((Entity) null, activationBox,
+				entity -> entity.isAlive() && !(entity instanceof BigRedFirecracker));
+		for (var red : BigRedFirecracker.near(server, activationBox)) {
+			if (red.touches(activationBox)) {
+				activateTargetEntity(server, red);
+			}
+		}
 		for (Entity entity : entities) {
 			activateTargetEntity(server, entity);
 		}
@@ -610,27 +619,26 @@ public class FuseWireBlockEntity extends BlockEntity {
 	}
 
 	private void activateTargetEntity(ServerLevel server, Entity entity) {
+		BigRedFirecracker red = BigRedFirecracker.from(entity);
+		if (red != null) {
+			// 以引线的位置选择最近的节段，使火从实际接触处开始传递。
+			red.igniteNear(server, ownerUuid, worldPosition.getCenter(), 1);
+			return;
+		}
 		switch (entity) {
 			case ThrownFirecracker thrown when !thrown.isLit() -> {
 				ItemStack lit = thrown.getItem().copyWithCount(1);
-				lit.set(YearEchoDataComponents.FUSE.get(), FuseState.ignite(server, ownerUuid, thrown.fuseDuration()));
+				lit.set(YearEchoDataComponents.FUSE.get(), FuseState.ignite(server, ownerUuid, 1));
 				thrown.setItem(lit);
 				PyroProgress.fuseLit(server, FuseStackUtil.explosiveFuse(lit));
 				thrown.checkFuse(server);
 				YearEchoSounds.ignite(server, thrown);
 			}
-			case FirecrackerChainEntity simple when !simple.isBurning() -> simple.ignite(server, ownerUuid);
-			case FireworkTubeEntity festival when !festival.isIgnited() -> {
-				festival.ignite(ownerUuid);
-				YearEchoSounds.ignite(server, festival);
-			}
-			case LargeFireworkTubeEntity rideable when !rideable.isIgnited() -> {
-				rideable.ignite(ownerUuid);
-				YearEchoSounds.ignite(server, rideable);
-			}
-			case TwoStageFirecrackerEntity twoStage when !twoStage.isIgnited() -> {
-				twoStage.ignite(ownerUuid);
-				YearEchoSounds.ignite(server, twoStage);
+			case FirecrackerChainEntity simple when !simple.isBurning() -> simple.igniteFromWire(server, ownerUuid);
+			case RocketChairEntity chair -> chair.launch();
+			case FireworkCarrierEntity carrier when !carrier.isIgnited() && !carrier.isSpentTube() -> {
+				carrier.igniteFromWire(ownerUuid);
+				YearEchoSounds.ignite(server, carrier);
 			}
 			case null, default -> {
 			}

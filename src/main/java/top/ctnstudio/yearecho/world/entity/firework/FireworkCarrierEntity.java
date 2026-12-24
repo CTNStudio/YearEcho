@@ -221,6 +221,19 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 		builder.define(FIRED, 0);
 	}
 
+	public abstract void ignite(@Nullable UUID owner);
+
+	public abstract void setFuseTicks(int ticks);
+
+	public void igniteFromWire(@Nullable UUID owner) {
+		if (isIgnited() || isSpentTube()) {
+			return;
+		}
+		ignite(owner);
+		// 保留最后一刻倒计时，触发正常的起飞或发射流程。
+		setFuseTicks(1);
+	}
+
 	public abstract boolean isIgnited();
 
 	public abstract int getFuseTicks();
