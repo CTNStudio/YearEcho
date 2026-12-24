@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.registry;
 
+import top.ctnstudio.yearecho.common.blockentity.festival.PorcelainPlateBlockEntity;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainCell;
 import top.ctnstudio.yearecho.common.decoration.FestivalFixture;
 import top.ctnstudio.yearecho.common.decoration.PaperEntity;
@@ -32,6 +33,10 @@ public final class ModBlockEntityTypes {
 							ModBlocks.FIREWORK_TUBE_NORMAL.get(),
 							ModBlocks.FIREWORK_TUBE_LARGE.get(),
 							ModBlocks.FIRECRACKER_CHAIN.get()));
+
+	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PorcelainPlateBlockEntity>> PORCELAIN_PLATE =
+			BLOCK_ENTITIES.register("porcelain_plate", () -> new BlockEntityType<>(PorcelainPlateBlockEntity::new,
+					ModBlocks.PORCELAIN_PLATE.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuseWireBlockEntity>> FUSE_WIRE =
 			BLOCK_ENTITIES.register("fuse_wire", () ->

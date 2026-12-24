@@ -86,6 +86,9 @@ public final class ZhCnLanguageProvider extends LanguageProvider {
 		add(ModBlocks.RED_FUSE.get(), "红色引线");
 		add(ModBlocks.WHITE_FUSE.get(), "白色引线");
 		add(ModBlocks.FIRECRACKER_TWO_STAGE.get(), "二踢脚");
+		add(ModBlocks.PORCELAIN_PLATE.get(), "青花瓷盘");
+		add("message.yearecho.big_red_firecracker_length", "%s  剩余 (%s/%s) 节");
+		add("tooltip.yearecho.rocket_chair.fuel", "燃料剩余 %s 秒");
 		add(ModBlocks.WHOLE_FISH.get(), "整鱼");
 		add(ModBlocks.YUCHI_GONG_PRINT.get(), "尉迟恭门画");
 		add(ModBlocks.ZHONG_KUI_PRINT.get(), "钟馗门画");

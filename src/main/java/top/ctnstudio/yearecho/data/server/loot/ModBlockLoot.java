@@ -62,6 +62,7 @@ public final class ModBlockLoot extends BlockLootSubProvider {
 		add(ModBlocks.YUCHI_GONG_PRINT.get(), this::createDoorTable);
 		add(ModBlocks.ZHONG_KUI_PRINT.get(), this::createDoorTable);
 		add(ModBlocks.CAISHEN_PRINT.get(), this::createDoorTable);
+		dropSelf(ModBlocks.PORCELAIN_PLATE.get());
 		add(ModBlocks.WHOLE_FISH.get(), this::intactDish);
 		add(ModBlocks.POON_CHOI.get(), this::intactDish);
 		add(ModBlocks.RICE_CAKE.get(), this::intactDish);

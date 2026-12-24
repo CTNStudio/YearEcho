@@ -86,6 +86,9 @@ public final class EnUsLanguageProvider extends LanguageProvider {
 		add(ModBlocks.RED_FUSE.get(), "Red Fuse");
 		add(ModBlocks.WHITE_FUSE.get(), "White Fuse");
 		add(ModBlocks.FIRECRACKER_TWO_STAGE.get(), "Two-Stage Firecracker");
+		add(ModBlocks.PORCELAIN_PLATE.get(), "Blue and White Porcelain Plate");
+		add("message.yearecho.big_red_firecracker_length", "%s  (%s/%s) crackers left");
+		add("tooltip.yearecho.rocket_chair.fuel", "Fuel remaining: %s s");
 		add(ModBlocks.WHOLE_FISH.get(), "Whole Fish");
 		add(ModBlocks.YUCHI_GONG_PRINT.get(), "Yuchi Gong Door Print");
 		add(ModBlocks.ZHONG_KUI_PRINT.get(), "Zhong Kui Door Print");

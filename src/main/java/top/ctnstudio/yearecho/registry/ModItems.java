@@ -134,6 +134,7 @@ public final class ModItems {
 	public static final DeferredItem<BlockItem> YUCHI_GONG_PRINT = paperItem(ModBlocks.YUCHI_GONG_PRINT);
 	public static final DeferredItem<BlockItem> ZHONG_KUI_PRINT = paperItem(ModBlocks.ZHONG_KUI_PRINT);
 	public static final DeferredItem<BlockItem> CAISHEN_PRINT = paperItem(ModBlocks.CAISHEN_PRINT);
+	public static final DeferredItem<BlockItem> PORCELAIN_PLATE = ITEMS.registerSimpleBlockItem(ModBlocks.PORCELAIN_PLATE);
 	public static final DeferredItem<BlockItem> WHOLE_FISH = ITEMS.registerSimpleBlockItem(ModBlocks.WHOLE_FISH);
 	public static final DeferredItem<BlockItem> POON_CHOI = ITEMS.registerSimpleBlockItem(ModBlocks.POON_CHOI);
 	public static final DeferredItem<BlockItem> RICE_CAKE = ITEMS.registerSimpleBlockItem(ModBlocks.RICE_CAKE);

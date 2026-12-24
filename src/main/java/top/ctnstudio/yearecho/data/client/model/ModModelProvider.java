@@ -101,6 +101,7 @@ public final class ModModelProvider extends ModelProvider {
 		}
 		blockModels.blockStateOutput.accept(red);
 		simpleBlock(blockModels, ModBlocks.KITCHEN_GOD_ALTAR.get(), festival("kitchen_god_altar"));
+		simpleBlock(blockModels, ModBlocks.PORCELAIN_PLATE.get(), YearEcho.identifier("block/food/porcelain_plate"));
 		simpleBlock(blockModels, ModBlocks.TRASH_BIN.get(), YearEcho.identifier("block/trash_bin"));
 		MultiPartGenerator pan = MultiPartGenerator.multiPart(ModBlocks.DUSTPAN.get());
 		MultiPartGenerator statue = MultiPartGenerator.multiPart(ModBlocks.CAISHEN_STATUE.get());
@@ -205,6 +206,11 @@ public final class ModModelProvider extends ModelProvider {
 			if (item == ModItems.DUSTPAN || item == ModItems.TRASH_BIN || item == ModItems.GRAIN_SHOVEL) {
 				String folder = item == ModItems.GRAIN_SHOVEL ? "festival/" : "block/";
 				blockModels.modelOutput.accept(model, parentModel(YearEcho.identifier(folder + item.getId().getPath())));
+				itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(model));
+				continue;
+			}
+			if (item == ModItems.PORCELAIN_PLATE) {
+				blockModels.modelOutput.accept(model, texturedModel("minecraft:item/generated", "layer0", YearEcho.identifier("item/food/porcelain_plate")));
 				itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(model));
 				continue;
 			}

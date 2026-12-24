@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.registry;
 
+import top.ctnstudio.yearecho.common.block.festival.PorcelainPlateBlock;
 import top.ctnstudio.yearecho.common.gameplay.granular.TrashBinBlock;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainBlock;
 import top.ctnstudio.yearecho.common.block.festival.CaishenStatueBlock;
@@ -113,6 +114,9 @@ public final class ModBlocks {
 			"zhong_kui_print", id -> new DoorPrintBlock(fuseProperties().dynamicShape().setId(ResourceKey.create(Registries.BLOCK, id))));
 	public static final DeferredBlock<DoorPrintBlock> CAISHEN_PRINT = BLOCKS.register(
 			"caishen_print", id -> new DoorPrintBlock.Caishen(fuseProperties().dynamicShape().setId(ResourceKey.create(Registries.BLOCK, id))));
+	public static final DeferredBlock<Block> PORCELAIN_PLATE = BLOCKS.register("porcelain_plate",
+			id -> new PorcelainPlateBlock(blockProperties(0.2F, SoundType.GLASS)
+					.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
 	public static final DeferredBlock<Block> WHOLE_FISH = feast("whole_fish");
 	public static final DeferredBlock<Block> POON_CHOI = feast("poon_choi");
 	public static final DeferredBlock<Block> RICE_CAKE = feast("rice_cake");
