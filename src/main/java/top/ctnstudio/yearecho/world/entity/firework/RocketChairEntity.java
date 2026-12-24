@@ -17,7 +17,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
@@ -120,17 +119,8 @@ public class RocketChairEntity extends FestivalGeoEntity {
 		return getPosition(partial).add(0, SEAT, 0).add(new Vec3(attitude(partial).transform(new Vector3f(0, 0, 0.14F))));
 	}
 
-	public Vec3 eyeAnchor(float partial) {
-		var rider = getControllingPassenger();
-		if (rider == null) {
-			return seatAnchor(partial);
-		}
-		float height = (float) (rider.getEyeHeight() - -rider.getMyRidingOffset());
-		return getPosition(partial).add(0, SEAT, 0).add(new Vec3(attitude(partial).transform(new Vector3f(0, height, 0.14F))));
-	}
-
-	@Override
-	public @Nullable LivingEntity getControllingPassenger() {
+	// Keep vanilla vehicle packets disabled. The rider sends controls and the server simulates flight.
+	private @Nullable Player pilot() {
 		return getFirstPassenger() instanceof Player player ? player : null;
 	}
 
@@ -330,7 +320,8 @@ public class RocketChairEntity extends FestivalGeoEntity {
 	}
 
 	private boolean predictsFlight() {
-		return isControlledByLocalInstance() && mode() < OVERHEAT_SPIN && (mode() == CHARGE || running() && fuel() > 0);
+		var rider = pilot();
+		return rider != null && rider.isLocalPlayer() && mode() < OVERHEAT_SPIN && (mode() == CHARGE || running() && fuel() > 0);
 	}
 
 
@@ -481,7 +472,7 @@ public class RocketChairEntity extends FestivalGeoEntity {
 	}
 
 	private void rotate(byte flight) {
-		var rider = getControllingPassenger();
+		var rider = pilot();
 		float response = bamboo() ? 1.18F : 1;
 		if (flight >= OVERHEAT_SPIN) {
 			if (flight == OVERHEAT_SPIN) {

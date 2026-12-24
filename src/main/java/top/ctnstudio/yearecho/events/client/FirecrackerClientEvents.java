@@ -108,6 +108,11 @@ public class FirecrackerClientEvents {
 		BigRedFirecrackerControls.use(event);
 	}
 
+	@SubscribeEvent
+	public static void cockpit(ViewportEvent.ComputeCameraAngles event) {
+		RocketChairClient.camera(event);
+	}
+
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void captureFieldOfView(ViewportEvent.ComputeFov event) {
 		RocketChairClient.fov(event);
