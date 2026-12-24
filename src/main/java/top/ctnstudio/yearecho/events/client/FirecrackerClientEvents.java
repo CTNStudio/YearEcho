@@ -236,6 +236,10 @@ public class FirecrackerClientEvents {
 					YearEchoItems.FIREWORK_SPARKLER.get(),
 					YearEcho.identifier("lit"),
 					(stack, level, entity, seed) -> SparklerItem.isLit(stack) ? 1.0F : 0.0F));
+			event.enqueueWork(() -> ItemProperties.register(
+					YearEchoItems.INCENSE.get(),
+					YearEcho.identifier("lit"),
+					(stack, level, entity, seed) -> IncenseItem.isLit(stack) ? 1.0F : 0.0F));
 		}
 
 		@SubscribeEvent

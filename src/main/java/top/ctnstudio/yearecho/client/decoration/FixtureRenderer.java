@@ -25,6 +25,8 @@ public final class FixtureRenderer implements BlockEntityRenderer<FestivalFixtur
 	private final FixtureMesh burner = new FixtureMesh("incense_burner");
 	private final FixtureMesh ash = new FixtureMesh("incense");
 	private final FixtureMesh stick = new FixtureMesh("incense");
+	private final FixtureMesh litStick = new FixtureMesh("incense_lit");
+	private final FixtureMesh[] litSticks = new FixtureMesh[3];
 	private final FixtureMesh[] sticks = new FixtureMesh[3];
 
 	public FixtureRenderer() {
@@ -37,9 +39,12 @@ public final class FixtureRenderer implements BlockEntityRenderer<FestivalFixtur
 		for (String group : List.of("jiao", "shen", "shen1", "top", "wo")) burner.bake(model, group, 0);
 		ash.bake(model, "xiang", 0);
 		stick.bake(model, "xiang0", -4.6F);
+		litStick.bake(model, "xiang0", -4.6F);
 		for (int index = 0; index < sticks.length; index++) {
 			sticks[index] = new FixtureMesh("incense");
 			sticks[index].bake(model, "xiang" + index, 0);
+			litSticks[index] = new FixtureMesh("incense_lit");
+			litSticks[index].bake(model, "xiang" + index, 0);
 		}
 	}
 
@@ -103,8 +108,9 @@ public final class FixtureRenderer implements BlockEntityRenderer<FestivalFixtur
 			rotate(poses, state.getValue(BlockStateProperties.HORIZONTAL_FACING));
 			burner.draw(poses, buffers, light);
 			ash.draw(poses, buffers, light);
+			var visibleSticks = state.getValue(FestivalFixture.LIT) ? litSticks : sticks;
 			for (int index = 0; index < state.getValue(FestivalFixture.COUNT); index++) {
-				sticks[index].draw(poses, buffers, light);
+				visibleSticks[index].draw(poses, buffers, light);
 			}
 		} else {
 			Direction face = state.getValue(BlockStateProperties.FACING);
@@ -113,7 +119,7 @@ public final class FixtureRenderer implements BlockEntityRenderer<FestivalFixtur
 				poses.translate(0, 0.15, -0.46 - FestivalFixture.Stick.WALL_INSET);
 				poses.mulPose(Axis.XP.rotationDegrees(24));
 			}
-			stick.draw(poses, buffers, light);
+			(state.getValue(FestivalFixture.LIT) ? litStick : stick).draw(poses, buffers, light);
 		}
 		poses.popPose();
 	}
