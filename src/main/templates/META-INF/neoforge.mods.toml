@@ -12,9 +12,6 @@ description = '''
 春节习俗主题模组《年声送福》的 Minecraft 26.1.2 NeoForge 开发版本。
 '''
 
-[[mixins]]
-config = "${mod_id}.mixins.json"
-
 [[dependencies.${ mod_id }]]
 modId = "neoforge"
 type = "required"
@@ -27,18 +24,4 @@ modId = "minecraft"
 type = "required"
 versionRange = "${minecraft_version_range}"
 ordering = "NONE"
-side = "BOTH"
-
-[[dependencies.${ mod_id }]]
-modId = "particlestorm"
-type = "required"
-versionRange = "[1.4.4,)"
-ordering = "AFTER"
-side = "BOTH"
-
-[[dependencies.${ mod_id }]]
-modId = "geckolib"
-type = "required"
-versionRange = "[5.5.3,)"
-ordering = "AFTER"
 side = "BOTH"

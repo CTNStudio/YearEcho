@@ -1,6 +1,0 @@
-{
-  "parent": "yearecho:festival/incense",
-  "textures": {
-    "base": "yearecho:block/incense_lit"
-  }
-}
