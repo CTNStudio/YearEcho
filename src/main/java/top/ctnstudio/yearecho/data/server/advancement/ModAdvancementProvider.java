@@ -267,7 +267,7 @@ public final class ModAdvancementProvider implements AdvancementSubProvider {
 		event(saver, safeViewingDistance, "civilized_firework_time",
 				Items.CLOCK, AdvancementType.GOAL, false);
 		event(saver, stringAndBamboo, "bamboo_scare_mobs",
-				YearEchoItems.FIRECRACKER_BIG_RED.get(), AdvancementType.TASK, false);
+				YearEchoItems.BIG_RED_FIRECRACKER.get(), AdvancementType.TASK, false);
 		event(saver, lanternAndCouplet, "upside_down_fu",
 				YearEchoItems.FU.get(), AdvancementType.TASK, false);
 		event(saver, lanternAndCouplet, "brush_write_couplet",

@@ -24,11 +24,11 @@ public final class ModItemTagsProvider extends ItemTagsProvider {
 
 	@Override
 	protected void addTags(HolderLookup.@NotNull Provider lookup) {
-		tag(YearEchoItemTags.CHARGEABLE_FIRECRACKERS).add(YearEchoItems.FIRECRACKER_NORMAL.get(), YearEchoItems.FIRECRACKER_MATCH.get());
+		tag(YearEchoItemTags.CHARGEABLE_FIRECRACKERS).add(YearEchoItems.FIRECRACKER_NORMAL.get(), YearEchoItems.FIRECRACKER_MATCH.get(), YearEchoItems.FIRECRACKER_LARGE.get());
 		tag(YearEchoItemTags.THROWABLE_FIRECRACKERS).addTag(YearEchoItemTags.CHARGEABLE_FIRECRACKERS)
 				.add(YearEchoItems.FIRECRACKER_SNAP.get());
 		tag(YearEchoItemTags.PLACEABLE_FIRECRACKERS).addTag(YearEchoItemTags.CHARGEABLE_FIRECRACKERS)
-				.add(YearEchoItems.FIRECRACKER_LARGE.get(), YearEchoItems.FIRECRACKER_BIG_RED.get(), YearEchoItems.FIRECRACKER_TWO_STAGE.get(),
+				.add(YearEchoItems.BIG_RED_FIRECRACKER.get(), YearEchoItems.FIRECRACKER_TWO_STAGE.get(),
 						YearEchoItems.FIRECRACKER_CHAIN.get());
 		tag(YearEchoItemTags.FIRECRACKERS).addTag(YearEchoItemTags.PLACEABLE_FIRECRACKERS).addTag(YearEchoItemTags.THROWABLE_FIRECRACKERS);
 		tag(YearEchoItemTags.FIREWORK_TUBES).add(YearEchoItems.FIREWORK_TUBE_LONG.get(), YearEchoItems.FIREWORK_TUBE_NORMAL.get(), YearEchoItems.FIREWORK_TUBE_LARGE.get());
