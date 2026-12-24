@@ -9,7 +9,7 @@ import top.ctnstudio.yearecho.common.entity.firework.FireworkCarrierEntity;
 import top.ctnstudio.yearecho.common.entity.physics.BodyMass;
 import top.ctnstudio.yearecho.common.entity.physics.PhysicsPropEntity;
 import top.ctnstudio.yearecho.server.physics.BasinContacts;
-import top.ctnstudio.yearecho.events.BasinProgressEvents;
+import top.ctnstudio.yearecho.server.physics.BasinProgress;
 import top.ctnstudio.yearecho.server.physics.PropTicks;
 import top.ctnstudio.yearecho.server.physics.EntityMotion;
 import top.ctnstudio.yearecho.registry.ModCriteriaTriggers;
@@ -112,7 +112,7 @@ public class FlyingBasinEntity extends PhysicsPropEntity implements GeoEntity {
 	private UUID lastLauncher;
 	private long lastLaunchTick = -10L;
 	@Nullable
-	private BasinProgressEvents.Flight progressFlight;
+	private BasinProgress.Flight progressFlight;
 	private long releaseTick = Long.MIN_VALUE;
 	private boolean releasingForBlast;
 	private @Nullable UUID tntSupport;
@@ -463,7 +463,7 @@ public class FlyingBasinEntity extends PhysicsPropEntity implements GeoEntity {
 		triedHeadTargets.clear();
 		recentImpactHits.clear();
 		lastLauncher = launcher != null ? launcher.getUUID() : null;
-		progressFlight = BasinProgressEvents.launched(this, field, lastLauncher);
+		progressFlight = BasinProgress.launched(this, field, lastLauncher);
 
 		if (level() instanceof ServerLevel server) {
 			EntityMotion.activate(server);
