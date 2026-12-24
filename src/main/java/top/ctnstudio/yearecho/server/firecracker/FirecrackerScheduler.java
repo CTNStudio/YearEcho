@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.server.firecracker;
 
+import top.ctnstudio.yearecho.world.item.firework.LongFireworkTubeItem;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
@@ -160,29 +161,36 @@ public class FirecrackerScheduler {
 			}
 			InteractionHand hand = slot == inventory.getSelectedSlot() ? InteractionHand.MAIN_HAND
 					: slot == Inventory.SLOT_OFFHAND ? InteractionHand.OFF_HAND : null;
-			if (hand != null && !player.isSpectator()) {
-				Vec3 handPosition = FuseExposure.handPoint(player, hand);
-				changed |= FuseExposure.tickStack(level, held, handPosition, new AABB(handPosition, handPosition));
-			} else {
-				changed |= FuseExposure.clearEnvironmentExposure(held);
-			}
+			changed |= updateExposure(level, player, held, hand);
 			if (held.getItem() instanceof FirecrackerChainItem && (hand != null || FirecrackerChainEntity.isPopping(held))) {
 				changed |= FirecrackerChainEntity.tickHeld(level, player, held, now);
 				continue;
 			}
-			changed |= ticker.tickSlot(inventory, slot);
+			changed |= held.getItem() instanceof LongFireworkTubeItem tube
+					? tube.tickSalvo(level, player, held, now, consumed, bursts)
+					: ticker.tickSlot(inventory, slot);
 		}
 
 		ItemStack carried = menu.getCarried();
 		if (!carried.isEmpty() && carried.has(YearEchoDataComponents.FUSE.get())) {
 			changed |= FuseExposure.clearEnvironmentExposure(carried);
-			changed |= ticker.tickCarried(menu);
+			changed |= carried.getItem() instanceof LongFireworkTubeItem tube
+					? tube.tickSalvo(level, player, carried, now, consumed, bursts)
+					: ticker.tickCarried(menu);
 		}
 
 		if (changed) {
 			inventory.setChanged();
 			menu.broadcastChanges();
 		}
+	}
+
+	private static boolean updateExposure(ServerLevel level, ServerPlayer player, ItemStack held, @Nullable InteractionHand hand) {
+		if (hand == null || player.isSpectator()) {
+			return FuseExposure.clearEnvironmentExposure(held);
+		}
+		Vec3 point = FuseExposure.handPoint(player, hand);
+		return FuseExposure.tickStack(level, held, point, new AABB(point, point));
 	}
 
 	private static void consumeDrops(

@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.firework;
 
+import top.ctnstudio.yearecho.world.item.firework.LongFireworkTubeItem;
 import top.ctnstudio.yearecho.common.resource.FireworkLocators;
 import net.minecraft.world.item.Items;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
@@ -127,7 +128,21 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 	}
 
 	protected int delay(int fallback) {
-		return program == null ? fallback : program.fuse();
+		ItemStack loaded = entityData.get(LOAD);
+		FuseState fuse = loaded.get(YearEchoDataComponents.FUSE.get());
+		if (fuse == null || !(loaded.getItem() instanceof LongFireworkTubeItem) || !(level() instanceof ServerLevel server)) {
+			return program == null ? fallback : program.fuse();
+		}
+		// 放置后由实体负责计时。回收筒身时不能再带上仍在燃烧的物品引信。
+		ItemStack shell = loaded.copy();
+		shell.remove(YearEchoDataComponents.FUSE.get());
+		entityData.set(LOAD, shell);
+		int remaining = fuse.remaining(FuseState.now(server));
+		if (entityData.get(FIRED) == 0) {
+			return remaining;
+		}
+		waitTicks = Math.max(1, remaining);
+		return 0;
 	}
 
 	public void mount(BlockPos pos, Vec3 direction) {
