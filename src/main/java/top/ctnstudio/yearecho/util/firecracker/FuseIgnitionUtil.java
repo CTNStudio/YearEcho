@@ -56,7 +56,7 @@ public final class FuseIgnitionUtil {
 		BlockPos feet = entity.blockPosition();
 		boolean incense = entity instanceof ThrownFirecracker || entity instanceof FireworkCarrierEntity
 				|| entity instanceof FirecrackerChainEntity
-				|| entity instanceof ItemEntity drop && FirecrackerItem.isThrowable(drop.getItem());
+				|| entity instanceof ItemEntity drop && FirecrackerItem.canLight(drop.getItem());
 		if (isFireHazardBlock(server, feet, incense) || isFireHazardBlock(server, feet.below(), incense)) {
 			return true;
 		}
@@ -108,7 +108,7 @@ public final class FuseIgnitionUtil {
 	public static boolean canIgnite(ItemStack target, ItemStack source) {
 		if (target.getItem() instanceof SnapCrackerItem || ShowItems.isSpentTube(target)) return false;
 		if (IncenseItem.isLit(source)) {
-			return FirecrackerItem.isThrowable(target) || target.getItem() instanceof FirecrackerChainItem || target.getItem() instanceof SparklerItem
+			return FirecrackerItem.canLight(target) || target.getItem() instanceof SparklerItem
 					|| target.getItem() instanceof LongFireworkTubeItem || target.getItem() instanceof IncenseItem;
 		}
 		return isIgniter(source);
@@ -164,7 +164,7 @@ public final class FuseIgnitionUtil {
 			}
 			returnUnlitRemainder(player.getInventory(), stack);
 		}
-		if (FirecrackerItem.isThrowable(lit)) { PyroProgress.lit(server, player.getUUID()); }
+		if (FirecrackerItem.canLight(lit)) { PyroProgress.lit(server, player.getUUID()); }
 		YearEchoSounds.ignite(server, player);
 		return false;
 	}

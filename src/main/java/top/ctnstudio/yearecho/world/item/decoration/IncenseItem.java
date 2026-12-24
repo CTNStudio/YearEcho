@@ -119,7 +119,7 @@ public class IncenseItem extends BlockItem {
 		boolean ignited = held.getItem() instanceof SparklerItem
 				? SparklerItem.light(level, player, hand) : FirecrackerItem.igniteStack(held, player);
 		if (ignited) {
-			if (FirecrackerItem.isThrowable(held)) { litCracker(player); }
+			if (FirecrackerItem.canLight(held)) { litCracker(player); }
 			player.containerMenu.broadcastChanges();
 			return true;
 		}
