@@ -46,10 +46,10 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import top.ctnstudio.yearecho.common.entity.firework.FireworkCarrierEntity;
 import top.ctnstudio.yearecho.common.entity.physics.BodyMass;
 import top.ctnstudio.yearecho.common.entity.physics.PhysicsPropEntity;
-import top.ctnstudio.yearecho.events.BasinHeadLandingEvents;
+import top.ctnstudio.yearecho.server.physics.BasinContacts;
 import top.ctnstudio.yearecho.events.BasinProgressEvents;
-import top.ctnstudio.yearecho.events.EntityGlueTickEvents;
-import top.ctnstudio.yearecho.events.EntityMotionEvents;
+import top.ctnstudio.yearecho.server.physics.PropTicks;
+import top.ctnstudio.yearecho.server.physics.EntityMotion;
 import top.ctnstudio.yearecho.registry.ModCriteriaTriggers;
 import top.ctnstudio.yearecho.registry.ModItems;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
@@ -457,7 +457,7 @@ public class FlyingBasinEntity extends PhysicsPropEntity implements GeoEntity {
 		progressFlight = BasinProgressEvents.launched(this, field, lastLauncher);
 
 		if (level() instanceof ServerLevel server) {
-			EntityMotionEvents.activate(server);
+			EntityMotion.activate(server);
 			server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND,
 					SoundSource.BLOCKS, 0.9F, 1.3F);
 
@@ -531,7 +531,7 @@ public class FlyingBasinEntity extends PhysicsPropEntity implements GeoEntity {
 				progressFlight = null;
 			}
 			if (needsMotionSampling()) {
-				EntityMotionEvents.activate(server);
+				EntityMotion.activate(server);
 			}
 		}
 		Vec3 startPosition = position();
@@ -542,7 +542,7 @@ public class FlyingBasinEntity extends PhysicsPropEntity implements GeoEntity {
 		super.tick();
 		if (startLevel instanceof ServerLevel server
 				&& start != null
-				&& EntityGlueTickEvents.afterMotion(server, this,
+				&& PropTicks.afterMotion(server, this,
 				() -> finishMotion(startLevel, startPosition, startVelocity, wasFlying, start))) {
 			return;
 		}
@@ -574,7 +574,7 @@ public class FlyingBasinEntity extends PhysicsPropEntity implements GeoEntity {
 				|| start == null
 				|| isRemoved()
 				|| skipsFreePropPhysics()
-				|| BasinHeadLandingEvents.isContinuous(this, startPosition)) {
+				|| BasinContacts.movedDiscontinuously(this, startPosition)) {
 			return;
 		}
 
@@ -589,7 +589,7 @@ public class FlyingBasinEntity extends PhysicsPropEntity implements GeoEntity {
 		Vec3 endPosition = position();
 		Vec3 movement = endPosition.subtract(startPosition);
 		long launchTick = lastLaunchTick;
-		if (BasinHeadLandingEvents.queue(server, start, end, impact, (heads, impacts) -> {
+		BasinContacts.queueLanding(server, start, end, impact, (heads, impacts) -> {
 			if (isRemoved()
 					|| level() != server
 					|| !position().equals(endPosition)
@@ -600,18 +600,7 @@ public class FlyingBasinEntity extends PhysicsPropEntity implements GeoEntity {
 			if (!tryEquipHead(server, heads)) {
 				handleFlyingImpacts(server, start, end, movement, impactVelocity, impacts);
 			}
-		})) {
-			return;
-		}
-
-		if (impact) {
-			handleFlyingImpacts(server,
-					start, end,
-					movement,
-					impactVelocity,
-					server.getEntitiesOfClass(LivingEntity.class, end.bounds(),
-							entity -> entity.isAlive() && !entity.isSpectator() && end.intersects(EntityContactBoxes.at(entity))));
-		}
+		});
 	}
 
 	private void playBounceClang(float volume, float pitch) {
@@ -668,7 +657,7 @@ public class FlyingBasinEntity extends PhysicsPropEntity implements GeoEntity {
 				continue;
 			}
 			OrientedBox targetEnd = EntityContactBoxes.at(target);
-			OrientedBox sampledStart = BasinHeadLandingEvents.startBox(server, target, targetEnd);
+			OrientedBox sampledStart = BasinContacts.startBox(server, target, targetEnd);
 			OrientedBox targetStart = sampledStart == null ? targetEnd : sampledStart;
 			Vec3 targetMovement = targetEnd.center().subtract(targetStart.center());
 			Vec3 contactDirection = impactContactDirection(start, end, targetStart, targetEnd, targetMovement);

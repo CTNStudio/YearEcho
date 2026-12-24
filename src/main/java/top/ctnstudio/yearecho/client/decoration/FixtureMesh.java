@@ -82,7 +82,7 @@ final class FixtureMesh {
 		}
 	}
 
-	private static Vector3f vector(JsonObject cube, String key) {
+	static Vector3f vector(JsonObject cube, String key) {
 		if (!cube.has(key)) return new Vector3f();
 		JsonArray values = cube.getAsJsonArray(key);
 		return new Vector3f(values.get(0).getAsFloat(), values.get(1).getAsFloat(), values.get(2).getAsFloat());
@@ -152,7 +152,7 @@ final class FixtureMesh {
 		draw(poses.last(), buffers.getBuffer(type), light, color);
 	}
 
-	private void draw(PoseStack.Pose pose, VertexConsumer output, int light, int color) {
+	void draw(PoseStack.Pose pose, VertexConsumer output, int light, int color) {
 		for (Vertex vertex : vertices) {
 			var point = vertex.point;
 			var normal = vertex.normal;

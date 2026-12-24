@@ -17,7 +17,7 @@ import top.ctnstudio.yearecho.common.entity.firework.FireworkCarrierEntity;
 import top.ctnstudio.yearecho.common.entity.firework.FirecrackerChainEntity;
 import top.ctnstudio.yearecho.common.entity.physics.PhysicsPropEntity;
 import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
-import top.ctnstudio.yearecho.events.BasinHeadLandingEvents;
+import top.ctnstudio.yearecho.server.physics.BasinContacts;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -42,7 +42,7 @@ public final class EntityMovementContacts {
 	}
 
 	public static boolean enabled(Entity mover) {
-		return mover instanceof PhysicsPropEntity || BasinHeadLandingEvents.hasProps(mover.level());
+		return mover instanceof PhysicsPropEntity || BasinContacts.hasProps(mover.level());
 	}
 
 	public static List<OrientedBox> find(Entity mover, Vec3 motion, AABB box) {
@@ -56,7 +56,7 @@ public final class EntityMovementContacts {
 				contacts.add(OrientedBox.fromAabb(target.getBoundingBox()));
 			}
 		}
-		for (PhysicsPropEntity target : BasinHeadLandingEvents.nearby(mover.level(), swept)) {
+		for (PhysicsPropEntity target : BasinContacts.nearby(mover.level(), swept)) {
 			if (canCollide(mover, target)) {
 				contacts.addAll(EntityContactBoxes.at(target).parts());
 			}
@@ -68,7 +68,7 @@ public final class EntityMovementContacts {
 		AABB inset = newBox.deflate(PACKET_INSET);
 		OrientedBox current = OrientedBox.fromAabb(inset);
 		OrientedBox previous = OrientedBox.fromAabb(oldBox.deflate(PACKET_INSET));
-		for (PhysicsPropEntity target : BasinHeadLandingEvents.nearby(mover.level(), inset)) {
+		for (PhysicsPropEntity target : BasinContacts.nearby(mover.level(), inset)) {
 			if (canCollide(mover, target)) {
 				OrientedBox contact = EntityContactBoxes.at(target);
 				if (current.intersects(contact) && !previous.intersects(contact) && !footContact(current, contact)) {
@@ -91,7 +91,7 @@ public final class EntityMovementContacts {
 				targets.add(OrientedBox.fromAabb(target.getBoundingBox()));
 			}
 		}
-		for (PhysicsPropEntity target : BasinHeadLandingEvents.nearby(mover.level(), swept)) {
+		for (PhysicsPropEntity target : BasinContacts.nearby(mover.level(), swept)) {
 			if (target == mover
 					|| !(moving.isHollow()
 					|| target instanceof FlyingBasinEntity)

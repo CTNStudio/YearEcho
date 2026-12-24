@@ -1,5 +1,9 @@
 package top.ctnstudio.yearecho.events;
 
+import top.ctnstudio.yearecho.client.firework.RocketChairClient;
+import top.ctnstudio.yearecho.network.clientbound.RocketChairBloomPayload;
+import top.ctnstudio.yearecho.network.serverbound.RocketChairInputPayload;
+import top.ctnstudio.yearecho.common.entity.firework.RocketChairEntity;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSync;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainMessage;
 import top.ctnstudio.yearecho.network.clientbound.GuidePayload;
@@ -24,7 +28,7 @@ import top.ctnstudio.yearecho.network.clientbound.FireworkBurstPayload;
 import top.ctnstudio.yearecho.network.clientbound.TwoStageBurstPayload;
 
 public final class FirecrackerPayloadEvents {
-	private static final String PROTOCOL = "2";
+	private static final String PROTOCOL = "3";
 	public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
 			YearEcho.identifier("effects"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 
@@ -33,6 +37,30 @@ public final class FirecrackerPayloadEvents {
 	}
 
 	public static void register() {
+		CHANNEL.messageBuilder(RocketChairInputPayload.class, 10, NetworkDirection.PLAY_TO_SERVER)
+				.encoder((packet, buffer) -> buffer.writeBoolean(packet.forward()).writeBoolean(packet.brake())
+						.writeByte(packet.steer()).writeFloat(packet.lookYaw()).writeBoolean(packet.vertical()).writeBoolean(packet.dismountPressed()))
+				.decoder(buffer -> new RocketChairInputPayload(buffer.readBoolean(), buffer.readBoolean(), buffer.readByte(),
+						buffer.readFloat(), buffer.readBoolean(), buffer.readBoolean()))
+				.consumerMainThread((packet, context) -> {
+					var player = context.get().getSender();
+					if (!(player.getVehicle() instanceof RocketChairEntity chair)) return;
+					if (packet.dismountPressed()) {
+						player.stopRiding();
+						return;
+					}
+					if (Float.isFinite(packet.lookYaw())) {
+						chair.control(packet);
+					}
+				}).add();
+		CHANNEL.messageBuilder(RocketChairBloomPayload.class, 11, NetworkDirection.PLAY_TO_CLIENT)
+				.encoder((packet, buffer) -> {
+					writePosition(buffer, packet.position());
+					buffer.writeBoolean(packet.large());
+					buffer.writeItem(packet.star());
+				})
+				.decoder(buffer -> new RocketChairBloomPayload(readPosition(buffer), buffer.readBoolean(), buffer.readItem()))
+				.consumerMainThread((packet, context) -> RocketChairClient.bloom(packet)).add();
 		CHANNEL.messageBuilder(GrainMessage.class, 7, NetworkDirection.PLAY_TO_SERVER)
 				.encoder((packet, buffer) -> buffer.writeInt(packet.size()).writeBoolean(packet.offhand()))
 				.decoder(buffer -> new GrainMessage(buffer.readInt(), buffer.readBoolean()))

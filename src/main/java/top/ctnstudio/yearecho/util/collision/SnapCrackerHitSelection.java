@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3d;
 import org.joml.Quaterniond;
 import org.joml.Vector3d;
-import top.ctnstudio.yearecho.events.EntityMotionEvents;
+import top.ctnstudio.yearecho.server.physics.EntityMotion;
 
 import java.util.LinkedHashSet;
 import java.util.function.Predicate;
@@ -35,7 +35,7 @@ public final class SnapCrackerHitSelection {
 		var candidates = new LinkedHashSet<>(level.getEntities(projectile,
 				projectilePath.inflate(EntityContactBoxes.BROAD_PHASE_MARGIN), entity -> true));
 		if (level instanceof ServerLevel server) {
-			candidates.addAll(EntityMotionEvents.movingThrough(server, projectilePath));
+			candidates.addAll(EntityMotion.movingThrough(server, projectilePath));
 		}
 		EntityHitResult nearest = null;
 		for (Entity target : candidates) {
@@ -44,7 +44,7 @@ public final class SnapCrackerHitSelection {
 			}
 			OrientedBox targetEnd = EntityContactBoxes.at(target);
 			OrientedBox sampledStart = level instanceof ServerLevel server
-					? EntityMotionEvents.startBox(server, target, targetEnd) : null;
+					? EntityMotion.startBox(server, target, targetEnd) : null;
 			OrientedBox targetStart = sampledStart == null ? targetEnd : sampledStart;
 			if (!projectilePath.intersects(sweptBounds(targetStart, targetEnd))) {
 				continue;

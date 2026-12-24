@@ -30,8 +30,8 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import top.ctnstudio.yearecho.api.physics.PhysicsBody;
 import top.ctnstudio.yearecho.api.physics.PhysicsMaterial;
-import top.ctnstudio.yearecho.events.EntityGlueTickEvents;
-import top.ctnstudio.yearecho.events.EntityMotionEvents;
+import top.ctnstudio.yearecho.server.physics.PropTicks;
+import top.ctnstudio.yearecho.server.physics.EntityMotion;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.util.collision.EntityMovementContacts;
 import top.ctnstudio.yearecho.util.collision.OrientedBox;
@@ -46,7 +46,7 @@ public abstract class PhysicsPropEntity extends Entity implements PhysicsBody {
 	static final double SETTLE_SPEED_HORIZ_SQR = 0.0025;
 	private static final double PROP_RESTITUTION = 0.10;
 	private static final double PROP_CONTACT_FRICTION = 0.30;
-	private static final double MAX_CONTACT_SEPARATION = 0.20;
+	static final double MAX_CONTACT_SEPARATION = 0.20;
 	private static final double SUPPORT_REACH = 0.06;
 	private static final double SUPPORT_STEP = 0.16;
 	private static final double BLOCK_MTV_SKIN = 1.0E-4;
@@ -165,7 +165,7 @@ public abstract class PhysicsPropEntity extends Entity implements PhysicsBody {
 		return angX != 0.0F || angY != 0.0F || angZ != 0.0F;
 	}
 
-	private static Vec3 limitLength(Vec3 vector, double maximum) {
+	static Vec3 limitLength(Vec3 vector, double maximum) {
 		double lengthSqr = vector.lengthSqr();
 		return lengthSqr > maximum * maximum ? vector.scale(maximum / Math.sqrt(lengthSqr)) : vector;
 	}
@@ -367,7 +367,7 @@ public abstract class PhysicsPropEntity extends Entity implements PhysicsBody {
 		entityGlue = new EntityGlueAnchor(anchor, hitPoint);
 		if (sticksOnContact()) {
 			fixedRotation = EntityGlueAnchor.rotationOf(anchor).conjugate().mul(rotation).normalize();
-			EntityGlueTickEvents.deferFixed(server, this);
+			PropTicks.deferFixed(server, this);
 		}
 		ropeChildLocalPoint = localRopePoint(this, hitPoint);
 		glueBlock = null;
@@ -396,7 +396,7 @@ public abstract class PhysicsPropEntity extends Entity implements PhysicsBody {
 		entityData.set(GLUE_ANCHOR, Optional.ofNullable(ropeAnchorId()));
 		entityData.set(GLUED, true);
 		if (level() instanceof ServerLevel server) {
-			EntityGlueTickEvents.track(server, this);
+			PropTicks.track(server, this);
 		}
 	}
 
@@ -434,7 +434,7 @@ public abstract class PhysicsPropEntity extends Entity implements PhysicsBody {
 		}
 		wakePhysics();
 		if (level() instanceof ServerLevel server) {
-			EntityGlueTickEvents.untrack(server, this);
+			PropTicks.untrack(server, this);
 		}
 		glueBlock = null;
 		glueHitPoint = null;
@@ -452,7 +452,7 @@ public abstract class PhysicsPropEntity extends Entity implements PhysicsBody {
 
 	public final boolean usesRopeSolver() {
 		if (isRigidlyAttached()) return false;
-		return isGlued() || (level() instanceof ServerLevel && EntityGlueTickEvents.isRopeParent(this));
+		return isGlued() || (level() instanceof ServerLevel && PropTicks.isRopeParent(this));
 	}
 
 	public final @Nullable UUID ropeAnchorId() {
@@ -510,18 +510,18 @@ public abstract class PhysicsPropEntity extends Entity implements PhysicsBody {
 		}
 		physicsSleeping = false;
 		sleepSupportBounds = null;
-		EntityMotionEvents.untrackSleeping(this);
+		EntityMotion.untrackSleeping(this);
 		if (topSupport instanceof PhysicsPropEntity prop && prop.sleepingRiders != null) {
 			prop.sleepingRiders.remove(this);
 		}
-		EntityGlueTickEvents.wakeSleepingGroup(this);
+		PropTicks.wakeSleepingGroup(this);
 		if (sleepingRiders != null && !sleepingRiders.isEmpty()) {
 			for (PhysicsPropEntity rider : List.copyOf(sleepingRiders)) {
 				rider.wakePhysics();
 			}
 		}
 		if (skippedFreeTick == level().getGameTime() && !isRemoved()) {
-			EntityMotionEvents.queueFreeWake(this);
+			EntityMotion.queueFreeWake(this);
 		}
 	}
 
@@ -602,7 +602,7 @@ public abstract class PhysicsPropEntity extends Entity implements PhysicsBody {
 			}
 			prop.sleepingRiders.add(this);
 		}
-		EntityMotionEvents.trackSleeping(this);
+		EntityMotion.trackSleeping(this);
 	}
 
 	public final boolean validatePhysicsSleep() {
@@ -915,7 +915,7 @@ public abstract class PhysicsPropEntity extends Entity implements PhysicsBody {
 	public void tick() {
 		super.tick();
 		tickPhysics();
-		if (!(level() instanceof ServerLevel server) || !EntityGlueTickEvents.afterMotion(server, this, this::afterPhysicsTick)) {
+		if (!(level() instanceof ServerLevel server) || !PropTicks.afterMotion(server, this, this::afterPhysicsTick)) {
 			afterPhysicsTick();
 		}
 	}
@@ -961,13 +961,15 @@ public abstract class PhysicsPropEntity extends Entity implements PhysicsBody {
 			}
 			if (isRigidlyAttached()) {
 				followFixedAnchor();
-				if (entityGlue != null) EntityGlueTickEvents.deferFixed(server, this);
+				if (entityGlue != null) {
+				PropTicks.deferFixed(server, this);
+			}
 				return;
 			}
 			if (usesRopeSolver() || shouldJoinIsland()) {
 				if (ropeMovable()) {
 					if (isGlued()) setTopSupport(null);
-					EntityGlueTickEvents.defer(server, this);
+					PropTicks.defer(server, this);
 				} else {
 					wakePhysics();
 				}
@@ -1438,7 +1440,7 @@ public abstract class PhysicsPropEntity extends Entity implements PhysicsBody {
 				&& upper.canMoveToSurface(contact.lift);
 	}
 
-	private void separateContact(Vec3 separation, OrientedBox box) {
+	void separateContact(Vec3 separation, OrientedBox box) {
 		for (OrientedBox part : box.parts()) {
 			separation = Entity.collideBoundingBox(this, separation, part.bounds(), level(), List.of());
 		}

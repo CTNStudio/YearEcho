@@ -1,28 +1,6 @@
 package top.ctnstudio.yearecho.events.client;
 
-import top.ctnstudio.yearecho.client.gui.hud.RocketChairHud;
-import top.ctnstudio.yearecho.client.render.entity.FestivalGeoRenderer;
-import top.ctnstudio.yearecho.common.gameplay.granular.GrainSync;
-import top.ctnstudio.yearecho.common.gameplay.granular.GrainMessage;
-import top.ctnstudio.yearecho.client.granular.VesselIcon;
-import top.ctnstudio.yearecho.network.clientbound.GuidePayload;
-import top.ctnstudio.yearecho.client.festival.FestivalBook;
-import top.ctnstudio.yearecho.client.decoration.HeldEffects;
-import net.minecraftforge.client.event.ViewportEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import top.ctnstudio.yearecho.client.decoration.SparklerModel;
-import top.ctnstudio.yearecho.client.decoration.LighterModel;
-import top.ctnstudio.yearecho.client.decoration.BasinHeadwear;
-import top.ctnstudio.yearecho.client.decoration.FixtureRenderer;
-import top.ctnstudio.yearecho.client.decoration.SparklerHand;
-import top.ctnstudio.yearecho.client.effect.IgnitionSparks;
-import net.minecraftforge.client.event.RenderHandEvent;
-import top.ctnstudio.yearecho.common.firework.ShowItems;
-import top.ctnstudio.yearecho.common.block.firecracker.FuseWireBlock;
-import top.ctnstudio.yearecho.common.decoration.IncenseItem;
-import top.ctnstudio.yearecho.common.decoration.PaperItem;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import top.ctnstudio.yearecho.client.decoration.PaperRenderer;
+import top.ctnstudio.yearecho.client.firework.RocketChairClient;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -32,38 +10,79 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.IItemDecorator;
-import net.minecraftforge.client.event.*;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RegisterItemDecorationsEvent;
+import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import top.ctnstudio.yearecho.client.render.geo.CaishenRenderer;
 import top.ctnstudio.yearecho.YearEcho;
+import top.ctnstudio.yearecho.client.decoration.BasinHeadwear;
+import top.ctnstudio.yearecho.client.decoration.BigRedModel;
+import top.ctnstudio.yearecho.client.decoration.FixtureRenderer;
+import top.ctnstudio.yearecho.client.decoration.HeldEffects;
+import top.ctnstudio.yearecho.client.decoration.LighterModel;
+import top.ctnstudio.yearecho.client.decoration.PaperRenderer;
+import top.ctnstudio.yearecho.client.decoration.PyroVisuals;
+import top.ctnstudio.yearecho.client.decoration.SparklerHand;
+import top.ctnstudio.yearecho.client.decoration.SparklerModel;
+import top.ctnstudio.yearecho.client.effect.IgnitionSparks;
 import top.ctnstudio.yearecho.client.effect.firecracker.FirecrackerEffects;
 import top.ctnstudio.yearecho.client.effect.firecracker.PaperDebris;
 import top.ctnstudio.yearecho.client.effect.firecracker.PaperDebrisRenderer;
-import net.minecraftforge.event.TickEvent;
 import top.ctnstudio.yearecho.client.effect.firework.FireworkEffects;
+import top.ctnstudio.yearecho.client.festival.FestivalBook;
+import top.ctnstudio.yearecho.client.firecracker.BigRedFirecrackerControls;
+import top.ctnstudio.yearecho.client.granular.VesselIcon;
+import top.ctnstudio.yearecho.client.gui.hud.RocketChairHud;
 import top.ctnstudio.yearecho.client.render.blockentity.FuseWireBlockEntityRenderer;
-import top.ctnstudio.yearecho.client.render.entity.*;
+import top.ctnstudio.yearecho.client.render.entity.BigRedFirecrackerRenderer;
+import top.ctnstudio.yearecho.client.render.entity.FestivalGeoRenderer;
+import top.ctnstudio.yearecho.client.render.entity.FirecrackerChainRenderer;
+import top.ctnstudio.yearecho.client.render.entity.FireworkTubeRenderer;
+import top.ctnstudio.yearecho.client.render.entity.FlyingBasinRenderer;
+import top.ctnstudio.yearecho.client.render.entity.GranularRenderer;
+import top.ctnstudio.yearecho.client.render.entity.LargeFireworkTubeRenderer;
+import top.ctnstudio.yearecho.client.render.entity.NianBeastRenderer;
+import top.ctnstudio.yearecho.client.render.entity.PhysicsItemRenderer;
+import top.ctnstudio.yearecho.client.render.entity.ThrownFirecrackerRenderer;
+import top.ctnstudio.yearecho.client.render.entity.ThrownSnapCrackerRenderer;
+import top.ctnstudio.yearecho.client.render.entity.TwoStageFirecrackerRenderer;
+import top.ctnstudio.yearecho.client.render.geo.CaishenRenderer;
 import top.ctnstudio.yearecho.client.render.geo.FirecrackerBlockGeoRenderer;
 import top.ctnstudio.yearecho.client.render.geo.GeoPropBlockRenderer;
+import top.ctnstudio.yearecho.client.render.granular.GranularPass;
 import top.ctnstudio.yearecho.client.render.hud.BasinOverlay;
 import top.ctnstudio.yearecho.client.render.item.FirecrackerFuseBar;
 import top.ctnstudio.yearecho.client.render.placement.PropPlacementPreview;
-import top.ctnstudio.yearecho.client.render.granular.GranularPass;
 import top.ctnstudio.yearecho.client.render.trajectory.FirecrackerTrajectoryPreview;
+import top.ctnstudio.yearecho.common.block.firecracker.FuseWireBlock;
+import top.ctnstudio.yearecho.common.decoration.IncenseItem;
+import top.ctnstudio.yearecho.common.decoration.PaperItem;
+import top.ctnstudio.yearecho.common.firework.ShowItems;
 import top.ctnstudio.yearecho.common.gameplay.firework.Fireworks;
+import top.ctnstudio.yearecho.common.gameplay.granular.GrainMessage;
+import top.ctnstudio.yearecho.common.gameplay.granular.GrainSync;
 import top.ctnstudio.yearecho.common.item.firecracker.SparklerItem;
-import top.ctnstudio.yearecho.registry.ModItemTags;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload;
-import top.ctnstudio.yearecho.network.clientbound.HeldTubeLaunchPayload;
 import top.ctnstudio.yearecho.network.clientbound.FireworkBurstPayload;
+import top.ctnstudio.yearecho.network.clientbound.GuidePayload;
+import top.ctnstudio.yearecho.network.clientbound.HeldTubeLaunchPayload;
 import top.ctnstudio.yearecho.network.clientbound.TwoStageBurstPayload;
 import top.ctnstudio.yearecho.registry.ModBlockEntityTypes;
 import top.ctnstudio.yearecho.registry.ModDataComponents;
 import top.ctnstudio.yearecho.registry.ModEntityTypes;
+import top.ctnstudio.yearecho.registry.ModItemTags;
 import top.ctnstudio.yearecho.registry.ModItems;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
 
@@ -73,6 +92,11 @@ public class FirecrackerClientEvents {
 		FirecrackerEffects.tickSparks(entity);
 		IgnitionSparks.tick(entity);
 		FireworkEffects.tickFlightEffects(entity);
+	}
+
+	@SubscribeEvent
+	public static void interact(InputEvent.InteractionKeyMappingTriggered event) {
+		BigRedFirecrackerControls.use(event);
 	}
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)
@@ -96,6 +120,7 @@ public class FirecrackerClientEvents {
 	@SubscribeEvent
 	public static void tickPaper(TickEvent.ClientTickEvent event) {
 		if (event.phase != TickEvent.Phase.END) return;
+		RocketChairClient.tick();
 		PaperDebris.tick();
 	}
 
@@ -207,6 +232,8 @@ public class FirecrackerClientEvents {
 			var resources = Minecraft.getInstance().getResourceManager();
 			BasinHeadwear.reload(resources);
 			SparklerModel.reload(resources);
+		PyroVisuals.reload(resources);
+		BigRedModel.reload(resources);
 		LighterModel.reload(resources);
 		}
 
@@ -214,7 +241,7 @@ public class FirecrackerClientEvents {
 		public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
 			event.registerEntityRenderer(ModEntityTypes.OAK_ROCKET_CHAIR.get(), context -> new FestivalGeoRenderer<>(context, "oak_rocket_chair"));
 			event.registerEntityRenderer(ModEntityTypes.BAMBOO_ROCKET_CHAIR.get(), context -> new FestivalGeoRenderer<>(context, "bamboo_rocket_chair"));
-			event.registerEntityRenderer(ModEntityTypes.BIG_RED_FIRECRACKER.get(), context -> new FestivalGeoRenderer<>(context, "big_red_firecracker"));
+			event.registerEntityRenderer(ModEntityTypes.BIG_RED_FIRECRACKER.get(), BigRedFirecrackerRenderer::new);
 			CaishenRenderer.register(event);
 			FestivalGiftClient.renderers(event);
 			event.registerEntityRenderer(ModEntityTypes.FIRECRACKER_NORMAL.get(), ThrownFirecrackerRenderer::new);

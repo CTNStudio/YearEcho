@@ -1,32 +1,19 @@
 package top.ctnstudio.yearecho.events;
 
-import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
-import top.ctnstudio.yearecho.common.block.firecracker.BigRedCrackerBlock;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.damagesource.DamageTypes;
-import top.ctnstudio.yearecho.registry.ModItems;
-import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
-import top.ctnstudio.yearecho.common.firework.ShowBlock;
-import top.ctnstudio.yearecho.registry.ModCommonItemTags;
-import top.ctnstudio.yearecho.api.physics.PhysicsBody;
-import top.ctnstudio.yearecho.api.physics.BlastField;
-import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
-import top.ctnstudio.yearecho.registry.ModSounds;
-import net.minecraft.world.level.block.TrapDoorBlock;
-import top.ctnstudio.yearecho.common.decoration.PaperItem;
-import top.ctnstudio.yearecho.common.decoration.HomeDecoration;
-import top.ctnstudio.yearecho.registry.ModBlocks;
-import net.minecraft.world.level.block.DoorBlock;
-import net.minecraftforge.eventbus.api.Event;
-import top.ctnstudio.yearecho.common.decoration.IncenseItem;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -40,6 +27,8 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -49,55 +38,73 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.TickEvent.ServerTickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.player.ArrowLooseEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.YearEcho;
+import top.ctnstudio.yearecho.api.physics.BlastField;
+import top.ctnstudio.yearecho.api.physics.PhysicsBody;
+import top.ctnstudio.yearecho.common.block.firecracker.BigRedCrackerBlock;
 import top.ctnstudio.yearecho.common.block.firecracker.FirecrackerBlock;
 import top.ctnstudio.yearecho.common.block.firecracker.FuseWireBlock;
-import top.ctnstudio.yearecho.common.block.firework.LargeFireworkTubeBlock;
-import top.ctnstudio.yearecho.common.block.firework.FireworkTubeBlock;
 import top.ctnstudio.yearecho.common.block.firework.FirecrackerChainBlock;
+import top.ctnstudio.yearecho.common.block.firework.FireworkTubeBlock;
+import top.ctnstudio.yearecho.common.block.firework.LargeFireworkTubeBlock;
 import top.ctnstudio.yearecho.common.block.firework.TwoStageFirecrackerBlock;
 import top.ctnstudio.yearecho.common.blockentity.firecracker.FirecrackerBlockEntity;
 import top.ctnstudio.yearecho.common.blockentity.firecracker.FuseWireBlockEntity;
 import top.ctnstudio.yearecho.common.blockentity.geo.GeoPropBlockEntity;
+import top.ctnstudio.yearecho.common.decoration.HomeDecoration;
+import top.ctnstudio.yearecho.common.decoration.IncenseItem;
+import top.ctnstudio.yearecho.common.decoration.PaperItem;
 import top.ctnstudio.yearecho.common.entity.firecracker.FlyingBasinEntity;
-import top.ctnstudio.yearecho.common.entity.firework.*;
+import top.ctnstudio.yearecho.common.entity.firework.FirecrackerChainEntity;
+import top.ctnstudio.yearecho.common.entity.firework.FireworkCarrierEntity;
+import top.ctnstudio.yearecho.common.entity.firework.FireworkTubeEntity;
+import top.ctnstudio.yearecho.common.entity.firework.LargeFireworkTubeEntity;
+import top.ctnstudio.yearecho.common.entity.firework.TwoStageFirecrackerEntity;
 import top.ctnstudio.yearecho.common.entity.physics.PhysicsItemEntity;
 import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownFirecracker;
 import top.ctnstudio.yearecho.common.entity.projectile.firecracker.ThrownSnapCracker;
+import top.ctnstudio.yearecho.common.firework.ShowBlock;
+import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
 import top.ctnstudio.yearecho.common.gameplay.placement.PropPlacement;
 import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
 import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerPropItem;
 import top.ctnstudio.yearecho.common.item.firecracker.SnapCrackerItem;
 import top.ctnstudio.yearecho.mixin.entity.ExplosionAccess;
+import top.ctnstudio.yearecho.registry.ModBlocks;
+import top.ctnstudio.yearecho.registry.ModCommonItemTags;
 import top.ctnstudio.yearecho.registry.ModCriteriaTriggers;
 import top.ctnstudio.yearecho.registry.ModDataComponents;
 import top.ctnstudio.yearecho.registry.ModEntityTypes;
+import top.ctnstudio.yearecho.registry.ModItems;
+import top.ctnstudio.yearecho.registry.ModSounds;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerContainerIndex;
+import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerScheduler;
+import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
+import top.ctnstudio.yearecho.server.physics.BasinContacts;
+import top.ctnstudio.yearecho.server.physics.EntityMotion;
+import top.ctnstudio.yearecho.server.physics.PropTicks;
+import top.ctnstudio.yearecho.server.physics.SnapCrackerTicks;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.util.collision.OrientedBox;
 import top.ctnstudio.yearecho.util.entity.BasinHeadLandingUtil;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
-
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
 
 @SuppressWarnings("deprecation")
 @EventBusSubscriber(modid = YearEcho.MOD_ID)
@@ -526,9 +533,9 @@ public class FirecrackerWorldEvents {
 	}
 
 	public static void itemTicked(Entity entity) {
-		EntityMotionEvents.afterEntityTick(entity);
+		EntityMotion.afterEntityTick(entity);
 		if (entity instanceof PrimedTnt tnt && tnt.level() instanceof ServerLevel server
-				&& BasinHeadLandingEvents.hasProps(server)) {
+				&& BasinContacts.hasProps(server)) {
 			FlyingBasinEntity.updateTntBasins(server, tnt);
 		}
 		if (entity instanceof ItemEntity item && item.level() instanceof ServerLevel level) {
@@ -539,12 +546,13 @@ public class FirecrackerWorldEvents {
 	@SubscribeEvent
 	public static void levelUnloaded(LevelEvent.Unload event) {
 		if (event.getLevel() instanceof Level level) {
-			BasinHeadLandingEvents.levelUnloaded(level);
+			BasinContacts.levelUnloaded(level);
 		}
 		if (event.getLevel() instanceof ServerLevel level) {
+			PropTicks.levelUnloaded(level);
 			FirecrackerScheduler.levelUnloaded(level);
-			EntityMotionEvents.levelUnloaded(level);
-			SnapCrackerTickEvents.levelUnloaded(level);
+			EntityMotion.levelUnloaded(level);
+			SnapCrackerTicks.levelUnloaded(level);
 		}
 	}
 

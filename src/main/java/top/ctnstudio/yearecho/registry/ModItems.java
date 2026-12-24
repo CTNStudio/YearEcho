@@ -1,11 +1,5 @@
 package top.ctnstudio.yearecho.registry;
 
-import top.ctnstudio.yearecho.common.item.FestivalPlacementItem;
-import top.ctnstudio.yearecho.common.gameplay.granular.GrainTool;
-import top.ctnstudio.yearecho.common.firework.LongFireworkTubeItem;
-import top.ctnstudio.yearecho.common.decoration.ClusterLantern;
-import top.ctnstudio.yearecho.common.decoration.IncenseItem;
-import top.ctnstudio.yearecho.common.decoration.PaperItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
@@ -14,17 +8,29 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
+import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.common.block.firecracker.FirecrackerBlock;
+import top.ctnstudio.yearecho.common.decoration.ClusterLantern;
+import top.ctnstudio.yearecho.common.decoration.IncenseItem;
+import top.ctnstudio.yearecho.common.decoration.PaperItem;
+import top.ctnstudio.yearecho.common.firework.LongFireworkTubeItem;
+import top.ctnstudio.yearecho.common.gameplay.granular.GrainTool;
+import top.ctnstudio.yearecho.common.item.firework.RocketChairItem;
 import top.ctnstudio.yearecho.common.item.festival.FestivalFoodItem;
 import top.ctnstudio.yearecho.common.item.festival.FestivalGuideItem;
-import top.ctnstudio.yearecho.common.item.festival.SkyMonkeyItem;
-import top.ctnstudio.yearecho.common.item.festival.RedEnvelopeItem;
 import top.ctnstudio.yearecho.common.item.festival.FestivalPerformanceItem;
 import top.ctnstudio.yearecho.common.item.festival.LanternRiddleItem;
+import top.ctnstudio.yearecho.common.item.festival.RedEnvelopeItem;
 import top.ctnstudio.yearecho.common.item.festival.ReunionFoodItem;
-import org.jetbrains.annotations.Nullable;
-import top.ctnstudio.yearecho.common.item.firecracker.*;
+import top.ctnstudio.yearecho.common.item.festival.SkyMonkeyItem;
+import top.ctnstudio.yearecho.common.item.firecracker.BigRedFirecrackerItem;
+import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerItem;
+import top.ctnstudio.yearecho.common.item.firecracker.FirecrackerPropItem;
+import top.ctnstudio.yearecho.common.item.firecracker.IronBasinItem;
+import top.ctnstudio.yearecho.common.item.firecracker.LighterItem;
+import top.ctnstudio.yearecho.common.item.firecracker.SnapCrackerItem;
+import top.ctnstudio.yearecho.common.item.firecracker.SparklerItem;
 
 public final class ModItems {
 	public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, YearEcho.MOD_ID);
@@ -38,12 +44,12 @@ public final class ModItems {
 			ITEMS.register("firework_sparkler", () -> new SparklerItem(new Item.Properties()));
 	public static final RegistryObject<BlockItem> FIREWORK_TUBE_NORMAL = registerFirecrackerPropItem(ModBlocks.FIREWORK_TUBE_NORMAL);
 	public static final RegistryObject<BlockItem> FIREWORK_TUBE_LARGE = registerFirecrackerPropItem(ModBlocks.FIREWORK_TUBE_LARGE);
-	public static final RegistryObject<FestivalPlacementItem> OAK_ROCKET_CHAIR =
-			ITEMS.register("oak_rocket_chair", () -> new FestivalPlacementItem(new Item.Properties()));
-	public static final RegistryObject<FestivalPlacementItem> BAMBOO_ROCKET_CHAIR =
-			ITEMS.register("bamboo_rocket_chair", () -> new FestivalPlacementItem(new Item.Properties()));
-	public static final RegistryObject<FestivalPlacementItem> BIG_RED_FIRECRACKER =
-			ITEMS.register("big_red_firecracker", () -> new FestivalPlacementItem(new Item.Properties()));
+	public static final RegistryObject<RocketChairItem> OAK_ROCKET_CHAIR =
+			ITEMS.register("oak_rocket_chair", () -> new RocketChairItem(new Item.Properties(), false));
+	public static final RegistryObject<RocketChairItem> BAMBOO_ROCKET_CHAIR =
+			ITEMS.register("bamboo_rocket_chair", () -> new RocketChairItem(new Item.Properties(), true));
+	public static final RegistryObject<BigRedFirecrackerItem> BIG_RED_FIRECRACKER =
+			ITEMS.register("big_red_firecracker", () -> new BigRedFirecrackerItem(new Item.Properties()));
 	public static final RegistryObject<IronBasinItem> IRON_BASIN = ITEMS.register(
 			"iron_basin", () -> new IronBasinItem(new Item.Properties().stacksTo(1)));
 	public static final RegistryObject<LighterItem> LIGHTER = ITEMS.register(

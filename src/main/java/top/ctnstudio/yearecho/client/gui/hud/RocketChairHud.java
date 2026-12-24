@@ -2,18 +2,54 @@ package top.ctnstudio.yearecho.client.gui.hud;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import top.ctnstudio.yearecho.YearEcho;
+import top.ctnstudio.yearecho.common.entity.firework.RocketChairEngine;
 import top.ctnstudio.yearecho.common.entity.firework.RocketChairEntity;
 
 public class RocketChairHud {
-	public static void render(GuiGraphics graphics) {
-		Minecraft game = Minecraft.getInstance();
-		if (game.options.hideGui || game.player == null || !(game.player.getVehicle() instanceof RocketChairEntity chair)) return;
+	private static final ResourceLocation OAK = YearEcho.identifier("textures/gui/rocket_chair_oak.png");
+	private static final ResourceLocation BAMBOO = YearEcho.identifier("textures/gui/rocket_chair_bamboo.png");
 
-		Component status = Component.translatable("hud.yearecho.rocket_chair", chair.fuel(), chair.heat());
-		int left = (graphics.guiWidth() - game.font.width(status)) / 2;
-		int top = graphics.guiHeight() - 74;
-		graphics.fill(left - 5, top - 3, left + game.font.width(status) + 5, top + 12, 0x99000000);
-		graphics.drawString(game.font, status, left, top, chair.heat() >= 80 ? 0xFFFF7040 : 0xFFFFDE80);
+	public static void render(GuiGraphics graphics) {
+		var mc = Minecraft.getInstance();
+		if (mc.options.hideGui || mc.player == null || !(mc.player.getVehicle() instanceof RocketChairEntity chair)) return;
+
+		var texture = chair.bamboo() ? BAMBOO : OAK;
+		int cx = graphics.guiWidth() / 2;
+		int top = graphics.guiHeight() - 68;
+		float heat = chair.heat();
+		int right = cx + 97 + (heat >= 80 ? (chair.tickCount % 2 == 0 ? 1 : -1) : 0);
+		boolean flash = (chair.tickCount & 2) == 0;
+		gauge(graphics, texture, cx - 115, top, chair.fuel(), false, flash);
+		gauge(graphics, texture, right, top, heat, true, flash);
+		graphics.drawCenteredString(mc.font, "+" + Math.round(chair.boost() * 100) + "%", right + 9, top - 10, 0xfff5c5);
+	}
+
+	private static void gauge(GuiGraphics g, ResourceLocation texture, int x, int y, float percent, boolean heat, boolean flash) {
+		boolean warning = heat ? percent >= 80 : percent <= 10;
+		if (warning && flash) {
+			g.setColor(1, 0.26F, 0.26F, 1);
+		}
+		g.blit(texture, x, y, heat ? 18 : 0, 0, 18, 64, 64, 64);
+		int barX = x + 4;
+		int bottom = y + 58;
+		int width = 10;
+		int height = 52;
+		if (heat) {
+			int limitY = bottom - Math.round(height * RocketChairEngine.CRUISE_HEAT / 100F);
+			g.blit(texture, x + 3, limitY - 3, 36, 52, 12, 6, 64, 64);
+		}
+		int filled = Math.round(height * percent / 100);
+		if (filled > 0) {
+			int rows = Math.min(51, filled);
+			g.blit(texture, barX, bottom - filled, width, filled, heat ? 46F : 36F, 51F - rows, width, rows, 64, 64);
+		}
+		if (warning && flash) {
+			g.setColor(1, 1, 1, 1);
+		}
+		if (warning) {
+			g.blit(texture, x + 5, y + 9, 56, heat ? 8 : 0, 8, 8, 64, 64);
+		}
 	}
 }
