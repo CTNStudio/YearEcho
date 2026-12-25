@@ -9,7 +9,7 @@ import top.ctnstudio.yearecho.common.collision.OrientedBox;
 
 import java.util.List;
 
-public final class TntBasinContact {
+public class TntBasinContact {
 	private static final double EPSILON = 1.0E-7;
 
 	public static boolean entersTop(AABB tnt, Vec3 start, Vec3 end) {

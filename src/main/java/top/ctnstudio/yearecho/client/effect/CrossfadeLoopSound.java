@@ -1,8 +1,5 @@
 package top.ctnstudio.yearecho.client.effect;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
@@ -12,6 +9,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import top.ctnstudio.yearecho.registry.YearEchoSounds;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Supplier;
 
 public class CrossfadeLoopSound {
 	private final Layer layer;

@@ -4,7 +4,7 @@ import org.joml.Quaternionf;
 import org.joml.Quaternionfc;
 import org.joml.Vector3f;
 
-public final class PropPoseUtil {
+public class PropPoseUtil {
 	private static final float ALIGNED = 1.0F - 1.0E-6F;
 
 	public static Quaternionf fromDegrees(float pitch, float yaw, float roll) {
@@ -24,12 +24,10 @@ public final class PropPoseUtil {
 				face.z = Math.copySign(1.0F, vertical.z);
 			}
 		}
-
 		rotation.transform(face);
 		if (face.y >= ALIGNED) {
 			return new Quaternionf(rotation);
 		}
-
 		Quaternionf correction = new Quaternionf().rotationTo(face.x, face.y, face.z, 0.0F, 1.0F, 0.0F);
 		return correction.mul(rotation).normalize();
 	}
