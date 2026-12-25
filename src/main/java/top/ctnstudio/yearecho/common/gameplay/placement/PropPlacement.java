@@ -167,11 +167,7 @@ public final class PropPlacement {
 			return null;
 		}
 
-		boolean valid = resolve(player, stack, prop, contact, partialTick) != null;
-		if (prop instanceof FirecrackerChainEntity chain) {
-			chain.resetChainBody();
-		}
-		return valid;
+		return resolve(player, stack, prop, contact, partialTick) != null;
 	}
 
 	private static boolean usesBlockFirst(Level level, BlockPos pos) {

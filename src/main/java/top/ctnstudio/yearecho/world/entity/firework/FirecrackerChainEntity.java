@@ -2,7 +2,6 @@ package top.ctnstudio.yearecho.world.entity.firework;
 
 import net.minecraft.world.level.block.Blocks;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerScheduler;
-import java.util.ArrayList;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -15,7 +14,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -73,8 +71,6 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 
 	private final AnimatableInstanceCache animatableCache = GeckoLibUtil.createInstanceCache(this);
 	private int nextPopDelay;
-	private ChainBodyPhysics body;
-	private int simulatedPops;
 	private long chainTriggerTick = UNSET_CHAIN_TRIGGER_TICK;
 	@Nullable
 	private UUID burnOwner;
@@ -283,77 +279,21 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		ignite(server, owner);
 	}
 
-	public ChainBodyPhysics chainBody() {
-		if (body == null) {
-			resetChainBody();
-		}
-		copyPhysicsRotation(body.orientation);
-		return body;
-	}
-
-	public void resetChainBody() {
-		Vec3 top = EntityContactBoxes.localToWorldPosition(this, localTop(), 1);
-		Vec3 down = EntityContactBoxes.localToWorldVector(this, new Vec3(0, -1, 0), 1);
-		if (body == null) {
-			body = new ChainBodyPhysics(top, down);
-		} else {
-			body.reset(top, down);
-		}
-		simulatedPops = getPoppedCount();
-	}
-
-	private void tickChain() {
-		var chain = chainBody();
-		Vec3 top = EntityContactBoxes.localToWorldPosition(this, localTop(), 1);
-		var bounds = chain.bounds(top).inflate(0.25);
-		var blocks = new ArrayList<AABB>();
-		if (level() instanceof ServerLevel) {
-			entityData.set(END_OCCUPIED, endOccupied());
-		}
-		boolean attached = isGlued() || entityData.get(END_OCCUPIED);
-		boolean pinned = attached || isAirborne();
-		for (var shape : level().getBlockCollisions(this, bounds)) {
-			for (var box : shape.toAabbs()) {
-				blocks.add(box.inflate(ChainBodyPhysics.NODE_RADIUS));
-				if (box.minY >= top.y - 1E-5 && box.distanceToSqr(top) < 0.01) {
-					pinned = true;
-				}
-			}
-		}
-		for (var living : level().getEntitiesOfClass(LivingEntity.class, bounds, entity -> !entity.isSpectator())) {
-			Vec3 motion = living.position().subtract(living.xo, living.yo, living.zo);
-			if (motion.horizontalDistanceSqr() > 1E-6) {
-				chain.brush(living.getBoundingBox(), motion);
-			}
-		}
-		while (simulatedPops < getPoppedCount()) {
-			chain.recoil(SECTIONS - 1 - simulatedPops / PER_SECTION,
-					getUUID().getLeastSignificantBits() ^ (simulatedPops * 0x9E3779B97F4A7C15L));
-			simulatedPops++;
-		}
-		Vec3 down = EntityContactBoxes.localToWorldVector(this, new Vec3(0, -1, 0), 1);
-		chain.advance(top, down, pinned, blocks);
-		if (attached) {
-			chain.alignEnds(top, down);
-		}
-	}
-
 	public Vec3 burstPosition(int index) {
-		return chainBody().locator(SECTIONS - 1 - index / PER_SECTION, FireworkLocators.BURSTS.get(index), 1);
+		return EntityContactBoxes.localToWorldPosition(this, FireworkLocators.BURSTS.get(index), 1);
 	}
 
 	public Vec3 sparkPosition() {
-		return chainBody().locator(SECTIONS - 1, FireworkLocators.CHAIN_SPARK, 1);
+		return EntityContactBoxes.localToWorldPosition(this, FireworkLocators.CHAIN_SPARK, 1);
 	}
 
 	@Override
 	protected void afterPhysicsTick() {
-		if (!isRemoved()) {
-			tickChain();
-		}
 		if (isRemoved() || !(level() instanceof ServerLevel server)) {
 			return;
 		}
+
+		entityData.set(END_OCCUPIED, endOccupied());
 		if (!isBurning() && FuseIgnitionUtil.isInLavaHazard(server, this)) {
 			detonateNow(server, burnOwner);
 			return;

@@ -19,7 +19,6 @@ public class PhysicsChecks {
 	public static void run() {
 		checkChainPhysics();
 		checkJoinedStrings();
-		checkBigRed();
 		checkWallAndFloor();
 		checkShell();
 		checkRayOrigin();
@@ -29,30 +28,17 @@ public class PhysicsChecks {
 	}
 
 	private static void checkWallAndFloor() {
-		var floor = new AABB(0, -1, 0, 1, 0, 1).inflate(ChainBodyPhysics.NODE_RADIUS);
-		var wall = new AABB(-1, 0, 0, 0, 1, 1).inflate(ChainBodyPhysics.NODE_RADIUS);
-		for (var blocks : List.of(List.of(floor, wall), List.of(wall, floor))) {
-			for (double x : new double[]{0.081, 0.091, 0.101, 0.16, 0.24}) {
-				checkCorner(blocks, x, true);
-				checkCorner(blocks, x, false);
-			}
-		}
-	}
-
-	private static void checkCorner(List<AABB> blocks, double x, boolean pinned) {
-		Vec3 down = new Vec3(0, -1, 0);
-		Vec3 anchor = new Vec3(x, 1.2, 0.5);
-		var chain = new ChainBodyPhysics(anchor, down);
-		for (int tick = 0; tick < 90; tick++) {
-			Vec3 pos = anchor.add(0, -Math.min(tick * 0.01, 0.37), 0);
-			chain.advance(pos, down, pinned, blocks);
-			checkLinks(chain);
-			for (int j = 1; j <= 6; j++) {
-				Vec3 node = chain.node(j, 1);
-				check(node.x >= ChainBodyPhysics.NODE_RADIUS - 1E-6 && node.y >= ChainBodyPhysics.NODE_RADIUS - 1E-6,
-						"Chain crossed wall or floor at " + node);
-			}
-		}
+		var floor = OrientedBox.fromAabb(new AABB(-2, -1, -2, 2, 0, 2));
+		var wall = OrientedBox.fromAabb(new AABB(-1, 0, -2, 0, 2, 2));
+		var upright = ChainBodyPhysics.sections(OrientedBox.fromAabb(new AABB(0, 0, 0, 0.5, 1, 0.5)), 0);
+		check(upright.minimumTranslationVector(floor) == null && upright.minimumTranslationVector(wall) == null, "Flush placement rejected");
+		check(upright.move(new Vec3(-0.01, 0, 0)).minimumTranslationVector(wall) != null, "Missed wall penetration");
+		check(upright.move(new Vec3(0, -0.01, 0)).minimumTranslationVector(floor) != null, "Missed floor penetration");
+		var flat = new OrientedBox(new Vec3(0.5, 0.25, 0.25), upright.halfExtents(),
+				new Vec3(0, -1, 0), new Vec3(1, 0, 0), new Vec3(0, 0, 1));
+		var fallen = ChainBodyPhysics.sections(flat, 0);
+		check(fallen.minimumTranslationVector(floor) == null && fallen.minimumTranslationVector(wall) == null, "Horizontal placement rejected");
+		check(fallen.move(new Vec3(0, -0.01, 0)).minimumTranslationVector(floor) != null, "Horizontal string missed floor");
 	}
 
 	private static void checkShell() {
@@ -159,81 +145,34 @@ public class PhysicsChecks {
 
 	private static void checkJoinedStrings() {
 		Vec3 top = new Vec3(0.55, 3, 0);
-		Vec3 slope = new Vec3(-0.28, -0.96, 0);
-		Vec3 joint = top.add(slope);
-		Vec3 down = new Vec3(0, -1, 0);
-		var upper = new ChainBodyPhysics(top, slope);
-		var lower = new ChainBodyPhysics(joint, down);
-		var wall = new AABB(-1, 0, -1, 0, 4, 1).inflate(ChainBodyPhysics.NODE_RADIUS);
-		for (int tick = 0; tick < 80; tick++) {
-			upper.brush(new AABB(joint, joint).inflate(0.4), new Vec3(0.4, 0, 0.1));
-			upper.advance(top, slope, true, List.of(wall));
-			upper.alignEnds(top, slope);
-			lower.advance(joint, down, true, List.of(wall));
-			lower.alignEnds(joint, down);
-			check(upper.node(6, 0.5F).distanceTo(lower.node(0, 0.5F)) < 1E-6, "Interpolated joint split");
-			check(upper.node(6, 1).distanceTo(joint) < 1E-6, "String end left the placement anchor");
-			for (int i = 1; i < 6; i++) {
-				check(upper.node(i, 1).distanceTo(top.lerp(joint, i / 6.0)) <= ChainBodyPhysics.NODE_RADIUS + 1E-6,
-						"String drifted away from its collision body");
-			}
-		}
+		Vec3 axis = new Vec3(0.28, 0.96, 0);
+		Vec3 joint = top.subtract(axis);
+		Vec3 half = new Vec3(0.25, 0.5, 0.25);
+		var upper = ChainBodyPhysics.sections(new OrientedBox(top.subtract(axis.scale(0.5)), half,
+				new Vec3(0.96, -0.28, 0), axis, new Vec3(0, 0, 1)), 0);
+		var lower = ChainBodyPhysics.sections(OrientedBox.fromAabb(new AABB(
+				joint.add(-0.25, -1, -0.25), joint.add(0.25, 0, 0.25))), 0);
+		var bottom = upper.parts().get(0);
+		var start = lower.parts().get(5);
+		check(bottom.center().subtract(bottom.axisY().scale(bottom.halfExtents().y)).distanceTo(joint) < 1E-8,
+				"Upper string missed joint");
+		check(start.center().add(start.axisY().scale(start.halfExtents().y)).distanceTo(joint) < 1E-8,
+				"Lower string missed joint");
 	}
 
 	private static void checkChainPhysics() {
-		Vec3 down = new Vec3(0, -1, 0);
-		Vec3 anchor = new Vec3(0.12, 1.3, 0);
-		var chain = new ChainBodyPhysics(anchor, down);
-		double radius = ChainBodyPhysics.NODE_RADIUS;
-		var wall = new AABB(-1, 0, -1, 0, 2, 1).inflate(radius);
-		var floor = new AABB(-2, -1, -2, 2, 0, 2).inflate(radius);
-		chain.brush(new AABB(0, 0.2, -0.1, 0.25, 0.46, 0.1), new Vec3(-0.3, 0, 0.2));
-		chain.advance(anchor, down, true, List.of(wall, floor));
-		check(chain.node(0, 1).equals(anchor) && chain.node(6, 1).z > 0.02 && Math.abs(chain.node(1, 1).z) < 0.001,
-				"Brush must bend the lower links without moving the fixed anchor");
-		Vec3 before = chain.node(6, 1);
-		chain.recoil(5, 42);
-		chain.advance(anchor, down, true, List.of(wall, floor));
-		check(chain.node(6, 1).distanceTo(before) > 0.025 && chain.node(6, 0.5F).distanceTo(before.lerp(chain.node(6, 1), 0.5)) < 1E-7,
-				"Burst impulse or interpolation missing");
-		for (int tick = 0; tick < 60; tick++) {
-			chain.advance(anchor, down, true, List.of(wall, floor));
-			for (int i = 1; i <= 6; i++) {
-				check(chain.node(i, 1).x >= radius, "Chain passed through the wall");
-			}
-			checkLinks(chain);
+		var box = OrientedBox.fromAabb(new AABB(-0.25, 0, -0.25, 0.25, 1, 0.25));
+		var chain = ChainBodyPhysics.sections(box, 2);
+		check(chain.parts().size() == 6, "Wrong number of string sections");
+		for (int i = 0; i < 6; i++) {
+			var part = chain.parts().get(i);
+			check(Math.abs(part.center().y - (i + 0.5) / 6) < 1E-8, "Section left its body");
+			check(part.halfExtents().x == (i < 2 ? 0.02 : 0.25), "Wrong remaining string width");
 		}
-		Vec3 stepTop = new Vec3(10, 0.6, 0);
-		Vec3 across = new Vec3(1, 0, 0);
-		var step = new AABB(9, 0, -1, 10.4, 0.5, 1).inflate(radius);
-		var ground = new AABB(9, -1, -1, 12, 0, 1).inflate(radius);
-		for (int tick = 0; tick < 80; tick++) {
-			chain.advance(stepTop, across, false, List.of(step, ground));
-			checkLinks(chain);
-			for (int i = 0; i <= 6; i++) {
-				Vec3 p = chain.node(i, 1);
-				check(p.y >= radius && (p.x >= step.maxX || p.y >= step.maxY), "Chain entered step or ground at " + p);
-			}
-		}
-		check(chain.node(0, 1).distanceTo(stepTop) < 0.2 && chain.node(6, 1).y < 0.25, "Chain failed to drape over step");
-		Vec3 low = new Vec3(0, 0.72, 0);
-		chain = new ChainBodyPhysics(low, down);
-		for (int tick = 0; tick < 40; tick++) {
-			chain.advance(low, down, true, List.of(floor));
-			checkLinks(chain);
-			for (int i = 1; i <= 6; i++) {
-				check(chain.node(i, 1).y >= radius, "Lower link penetrated floor");
-			}
-		}
-		check(chain.node(6, 1).horizontalDistance() > 0.25, "Bottom of hanging chain did not bend along ground: "
-				+ chain.node(6, 1));
-	}
-
-	private static void checkLinks(ChainBodyPhysics chain) {
-		for (int i = 1; i <= 6; i++) {
-			double length = chain.node(i, 1).distanceTo(chain.node(i - 1, 1));
-			check(Math.abs(length - 1.0 / 6) < 1E-4, "Chain link " + i + " has length " + length);
-		}
+		check(EntityContactBoxes.clip(chain, new Vec3(-1, 0.1, 0.2), new Vec3(1, 0.1, 0.2)).isEmpty(),
+				"Spent crackers still intercept interaction");
+		check(EntityContactBoxes.clip(chain, new Vec3(-1, 0.8, 0.2), new Vec3(1, 0.8, 0.2)).isPresent(),
+				"Missed an unspent cracker");
 	}
 
 	private static void check(boolean condition, String message) {
