@@ -202,6 +202,9 @@ public class PropRopeSolver {
 				if (!rope.child.prop.isPhysicsSleeping()) {
 					rope.testBreak(progress);
 				}
+				if (rope.child.string != null) {
+					rope.child.string.follow(rope.parent == null ? null : rope.parent.string, rope.broken);
+				}
 			}
 			contacts.clear();
 			int iterations = solvePositions(level, dynamic, bodies, grid, contacts, ropes, progress, dt);
@@ -539,8 +542,7 @@ public class PropRopeSolver {
 	}
 
 	private static boolean solveBodyPair(Body body, Body other, ContactSet contacts) {
-		// 共用铰点的两节允许绕接头转动，隔节和其他物体仍逐节求接触。
-		if (body.jointedTo(other) || other.jointedTo(body)) return false;
+		if (body.string != null && body.string.ignores(other.string)) return false;
 		if ((body.prop.isPhysicsSleeping()
 				&& other.prop.isPhysicsSleeping())
 				|| !body.sweptBounds().intersects(other.sweptBounds())) {
@@ -566,7 +568,9 @@ public class PropRopeSolver {
 		int targetPartIndex = 0;
 		Vec3 relative = other == null || other.travel == Vec3.ZERO ? body.travel : body.travel.subtract(other.travel);
 		Vec3 reverse = relative == Vec3.ZERO ? Vec3.ZERO : relative.scale(-1);
-		boolean sweep = relative.lengthSqr() > 1.0E-6;
+		double targetRadius = other == null ? 0 : other.sphereRadius;
+		boolean rounded = body.sphereRadius > 0 || targetRadius > 0;
+		boolean sweep = !rounded && relative.lengthSqr() > 1.0E-6;
 		List<OrientedBox> parts = body.parts();
 		for (int partIndex = 0; partIndex < parts.size(); partIndex++) {
 			OrientedBox part = parts.get(partIndex);
@@ -576,7 +580,8 @@ public class PropRopeSolver {
 				if (!partBounds.intersects(target.bounds())) {
 					continue;
 				}
-				Vec3 overlap = part.minimumTranslationVector(target);
+				Vec3 overlap = rounded ? StringContacts.separate(part, body.sphereRadius, target, targetRadius, relative)
+						: part.minimumTranslationVector(target);
 				// 在目标的参考系中做扫掠检测。高速物体在这一步结束时可能已经相互远离。
 				if (sweep && (overlap == null || relative.dot(overlap) >= 0)) {
 					var hit = part.move(reverse).firstImpact(target, relative);
@@ -727,6 +732,8 @@ public class PropRopeSolver {
 		private final PhysicsPropEntity prop;
 		private final int linkIndex;
 		private Body nextLink;
+		private final @Nullable StringContacts string;
+		private final double sphereRadius;
 
 		private final @Nullable MotionSample previous;
 
@@ -789,8 +796,10 @@ public class PropRopeSolver {
 			rotation = pose == null ? prop.copyPhysicsRotation(new Quaternionf()) : new Quaternionf(pose.angle(linkIndex));
 			initialInverse = new Quaternionf(rotation).conjugate();
 			inverseRotation.set(initialInverse);
-			OrientedBox shape = pose == null ? EntityContactBoxes.at(prop)
-					: pose.box(linkIndex, ((FirecrackerChainEntity) prop).getPoppedCount() / FirecrackerChainEntity.PER_SECTION);
+			int spent = prop instanceof FirecrackerChainEntity entity ? entity.getPoppedCount() / FirecrackerChainEntity.PER_SECTION : 0;
+			OrientedBox shape = pose == null ? EntityContactBoxes.at(prop) : pose.collisionBox(linkIndex, spent);
+			string = pose == null ? null : new StringContacts();
+			sphereRadius = pose != null && ChainBodyPhysics.TAIL - linkIndex >= spent ? ChainBodyPhysics.CONTACT_RADIUS : 0;
 			initialParts = shape.parts();
 			initialShell = shape;
 			cachedShell = initialShell;
@@ -816,11 +825,6 @@ public class PropRopeSolver {
 			MotionSample sample = linkIndex == 0 ? LAST_MOTION.get(prop) : null;
 			previous = sample != null && sample.tick == prop.level().getGameTime() - 1 ? sample : null;
 			continuous = previous != null && previous.matches(this);
-		}
-
-		private boolean jointedTo(Body other) {
-			return connection != null && !connection.broken && connection.parent == other
-					&& prop instanceof FirecrackerChainEntity && other.prop instanceof FirecrackerChainEntity;
 		}
 
 		private Body attachmentBody(Body child, Vec3 anchor) {
@@ -1439,10 +1443,23 @@ public class PropRopeSolver {
 			}
 		}
 
+		private Vec3 contactPatch(Body first, @Nullable Body second, OrientedBox own, OrientedBox obstacle, Vec3 normal) {
+			// 球面只有一个切点，不要把外接立方体的四角当作支撑面。
+			if (first.sphereRadius > 0) {
+				patch.clear();
+				return own.center().subtract(normal.scale(first.sphereRadius));
+			}
+			if (second != null && second.sphereRadius > 0) {
+				patch.clear();
+				return obstacle.center().add(normal.scale(second.sphereRadius));
+			}
+			ContactManifold.collect(own, obstacle, normal, patch, scratch);
+			return ContactManifold.centroid(patch);
+		}
+
 		private Vec3 addPatch(Body first, @Nullable Body second, @Nullable Entity external, Object target,
 							  OrientedBox own, OrientedBox obstacle, int ownIndex, int targetIndex, Vec3 normal) {
-			ContactManifold.collect(own, obstacle, normal, patch, scratch);
-			Vec3 centroid = ContactManifold.centroid(patch);
+			Vec3 centroid = contactPatch(first, second, own, obstacle, normal);
 			int faces = contactFace(own, normal) * 6 + contactFace(obstacle, normal.scale(-1.0));
 			probe.set(first, target, ownIndex, targetIndex, faces);
 			// 先求合力，避免物体居中平落时产生额外的角冲量。

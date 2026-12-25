@@ -12,6 +12,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
+import top.ctnstudio.yearecho.world.entity.firework.ChainBodyPhysics;
+import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.common.collision.OrientedBox;
 
@@ -39,8 +41,41 @@ public abstract class EntityRenderDispatcherMixin {
 
 		Vec3 origin = new Vec3(originX, originY, originZ);
 		PoseStack.Pose pose = poseStack.last();
+		if (entity instanceof FirecrackerChainEntity chain) {
+			yearEcho$drawString(pose, buffer, chain, origin, partialTick);
+			return;
+		}
 		for (OrientedBox part : EntityContactBoxes.at(entity, origin, partialTick).parts()) {
 			yearEcho$drawPart(pose, buffer, part, origin);
+		}
+	}
+
+	@Unique
+	private static void yearEcho$drawString(PoseStack.Pose pose, VertexConsumer buffer, FirecrackerChainEntity chain, Vec3 origin, float partialTick) {
+		var links = chain.links().pose(origin, chain.getPhysicsRotation(partialTick), partialTick);
+		int spent = chain.getPoppedCount() / FirecrackerChainEntity.PER_SECTION;
+		for (int i = 0; i <= ChainBodyPhysics.TAIL; i++) {
+			var box = links.collisionBox(i, spent);
+			if (ChainBodyPhysics.TAIL - i < spent) {
+				yearEcho$drawPart(pose, buffer, box, origin);
+				continue;
+			}
+			Vec3 center = box.center().subtract(origin);
+			yearEcho$drawCircle(pose, buffer, center, box.axisX(), box.axisY());
+			yearEcho$drawCircle(pose, buffer, center, box.axisY(), box.axisZ());
+			yearEcho$drawCircle(pose, buffer, center, box.axisZ(), box.axisX());
+		}
+	}
+
+	@Unique
+	private static void yearEcho$drawCircle(PoseStack.Pose pose, VertexConsumer buffer, Vec3 center, Vec3 u, Vec3 v) {
+		double radius = ChainBodyPhysics.CONTACT_RADIUS;
+		Vec3 last = center.add(u.scale(radius));
+		for (int i = 1; i <= 16; i++) {
+			double angle = i * Math.PI / 8;
+			Vec3 point = center.add(u.scale(Math.cos(angle) * radius)).add(v.scale(Math.sin(angle) * radius));
+			yearEcho$drawEdge(pose, buffer, last, point, point.subtract(last).normalize());
+			last = point;
 		}
 	}
 
