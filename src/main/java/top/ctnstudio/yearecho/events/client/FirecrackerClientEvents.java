@@ -2,11 +2,13 @@ package top.ctnstudio.yearecho.events.client;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.component.Fireworks;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.IItemDecorator;
@@ -92,6 +94,7 @@ import top.ctnstudio.yearecho.world.item.firecracker.BigRedFirecrackerItem;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
 import top.ctnstudio.yearecho.world.block.firecracker.FuseWireBlock;
 import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsItemEntity;
 import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
 import top.ctnstudio.yearecho.world.item.decoration.PaperItem;
 
@@ -110,6 +113,15 @@ public class FirecrackerClientEvents {
 	@SubscribeEvent
 	public static void interact(InputEvent.InteractionKeyMappingTriggered event) {
 		BigRedFirecrackerControls.use(event);
+	}
+
+	// 先让谷物铲处理左键。掉落物需要能被瞄准以便拾取，但攻击它会被服务端踢出。
+	@SubscribeEvent(priority = EventPriority.LOWEST)
+	public static void preventDropAttack(InputEvent.InteractionKeyMappingTriggered event) {
+		if (event.isAttack() && Minecraft.getInstance().hitResult instanceof EntityHitResult hit
+				&& hit.getEntity() instanceof PhysicsItemEntity) {
+			event.setCanceled(true);
+		}
 	}
 
 	@SubscribeEvent
