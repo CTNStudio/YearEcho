@@ -898,7 +898,7 @@ public abstract class PhysicsPropEntity extends Entity implements IPhysicsBody {
 	}
 
 	protected double getBounceRestitution() {
-		return physicsMaterial().restitution;
+		return physicsMaterial().restitution();
 	}
 
 	protected double getTangentDamping() {

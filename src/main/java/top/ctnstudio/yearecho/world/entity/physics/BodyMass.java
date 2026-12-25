@@ -52,7 +52,7 @@ public class BodyMass {
 		if (!(volume > 0) || !Double.isFinite(volume)) {
 			throw new IllegalArgumentException("Invalid body volume");
 		}
-		return 1.0 / Math.max(0.25, Math.min(6.0, volume * material.density));
+		return 1.0 / Math.max(0.25, Math.min(6.0, volume * material.density()));
 	}
 
 	private static Vec3 diagonal(Vec3 variance) {

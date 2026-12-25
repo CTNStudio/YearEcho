@@ -1,9 +1,10 @@
 package top.ctnstudio.yearecho.util.collision;
 
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.border.WorldBorder;
-import net.minecraft.world.phys.shapes.BooleanOp;
 import org.jetbrains.annotations.Nullable;
+import top.ctnstudio.yearecho.api.physics.PhysicsWorld;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -35,11 +36,15 @@ public class EntityMovementContacts {
 	private static final int MAX_SLIDE_ITERATIONS = 3;
 
 	public static List<VoxelShape> ordinaryShapes(Level level, Entity mover, AABB box) {
-		if (mover instanceof PhysicsPropEntity || box.getSize() < EPSILON) return List.of();
+		if (mover instanceof PhysicsPropEntity || box.getSize() < EPSILON) {
+			return List.of();
+		}
 
-		var targets = level.getEntities(mover, box.inflate(EPSILON), target -> !(target instanceof PhysicsPropEntity)
+		var targets = PhysicsWorld.entities(level, mover, box.inflate(EPSILON), target -> !(target instanceof PhysicsPropEntity)
 				&& EntitySelector.NO_SPECTATORS.test(target) && mover.canCollideWith(target));
-		if (targets.isEmpty()) return List.of();
+		if (targets.isEmpty()) {
+			return List.of();
+		}
 
 		var shapes = new ArrayList<VoxelShape>(targets.size());
 		for (Entity target : targets) {
@@ -60,7 +65,7 @@ public class EntityMovementContacts {
 		}
 		List<OrientedBox> contacts = new ArrayList<>();
 		if (mover instanceof PhysicsPropEntity) {
-			for (Entity target : mover.level().getEntities(mover, swept,
+			for (Entity target : PhysicsWorld.entities(mover.level(), mover, swept,
 					target -> !(target instanceof PhysicsPropEntity) && canCollide(mover, target))) {
 				contacts.add(OrientedBox.fromAabb(target.getBoundingBox()));
 			}
@@ -74,10 +79,11 @@ public class EntityMovementContacts {
 	}
 
 	public static boolean isPlayerBoxClear(ServerLevel level, Entity mover, AABB box) {
-		if (level.getBlockCollisions(mover, box).iterator().hasNext()
+		if (PhysicsWorld.blocks(level, mover, box).iterator().hasNext()
 				|| !ordinaryShapes(level, mover, box).isEmpty()) {
 			return false;
 		}
+
 		OrientedBox playerBox = OrientedBox.fromAabb(box);
 		for (var target : BasinContacts.nearby(level, box)) {
 			if (canCollide(mover, target)
@@ -112,7 +118,7 @@ public class EntityMovementContacts {
 		double horizontal = 1.0;
 		List<OrientedBox> targets = new ArrayList<>();
 		if (moving.isHollow()) {
-			for (Entity target : mover.level().getEntities(mover, swept,
+			for (Entity target : PhysicsWorld.entities(mover.level(), mover, swept,
 					candidate -> !(candidate instanceof PhysicsPropEntity) && canCollide(mover, candidate))) {
 				targets.add(OrientedBox.fromAabb(target.getBoundingBox()));
 			}
@@ -230,7 +236,7 @@ public class EntityMovementContacts {
 		List<VoxelShape> obstacles = new ArrayList<>(shapes);
 		var border = level.getWorldBorder();
 		if (border.isInsideCloseToBorder(mover, swept)) { obstacles.add(border.getCollisionShape()); }
-		level.getBlockCollisions(mover, swept).forEach(obstacles::add);
+		PhysicsWorld.blocks(level, mover, swept).forEach(obstacles::add);
 		return obstacles;
 	}
 
@@ -296,7 +302,9 @@ public class EntityMovementContacts {
 				}
 				if (mtv.x != 0.0 || mtv.z != 0.0) {
 					Vec3 adjustedMotion = clipSlide(box, shapes, dx, liftY, dz, mtv, player);
-					if (adjustedMotion == null) continue;
+					if (adjustedMotion == null) {
+						continue;
+					}
 					dx = adjustedMotion.x;
 					dz = adjustedMotion.z;
 					trial = translate(moving, new Vec3(dx, liftY, dz));
@@ -355,9 +363,14 @@ public class EntityMovementContacts {
 			double rise = length * length / mtv.y;
 			return !player || lift + rise <= maxStep + EPSILON ? rise : 0;
 		}
-		if (mtv.y < -UPWARD_SLOPE_RATIO * length || maxStep <= 0 || dx == 0 && dz == 0) return 0;
+		if (mtv.y < -UPWARD_SLOPE_RATIO * length || maxStep <= 0 || dx == 0 && dz == 0) {
+			return 0;
+		}
+
 		double rise = actualContactTopY(trial, target) - trial.bounds().minY;
-		if (rise <= 0 || lift + rise > maxStep + EPSILON) return 0;
+		if (rise <= 0 || lift + rise > maxStep + EPSILON) {
+			return 0;
+		}
 		return translate(trial, new Vec3(0, rise + EPSILON, 0)).intersects(target) ? 0 : rise;
 	}
 
