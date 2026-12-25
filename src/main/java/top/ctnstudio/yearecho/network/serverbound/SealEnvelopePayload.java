@@ -9,7 +9,7 @@ import top.ctnstudio.yearecho.world.menu.RedEnvelopeMenu;
 public final class SealEnvelopePayload {
 	private static final String PROTOCOL = "1";
 	public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-			YearEcho.identifier("seal_envelope"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+			YearEcho.id("seal_envelope"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 	private final int menuId;
 	private final String wish;
 

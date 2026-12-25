@@ -112,8 +112,8 @@ public final class FestivalGameTests {
 		server.getPlayerList().placeNewPlayer(connection, player);
 		ChainProgressChecks.verify(helper, player);
 		var manager = helper.getLevel().getServer().getAdvancements();
-		var finale = manager.getAdvancement(YearEcho.identifier("lantern_festival_finale"));
-		var feast = YearEcho.identifier("reunion_dumpling_luck");
+		var finale = manager.getAdvancement(YearEcho.id("lantern_festival_finale"));
+		var feast = YearEcho.id("reunion_dumpling_luck");
 		helper.assertTrue(FestivalProgress.guidePage(player).equals("prepare"), "Unexpected starting page");
 		var level = helper.getLevel();
 		var dumpling = new ItemStack(YearEchoItems.DUMPLING.get());

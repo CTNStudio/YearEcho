@@ -44,10 +44,10 @@ public class YearEchoSounds {
 	}
 
 	private static Supplier<SoundEvent> register(String name) {
-		return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(YearEcho.identifier(name)));
+		return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(YearEcho.id(name)));
 	}
 
 	private static Supplier<SoundEvent> registerFixed(String name, float distance) {
-		return SOUNDS.register(name, () -> SoundEvent.createFixedRangeEvent(YearEcho.identifier(name), distance));
+		return SOUNDS.register(name, () -> SoundEvent.createFixedRangeEvent(YearEcho.id(name), distance));
 	}
 }

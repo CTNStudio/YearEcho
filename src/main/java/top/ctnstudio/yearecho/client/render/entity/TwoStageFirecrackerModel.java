@@ -9,7 +9,7 @@ import top.ctnstudio.yearecho.common.resource.ModGeoResources;
 public final class TwoStageFirecrackerModel extends GeoModel<TwoStageFirecrackerEntity> {
 	private static final ResourceLocation MODEL = ModGeoResources.model("firecracker_two_stage");
 	private static final ResourceLocation TEXTURE = ModGeoResources.texture("firecracker_two_stage");
-	private static final ResourceLocation ANIMATION = YearEcho.identifier("animations/entity/firecracker/two_stage.animation.json");
+	private static final ResourceLocation ANIMATION = YearEcho.id("animations/entity/firecracker/two_stage.animation.json");
 
 	@Override
 	public ResourceLocation getModelResource(TwoStageFirecrackerEntity animatable) {

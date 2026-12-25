@@ -22,7 +22,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public final class CreativeTabLayout {
-	public static final ResourceLocation UNGROUPED = YearEcho.identifier("ungrouped");
+	public static final ResourceLocation UNGROUPED = YearEcho.id("ungrouped");
 	public static final String ALL_TITLE_KEY = "creative.yearecho.all";
 	public static final String OTHER_TITLE_KEY = "creative.yearecho.other";
 	public static final String SELECT_CATEGORY_KEY = "creative.yearecho.category.select";

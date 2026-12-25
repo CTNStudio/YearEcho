@@ -76,7 +76,7 @@ final class SalvoChecks {
 		for (String name : List.of("firework_rocket", "firework_rocket_simple", "firework_star", "firework_star_fade")) {
 			helper.assertTrue(recipes.byKey(new ResourceLocation("minecraft", name)).isPresent(), "Missing vanilla recipe: " + name);
 		}
-		helper.assertTrue(recipes.byKey(YearEcho.identifier("firework_inheritance")).isEmpty(), "Legacy tube assembly is still registered");
+		helper.assertTrue(recipes.byKey(YearEcho.id("firework_inheritance")).isEmpty(), "Legacy tube assembly is still registered");
 
 		for (BlockPos cell : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(2, 3, 1))) {
 			level.setBlockAndUpdate(cell, Blocks.AIR.defaultBlockState());

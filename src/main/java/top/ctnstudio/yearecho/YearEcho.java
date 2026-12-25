@@ -44,7 +44,11 @@ public final class YearEcho {
 		YearEchoCreativeModeTabs.register(modBus);
 	}
 
-	public static ResourceLocation identifier(String path) {
-		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+	public static ResourceLocation id(String path) {
+		return id(MOD_ID, path);
+	}
+
+	public static ResourceLocation id(String namespace, String path) {
+		return ResourceLocation.fromNamespaceAndPath(namespace, path);
 	}
 }

@@ -57,7 +57,7 @@ public final class RedEnvelopeScreen extends AbstractContainerScreen<RedEnvelope
 
 	@Override
 	protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-		graphics.blit(YearEcho.identifier("textures/gui/red_envelope.png"), leftPos, topPos, 0, 0, 176, 166, 176, 166);
+		graphics.blit(YearEcho.id("textures/gui/red_envelope.png"), leftPos, topPos, 0, 0, 176, 166, 176, 166);
 		for (var slot : menu.slots) {
 			int x = leftPos + slot.x;
 			int y = topPos + slot.y;

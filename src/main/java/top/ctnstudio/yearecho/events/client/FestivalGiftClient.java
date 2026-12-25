@@ -18,13 +18,13 @@ import top.ctnstudio.yearecho.registry.YearEchoItems;
 public final class FestivalGiftClient {
 	public static void setup(FMLClientSetupEvent event) {
 		event.enqueueWork(() -> MenuScreens.register(EnvelopeMenus.RED_ENVELOPE.get(), RedEnvelopeScreen::new));
-		event.enqueueWork(() -> ItemProperties.register(YearEchoItems.RED_ENVELOPE.get(), YearEcho.identifier("sealed"),
+		event.enqueueWork(() -> ItemProperties.register(YearEchoItems.RED_ENVELOPE.get(), YearEcho.id("sealed"),
 				(stack, level, entity, seed) -> RedEnvelopeItem.sealed(stack) ? 1 : 0));
 	}
 
 	public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
 		event.registerEntityRenderer(YearEchoEntityTypes.FESTIVAL_CHILD.get(), context -> new GeoEntityRenderer<>(context,
 				new SimpleGeoModel<FestivalChild>(ModGeoResources.model("festival_child"), ModGeoResources.texture("festival_child"),
-						YearEcho.identifier("animations/entity/festival_child.animation.json"))));
+						YearEcho.id("animations/entity/festival_child.animation.json"))));
 	}
 }

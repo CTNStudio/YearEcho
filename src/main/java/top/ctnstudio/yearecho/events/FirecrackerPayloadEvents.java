@@ -30,7 +30,7 @@ import top.ctnstudio.yearecho.network.clientbound.TwoStageBurstPayload;
 public final class FirecrackerPayloadEvents {
 	private static final String PROTOCOL = "3";
 	public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-			YearEcho.identifier("effects"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+			YearEcho.id("effects"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 
 	public static void sendNear(ServerLevel level, double x, double y, double z, double range, GrainMessage.Action action) {
 		CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(x, y, z, range, level.dimension())), action);

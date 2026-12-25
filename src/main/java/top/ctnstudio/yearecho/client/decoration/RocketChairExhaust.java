@@ -20,7 +20,7 @@ public class RocketChairExhaust {
 	private static final Vector3f[] NOZZLES = new Vector3f[3];
 
 	public static void reload(ResourceManager resources) {
-		var geo = FixtureMesh.geometry(resources, YearEcho.identifier("geo/entity/rocket_chair.geo.json"));
+		var geo = FixtureMesh.geometry(resources, YearEcho.id("geo/entity/rocket_chair.geo.json"));
 		var seat = FixtureMesh.locator(geo, "chair", "seat");
 		for (var entry : geo.getAsJsonArray("bones")) {
 			var bone = entry.getAsJsonObject();

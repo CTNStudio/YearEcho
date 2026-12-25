@@ -45,7 +45,7 @@ public final class SparklerModel {
 
 	SparklerModel(JsonObject geometry, String name) {
 		boolean stick = name.equals("incense") || name.equals("incense_lit");
-		var texture = YearEcho.identifier("textures/" + (stick ? "block/" : "item/") + ModGeoResources.path(name) + ".png");
+		var texture = YearEcho.id("textures/" + (stick ? "block/" : "item/") + ModGeoResources.path(name) + ".png");
 		grip = new FixtureMesh(texture);
 		grip.bake(geometry, stick ? "stick" : "grip", 0);
 		coating = stick ? null : new FixtureMesh(texture);

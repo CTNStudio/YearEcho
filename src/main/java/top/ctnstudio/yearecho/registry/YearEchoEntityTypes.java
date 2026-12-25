@@ -85,7 +85,7 @@ public class YearEchoEntityTypes {
 
 	public static final RegistryObject<EntityType<NianBeast>> NIAN_BEAST =
 			ENTITIES.register("nian_beast", () -> EntityType.Builder.of(NianBeast::new, MobCategory.CREATURE)
-					.sized(2.2F, 2.1F).clientTrackingRange(10).updateInterval(2).build(YearEcho.identifier("nian_beast").toString()));
+					.sized(2.2F, 2.1F).clientTrackingRange(10).updateInterval(2).build(YearEcho.id("nian_beast").toString()));
 
 	private static AABB body(double width, double height, double depth) {
 		double halfWidth = width / 32.0;
@@ -98,7 +98,7 @@ public class YearEchoEntityTypes {
 			int trackingRange, int updateInterval) {
 		return ENTITIES.register(name, () -> EntityType.Builder.of(factory, MobCategory.MISC)
 				.sized(width, height).clientTrackingRange(trackingRange).updateInterval(updateInterval)
-				.build(YearEcho.identifier(name).toString()));
+				.build(YearEcho.id(name).toString()));
 	}
 
 	private static RegistryObject<EntityType<FirecrackerChainEntity>> registerFirecrackerChain(

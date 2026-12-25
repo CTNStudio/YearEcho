@@ -13,7 +13,7 @@ public final class SimpleEventTrigger extends SimpleCriterionTrigger<AbstractCri
 	private final ResourceLocation id;
 
 	public SimpleEventTrigger(String name) {
-		id = YearEcho.identifier(name);
+		id = YearEcho.id(name);
 	}
 
 	@Override

@@ -8,7 +8,7 @@ public final class ModGeoResources {
 	private static final String TEXTURE_FOLDER = "geo/entity/";
 
 	public static ResourceLocation model(String name) {
-		return model(YearEcho.identifier(name));
+		return model(YearEcho.id(name));
 	}
 
 	public static ResourceLocation model(ResourceLocation name) {
@@ -16,7 +16,7 @@ public final class ModGeoResources {
 	}
 
 	public static ResourceLocation texture(String name) {
-		return texture(YearEcho.identifier(name));
+		return texture(YearEcho.id(name));
 	}
 
 	public static ResourceLocation texture(ResourceLocation name) {

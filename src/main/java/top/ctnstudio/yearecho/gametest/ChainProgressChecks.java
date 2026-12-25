@@ -109,7 +109,7 @@ final class ChainProgressChecks {
 	}
 
 	private static boolean done(ServerPlayer player, String name) {
-		return FestivalProgress.hasCompleted(player, YearEcho.identifier(name));
+		return FestivalProgress.hasCompleted(player, YearEcho.id(name));
 	}
 
 	private static void reload(ServerLevel level) {

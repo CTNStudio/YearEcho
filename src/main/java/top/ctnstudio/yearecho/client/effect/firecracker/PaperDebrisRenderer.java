@@ -11,7 +11,7 @@ import net.minecraftforge.client.event.RenderLevelStageEvent;
 import top.ctnstudio.yearecho.YearEcho;
 
 public final class PaperDebrisRenderer {
-	private static final ResourceLocation WHITE = YearEcho.identifier("textures/particle/firecracker_confetti.png");
+	private static final ResourceLocation WHITE = YearEcho.id("textures/particle/firecracker_confetti.png");
 
 	private PaperDebrisRenderer() {}
 

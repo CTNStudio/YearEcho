@@ -24,13 +24,13 @@ final class InkTextures {
 		private long lastUsed;
 
 		Slot(int index) {
-			id = YearEcho.identifier("ink/" + index);
+			id = YearEcho.id("ink/" + index);
 			Minecraft.getInstance().getTextureManager().register(id, texture);
 		}
 	}
 
 	static ResourceLocation paper(String name) {
-		return PAPER.computeIfAbsent(name, key -> YearEcho.identifier("textures/block/" + key + ".png"));
+		return PAPER.computeIfAbsent(name, key -> YearEcho.id("textures/block/" + key + ".png"));
 	}
 
 	static void nextFrame() {
@@ -71,7 +71,7 @@ final class InkTextures {
 		private byte[] previous;
 
 		Preview(int index) {
-			id = YearEcho.identifier("ink/edit_" + index);
+			id = YearEcho.id("ink/edit_" + index);
 		}
 
 		ResourceLocation update(byte[] pixels) {

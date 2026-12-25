@@ -31,7 +31,7 @@ final class FixtureMesh {
 
 
 	FixtureMesh(String name) {
-		this(YearEcho.identifier("textures/block/" + name + ".png"));
+		this(YearEcho.id("textures/block/" + name + ".png"));
 	}
 
 	FixtureMesh(ResourceLocation texture) {
@@ -39,7 +39,7 @@ final class FixtureMesh {
 	}
 
 	static JsonObject geometry(ResourceManager resources, String name) {
-		return geometry(resources, YearEcho.identifier("fixtures/" + name + ".geo.json"));
+		return geometry(resources, YearEcho.id("fixtures/" + name + ".geo.json"));
 	}
 
 	static JsonObject geometry(ResourceManager resources, ResourceLocation location) {
