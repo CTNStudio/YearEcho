@@ -25,10 +25,7 @@ public final class SealEnvelopePayload {
 					buffer.writeUtf(packet.wish, RedEnvelopeMenu.MAX_WISH);
 				})
 				.decoder(buffer -> new SealEnvelopePayload(buffer.readInt(), buffer.readUtf(RedEnvelopeMenu.MAX_WISH)))
-				.consumerMainThread((packet, context) -> {
-					var player = context.get().getSender();
-					if (player != null && player.containerMenu instanceof RedEnvelopeMenu menu
-							&& menu.containerId == packet.menuId) { menu.seal(player, packet.wish); }
-				}).add();
+				.consumerMainThread((packet, context) ->
+				ServerActions.seal(context.get().getSender(), packet.menuId, packet.wish)).add();
 	}
 }

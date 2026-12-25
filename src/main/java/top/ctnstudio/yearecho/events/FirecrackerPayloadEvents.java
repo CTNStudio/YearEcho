@@ -1,9 +1,9 @@
 package top.ctnstudio.yearecho.events;
 
+import top.ctnstudio.yearecho.network.serverbound.ServerActions;
 import top.ctnstudio.yearecho.client.firework.RocketChairClient;
 import top.ctnstudio.yearecho.network.clientbound.RocketChairBloomPayload;
 import top.ctnstudio.yearecho.network.serverbound.RocketChairInputPayload;
-import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSync;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainMessage;
 import top.ctnstudio.yearecho.network.clientbound.GuidePayload;
@@ -41,17 +41,8 @@ public final class FirecrackerPayloadEvents {
 				.encoder((packet, buffer) -> buffer.writeFloat(packet.lookYaw()).writeFloat(packet.lookPitch())
 						.writeBoolean(packet.ignite()).writeBoolean(packet.dismountPressed()))
 				.decoder(buffer -> new RocketChairInputPayload(buffer.readFloat(), buffer.readFloat(), buffer.readBoolean(), buffer.readBoolean()))
-				.consumerMainThread((packet, context) -> {
-					var player = context.get().getSender();
-					if (!(player.getVehicle() instanceof RocketChairEntity chair)) return;
-					if (packet.dismountPressed()) {
-						player.stopRiding();
-						return;
-					}
-					if (Float.isFinite(packet.lookYaw()) && Float.isFinite(packet.lookPitch())) {
-						chair.control(packet);
-					}
-				}).add();
+				.consumerMainThread((packet, context) ->
+				ServerActions.drive(context.get().getSender(), packet)).add();
 		CHANNEL.messageBuilder(RocketChairBloomPayload.class, 11, NetworkDirection.PLAY_TO_CLIENT)
 				.encoder((packet, buffer) -> {
 					writePosition(buffer, packet.position());
