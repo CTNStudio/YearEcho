@@ -12,14 +12,13 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
+import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.common.resource.FireworkLocators;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
-import top.ctnstudio.yearecho.world.entity.firework.ChainBodyPhysics;
 import top.ctnstudio.yearecho.world.entity.firework.ChainSwing;
 import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
 
@@ -114,6 +113,7 @@ public class HeldChainModel {
 			orientation.transformInverse(swing.link(i, link));
 			poses.pushPose();
 			poses.mulPose(rotation.rotationTo(0, -1, 0, link.x, link.y, link.z));
+			poses.translate(0, i * length - 1, 0);
 			drawSection(poses, buffers, light, i, popped, PyroVisuals.OFF);
 			if (i == layers.size() - 1 - popped / perSection) {
 				poses.last().pose().transformPosition(tip);
@@ -126,33 +126,27 @@ public class HeldChainModel {
 	}
 
 	public static void extract(FirecrackerChainEntity entity, float partial, State state) {
-		var body = entity.chainBody();
-		var origin = entity.getPosition(partial);
+		state.rotation = EntityContactBoxes.rotation(entity, partial);
+		state.pivot = EntityContactBoxes.pivotY(entity);
 		state.popped = entity.getPoppedCount();
 		state.frame = entity.isBurning() ? PyroVisuals.evaluate("firecracker_chain",
 				FirecrackerChainEntity.STRING_POP_INTERVAL_TICKS - partial, entity.tickCount + partial) : PyroVisuals.OFF;
-		for (int i = 0; i < state.offset.length; i++) {
-			state.offset[i] = body.node(i, partial).subtract(origin);
-			Vec3 link = body.link(i, partial);
-			state.angles[i] = body.rotation(link);
-			state.stretch[i] = (float) (link.length() / ChainBodyPhysics.LINK_LENGTH);
-		}
 	}
 
 	public static void drawWorld(PoseStack poses, SubmitNodeCollector buffers, int light, State state) {
-		for (int i = 0; i < state.offset.length; i++) {
-			var offset = state.offset[i];
+		poses.pushPose();
+		poses.translate(0, state.pivot, 0);
+		poses.mulPose(state.rotation);
+		poses.translate(0, -state.pivot, 0);
+		for (int i = 0; i < model.layers.size(); i++) {
 			poses.pushPose();
-			poses.translate(offset.x, offset.y, offset.z);
-			poses.mulPose(state.angles[i]);
-			poses.scale(1, state.stretch[i], 1);
 			model.drawSection(poses, buffers, light, i, state.popped, state.frame);
 			poses.popPose();
 		}
+		poses.popPose();
 	}
 
 	private void drawSection(PoseStack poses, SubmitNodeCollector buffers, int light, int section, int popped, PyroVisuals.Frame frame) {
-		poses.translate(0, section * length - 1, 0);
 		layers.get(section).draw(poses, buffers, light);
 		int first = (layers.size() - 1 - section) * perSection;
 		for (int index = Math.max(first, popped + 1); index < first + perSection; index++) {
@@ -171,9 +165,8 @@ public class HeldChainModel {
 	}
 
 	public static class State extends EntityRenderState {
-		private final Vec3[] offset = new Vec3[FirecrackerChainEntity.SECTIONS];
-		private final Quaternionf[] angles = new Quaternionf[offset.length];
-		private final float[] stretch = new float[offset.length];
+		private Quaternionf rotation;
+		private double pivot;
 		private int popped;
 		private PyroVisuals.Frame frame;
 	}

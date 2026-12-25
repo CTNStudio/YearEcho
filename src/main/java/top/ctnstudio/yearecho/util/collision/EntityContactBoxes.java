@@ -9,6 +9,7 @@ import top.ctnstudio.yearecho.api.physics.IPhysicsBody;
 import top.ctnstudio.yearecho.common.collision.OrientedBox;
 import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
 import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
+import top.ctnstudio.yearecho.world.entity.firework.ChainBodyPhysics;
 import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
 import top.ctnstudio.yearecho.world.entity.firework.LargeFireworkTubeEntity;
 import top.ctnstudio.yearecho.world.entity.firework.TwoStageFirecrackerEntity;
@@ -77,24 +78,14 @@ public class EntityContactBoxes {
 				Vec3 halfExtents = new Vec3(local.getXsize(), local.getYsize(), local.getZsize()).scale(0.5);
 				Vec3 center = position.add(0.0, halfExtents.y, 0.0);
 				OrientedBox body = orientedBox(center, halfExtents, rotation);
-				return includeParts && entity instanceof FirecrackerChainEntity chain ? chainBox(chain, body) : body;
+				if (includeParts && entity instanceof FirecrackerChainEntity chain) {
+					return ChainBodyPhysics.sections(body, chain.getPoppedCount() / FirecrackerChainEntity.PER_SECTION);
+				}
+				return body;
 			}
 		}
 		AABB bounds = entity.getBoundingBox().move(position.subtract(entity.position()));
 		return OrientedBox.fromAabb(bounds);
-	}
-
-	private static OrientedBox chainBox(FirecrackerChainEntity chain, OrientedBox body) {
-		int sections = FirecrackerChainEntity.SECTIONS;
-		int spent = chain.getPoppedCount() / FirecrackerChainEntity.PER_SECTION;
-		Vec3 half = body.halfExtents().multiply(1, 1.0 / sections, 1);
-		List<OrientedBox> parts = new ArrayList<>(sections);
-		for (int i = 0; i < sections; i++) {
-			Vec3 center = body.center().add(body.axisY().scale((2 * i + 1 - sections) * half.y));
-			Vec3 size = i < spent ? new Vec3(0.02, half.y, 0.02) : half;
-			parts.add(new OrientedBox(center, size, body.axisX(), body.axisY(), body.axisZ()));
-		}
-		return body.withParts(parts);
 	}
 
 	public static Quaternionf rotation(IPhysicsBody prop, float partialTick) {
