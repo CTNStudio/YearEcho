@@ -1,5 +1,9 @@
 package top.ctnstudio.yearecho.client.firework;
 
+import net.minecraft.world.item.component.FireworkExplosion;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.FireworkParticles;
+import top.ctnstudio.yearecho.registry.YearEchoSounds;
 import java.util.List;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram;
 import net.minecraft.world.item.ItemStack;
@@ -9,7 +13,6 @@ import top.ctnstudio.yearecho.client.effect.firecracker.FirecrackerEffects;
 import top.ctnstudio.yearecho.common.firework.ShowItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -46,6 +49,8 @@ public final class BloomEffects {
 
 	public static void physical(Entity rocket, ItemStack stack) {
 		FirecrackerEffects.rocketBurst(rocket.level(), rocket.position());
+		rocket.level().playLocalSound(rocket.getX(), rocket.getY(), rocket.getZ(),
+				YearEchoSounds.burst(ShowItems.soundCue(stack)), SoundSource.AMBIENT, 1, 1, true);
 		var program = FireworkProgram.decode(ShowItems.data(stack));
 		if (program != null && !program.shot(0).usesVanillaBloom()) {
 			start(rocket, stack, program.shot(0));
@@ -53,8 +58,7 @@ public final class BloomEffects {
 		}
 		var fireworks = ShowItems.inherited(stack);
 		var movement = rocket.getDeltaMovement();
-		rocket.level().createFireworks(rocket.getX(), rocket.getY(), rocket.getZ(), movement.x, movement.y, movement.z,
-				fireworks == null ? List.of() : fireworks.explosions());
+		stars(rocket, movement, fireworks == null ? List.of() : fireworks.explosions());
 	}
 
 	public static void start(Level level, Vec3 center, Shot shot) {
@@ -69,11 +73,9 @@ public final class BloomEffects {
 		if (inherited != null && inherited.explosions().size() > 1) {
 			var extra = inherited.explosions().subList(1, inherited.explosions().size());
 			var movement = rocket.getDeltaMovement();
-			Minecraft.getInstance().level.createFireworks(rocket.getX(), rocket.getY(), rocket.getZ(), movement.x, movement.y, movement.z, extra);
+			stars(rocket, movement, extra);
 		}
 		start(rocket.level(), rocket.position(), shot);
-		rocket.level().playLocalSound(rocket.getX(), rocket.getY(), rocket.getZ(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST,
-				SoundSource.AMBIENT, 3, 1, true);
 	}
 
 	@SubscribeEvent
@@ -103,8 +105,19 @@ public final class BloomEffects {
 				star.setLifetime(shot.trail() ? 8 : 3);
 			}
 		}
-		if (age == shot.duration() && shot.flicker()) { world.playLocalSound(center.x, center.y, center.z,
-				SoundEvents.FIREWORK_ROCKET_TWINKLE, SoundSource.AMBIENT, 2, 1, true); }
 		return age >= shot.duration();
+	}
+
+	private static void stars(Entity rocket, Vec3 motion, List<FireworkExplosion> stars) {
+		if (stars.isEmpty()) return;
+
+		Minecraft.getInstance().particleEngine.add(new VisualStarter(rocket, motion, stars));
+	}
+
+	public static class VisualStarter extends FireworkParticles.Starter {
+		private VisualStarter(Entity rocket, Vec3 motion, List<FireworkExplosion> stars) {
+			super((ClientLevel) rocket.level(), rocket.getX(), rocket.getY(), rocket.getZ(),
+					motion.x, motion.y, motion.z, Minecraft.getInstance().particleEngine, stars);
+		}
 	}
 }

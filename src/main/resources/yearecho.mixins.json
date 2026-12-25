@@ -22,6 +22,7 @@
     "client.RocketChairTurnMixin",
 
     "client.ShowBloomMixin",
+    "client.FireworkStarterMixin",
     "client.PaperExplosionMixin",
     "client.BasinHeadLayerMixin",
     "client.HeldArmMixin",

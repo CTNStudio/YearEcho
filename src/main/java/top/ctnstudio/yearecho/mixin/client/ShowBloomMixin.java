@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.mixin.client;
 
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,12 +22,12 @@ public abstract class ShowBloomMixin {
 	private void yearEcho$bloom(Level level, double x, double y, double z, double vx, double vy, double vz,
 			List<FireworkExplosion> fireworks, Operation<Void> original) {
 		FireworkRocketEntity rocket = (FireworkRocketEntity) (Object) this;
-		FirecrackerEffects.rocketBurst(level, rocket.position());
-		var program = FireworkProgram.decode(ShowItems.data(rocket.getItem()));
-		if (program == null || program.shot(0).usesVanillaBloom()) {
-			original.call(level, x, y, z, vx, vy, vz, fireworks);
+		var stack = rocket.getItem();
+		if (stack.has(YearEchoDataComponents.TUBE_LAUNCH.get()) || FireworkProgram.decode(ShowItems.data(stack)) != null) {
+			BloomEffects.physical(rocket, stack);
 			return;
 		}
-		BloomEffects.start(rocket, rocket.getItem(), program.shot(0));
+		FirecrackerEffects.rocketBurst(level, rocket.position());
+		original.call(level, x, y, z, vx, vy, vz, fireworks);
 	}
 }

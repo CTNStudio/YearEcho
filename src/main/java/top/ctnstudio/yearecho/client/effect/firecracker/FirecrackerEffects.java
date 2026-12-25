@@ -85,9 +85,7 @@ public class FirecrackerEffects {
 					SoundSource.AMBIENT, 1.0F, water ? 0.8F : 1, true);
 		} else {
 			var sound = large ? YearEchoSounds.FIRECRACKER_LARGE_BLAST : YearEchoSounds.FIRECRACKER_POP;
-			float pitch = large
-					? (water ? 0.85F : 0.94F + level.getRandom().nextFloat() * 0.10F)
-					: (water ? 0.9F : 0.97F + level.getRandom().nextFloat() * 0.14F);
+			float pitch = water ? 0.9F : 1.0F;
 			level.playLocalSound(pos.x, pos.y, pos.z, sound.get(), SoundSource.BLOCKS,
 					large ? 1.0F : 0.92F, pitch, false);
 		}
@@ -127,7 +125,7 @@ public class FirecrackerEffects {
 
 	private static void burstMatch(Level level, Vec3 pos) {
 		level.playLocalSound(pos.x, pos.y, pos.z, YearEchoSounds.FIRECRACKER_SNAP.get(),
-				SoundSource.BLOCKS, 0.96F, 1.24F, false);
+				SoundSource.BLOCKS, 0.96F, 1.0F, false);
 		flash(level, pos.add(0.0, 0.06, 0.0));
 		FestivalParticles.emit(level, pos, ModParticleEffects.FIRECRACKER_MATCH_BURST);
 		FestivalParticles.emit(level, pos, ModParticleEffects.FIRECRACKER_SNAP_FRAGMENTS);
@@ -137,7 +135,7 @@ public class FirecrackerEffects {
 
 	private static void burstSnap(Level level, Vec3 pos) {
 		level.playLocalSound(pos.x, pos.y, pos.z, YearEchoSounds.FIRECRACKER_SNAP.get(),
-				SoundSource.NEUTRAL, 0.95F, 1.12F, false);
+				SoundSource.NEUTRAL, 0.95F, 1.0F, false);
 		flash(level, pos);
 		FestivalParticles.emit(level, pos, ModParticleEffects.FIRECRACKER_SNAP_BURST);
 		FestivalParticles.emit(level, pos, ModParticleEffects.FIRECRACKER_SNAP_FRAGMENTS);
@@ -148,11 +146,8 @@ public class FirecrackerEffects {
 	private static void burstString(Level level, Vec3 pos, boolean finale) {
 		RandomSource random = level.getRandom();
 		level.playLocalSound(pos.x, pos.y, pos.z, YearEchoSounds.FIRECRACKER_STRING_POP.get(),
-				SoundSource.BLOCKS, finale ? 0.82F : 0.88F,
-				finale ? 0.94F : 0.94F + random.nextFloat() * 0.16F, false);
+				SoundSource.BLOCKS, 0.88F, 1.0F, false);
 		if (finale) {
-			level.playLocalSound(pos.x, pos.y, pos.z, YearEchoSounds.FIRECRACKER_LARGE_BLAST.get(),
-					SoundSource.BLOCKS, 1.0F, 0.91F, false);
 			flash(level, pos.add(0.0, 0.12, 0.0));
 		} else {
 			if (random.nextFloat() < 0.65F) {
@@ -211,7 +206,8 @@ public class FirecrackerEffects {
 	}
 
 	private static boolean lit(ItemStack stack) {
-		return (stack.getItem() instanceof FirecrackerItem || stack.is(YearEchoItems.FIRECRACKER_LARGE.get()))
+		return (stack.getItem() instanceof FirecrackerItem || stack.is(YearEchoItems.FIRECRACKER_LARGE.get())
+				|| stack.is(YearEchoItems.FIRECRACKER_CHAIN.get()) || stack.is(YearEchoItems.FIREWORK_TUBE_LONG.get()))
 				&& stack.has(YearEchoDataComponents.FUSE.get());
 	}
 }

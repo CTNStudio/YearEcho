@@ -1,5 +1,10 @@
 package top.ctnstudio.yearecho.common.firework;
 
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.component.CustomData;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
+import top.ctnstudio.yearecho.world.entity.firework.LargeFireworkTubeEntity;
+import top.ctnstudio.yearecho.registry.YearEchoSounds;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -121,7 +126,9 @@ public final class ShowItems {
 	public static boolean launch(ServerLevel level, Entity owner, Vec3 origin, Vec3 axis, Fireworks inherited,
 	                             FireworkProgram program, int index, @Nullable InteractionHand heldHand,
 	                             @Nullable FireworkCarrierEntity tube, boolean last) {
-		var rocket = spawnRocket(level, owner, origin, axis, inherited, program, index);
+		int offset = tube instanceof LargeFireworkTubeEntity ? 4
+				: tube instanceof FireworkTubeEntity normal && !normal.isLongTube() ? 0 : 12;
+		var rocket = spawnRocket(level, owner, origin, axis, inherited, program, index, offset);
 		if (rocket == null) return false;
 		if (tube != null) { PyroProgress.launched(level, rocket, tube, last); }
 		if (heldHand != null && owner != null) {
@@ -137,6 +144,11 @@ public final class ShowItems {
 
 	public static @Nullable FireworkRocketEntity spawnRocket(ServerLevel level, Entity owner, Vec3 origin, Vec3 axis,
 			Fireworks inherited, @Nullable FireworkProgram program, int index) {
+		return spawnRocket(level, owner, origin, axis, inherited, program, index, 12);
+	}
+
+	private static @Nullable FireworkRocketEntity spawnRocket(ServerLevel level, Entity owner, Vec3 origin, Vec3 axis,
+			Fireworks inherited, @Nullable FireworkProgram program, int index, int offset) {
 		var payload = new ItemStack(Items.FIREWORK_ROCKET);
 		if (program != null) {
 			apply(payload, new FireworkProgram(1, program.interval(), List.of(program.shot(index))), inherited);
@@ -144,9 +156,19 @@ public final class ShowItems {
 			payload.set(DataComponents.FIREWORKS, inherited == null ? effects(Shot.festival()) : inherited);
 		}
 		payload.set(YearEchoDataComponents.TUBE_LAUNCH.get(), true);
+		int cue = offset + Math.floorMod(index, offset == 0 ? 4 : offset == 4 ? 8 : 6) + 1;
+		CustomData.update(DataComponents.CUSTOM_DATA, payload, tag -> tag.putInt("YearEchoCue", cue));
 		var rocket = new FireworkRocketEntity(level, payload, origin.x, origin.y, origin.z, true);
 		if (owner != null) { rocket.setOwner(owner); }
 		rocket.setDeltaMovement(axis.normalize().scale(program == null ? 1.0 : program.shot(index).speed() / 10.0));
-		return level.addFreshEntity(rocket) && !rocket.isRemoved() ? rocket : null;
+		rocket.setSilent(true);
+		if (!level.addFreshEntity(rocket) || rocket.isRemoved()) return null;
+
+		level.playSound(null, origin.x, origin.y, origin.z, YearEchoSounds.flight(cue), SoundSource.AMBIENT, 1, 1);
+		return rocket;
+	}
+
+	public static int soundCue(ItemStack stack) {
+		return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getIntOr("YearEchoCue", 0);
 	}
 }
