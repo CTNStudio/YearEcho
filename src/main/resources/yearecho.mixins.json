@@ -26,6 +26,9 @@
     "client.creative.CreativeInventoryScreenMixin",
     "client.PaperPickMixin",
     "client.RocketChairTurnMixin",
+    "client.RocketChairCameraMixin",
+    "client.RocketChairPlayerMixin",
+    "client.RocketChairPickMixin",
     "client.RocketChairViewMixin",
     "client.ShowBloomMixin",
     "client.FireworkStarterMixin",
@@ -33,6 +36,7 @@
     "client.BasinHeadLayerMixin",
     "client.HeldArmMixin",
     "client.HeldItemLayerMixin",
+    "client.ItemInHandRendererMixin",
     "client.EntityRenderDispatcherMixin",
     "client.FuseWireSectionCompilerMixin",
     "client.SodiumFuseWireMeshingMixin"

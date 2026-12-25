@@ -96,6 +96,21 @@ public class ThrownFirecracker extends PhysicsPropEntity implements BowProjectil
 		return YearEchoDataComponents.FUSE.has(getItem());
 	}
 
+	public boolean shouldHideFuse() {
+		var fuse = YearEchoDataComponents.FUSE.get(getItem());
+		return fuse != null && fuse.isDue(level().getGameTime());
+	}
+
+	public float remainingFuseTicks(float partialTick) {
+		var fuse = YearEchoDataComponents.FUSE.get(getItem());
+		return fuse == null ? 0 : Math.max(0, fuse.deadline() - level().getGameTime() - partialTick);
+	}
+
+	public float fuseRemainingRatio(float partialTick) {
+		var fuse = YearEchoDataComponents.FUSE.get(getItem());
+		return fuse == null ? 1 : Mth.clamp((fuse.deadline() - level().getGameTime() - partialTick) / fuse.duration(), 0, 1);
+	}
+
 	public boolean isLarge() {
 		return getType() == YearEchoEntityTypes.FIRECRACKER_LARGE.get();
 	}

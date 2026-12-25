@@ -54,12 +54,26 @@ public final class RegionLedger extends SavedData {
 
 	public Entry update(long key, long now, long expected, GrainSnapshot snapshot) {
 		Entry old = find(key, now);
-		if ((old == null ? 0 : old.version) != expected) return old;
-		if (old == null ? snapshot.empty() : old.snapshot.equals(snapshot)) return old;
+		if ((old == null ? 0 : old.version) != expected) {
+			return old;
+		}
+		snapshot = snapshot.withoutPaper();
+		if (snapshot.empty()) {
+			if (old != null) {
+				chunks.remove(key);
+				setDirty();
+			}
+			return null;
+		}
+		if (old != null && old.snapshot.equals(snapshot)) {
+			return old;
+		}
 		Entry entry = new Entry(++serial, now, snapshot);
 		chunks.remove(key);
 		chunks.put(key, entry);
-		while (chunks.size() > LIMIT) { chunks.remove(chunks.keySet().iterator().next()); }
+		while (chunks.size() > LIMIT) {
+			chunks.remove(chunks.keySet().iterator().next());
+		}
 		setDirty();
 		return entry;
 	}
@@ -86,8 +100,11 @@ public final class RegionLedger extends SavedData {
 		ledger.serial = tag.getLong("Serial");
 		for (Tag raw : tag.getList("Regions", Tag.TAG_COMPOUND)) {
 			CompoundTag item = (CompoundTag) raw;
-			ledger.chunks.put(item.getLong("Chunk"), new Entry(item.getLong("Version"), item.getLong("Tick"),
-					GrainSnapshot.load(item, false)));
+			var snapshot = GrainSnapshot.load(item, false).withoutPaper();
+			if (snapshot.empty()) {
+				continue;
+			}
+			ledger.chunks.put(item.getLong("Chunk"), new Entry(item.getLong("Version"), item.getLong("Tick"), snapshot));
 			if (ledger.chunks.size() == LIMIT) break;
 		}
 		return ledger;

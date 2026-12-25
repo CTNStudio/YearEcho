@@ -154,6 +154,10 @@ final class FixtureMesh {
 		};
 	}
 
+	void glow(PoseStack poses, MultiBufferSource buffers, PyroVisuals.Frame frame) {
+		draw(poses.last(), buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), 0xf000f0, frame.color());
+	}
+
 	void draw(PoseStack poses, MultiBufferSource buffers, int light) {
 		draw(poses, buffers, light, -1);
 	}

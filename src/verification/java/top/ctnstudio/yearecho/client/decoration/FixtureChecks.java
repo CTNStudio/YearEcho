@@ -28,6 +28,15 @@ public final class FixtureChecks {
 		if (FireworkLocators.BURSTS.size() != 24 || FireworkLocators.BURSTS.stream().distinct().count() != 24) {
 			throw new AssertionError("Expected 24 distinct chain bursts");
 		}
+		for (String model : List.of("firecracker_normal", "firecracker_large", "firework_rocket",
+				"firework_tube_normal", "firework_tube_large")) {
+			var start = FireworkLocators.fuseTip(model, 1);
+			var end = FireworkLocators.fuseTip(model, 0);
+			if (start.distanceToSqr(end) < 1.0E-10 || start.distanceToSqr(FireworkLocators.spark(model)) > 1.0E-12
+					|| !start.lerp(end, 0.5).closerThan(FireworkLocators.fuseTip(model, 0.5F), 1.0E-6)) {
+				throw new AssertionError("Fuse must burn towards its model root: " + model);
+			}
+		}
 		var id = new java.util.UUID(42, 121);
 		for (String tube : List.of("normal", "large", "long")) {
 			String model = "firework_tube_" + tube;
@@ -55,6 +64,7 @@ public final class FixtureChecks {
 		checkFixtureModels();
 		checkBrush();
 		checkFlatItems();
+		checkItemDisplays();
 	}
 
 	private static void checkCameraModes() {
@@ -96,6 +106,19 @@ public final class FixtureChecks {
 		}
 	}
 
+	private static void checkItemDisplays() throws IOException {
+		for (var name : List.of("firecracker_large", "whole_fish")) {
+			var model = read("models/item/" + name);
+			if (!"minecraft:item/generated".equals(model.get("parent").getAsString())
+					|| !model.getAsJsonObject("textures").has("layer0")) {
+				throw new AssertionError("Expected flat item sprite: " + name);
+			}
+		}
+		if (!"minecraft:builtin/entity".equals(read("models/item/firework/rocket_chair").get("parent").getAsString())) {
+			throw new AssertionError("Expected the chair item renderer");
+		}
+	}
+
 	private static void checkFlatItems() throws IOException {
 		var flat = read("models/festival/gui/flat");
 		var planes = flat.getAsJsonArray("elements");
@@ -107,7 +130,7 @@ public final class FixtureChecks {
 				|| !plane.getAsJsonObject("faces").getAsJsonObject("south").get("texture").getAsString().equals("#layer0")) {
 			throw new AssertionError("GUI plane must use the item sprite");
 		}
-		for (String name : List.of("incense", "incense_lit", "firecracker_large", "firework_sparkler", "firework_sparkler_lit")) {
+		for (String name : List.of("incense", "incense_lit", "firework_sparkler", "firework_sparkler_lit")) {
 			String model = YearEcho.MOD_ID + ":festival/gui/" + ModGeoResources.path(name);
 			var definition = read("models/item/" + name);
 			var gui = definition.getAsJsonObject("perspectives").getAsJsonObject("gui");

@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.render.entity;
 
+import software.bernie.geckolib.core.animation.AnimationState;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 import top.ctnstudio.yearecho.YearEcho;
@@ -24,5 +25,10 @@ public final class TwoStageFirecrackerModel extends GeoModel<TwoStageFirecracker
 	@Override
 	public ResourceLocation getAnimationResource(TwoStageFirecrackerEntity animatable) {
 		return ANIMATION;
+	}
+
+	@Override
+	public void setCustomAnimations(TwoStageFirecrackerEntity entity, long instanceId, AnimationState<TwoStageFirecrackerEntity> state) {
+		getBone("fuse").orElseThrow().setHidden(entity.shouldHideFuse());
 	}
 }

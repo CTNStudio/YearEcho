@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import net.minecraft.client.Minecraft;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
@@ -90,31 +93,50 @@ public class HeldChainModel {
 		model = new HeldChainModel(FixtureMesh.geometry(resources, YearEcho.id("geo/entity/firecracker/chain.geo.json")));
 	}
 
-	static Vector3f render(Player player, HumanoidArm arm, PoseStack poses, MultiBufferSource buffers,
-			int light, int popped, float partialTick) {
-		var hands = model.swings.computeIfAbsent(player, ignored -> new ChainSwing[2]);
-		int slot = arm.ordinal();
-		if (hands[slot] == null) {
-			hands[slot] = new ChainSwing(model.layers.size());
-		}
-		var swing = hands[slot];
+	static Vector3f render(Player player, HumanoidArm arm, boolean firstPerson, PoseStack poses,
+			MultiBufferSource buffers, int light, float partialTick) {
+		var client = Minecraft.getInstance();
 		var offset = poses.last().pose().getTranslation(new Vector3f());
-		swing.follow(player.getEyePosition(partialTick).add(offset.x, offset.y, offset.z), player.tickCount + (double) partialTick);
-		return model.drawHeld(poses, buffers, light, swing, popped);
+		Vec3 grip = client.gameRenderer.getMainCamera().getPosition().add(offset.x, offset.y, offset.z);
+		ChainSwing swing = null;
+		if (HeldEffects.matchesView(client, player, firstPerson) && player.distanceToSqr(grip) <= 16
+				&& (firstPerson || player != client.player || client.screen == null)) {
+			var hands = model.swings.computeIfAbsent(player, ignored -> new ChainSwing[4]);
+			int slot = arm.ordinal() + (firstPerson ? 2 : 0);
+			if (hands[slot] == null) {
+				hands[slot] = new ChainSwing(model.layers.size());
+			}
+			swing = hands[slot];
+			swing.follow(grip, player.tickCount + (double) partialTick);
+		}
+		var stack = arm == player.getMainArm() ? player.getMainHandItem() : player.getOffhandItem();
+		int popped = FirecrackerChainItem.popped(stack);
+		if (popped >= model.crackers.length) {
+			return new Vector3f();
+		}
+		var fuse = YearEchoDataComponents.FUSE.get(stack);
+		float remaining = fuse == null ? 0 : fuse.deadline() - player.level().getGameTime() - partialTick;
+		if (FirecrackerChainEntity.isPopping(stack)) {
+			remaining -= (model.crackers.length - popped - 1) * FirecrackerChainEntity.STRING_POP_INTERVAL_TICKS;
+		}
+		var frame = PyroVisuals.evaluate("firecracker_chain", remaining, player.tickCount + partialTick);
+		return model.drawHeld(poses, buffers, light, swing, popped, frame);
 	}
 
-	private Vector3f drawHeld(PoseStack poses, MultiBufferSource buffers, int light, ChainSwing swing, int popped) {
+	private Vector3f drawHeld(PoseStack poses, MultiBufferSource buffers, int light, ChainSwing swing, int popped, PyroVisuals.Frame frame) {
 		var orientation = poses.last().pose().getUnnormalizedRotation(new Quaternionf());
 		var link = new Vector3f(0, -length, 0);
 		var rotation = new Quaternionf();
 		var tip = popped == 0 ? new Vector3f(spark) : FireworkLocators.BURSTS.get(popped).toVector3f();
 		poses.pushPose();
 		for (int i = 0; i < layers.size(); i++) {
-			orientation.transformInverse(swing.link(i, link));
+			if (swing != null) {
+				orientation.transformInverse(swing.link(i, link));
+			}
 			poses.pushPose();
 			poses.mulPose(rotation.rotationTo(0, -1, 0, link.x, link.y, link.z));
 			poses.translate(0, i * length - 1, 0);
-			drawSection(poses, buffers, light, i, popped, PyroVisuals.OFF);
+			drawSection(poses, buffers, light, i, popped, frame);
 			if (i == layers.size() - 1 - popped / perSection) {
 				poses.last().pose().transformPosition(tip);
 			}
@@ -129,7 +151,7 @@ public class HeldChainModel {
 		state.pose = entity.links().pose(Vec3.ZERO, entity.getPhysicsRotation(partial), partial);
 		state.popped = entity.getPoppedCount();
 		state.frame = entity.isBurning() ? PyroVisuals.evaluate("firecracker_chain",
-				FirecrackerChainEntity.STRING_POP_INTERVAL_TICKS - partial, entity.tickCount + partial) : PyroVisuals.OFF;
+				entity.remainingPopTicks(partial), entity.tickCount + partial) : PyroVisuals.OFF;
 	}
 
 	public static void drawWorld(PoseStack poses, MultiBufferSource buffers, int light, State state) {
@@ -157,9 +179,11 @@ public class HeldChainModel {
 			poses.translate(cap.x, cap.y, cap.z);
 			frame.apply(poses);
 			poses.translate(-cap.x, -cap.y, -cap.z);
-			crackers[popped].draw(poses, buffers, 0xf000f0, frame.color());
 		}
 		crackers[popped].draw(poses, buffers, light);
+		if (frame != PyroVisuals.OFF) {
+			crackers[popped].glow(poses, buffers, frame);
+		}
 	}
 
 	public static class State {

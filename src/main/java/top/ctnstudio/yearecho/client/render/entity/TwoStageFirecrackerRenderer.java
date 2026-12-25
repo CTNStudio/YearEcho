@@ -9,6 +9,7 @@ import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 public final class TwoStageFirecrackerRenderer extends GeoEntityRenderer<TwoStageFirecrackerEntity> {
 	public TwoStageFirecrackerRenderer(EntityRendererProvider.Context context) {
 		super(context, new TwoStageFirecrackerModel());
+		addRenderLayer(new PyroGlowLayer<>(this));
 		this.shadowRadius = 0.22F;
 	}
 

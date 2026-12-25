@@ -88,7 +88,7 @@ public class LargeFireworkTubeEntity extends FireworkCarrierEntity implements Ge
 		entityData.set(IGNITED, true);
 		resetFuseExposure();
 		PyroProgress.entityLit(this, owner);
-		setFuseTicks(delay(DEFAULT_FUSE_TICKS));
+		startFuse(DEFAULT_FUSE_TICKS);
 		setFlightTicks(0);
 	}
 

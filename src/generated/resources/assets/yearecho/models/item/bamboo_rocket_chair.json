@@ -1,6 +1,6 @@
 {
   "parent": "yearecho:item/firework/rocket_chair",
   "textures": {
-    "chair": "yearecho:geo/entity/bamboo_rocket_chair"
+    "particle": "minecraft:block/bamboo_planks"
   }
 }

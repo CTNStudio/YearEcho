@@ -126,6 +126,15 @@ public class RocketChairEntity extends FestivalGeoEntity {
 		return getPosition(partial).add(0, SEAT, 0).add(new Vec3(attitude(partial).transform(new Vector3f(0, 0, 0.14F))));
 	}
 
+	public Vec3 eyeAnchor(float partial) {
+		var rider = pilot();
+		if (rider == null) {
+			return seatAnchor(partial);
+		}
+		float height = (float) (rider.getEyeHeight() + rider.getMyRidingOffset());
+		return getPosition(partial).add(0, SEAT, 0).add(new Vec3(attitude(partial).transform(new Vector3f(0, height, 0.14F))));
+	}
+
 	// Keep vanilla vehicle packets disabled. The rider sends controls and the server simulates flight.
 	private @Nullable Player pilot() {
 		return getFirstPassenger() instanceof Player player ? player : null;

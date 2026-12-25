@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
 import com.google.gson.JsonObject;
 import org.joml.Vector3f;
@@ -13,7 +14,7 @@ import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
 
 public final class SparklerModel {
-	static FixtureMesh shoulderTube;
+	private static FixtureMesh shoulderTube;
 	private static Vector3f tubeMouth;
 	private static SparklerModel incense;
 	private static SparklerModel litIncense;
@@ -29,7 +30,7 @@ public final class SparklerModel {
 	public static void reload(ResourceManager resources) {
 		shoulderTube = new FixtureMesh(ModGeoResources.texture("firework_tube_long"));
 		var tube = FixtureMesh.geometry(resources, ModGeoResources.model("firework_tube_long"));
-		shoulderTube.bake(tube, "tube", 0);
+		shoulderTube.bake(tube, "body", 0);
 		tubeMouth = FixtureMesh.locator(tube, "launch_points", "launch_01");
 		var rod = FixtureMesh.geometry(resources, "held_sparkler");
 		unlit = new SparklerModel(rod, "firework_sparkler");
@@ -37,6 +38,16 @@ public final class SparklerModel {
 		var stick = FixtureMesh.geometry(resources, "held_incense");
 		incense = new SparklerModel(stick, "incense");
 		litIncense = new SparklerModel(stick, "incense_lit");
+	}
+
+	static void drawTube(ItemStack stack, long now, float partial, PoseStack poses, MultiBufferSource buffers, int light) {
+		var fuse = YearEchoDataComponents.FUSE.get(stack);
+		var frame = PyroVisuals.evaluate("firework_tube_long", fuse == null ? 0 : fuse.deadline() - now - partial, now + (double) partial);
+		frame.apply(poses);
+		shoulderTube.draw(poses, buffers, light);
+		if (frame != PyroVisuals.OFF) {
+			shoulderTube.glow(poses, buffers, frame);
+		}
 	}
 
 	static Vector3f tubeMouth(PoseStack poses) {

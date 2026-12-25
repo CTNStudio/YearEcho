@@ -20,6 +20,17 @@ public class FirstPersonParticleManager {
 		emitter.render(buffers, tip, size, sparkler, incense);
 	}
 
+	static void launch(HumanoidArm arm, Item item) {
+		HANDS.put(arm, new FirstPersonParticleEmitter(item));
+	}
+
+	static void renderLaunch(HumanoidArm arm, Item item, Vector3f tip, MultiBufferSource buffers) {
+		var emitter = HANDS.get(arm);
+		if (emitter != null && (emitter.item != item || !emitter.renderLaunch(buffers, tip))) {
+			stop(arm);
+		}
+	}
+
 	static void stop(HumanoidArm arm) {
 		HANDS.remove(arm);
 	}
@@ -32,10 +43,13 @@ public class FirstPersonParticleManager {
 		}
 		if (client.isPaused()) return;
 
+		LighterHandAnimator.tick(client.player);
 		HANDS.values().removeIf(FirstPersonParticleEmitter::tick);
 	}
 
 	public static void clear() {
 		HANDS.clear();
+		LighterHandAnimator.clear();
+		HeldEffects.clearHands();
 	}
 }

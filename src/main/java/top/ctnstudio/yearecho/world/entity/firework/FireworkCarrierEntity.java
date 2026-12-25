@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.firework;
 
+import net.minecraft.util.Mth;
 import top.ctnstudio.yearecho.world.item.firework.LongFireworkTubeItem;
 import top.ctnstudio.yearecho.common.resource.FireworkLocators;
 import net.minecraft.world.item.Items;
@@ -57,7 +58,9 @@ import java.util.List;
 public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements IChainIgnitable {
 	private static final EntityDataAccessor<Boolean> RACKED = SynchedEntityData.defineId(FireworkCarrierEntity.class, EntityDataSerializers.BOOLEAN);
 	private BlockPos rack;
+	private long lastShot = Long.MIN_VALUE;
 	private static final EntityDataAccessor<ItemStack> LOAD = SynchedEntityData.defineId(FireworkCarrierEntity.class, EntityDataSerializers.ITEM_STACK);
+	private static final EntityDataAccessor<Integer> FUSE_TOTAL_TICKS = SynchedEntityData.defineId(FireworkCarrierEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> FIRED = SynchedEntityData.defineId(FireworkCarrierEntity.class, EntityDataSerializers.INT);
 	private FireworkProgram program;
 	private int waitTicks;
@@ -120,7 +123,16 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 		wakePhysics();
 	}
 
-	protected int delay(int fallback) {
+	protected void startFuse(int fallback) {
+		beginCountdown(initialFuseTicks(fallback));
+	}
+
+	private void beginCountdown(int ticks) {
+		entityData.set(FUSE_TOTAL_TICKS, Math.max(1, ticks));
+		setFuseTicks(ticks);
+	}
+
+	private int initialFuseTicks(int fallback) {
 		ItemStack loaded = entityData.get(LOAD);
 		FuseState fuse = YearEchoDataComponents.FUSE.get(loaded);
 		if (fuse == null || !(loaded.getItem() instanceof LongFireworkTubeItem) || !(level() instanceof ServerLevel server)) {
@@ -211,6 +223,7 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 		entityData.define(WATERPROOF, false);
 		entityData.define(RACKED, false);
 		entityData.define(LOAD, ItemStack.EMPTY);
+		entityData.define(FUSE_TOTAL_TICKS, 1);
 		entityData.define(FIRED, 0);
 	}
 
@@ -224,12 +237,47 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 		}
 		ignite(owner);
 		// 保留最后一刻倒计时，触发正常的起飞或发射流程。
-		setFuseTicks(1);
+		beginCountdown(1);
 	}
 
 	public abstract boolean isIgnited();
 
 	public abstract int getFuseTicks();
+
+	public int getFuseTotalTicks() {
+		return entityData.get(FUSE_TOTAL_TICKS);
+	}
+
+	public boolean shouldHideFuse() {
+		return isSpentTube() || isIgnited() && getFuseTicks() <= 0;
+	}
+
+	public float fuseRemainingRatio(float partialTick) {
+		if (shouldHideFuse()) {
+			return 0;
+		}
+		return isIgnited() ? Mth.clamp((getFuseTicks() - partialTick) / getFuseTotalTicks(), 0, 1) : 1;
+	}
+
+	public boolean isPyroActive() {
+		return isIgnited() && !shouldHideFuse();
+	}
+
+	public float remainingFuseTicks(float partialTick) {
+		return isPyroActive() ? Math.max(0, getFuseTicks() - partialTick) : 0;
+	}
+
+	public long lastShotTime() {
+		return lastShot;
+	}
+
+	@Override
+	public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+		super.onSyncedDataUpdated(key);
+		if (key == FIRED && level().isClientSide && tickCount > 0 && entityData.get(FIRED) > 0) {
+			lastShot = level().getGameTime();
+		}
+	}
 
 	public abstract int getFlightTicks();
 
@@ -393,6 +441,7 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 		rack = tag.contains("ShowRack") ? BlockPos.of(tag.getLong("ShowRack")) : null;
 		entityData.set(RACKED, rack != null);
 		setWaterproof(tag.getBoolean("HoneycombWaterproof"));
+		entityData.set(FUSE_TOTAL_TICKS, Math.max(1, tag.getInt("FuseTotalTicks")));
 		fuseEnvironmentExposed = tag.getBoolean(FUSE_EXPOSED_TAG);
 		chainDetonateTick = tag.contains(CHAIN_DETONATE_TICK_TAG, Tag.TAG_LONG)
 				? tag.getLong(CHAIN_DETONATE_TICK_TAG) : UNSET_CHAIN_DETONATE_TICK;
@@ -425,6 +474,7 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 		tag.put("ShowLoad", recoveryStack().save(new CompoundTag()));
 		if (waitTicks > 0) { tag.putInt("ShowWait", waitTicks); }
 		if (rack != null) { tag.putLong("ShowRack", rack.asLong()); }
+		tag.putInt("FuseTotalTicks", getFuseTotalTicks());
 		tag.putBoolean(FUSE_EXPOSED_TAG, fuseEnvironmentExposed);
 		if (isChainDetonationScheduled()) {
 			tag.putLong(CHAIN_DETONATE_TICK_TAG, chainDetonateTick);

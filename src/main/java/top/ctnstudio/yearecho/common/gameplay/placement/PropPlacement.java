@@ -129,7 +129,10 @@ public final class PropPlacement {
 			if (prop instanceof FireworkTubeEntity firework) { firework.ignite(player.getUUID()); }
 			if (prop instanceof TwoStageFirecrackerEntity cracker) { cracker.ignite(player.getUUID()); }
 			if (prop instanceof LargeFireworkTubeEntity rideable) { rideable.ignite(player.getUUID()); }
-			if (prop instanceof FirecrackerChainEntity simple) { simple.ignite(server, player.getUUID()); }
+			if (prop instanceof FirecrackerChainEntity simple) { var fuse = FuseStackUtil.explosiveFuse(stack);
+				if (fuse != null) {
+					simple.resume(server, fuse);
+				} }
 		}
 	}
 

@@ -3,13 +3,13 @@ package top.ctnstudio.yearecho.client.render.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
-import top.ctnstudio.yearecho.client.render.geo.SimpleGeoModel;
 import top.ctnstudio.yearecho.world.entity.firework.LargeFireworkTubeEntity;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 
 public class LargeFireworkTubeRenderer extends GeoEntityRenderer<LargeFireworkTubeEntity> {
 	public LargeFireworkTubeRenderer(EntityRendererProvider.Context context) {
-		super(context, new SimpleGeoModel<>("firework_tube_large"));
+		super(context, new FuseGeoModel<>("firework_tube_large"));
+		addRenderLayer(new PyroGlowLayer<>(this));
 		this.shadowRadius = 0.4F;
 	}
 

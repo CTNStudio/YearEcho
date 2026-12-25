@@ -67,6 +67,8 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 			FirecrackerChainEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> BURNING = SynchedEntityData.defineId(
 			FirecrackerChainEntity.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Long> NEXT_POP = SynchedEntityData.defineId(
+			FirecrackerChainEntity.class, EntityDataSerializers.LONG);
 	private static final EntityDataAccessor<Integer> POPPED_COUNT = SynchedEntityData.defineId(
 			FirecrackerChainEntity.class, EntityDataSerializers.INT);
 
@@ -80,6 +82,31 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 
 	public FirecrackerChainEntity(EntityType<? extends FirecrackerChainEntity> type, Level level) {
 		super(type, level);
+	}
+
+	public static void burnSingle(ServerLevel server, Player player, InteractionHand hand, ItemStack single) {
+		player.getCooldowns().addCooldown(single.getItem(), FirecrackerChainItem.remaining(single) * STRING_POP_INTERVAL_TICKS);
+		continueSingle(server, player, hand, single, FuseState.now(server));
+	}
+
+	private static void continueSingle(ServerLevel server, Player player, InteractionHand hand, ItemStack single, long due) {
+		if (!player.isAlive() || player.level() != server) {
+			return;
+		}
+		if (FuseExposure.tickStack(server, single, player) && !YearEchoDataComponents.FUSE.has(single)) {
+			player.getInventory().placeItemBackInInventory(single);
+			player.getCooldowns().removeCooldown(YearEchoItems.FIRECRACKER_CHAIN.get());
+			return;
+		}
+		if (FuseState.now(server) >= due) {
+			popHeld(server, single, YearEchoDataComponents.FUSE.get(single), FuseExposure.handPoint(player, hand));
+			if (single.isEmpty()) {
+				return;
+			}
+			due += STRING_POP_INTERVAL_TICKS;
+		}
+		long next = due;
+		FirecrackerScheduler.queue(server, () -> continueSingle(server, player, hand, single, next));
 	}
 
 	public static void startHeld(ServerLevel server, Player player, ItemStack stack) {
@@ -198,6 +225,23 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		entityData.define(END_OCCUPIED, false);
 		entityData.define(BURNING, false);
 		entityData.define(POPPED_COUNT, 0);
+		entityData.define(NEXT_POP, 0L);
+	}
+
+	public float remainingPopTicks(float partial) {
+		return isBurning() ? Math.max(0, entityData.get(NEXT_POP) - level().getGameTime() - partial) : 0;
+	}
+
+	private void schedulePop(int delay) {
+		nextPopDelay = delay;
+		entityData.set(NEXT_POP, Math.max(level().getGameTime(), chainTriggerTick) + delay);
+	}
+
+	public void resume(ServerLevel server, FuseState fuse) {
+		ignite(server, fuse.owner());
+		int untilNext = fuse.remaining(FuseState.now(server))
+				- (STRING_CRACKER_COUNT - 1 - getPoppedCount()) * STRING_POP_INTERVAL_TICKS;
+		schedulePop(Math.min(STRING_POP_INTERVAL_TICKS, Math.max(1, untilNext)));
 	}
 
 	public boolean isBurning() {
@@ -244,7 +288,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		YearEchoSounds.ignite(server, this);
 		entityData.set(BURNING, true);
 		PyroProgress.entityLit(this, burnOwner);
-		this.nextPopDelay = STRING_POP_INTERVAL_TICKS;
+		schedulePop(STRING_POP_INTERVAL_TICKS);
 	}
 
 	public void igniteFromWire(ServerLevel server, @Nullable UUID owner) {
@@ -252,7 +296,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 			return;
 		}
 		ignite(server, owner);
-		nextPopDelay = 1;
+		schedulePop(1);
 	}
 
 	public void igniteForChain(ServerLevel server, @Nullable UUID owner) {
@@ -269,7 +313,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		}
 		entityData.set(BURNING, true);
 		PyroProgress.entityLit(this, burnOwner);
-		nextPopDelay = STRING_POP_INTERVAL_TICKS;
+		schedulePop(STRING_POP_INTERVAL_TICKS);
 		if (chainTriggerTick == UNSET_CHAIN_TRIGGER_TICK || targetTick < chainTriggerTick) {
 			chainTriggerTick = targetTick;
 		}
@@ -377,7 +421,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 			passFire(server);
 			discard();
 		} else {
-			nextPopDelay = STRING_POP_INTERVAL_TICKS;
+			schedulePop(STRING_POP_INTERVAL_TICKS);
 		}
 	}
 
@@ -441,7 +485,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		}
 		entityData.set(BURNING, tag.getBoolean(BURNING_TAG));
 		entityData.set(POPPED_COUNT, Math.max(0, Math.min(STRING_CRACKER_COUNT, tag.getInt(POPPED_COUNT_TAG))));
-		nextPopDelay = tag.getInt(NEXT_POP_DELAY_TAG);
+		schedulePop(tag.getInt(NEXT_POP_DELAY_TAG));
 		burnOwner = tag.hasUUID(OWNER_TAG) ? tag.getUUID(OWNER_TAG) : null;
 		slimePlacer = tag.hasUUID("SlimePlacer") ? tag.getUUID("SlimePlacer") : null;
 		links.receive(tag);

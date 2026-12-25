@@ -11,27 +11,24 @@ import top.ctnstudio.yearecho.YearEcho;
 
 /** Draws hand-local particles during the hand pass, after the world particle pass. */
 final class FirstPersonParticleRenderer {
-	private static final ResourceLocation FIRE = YearEcho.id("textures/particle/fire.png");
+	static final ResourceLocation FIRE = YearEcho.id("textures/particle/fire.png");
+	static final ResourceLocation SPARK = YearEcho.id("textures/particle/firecracker_spark.png");
+	static final ResourceLocation STAR = YearEcho.id("textures/particle/sparkler_star.png");
 	private static final ResourceLocation LIGHTER = YearEcho.id("textures/particle/lighter_flame.png");
 
 	private FirstPersonParticleRenderer() {}
 
 	static void fire(PoseStack poses, MultiBufferSource buffers, Vector3f localPosition, float size, float alpha) {
-		poses.pushPose();
-		poses.translate(localPosition.x, localPosition.y, localPosition.z);
-		VertexConsumer output = buffers.getBuffer(RenderType.entityTranslucent(LIGHTER));
-		int color = ((int) (Math.max(0.0F, Math.min(1.0F, alpha)) * 255.0F) << 24) | 0xFFFFFF;
-		float half = size * 0.5F;
-		var pose = poses.last();
-		quad(output, pose, -half, -half, half, half, color);
-		poses.popPose();
+		var tip = poses.last().pose().transformPosition(new Vector3f(localPosition));
+		fireViewSpace(buffers, tip, size, alpha, LIGHTER, 0xffffff);
 	}
 
-	static void fireViewSpace(MultiBufferSource buffers, Vector3f viewPosition, float size, float alpha) {
+	static void fireViewSpace(MultiBufferSource buffers, Vector3f viewPosition, float size, float alpha,
+			ResourceLocation texture, int rgb) {
 		PoseStack poses = new PoseStack();
 		poses.translate(viewPosition.x, viewPosition.y, viewPosition.z);
-		VertexConsumer output = buffers.getBuffer(RenderType.entityTranslucent(FIRE));
-		int color = ((int) (Math.max(0.0F, Math.min(1.0F, alpha)) * 255.0F) << 24) | 0xFFFFFF;
+		VertexConsumer output = buffers.getBuffer(RenderType.entityTranslucent(texture));
+		int color = ((int) (Math.max(0.0F, Math.min(1.0F, alpha)) * 255.0F) << 24) | rgb;
 		quad(output, poses.last(), -size * 0.5F, -size * 0.5F, size * 0.5F, size * 0.5F, color);
 	}
 

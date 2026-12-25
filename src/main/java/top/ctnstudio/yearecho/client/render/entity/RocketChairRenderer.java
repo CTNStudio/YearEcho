@@ -21,6 +21,7 @@ public class RocketChairRenderer extends FestivalGeoRenderer<RocketChairEntity> 
 				return chair.bamboo() ? BAMBOO : OAK;
 			}
 		});
+		addRenderLayer(new PyroGlowLayer<>(this));
 	}
 
 	@Override

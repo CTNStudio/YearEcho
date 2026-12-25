@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.client.render.entity;
 
+import top.ctnstudio.yearecho.client.decoration.PyroMotion;
+import software.bernie.geckolib.core.animation.AnimationState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
@@ -23,7 +25,8 @@ public class ThrownFirecrackerRenderer extends GeoEntityRenderer<ThrownFirecrack
 	}
 
 	public ThrownFirecrackerRenderer(EntityRendererProvider.Context context, boolean large) {
-		super(context, large ? new SimpleGeoModel<>("firecracker_large") : new ThrownFirecrackerGeoModel());
+		super(context, new ThrownFirecrackerGeoModel(large));
+		addRenderLayer(new PyroGlowLayer<>(this));
 		this.shadowRadius = 0.15F;
 	}
 
@@ -57,9 +60,18 @@ public class ThrownFirecrackerRenderer extends GeoEntityRenderer<ThrownFirecrack
 		poseStack.translate(0.0, -pivotY, 0.0);
 	}
 
-	private static final class ThrownFirecrackerGeoModel extends SimpleGeoModel<ThrownFirecracker> {
-		private ThrownFirecrackerGeoModel() {
-			super("firecracker_normal");
+	private static class ThrownFirecrackerGeoModel extends SimpleGeoModel<ThrownFirecracker> {
+		private ThrownFirecrackerGeoModel(boolean large) {
+			super(large ? "firecracker_large" : "firecracker_normal");
+		}
+
+		@Override
+		public void setCustomAnimations(ThrownFirecracker entity, long instanceId, AnimationState<ThrownFirecracker> state) {
+			PyroGlowLayer.animate(getBone("body").orElseThrow(), getBone("root").orElseThrow(),
+					PyroMotion.sample(entity, state.getPartialTick()));
+			var fuse = getBone("fuse").orElseThrow();
+			fuse.setHidden(entity.shouldHideFuse());
+			fuse.setScaleY(entity.fuseRemainingRatio(state.getPartialTick()));
 		}
 
 		@Override
