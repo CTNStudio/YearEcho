@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.server.firecracker;
 
+import net.minecraft.world.Container;
+import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 import top.ctnstudio.yearecho.registry.YearEchoItemTags;
@@ -44,12 +46,11 @@ public class FirecrackerContainerIndex {
 
 	public static void triggerByExplosion(
 			ServerLevel level,
-			RandomizableContainerBlockEntity container,
+			@Nullable BlockEntity block,
 			@Nullable UUID owner) {
-		if (container.isRemoved() || !isSupported(container) || ((LootTableAccess) container).yearEcho$lootTable() != null) {
-			return;
-		}
-		BlockPos pos = container.getBlockPos();
+		Container container = inventory(block);
+		if (block == null || container == null) return;
+		BlockPos pos = block.getBlockPos();
 		boolean triggeredAny = false;
 
 		for (int slot = 0; slot < container.getContainerSize(); slot++) {
@@ -66,7 +67,7 @@ public class FirecrackerContainerIndex {
 
 		if (triggeredAny) {
 			container.setChanged();
-			FirecrackerScheduler.containerChanged(level, pos, container);
+			FirecrackerScheduler.containerChanged(level, pos, block);
 		}
 	}
 
@@ -180,15 +181,25 @@ public class FirecrackerContainerIndex {
 		player.containerMenu.broadcastChanges();
 	}
 
-	private static void setContainerItem(RandomizableContainerBlockEntity container, int slot, ItemStack stack) {
+	private static void setContainerItem(Container container, int slot, ItemStack stack) {
 		container.setItem(slot, stack);
 		if (container instanceof HopperBlockEntity) {
 			container.setChanged();
 		}
 	}
 
+	private static @Nullable Container inventory(@Nullable BlockEntity block) {
+		if (block == null || block.isRemoved() || !isSupported(block)) return null;
+		if (block instanceof DecoratedPotBlockEntity pot) return PotTransfer.inventory(pot);
+		if (block instanceof RandomizableContainerBlockEntity container && ((LootTableAccess) container).yearEcho$lootTable() == null) {
+			return container;
+		}
+		return null;
+	}
+
 	public static boolean isSupported(@Nullable BlockEntity blockEntity) {
-		return blockEntity instanceof ChestBlockEntity
+		return blockEntity instanceof DecoratedPotBlockEntity
+				|| blockEntity instanceof ChestBlockEntity
 				|| blockEntity instanceof BarrelBlockEntity
 				|| blockEntity instanceof HopperBlockEntity;
 	}
@@ -219,12 +230,11 @@ public class FirecrackerContainerIndex {
 		for (BlockPos pos : candidates) {
 			deadlines.cancel(pos);
 			LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
-			if (chunk == null || !(chunk.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity container)
-					|| container.isRemoved() || !isSupported(container) || ((LootTableAccess) container).yearEcho$lootTable() != null) {
-				continue;
-			}
-
-			scanContainer(level, container, now, consumed, bursts);
+			if (chunk == null) continue;
+			var block = chunk.getBlockEntity(pos);
+			Container container = inventory(block);
+			if (block == null || container == null) continue;
+			scanContainer(level, block, container, now, consumed, bursts);
 		}
 	}
 
@@ -240,11 +250,12 @@ public class FirecrackerContainerIndex {
 
 	private void scanContainer(
 			ServerLevel level,
-			RandomizableContainerBlockEntity container,
+			BlockEntity block,
+			Container container,
 			long now,
 			Set<UUID> consumed,
 			List<Runnable> bursts) {
-		BlockPos pos = container.getBlockPos();
+		BlockPos pos = block.getBlockPos();
 		Vec3 center = Vec3.atCenterOf(pos);
 		long next = Long.MAX_VALUE;
 		boolean[] scrambled = {false};
@@ -252,9 +263,9 @@ public class FirecrackerContainerIndex {
 			ItemStack snapshot = stack.copy();
 			bursts.add(() -> {
 				settleStack(level, center, snapshot, triggered, pos);
-				if (!scrambled[0]) {
+				if (!scrambled[0] && block instanceof RandomizableContainerBlockEntity chest) {
 					scrambled[0] = true;
-					scrambleAndEject(level, container, pos, triggered.owner());
+					scrambleAndEject(level, chest, pos, triggered.owner());
 				}
 			});
 		});

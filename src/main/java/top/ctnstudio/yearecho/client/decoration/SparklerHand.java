@@ -1,6 +1,6 @@
 package top.ctnstudio.yearecho.client.decoration;
 
-import net.minecraft.client.renderer.MultiBufferSource;
+import top.ctnstudio.yearecho.client.decoration.FirstPersonParticleEmitter.Effect;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -49,7 +49,7 @@ public final class SparklerHand {
 			poses.scale(0.4F, 0.4F, 0.4F);
 			var tip = HeldChainModel.render(player, arm, true, poses, event.getMultiBufferSource(), event.getPackedLight(),
 					event.getPartialTick());
-			renderFirstPersonParticle(arm, stack, tip, event.getMultiBufferSource(), 0.08F);
+			followTip(arm, stack, tip);
 			poses.popPose();
 			return;
 		}
@@ -69,8 +69,7 @@ public final class SparklerHand {
 			SparklerModel.drawTube(stack, player.level().getGameTime(), event.getPartialTick(), poses,
 					event.getMultiBufferSource(), event.getPackedLight());
 			var tip = SparklerModel.tubeMouth(poses);
-			FirstPersonParticleManager.renderLaunch(arm, stack.getItem(), tip, event.getMultiBufferSource());
-			HeldEffects.emit(player, arm, stack, tip, true);
+			HeldEffects.tubeMouth(player, arm, stack, tip);
 		} else {
 			float time = player.tickCount + event.getPartialTick();
 			float wave = stack.getItem() instanceof SparklerItem && SparklerItem.isLit(stack) ? (float) Math.sin(time * 0.15F) : 0;
@@ -80,11 +79,11 @@ public final class SparklerHand {
 			poses.scale(0.64F, 0.64F, 0.64F);
 			poses.translate(0, 0.29, 0);
 			var tip = SparklerModel.render(stack, player.level().getGameTime(), poses, event.getMultiBufferSource(), event.getPackedLight());
-			renderFirstPersonParticle(arm, stack, tip, event.getMultiBufferSource(), 0.10F);
+			followTip(arm, stack, tip);
 		}
 	}
 
-	public static void renderFuse(LocalPlayer player, ItemStack stack, ItemDisplayContext display, boolean left, PoseStack poses, MultiBufferSource buffers) {
+	public static void renderFuse(LocalPlayer player, ItemStack stack, ItemDisplayContext display, boolean left, PoseStack poses) {
 		if (!YearEchoDataComponents.FUSE.has(stack) || !FirecrackerItem.isThrowable(stack)) {
 			return;
 		}
@@ -100,7 +99,7 @@ public final class SparklerHand {
 				: stack.is(YearEchoItems.FIRECRACKER_MATCH.get()) ? new Vector3f(-4.5F, -1.5F, 0.5F)
 				: new Vector3f(5.5F, 4.5F, 0.5F);
 		poses.last().pose().transformPosition(tip.div(16));
-		renderFirstPersonParticle(left ? HumanoidArm.LEFT : HumanoidArm.RIGHT, stack, tip, buffers, 0.04F);
+		followTip(left ? HumanoidArm.LEFT : HumanoidArm.RIGHT, stack, tip);
 		poses.popPose();
 	}
 
@@ -112,17 +111,20 @@ public final class SparklerHand {
 		return chain || tube || sparkler || lighter || stack.getItem() instanceof IncenseItem;
 	}
 
-	private static void renderFirstPersonParticle(HumanoidArm arm, ItemStack stack, Vector3f tip,
-	                                              net.minecraft.client.renderer.MultiBufferSource buffers, float size) {
-		boolean active = YearEchoDataComponents.FUSE.has(stack)
-				|| (stack.getItem() instanceof SparklerItem && SparklerItem.isLit(stack))
-				|| (stack.getItem() instanceof IncenseItem && IncenseItem.isLit(stack));
-		if (!active) {
-			FirstPersonParticleManager.stop(arm);
+	private static void followTip(HumanoidArm arm, ItemStack stack, Vector3f tip) {
+		if (stack.getItem() instanceof SparklerItem && SparklerItem.isLit(stack)) {
+			FirstPersonParticleManager.follow(arm, Effect.SPARKLER, tip);
 			return;
 		}
-		FirstPersonParticleManager.render(arm, stack.getItem(), tip, buffers, size,
-				stack.getItem() instanceof SparklerItem, stack.getItem() instanceof IncenseItem);
+		if (stack.getItem() instanceof IncenseItem && IncenseItem.isLit(stack)) {
+			FirstPersonParticleManager.follow(arm, Effect.INCENSE, tip);
+			return;
+		}
+		if (YearEchoDataComponents.FUSE.has(stack)) {
+			FirstPersonParticleManager.follow(arm, Effect.FUSE, tip);
+			return;
+		}
+		FirstPersonParticleManager.stop(arm);
 	}
 
 	static void tubePose(PoseStack poses, int side, float equip, float recoil) {

@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import org.joml.Matrix4f;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -176,10 +177,12 @@ public final class FixtureChecks {
 	private static void checkSparkler() throws IOException {
 		var camera = new Quaternionf().rotationYXZ(1.7F, -0.8F, 0);
 		var hand = new Vector3f(0.2F, -0.4F, -0.6F);
-		var expected = camera.transform(new Vector3f(hand).mul(1.4F, 1.4F, 1));
-		camera.transform(hand);
-		HeldEffects.toCameraOffset(hand, camera, 1.4F);
-		if (hand.distance(expected) > 0.00001F) throw new AssertionError("First-person camera rotation applied twice");
+		var expected = camera.transform(new Vector3f(hand));
+		var world = HeldEffects.toCameraOffset(hand, new Matrix4f(), camera);
+		if (world.distance(expected) > 0.00001F) throw new AssertionError("Hand-local offset lost camera rotation");
+		var view = new Matrix4f().rotation(camera.conjugate(new Quaternionf()));
+		var rotated = HeldEffects.toCameraOffset(expected, view, camera);
+		if (rotated.distance(expected) > 0.00001F) throw new AssertionError("First-person camera rotation applied twice");
 		for (String name : List.of("incense", "firework/sparkler", "firework/sparkler_lit")) {
 			boolean incense = name.equals("incense");
 			var model = read("fixtures/held_" + (incense ? "incense" : "sparkler") + ".geo");

@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.granular;
 
+import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 public final class GrainConfig {
@@ -9,7 +10,7 @@ public final class GrainConfig {
 	private static final ForgeConfigSpec.IntValue BUDGET;
 	private static final ForgeConfigSpec.IntValue RANGE;
 	private static final ForgeConfigSpec.BooleanValue ADAPTIVE;
-	private static GrainOptions current;
+	private static volatile GrainOptions current;
 
 	static {
 		var builder = new ForgeConfigSpec.Builder();
@@ -23,10 +24,21 @@ public final class GrainConfig {
 		SPEC = builder.build();
 	}
 
+	public static void refresh(ModConfigEvent event) {
+		if (event.getConfig().getSpec() != SPEC) return;
+		if (event instanceof ModConfigEvent.Loading || event instanceof ModConfigEvent.Reloading) {
+			current = readOptions();
+		}
+	}
+
+	private static GrainOptions readOptions() {
+		return new GrainOptions(DETAIL.get(), GPU.get(), BUDGET.get(), RANGE.get(), ADAPTIVE.get());
+	}
+
 	public static GrainOptions current() {
 		if (current == null) {
 			if (!SPEC.isLoaded()) return GrainOptions.DEFAULT;
-			current = new GrainOptions(DETAIL.get(), GPU.get(), BUDGET.get(), RANGE.get(), ADAPTIVE.get());
+			current = readOptions();
 		}
 		return current;
 	}

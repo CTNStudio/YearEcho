@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.server.firecracker;
 
+import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
 import java.util.function.Consumer;
 import top.ctnstudio.yearecho.world.blockentity.firecracker.FuseWireBlockEntity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -159,6 +160,9 @@ public final class FuseExposure {
 			if (target.distanceToSqr(impact) < 16.0) {
 				extinguished |= splashEntity(level, target);
 			}
+		}
+		for (var red : BigRedFirecracker.near(level, area)) {
+			extinguished |= red.splash(level, area, impact, WATER_CHANCE);
 		}
 		extinguished |= splashWires(level, area, impact);
 		if (extinguished && bottle instanceof Projectile projectile && projectile.getOwner() instanceof ServerPlayer player) {

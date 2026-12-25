@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.world.entity.projectile.firecracker;
 
+import top.ctnstudio.yearecho.server.firecracker.PotTransfer;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.block.Blocks;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
@@ -214,6 +216,19 @@ public class ThrownFirecracker extends PhysicsPropEntity implements BowProjectil
 	public void tick() {
 		if (!level().isClientSide()) { updateLaunchContact(); }
 		super.tick();
+	}
+
+	@Override
+	protected boolean onGroundContact(AABB bounds) {
+		if (!isAirborne() || !(level() instanceof ServerLevel server)) {
+			return false;
+		}
+		var foot = new Vec3(bounds.getCenter().x, bounds.minY, bounds.getCenter().z);
+		if (!PotTransfer.atMouth(server, foot, getItem(), getOwner())) {
+			return false;
+		}
+		discard();
+		return true;
 	}
 
 	@Override

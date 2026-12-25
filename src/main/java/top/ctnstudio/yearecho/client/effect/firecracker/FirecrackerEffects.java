@@ -179,28 +179,37 @@ public class FirecrackerEffects {
 	}
 
 	public static void tickSparks(Entity entity) {
-		Level level = entity.level();
-		if (!level.isClientSide()) {
+		if (!entity.level().isClientSide()) return;
+		if (entity instanceof ItemEntity drop) {
+			tickDroppedFuse(drop);
 			return;
 		}
+		if (!(entity instanceof Player player) || player.isSpectator()) return;
 
-		if (entity instanceof ItemEntity drop && entity.tickCount % 2 == 0) {
-			if (lit(drop.getItem()) || SparklerItem.isLit(drop.getItem())) {
-				FuseSound.sustain(drop, drop.position(), SparklerItem.isLit(drop.getItem()));
-				IgnitionSparks.emit(level, drop.position().add(0, 0.20, 0));
-			}
+		// 手持粒子由手部渲染路径提交，这里只维持声音。
+		ItemStack main = player.getMainHandItem();
+		ItemStack off = player.getOffhandItem();
+		if (SparklerItem.isLit(main) || SparklerItem.isLit(off)) {
+			FuseSound.sustain(player, player.getEyePosition().add(0, -0.35, 0), true);
+		}
+		if (lit(main) || lit(off)) {
+			FuseSound.sustain(player, player.getEyePosition().add(0, -0.35, 0), false);
+		}
+	}
+
+	private static void tickDroppedFuse(ItemEntity drop) {
+		ItemStack stack = drop.getItem();
+		boolean sparkler = SparklerItem.isLit(stack);
+		if (!sparkler && !lit(stack)) return;
+
+		FuseSound.sustain(drop, drop.position(), sparkler);
+		if (drop.tickCount % 2 != 0) return;
+
+		Vec3 tip = drop.position().add(0, 0.20, 0);
+		if (sparkler) {
+			IgnitionSparks.emitSparkler(drop.level(), tip);
 		} else {
-			if (entity instanceof Player player && !player.isSpectator() && entity.tickCount % 2 == 0) {
-				if (SparklerItem.isLit(player.getMainHandItem()) || SparklerItem.isLit(player.getOffhandItem())) {
-					FuseSound.sustain(player, player.getEyePosition().add(0, -0.35, 0), true);
-				}
-				if (lit(player.getMainHandItem()) || lit(player.getOffhandItem())) {
-					FuseSound.sustain(player, player.getEyePosition().add(0, -0.35, 0), false);
-				}
-				// First-person fuse particles are submitted by SparklerHand during the hand
-				// pass. Sending them through the world particle engine here puts them behind
-				// the first-person arm and item, and duplicates the hand-local particle.
-			}
+			IgnitionSparks.emit(drop.level(), tip);
 		}
 	}
 

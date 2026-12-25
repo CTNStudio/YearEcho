@@ -128,7 +128,6 @@ public class FirecrackerClientEvents {
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void captureFieldOfView(ViewportEvent.ComputeFov event) {
 		RocketChairClient.fov(event);
-		HeldEffects.fieldOfView(event.usedConfiguredFov(), event.getFOV());
 	}
 
 	@SubscribeEvent
@@ -289,6 +288,7 @@ public class FirecrackerClientEvents {
 			BasinHeadwear.reload(resources);
 			SparklerModel.reload(resources);
 		PyroVisuals.reload(resources);
+		FirstPersonParticleManager.reload(resources);
 		BigRedModel.reload(resources);
 		HeldChainModel.reload(resources);
 		RocketChairExhaust.reload(resources);

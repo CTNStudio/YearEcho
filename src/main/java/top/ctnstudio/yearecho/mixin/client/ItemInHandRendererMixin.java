@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.mixin.client;
 
+import top.ctnstudio.yearecho.client.decoration.FirstPersonParticleManager;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
@@ -19,7 +20,14 @@ public abstract class ItemInHandRendererMixin {
 	private void yearEcho$fuse(LivingEntity actor, ItemStack stack, ItemDisplayContext display, boolean left,
 	                           PoseStack poses, MultiBufferSource buffers, int light, CallbackInfo callback) {
 		if (display.firstPerson() && actor instanceof LocalPlayer player) {
-			SparklerHand.renderFuse(player, stack, display, left, poses, buffers);
+			SparklerHand.renderFuse(player, stack, display, left, poses);
 		}
+	}
+
+	@Inject(method = "renderHandsWithItems", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;endBatch()V"))
+	private void yearEcho$handParticles(float partial, PoseStack poses, MultiBufferSource.BufferSource buffers,
+			LocalPlayer player, int light, CallbackInfo callback) {
+		FirstPersonParticleManager.renderHandParticles(buffers, partial);
 	}
 }

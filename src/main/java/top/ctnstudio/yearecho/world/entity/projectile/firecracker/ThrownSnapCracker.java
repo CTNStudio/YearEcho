@@ -1,5 +1,9 @@
 package top.ctnstudio.yearecho.world.entity.projectile.firecracker;
 
+import top.ctnstudio.yearecho.server.firecracker.PotTransfer;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.block.Blocks;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import net.minecraft.world.phys.EntityHitResult;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
@@ -181,6 +185,12 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 
 	@Override
 	protected void onHit(@NotNull HitResult hit) {
+		if (level() instanceof ServerLevel world && hit instanceof BlockHitResult block && block.getDirection() == Direction.UP
+				&& PotTransfer.atMouth(world, block.getLocation(), getItem().copyWithCount(1), getOwner())) {
+			discard();
+			return;
+		}
+		boolean potHit = hit instanceof BlockHitResult block && level().getBlockState(block.getBlockPos()).is(Blocks.DECORATED_POT);
 		if (hit instanceof EntityHitResult direct && direct.getEntity() instanceof LivingEntity
 				&& launchPoint != null && launchPoint.distanceToSqr(hit.getLocation()) >= 625.0
 				&& getOwner() instanceof ServerPlayer shooter) {
@@ -190,7 +200,10 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 		if (!(level() instanceof ServerLevel server) || isRemoved()) {
 			return;
 		}
-
+		if (potHit && hit instanceof BlockHitResult block && !server.getBlockState(block.getBlockPos()).is(Blocks.DECORATED_POT)
+				&& getOwner() instanceof ServerPlayer player) {
+			YearEchoCriteriaTriggers.SHATTER_FRAGILE.trigger(player);
+		}
 		Vec3 impact = hit.getLocation();
 		detonate(server, impact, hit instanceof SurfaceHit surfaceHit ? surfaceHit.surfacePosition() : impact);
 		discard();

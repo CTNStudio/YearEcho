@@ -371,7 +371,7 @@ public class FireworkTubeEntity extends FireworkCarrierEntity implements GeoEnti
 	@Override
 	protected void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-		setIgnited(!tag.contains(IGNITED_TAG) || tag.getBoolean(IGNITED_TAG));
+		setIgnited(tag.getBoolean(IGNITED_TAG));
 		setFuseTicks(tag.getInt(FUSE_TICKS_TAG));
 		setFlightTicks(tag.getInt(FLIGHT_TICKS_TAG));
 		ownerUuid = tag.hasUUID(OWNER_TAG) ? tag.getUUID(OWNER_TAG) : null;

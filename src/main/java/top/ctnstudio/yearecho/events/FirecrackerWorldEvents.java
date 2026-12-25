@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.events;
 
+import top.ctnstudio.yearecho.server.firecracker.PotTransfer;
+import net.minecraft.world.level.block.Blocks;
+import top.ctnstudio.yearecho.registry.YearEchoItemTags;
 import top.ctnstudio.yearecho.server.firecracker.ChainIgnition;
 import top.ctnstudio.yearecho.api.physics.BlastField;
 import java.util.UUID;
@@ -162,6 +165,15 @@ public class FirecrackerWorldEvents {
 	}
 
 	public static void rightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+		if (!event.getEntity().isShiftKeyDown() && event.getItemStack().is(YearEchoItemTags.FIRECRACKERS)
+				&& event.getLevel().getBlockState(event.getPos()).is(Blocks.DECORATED_POT)) {
+			if (event.getLevel() instanceof ServerLevel server) {
+				PotTransfer.place(server, event.getPos(), event.getEntity(), event.getItemStack());
+			}
+			event.setCanceled(true);
+			event.setCancellationResult(InteractionResult.SUCCESS);
+			return;
+		}
 		if (ShowBlock.interact(event.getLevel(), event.getPos(), event.getEntity(), event.getHand())) {
 			event.setCanceled(true);
 			event.setCancellationResult(InteractionResult.SUCCESS);
@@ -271,7 +283,10 @@ public class FirecrackerWorldEvents {
 			FlyingBasinEntity.updateTntBasins(server, tnt);
 		}
 		if (entity instanceof ItemEntity item && item.level() instanceof ServerLevel level) {
-			FirecrackerScheduler.itemTicked(level, item);
+			PotTransfer.dropped(level, item);
+			if (!item.isRemoved()) {
+				FirecrackerScheduler.itemTicked(level, item);
+			}
 		}
 	}
 

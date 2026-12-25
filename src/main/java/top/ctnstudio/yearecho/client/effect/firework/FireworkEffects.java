@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.effect.firework;
 
+import top.ctnstudio.yearecho.client.firework.BloomEffects;
 import net.minecraft.sounds.SoundSource;
 import top.ctnstudio.yearecho.registry.YearEchoSounds;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -109,7 +110,7 @@ public final class FireworkEffects {
 		}
 		radial(level, center, ParticleTypes.FLAME, 16, 0.2, 0.14, false);
 		if (explosions != null && !explosions.isEmpty() && level instanceof ClientLevel clientLevel) {
-			clientLevel.createFireworks(center.x, center.y, center.z, 0.0, 0.0, 0.0, Fireworks.effectTag(explosions));
+			BloomEffects.stars(clientLevel, center, Vec3.ZERO, explosions);
 		}
 	}
 
@@ -132,7 +133,7 @@ public final class FireworkEffects {
 			if (explosions != null && !explosions.isEmpty()) {
 				combined.addAll(explosions);
 			}
-			clientLevel.createFireworks(center.x, center.y, center.z, 0.0, 0.0, 0.0, Fireworks.effectTag(combined));
+			BloomEffects.stars(clientLevel, center, Vec3.ZERO, combined);
 		}
 		double distanceSquared = cameraDistanceSquared(center);
 		int distantSparks = distantSparkCount(distanceSquared, large);

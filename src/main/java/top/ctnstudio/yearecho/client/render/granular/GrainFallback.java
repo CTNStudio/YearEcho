@@ -102,7 +102,11 @@ final class GrainFallback {
 				if (falloff <= 0) continue;
 				support = null;
 				double speed = blast.velocity.x * falloff * (fluid.isEmpty() ? 1 : .4);
-				velocity = velocity.add(delta.normalize().scale(speed)).add(0, speed * .6, 0);
+				Vec3 direction = delta.normalize();
+				if (resting && delta.y < 0) {
+					direction = delta.multiply(1, 0, 1).scale(1 / Math.max(1.0 / 16, delta.horizontalDistance()));
+				}
+				velocity = velocity.add(direction.scale(speed)).add(0, speed * .6, 0);
 			}
 			var player=level.getNearestPlayer(position.x,position.y,position.z,2,false);
 			if (player!=null && player.getBoundingBox().inflate(.05).contains(position)) {
@@ -122,9 +126,11 @@ final class GrainFallback {
 				velocity = Vec3.ZERO;
 				return;
 			}
-			boolean ground=motion.y!=velocity.y && velocity.y<0;
-			velocity=new Vec3(motion.x==velocity.x?motion.x:0,ground?0:motion.y,motion.z==velocity.z?motion.z:0);
-			if (ground) { velocity=velocity.scale(.68); }
+			resting = motion.y != velocity.y && velocity.y < 0;
+			velocity = new Vec3(motion.x == velocity.x ? motion.x : 0, resting ? 0 : motion.y, motion.z == velocity.z ? motion.z : 0);
+			if (resting) {
+				velocity = velocity.scale(.68);
+			}
 			else { rotation.rotateX((float)motion.z).rotateZ((float)-motion.x); }
 			contacts(.04);
 		}

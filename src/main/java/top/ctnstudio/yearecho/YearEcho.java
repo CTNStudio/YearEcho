@@ -28,7 +28,7 @@ public final class YearEcho {
 
 	public YearEcho() {
 		IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-		if (FMLEnvironment.dist == Dist.CLIENT) { GrainClient.register(); }
+		if (FMLEnvironment.dist == Dist.CLIENT) { GrainClient.register(modBus); }
 		YearEchoBlocks.BLOCKS.register(modBus);
 		YearEchoItems.ITEMS.register(modBus);
 		YearEchoSounds.SOUNDS.register(modBus);

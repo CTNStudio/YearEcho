@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import org.joml.Matrix4fc;
+import top.ctnstudio.yearecho.client.decoration.FirstPersonParticleEmitter.Effect;
 import top.ctnstudio.yearecho.common.resource.ModParticleEffects;
 import top.ctnstudio.yearecho.client.effect.FestivalParticles;
 import com.mojang.math.Axis;
@@ -29,7 +32,6 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class HeldEffects {
-	private record TubeMouth(Vec3 position, long tick, boolean firstPerson) {}
 	private static final Map<Player, long[]> LAST_RECOIL = new WeakHashMap<>();
 	private static final Map<Player, TubeMouth[]> TUBE_MOUTHS = new WeakHashMap<>();
 
@@ -70,7 +72,7 @@ public final class HeldEffects {
 		if (stack.is(YearEchoItems.FIRECRACKER_CHAIN.get())) {
 			poses.translate(0.0, -0.1875, 0.09375);
 			var tip = HeldChainModel.render(player, arm, false, poses, buffers, light, Minecraft.getInstance().getFrameTime());
-			emit(player, arm, stack, tip, false);
+			emit(player, arm, stack, tip);
 			return true;
 		}
 		if (stack.getItem() instanceof LongFireworkTubeItem) {
@@ -80,14 +82,14 @@ public final class HeldEffects {
 			poses.mulPose(Axis.XP.rotationDegrees(90));
 			shoulderTube(poses, side);
 			SparklerModel.drawTube(stack, player.level().getGameTime(), Minecraft.getInstance().getFrameTime(), poses, buffers, light);
-			emit(player, arm, stack, SparklerModel.tubeMouth(poses), false);
+			emit(player, arm, stack, SparklerModel.tubeMouth(poses));
 			return true;
 		}
 		if (stack.getItem() instanceof SparklerItem || stack.getItem() instanceof IncenseItem) {
 			poses.translate(0, 5.0F / 16, 1.0F / 16);
 			poses.scale(0.85F, 0.85F, 0.85F);
 			var tip = SparklerModel.render(stack, player.level().getGameTime(), poses, buffers, light);
-			emit(player, arm, stack, tip, false);
+			emit(player, arm, stack, tip);
 			return true;
 		}
 		if (!(stack.getItem() instanceof FirecrackerItem || stack.is(YearEchoItems.FIRECRACKER_LARGE.get()))
@@ -95,16 +97,8 @@ public final class HeldEffects {
 		var tip = stack.is(YearEchoItems.FIRECRACKER_LARGE.get()) ? new Vector3f(0, 0.25F + 0.375F * 7 / 16, 0)
 				: new Vector3f(0.55F * 4.5F / 16, (3 + 0.55F * 6.5F) / 16, 1.0F / 16);
 		poses.last().pose().transformPosition(tip);
-		emit(player, arm, stack, tip, false);
+		emit(player, arm, stack, tip);
 		return false;
-	}
-
-	private static double worldFov = 70;
-	private static double handFov = 70;
-
-	public static void fieldOfView(boolean world, double degrees) {
-		if (world) { worldFov = degrees; }
-		else { handFov = degrees; }
 	}
 
 	public static void launchTube(HeldTubeLaunchPayload payload) {
@@ -124,10 +118,7 @@ public final class HeldEffects {
 		}
 		if (mouth.firstPerson()) {
 			LAST_RECOIL.computeIfAbsent(player, ignored -> new long[]{-10, -10})[arm.ordinal()] = player.tickCount;
-			var stack = payload.offhand() ? player.getOffhandItem() : player.getMainHandItem();
-			if (stack.getItem() instanceof LongFireworkTubeItem) {
-				FirstPersonParticleManager.launch(arm, stack.getItem());
-			}
+			FirstPersonParticleManager.launch(arm, mouth.position());
 			return;
 		}
 		FirecrackerEffects.burst(client.level, mouth.position(), Style.TUBE_LAUNCH);
@@ -155,27 +146,35 @@ public final class HeldEffects {
 		poses.scale(1.0F, 1.18F, 1.0F);
 	}
 
-	private static void projectHand(Vector3f tip) {
-		float scale = (float) (Math.tan(Math.toRadians(worldFov) * 0.5) / Math.tan(Math.toRadians(handFov) * 0.5));
-		var rotation = Minecraft.getInstance().gameRenderer.getMainCamera().rotation();
-		toCameraOffset(tip, rotation, scale);
+	static Vec3 worldPoint(Vector3f tip) {
+		var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+		Vector3f offset = toCameraOffset(tip, RenderSystem.getModelViewMatrix(), camera.rotation());
+		return camera.getPosition().add(offset.x, offset.y, offset.z);
 	}
 
-	static void toCameraOffset(Vector3f tip, Quaternionf rotation, float scale) {
-		rotation.transformInverse(tip);
-		tip.mul(scale, scale, 1);
-		rotation.transform(tip);
+	static Vector3f toCameraOffset(Vector3f tip, Matrix4fc modelView, Quaternionf rotation) {
+		return rotation.transform(modelView.transformPosition(new Vector3f(tip)));
 	}
 
-	static void emit(Player player, HumanoidArm arm, ItemStack stack, Vector3f tip, boolean firstPerson) {
+	static void tubeMouth(Player player, HumanoidArm arm, ItemStack stack, Vector3f tip) {
+		var position = worldPoint(tip);
+		var mouths = TUBE_MOUTHS.computeIfAbsent(player, ignored -> new TubeMouth[2]);
+		mouths[arm.ordinal()] = new TubeMouth(position, player.level().getGameTime(), true);
+		if (YearEchoDataComponents.FUSE.has(stack)) {
+			FirstPersonParticleManager.sync(arm, Effect.LAUNCH, position);
+		} else {
+			FirstPersonParticleManager.stop(arm);
+		}
+	}
+
+	private static void emit(Player player, HumanoidArm arm, ItemStack stack, Vector3f tip) {
 		boolean tube = stack.getItem() instanceof LongFireworkTubeItem;
 		boolean incense = stack.getItem() instanceof IncenseItem;
 		boolean lit = incense ? IncenseItem.isLit(stack) : YearEchoDataComponents.FUSE.has(stack);
 		if (!tube && !lit) return;
 		Minecraft minecraft = Minecraft.getInstance();
-		if (minecraft.isPaused() || minecraft.level != player.level() || !matchesView(minecraft, player, firstPerson)) return;
-		if (!firstPerson && player == minecraft.player && minecraft.screen != null) return;
-		if (firstPerson) { projectHand(tip); }
+		if (minecraft.isPaused() || minecraft.level != player.level() || !matchesView(minecraft, player, false)) return;
+		if (player == minecraft.player && minecraft.screen != null) return;
 		var camera = minecraft.gameRenderer.getMainCamera();
 		Vec3 position = camera.getPosition().add(tip.x, tip.y, tip.z);
 		if (player.distanceToSqr(position) > 16) return;
@@ -183,12 +182,9 @@ public final class HeldEffects {
 		// The final launch packet can arrive after the stack has lost its fuse.
 		if (tube) {
 			TubeMouth[] mouths = TUBE_MOUTHS.computeIfAbsent(player, ignored -> new TubeMouth[2]);
-			mouths[arm.ordinal()] = new TubeMouth(position, now, firstPerson);
+			mouths[arm.ordinal()] = new TubeMouth(position, now, false);
 			return;
 		}
-		// Custom hand renderers draw the particle in the hand pass. World particles render
-		// before the hand and can be hidden by the first-person arm or item.
-		if (firstPerson) return;
 		long[] last = LAST_EMISSION.computeIfAbsent(player, ignored -> new long[]{-1, -1});
 		if (last[arm.ordinal()] == now) return;
 		last[arm.ordinal()] = now;
@@ -204,4 +200,6 @@ public final class HeldEffects {
 			}
 		}
 	}
+
+	private record TubeMouth(Vec3 position, long tick, boolean firstPerson) {}
 }

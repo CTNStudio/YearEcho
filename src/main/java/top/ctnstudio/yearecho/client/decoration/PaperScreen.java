@@ -191,7 +191,7 @@ public final class PaperScreen extends Screen {
 	}
 
 	private String visiblePrefix(String input) {
-		return font.plainSubstrByWidth(input.substring(0, caret), width - 188 - inputLeft(), true);
+		return font.plainSubstrByWidth(input.substring(0, caret), inputRight() - 12 - inputLeft(), true);
 	}
 
 	private void drawInput(GuiGraphics graphics) {

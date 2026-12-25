@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -62,10 +61,7 @@ public class ChainIgnition {
 			if (!server.hasChunkAt(pos)) {
 				continue;
 			}
-			if (server.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity container
-					&& FirecrackerContainerIndex.isSupported(container)) {
-				FirecrackerContainerIndex.triggerByExplosion(server, container, ownerUuid);
-			}
+			FirecrackerContainerIndex.triggerByExplosion(server, server.getBlockEntity(pos), ownerUuid);
 		}
 
 		for (Entity entity : candidateEntities) {
