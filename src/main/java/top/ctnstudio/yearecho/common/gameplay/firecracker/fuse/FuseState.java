@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
@@ -13,12 +12,12 @@ import java.util.UUID;
 import top.ctnstudio.yearecho.util.TimeUnits;
 
 public final class FuseState {
-	public static final double STANDARD_DURATION_SECONDS = 5.0;
-	public static final double MATCH_CRACKER_DURATION_SECONDS = 1.0;
-	public static final double DEFAULT_BLAST_DURATION_SECONDS = 0.05;
+	public static final double STANDARD_DURATION_SECONDS = FuseTiming.STANDARD_SECONDS;
+	public static final double MATCH_CRACKER_DURATION_SECONDS = FuseTiming.MATCH_SECONDS;
+	public static final double DEFAULT_BLAST_DURATION_SECONDS = FuseTiming.BLAST_SECONDS;
 	public static final int STANDARD_DURATION = TimeUnits.secondsToTicks(STANDARD_DURATION_SECONDS);
 	public static final int MATCH_CRACKER_DURATION = TimeUnits.secondsToTicks(MATCH_CRACKER_DURATION_SECONDS);
-	public static final int DEFAULT_BLAST_DURATION = TimeUnits.secondsToTicks(DEFAULT_BLAST_DURATION_SECONDS);
+	public static final int DEFAULT_BLAST_DURATION = FuseTiming.BLAST_TICKS;
 	public static final Codec<FuseState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			UUIDUtil.CODEC.fieldOf("id").forGetter(FuseState::id),
 			Codec.intRange(1, Integer.MAX_VALUE).fieldOf("duration").forGetter(FuseState::duration),
@@ -99,11 +98,11 @@ public final class FuseState {
 	}
 
 	public int remaining(long now) {
-		return isDue(now) ? 0 : (int) Math.min(duration, deadline - now);
+		return FuseTiming.remaining(deadline, now, duration);
 	}
 
 	public FuseState withRemaining(long now, int remaining) {
-		return new FuseState(id, duration, now + Mth.clamp(remaining, 0, duration), owner, environmentExposed, blastIgnited);
+		return new FuseState(id, duration, FuseTiming.deadline(now, duration, remaining), owner, environmentExposed, blastIgnited);
 	}
 
 	public boolean wasEnvironmentExposed() {
