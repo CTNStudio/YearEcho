@@ -1,6 +1,7 @@
 package top.ctnstudio.yearecho.events.client;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -198,7 +199,8 @@ public class FirecrackerClientEvents {
 	public static void itemTooltip(ItemTooltipEvent event) {
 		appendBurnInfo(event);
 		appendItemState(event);
-		OperationHints.append(event.getItemStack(), event.getToolTip());
+		var stack = event.getItemStack();
+		OperationHints.append(stack, event.getToolTip(), YearEchoDataComponents.FUSE.has(stack), Screen::hasShiftDown);
 	}
 
 	private static void appendItemState(ItemTooltipEvent event) {

@@ -58,6 +58,7 @@ class RocketChairChecks {
 			engine.advance(false, blooms::add);
 		}
 		if (!blooms.equals(List.of(1, 2, 3))) { throw new AssertionError("Incorrect star expiry order"); }
+
 		checkOverheat(engine, blooms);
 	}
 
