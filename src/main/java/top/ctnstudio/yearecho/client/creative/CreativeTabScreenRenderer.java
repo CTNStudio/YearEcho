@@ -1,65 +1,50 @@
 package top.ctnstudio.yearecho.client.creative;
 
-import top.ctnstudio.yearecho.client.gui.FestivalWidgets.Tile;
-import top.ctnstudio.yearecho.client.gui.FestivalWidgets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.renderer.RenderPipelines;
 
-public final class CreativeTabScreenRenderer {
-	public static void render(CreativeModeInventoryScreen screen, CreativeTabScreenState.Access access,
-	                          GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+import static top.ctnstudio.yearecho.util.client.creative.CreativeTabBannerUtil.ROW_HEIGHT;
+import static top.ctnstudio.yearecho.util.client.creative.CreativeTabBannerUtil.VISIBLE_ROWS;
+import static top.ctnstudio.yearecho.util.client.creative.CreativeTabBannerUtil.WIDTH;
+import static top.ctnstudio.yearecho.util.client.creative.CreativeTabBannerUtil.left;
+import static top.ctnstudio.yearecho.util.client.creative.CreativeTabBannerUtil.top;
+
+public class CreativeTabScreenRenderer {
+	public static void render(CreativeModeInventoryScreen screen, CreativeTabScreenState.Access access, GuiGraphicsExtractor graphics) {
 		var state = access.yearEcho$creativeState();
-		var buttons = state.buttons();
-		if (buttons.isEmpty()) {
+		if (state.banners.isEmpty()) {
 			return;
 		}
-		var font = Minecraft.getInstance().font;
-		var slots = screen.getMenu().slots;
-		for (int index = 0; index < Math.min(45, slots.size()); index++) {
-			var slot = slots.get(index);
-			var stack = slot.getItem();
-			if (stack.isEmpty()) continue;
-			int slotLeft = screen.getLeftPos() + slot.x;
-			int slotTop = screen.getTopPos() + slot.y;
-			boolean right = index % 9 != 8 && state.connected(stack, slots.get(index + 1).getItem());
-			boolean below = index + 9 < 45 && state.connected(stack, slots.get(index + 9).getItem());
-			if (right) { FestivalWidgets.draw(graphics, Tile.JOIN, slotLeft + 16, slotTop, 2, 16); }
-			if (below) { FestivalWidgets.draw(graphics, Tile.JOIN, slotLeft, slotTop + 16, 16, 2); }
-			if (right && below && state.connected(stack, slots.get(index + 10).getItem())) {
-				FestivalWidgets.draw(graphics, Tile.JOIN, slotLeft + 16, slotTop + 16, 2, 2);
+
+		int first = state.firstRow(access.yearEcho$scroll());
+		int x = left(screen);
+		graphics.enableScissor(x, top(screen, 0), x + WIDTH, top(screen, VISIBLE_ROWS));
+		try {
+			for (var banner : state.banners) {
+				int row = banner.row() - first;
+				if (row <= -CreativeTabScreenState.BANNER_ROWS || row >= VISIBLE_ROWS) {
+					continue;
+				}
+				drawBanner(graphics, banner, x, top(screen, row));
 			}
-		}
-		int hovered = controlAt(screen, state, mouseX, mouseY);
-		int width = state.sidebarWidth();
-		int left = CreativeSidebar.left(screen.getLeftPos(), width);
-		for (int row = 0; row < buttons.size(); row++) {
-			var button = buttons.get(row);
-			int top = CreativeSidebar.top(screen.getTopPos(), buttons.size(), row);
-			FestivalWidgets.button(graphics, left, top, width, CreativeSidebar.HEIGHT, true, button.selected, hovered == row);
-			int labelLeft = left + (width - font.width(button.label)) / 2;
-			graphics.text(font, button.label, labelLeft, top + 4, FestivalWidgets.WHITE, true);
-		}
-		if (hovered >= 0) {
-			graphics.setTooltipForNextFrame(font, buttons.get(hovered).tooltip, mouseX, mouseY);
+		} finally {
+			graphics.disableScissor();
 		}
 	}
 
-	public static void markers(CreativeModeInventoryScreen screen, CreativeTabScreenState.Access access,
-	                           GuiGraphicsExtractor graphics) {
-		var state = access.yearEcho$creativeState();
-		if (state.buttons().isEmpty()) return;
-		var slots = screen.getMenu().slots;
-		for (int index = 0; index < Math.min(45, slots.size()); index++) {
-			var slot = slots.get(index);
-			String marker = state.marker(slot.getItem());
-			if (!marker.isEmpty()) { FestivalWidgets.marker(graphics, slot.x + 9, slot.y + 9, marker.equals("+")); }
-		}
-	}
-
-	public static int controlAt(CreativeModeInventoryScreen screen, CreativeTabScreenState state,
-	                            double mouseX, double mouseY) {
-		return CreativeSidebar.hitTest(screen.getLeftPos(), screen.getTopPos(), state.buttons().size(),
-				state.sidebarWidth(), mouseX, mouseY);
+	private static void drawBanner(GuiGraphicsExtractor graphics, CreativeTabScreenState.Banner banner, int x, int y) {
+		int height = CreativeTabScreenState.BANNER_ROWS * ROW_HEIGHT;
+		graphics.blit(RenderPipelines.GUI_TEXTURED, banner.group().sprite(), x, y, 0, 0, WIDTH, height, WIDTH, height);
+		var font = Minecraft.getInstance().font;
+		var title = banner.group().title();
+		float scale = Math.min(1.0F, 78.0F / Math.max(1, font.width(title)));
+		var pose = graphics.pose();
+		pose.pushMatrix();
+		pose.translate(x + WIDTH / 2, y + height / 2);
+		pose.scale(scale, scale);
+		graphics.centeredText(font, title, 0, -font.lineHeight / 2, 0xffffedbd);
+		pose.popMatrix();
 	}
 }
