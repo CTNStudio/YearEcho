@@ -1,6 +1,7 @@
 package top.ctnstudio.yearecho.world.entity.firework;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -16,6 +17,7 @@ import static top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntit
 /** 从绳头向下编号，第一节的刚体姿态由实体同步，其余五节相对于第一节旋转。 */
 public class ChainBodyPhysics {
 	public static final double HALF_LENGTH = 0.5 / SECTIONS;
+	public static final double CONTACT_RADIUS = 2.5 / 16.0;
 	public static final int TAIL = SECTIONS - 1;
 	private static final int PACKED_SIZE = TAIL * 8;
 	private final Quaternionf[] rotation = new Quaternionf[SECTIONS];
@@ -130,6 +132,16 @@ public class ChainBodyPhysics {
 			double radius = TAIL - index < spent ? 0.02 : 0.25;
 			return new OrientedBox(ends[index].lerp(ends[index + 1], 0.5), new Vec3(radius, HALF_LENGTH, radius),
 					rotate(q, 1, 0, 0), rotate(q, 0, 1, 0), rotate(q, 0, 0, 1));
+		}
+
+		// 点选保留炮身的完整宽度。首尾的接触球向内收，直挂仍恰好占一格。
+		public OrientedBox collisionBox(int index, int spent) {
+			if (TAIL - index < spent) return box(index, spent);
+
+			double inset = CONTACT_RADIUS - HALF_LENGTH;
+			double shift = index == 0 ? -inset : index == TAIL ? inset : 0;
+			Vec3 center = ends[index].lerp(ends[index + 1], 0.5).add(rotate(angles[index], 0, shift, 0));
+			return OrientedBox.fromAabb(new AABB(center, center).inflate(CONTACT_RADIUS));
 		}
 
 		public boolean within(Vec3 point, double radiusSqr, int spent) {

@@ -6,6 +6,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
+import top.ctnstudio.yearecho.world.entity.firework.ChainBodyPhysics;
+import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
 import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownSnapCracker;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.common.collision.OrientedBox;
@@ -27,8 +29,39 @@ public final class ContactBoxRenderer {
 
 		Vec3 origin = new Vec3(originX, originY, originZ);
 		PoseStack.Pose pose = poseStack.last();
+		if (entity instanceof FirecrackerChainEntity chain) {
+			drawString(pose, buffer, chain, origin, partialTick);
+			return;
+		}
 		for (OrientedBox part : EntityContactBoxes.at(entity, origin, partialTick).parts()) {
 			drawPart(pose, buffer, part, origin);
+		}
+	}
+
+	private static void drawString(PoseStack.Pose pose, VertexConsumer buffer, FirecrackerChainEntity chain, Vec3 origin, float partialTick) {
+		var links = chain.links().pose(origin, chain.getPhysicsRotation(partialTick), partialTick);
+		int spent = chain.getPoppedCount() / FirecrackerChainEntity.PER_SECTION;
+		for (int i = 0; i <= ChainBodyPhysics.TAIL; i++) {
+			var box = links.collisionBox(i, spent);
+			if (ChainBodyPhysics.TAIL - i < spent) {
+				drawPart(pose, buffer, box, origin);
+				continue;
+			}
+			Vec3 center = box.center().subtract(origin);
+			drawCircle(pose, buffer, center, box.axisX(), box.axisY());
+			drawCircle(pose, buffer, center, box.axisY(), box.axisZ());
+			drawCircle(pose, buffer, center, box.axisZ(), box.axisX());
+		}
+	}
+
+	private static void drawCircle(PoseStack.Pose pose, VertexConsumer buffer, Vec3 center, Vec3 u, Vec3 v) {
+		double radius = ChainBodyPhysics.CONTACT_RADIUS;
+		Vec3 last = center.add(u.scale(radius));
+		for (int i = 1; i <= 16; i++) {
+			double angle = i * Math.PI / 8;
+			Vec3 point = center.add(u.scale(Math.cos(angle) * radius)).add(v.scale(Math.sin(angle) * radius));
+			drawEdge(pose, buffer, last, point, point.subtract(last).normalize());
+			last = point;
 		}
 	}
 
