@@ -9,7 +9,6 @@ import top.ctnstudio.yearecho.api.physics.IPhysicsBody;
 import top.ctnstudio.yearecho.common.collision.OrientedBox;
 import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
 import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
-import top.ctnstudio.yearecho.world.entity.firework.ChainBodyPhysics;
 import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
 import top.ctnstudio.yearecho.world.entity.firework.LargeFireworkTubeEntity;
 import top.ctnstudio.yearecho.world.entity.firework.TwoStageFirecrackerEntity;
@@ -56,7 +55,7 @@ public class EntityContactBoxes {
 			return entity.getBoundingBox();
 		}
 
-		return shape(entity, entity.position(), 1.0F, false).bounds();
+		return shape(entity, entity.position(), 1.0F, entity instanceof FirecrackerChainEntity).bounds();
 	}
 
 	private static OrientedBox shape(Entity entity, Vec3 position, float partialTick, boolean includeParts) {
@@ -78,8 +77,10 @@ public class EntityContactBoxes {
 				Vec3 halfExtents = new Vec3(local.getXsize(), local.getYsize(), local.getZsize()).scale(0.5);
 				Vec3 center = position.add(0.0, halfExtents.y, 0.0);
 				OrientedBox body = orientedBox(center, halfExtents, rotation);
-				if (includeParts && entity instanceof FirecrackerChainEntity chain) {
-					return ChainBodyPhysics.sections(body, chain.getPoppedCount() / FirecrackerChainEntity.PER_SECTION);
+				// 父类构造时首次计算包围盒，挂鞭的关节还没有初始化。
+				if (includeParts && entity instanceof FirecrackerChainEntity chain && chain.links() != null) {
+					return chain.links().pose(position, rotation, partialTick).sections(body,
+							chain.getPoppedCount() / FirecrackerChainEntity.PER_SECTION);
 				}
 				return body;
 			}

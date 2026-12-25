@@ -17,6 +17,7 @@ import org.joml.Vector3f;
 import top.ctnstudio.yearecho.api.physics.PhysicsMaterial;
 import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
 import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
+import top.ctnstudio.yearecho.world.entity.firework.ChainBodyPhysics;
 import top.ctnstudio.yearecho.server.physics.PropTicks;
 import top.ctnstudio.yearecho.util.collision.ContactManifold;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
@@ -63,7 +64,21 @@ public class PropRopeSolver {
 		if (bodies.isEmpty()) {
 			return;
 		}
-		List<Body> dynamic = new ArrayList<>(bodies.values());
+
+		List<Body> dynamic = new ArrayList<>(bodies.size());
+		for (Body root : bodies.values()) {
+			dynamic.add(root);
+			if (root.prop instanceof FirecrackerChainEntity chain) {
+				Body previous = root;
+				var pose = chain.pose(1);
+				for (int i = 1; i < FirecrackerChainEntity.SECTIONS; i++) {
+					Body link = new Body(chain, i, pose);
+					dynamic.add(link);
+					previous.nextLink = link;
+					previous = link;
+				}
+			}
+		}
 		List<Rope> ropes = new ArrayList<>(dynamic.size());
 		int minimumSteps = connectRopes(level, bodies, ropes);
 		int substeps = chooseSubsteps(dynamic, minimumSteps);
@@ -73,7 +88,15 @@ public class PropRopeSolver {
 	}
 
 	private static int connectRopes(ServerLevel level, Map<PhysicsPropEntity, Body> bodies, List<Rope> ropes) {
-Map<Body, List<Rope>> children = new LinkedHashMap<>();
+		Map<Body, List<Rope>> children = new LinkedHashMap<>();
+		for (Body root : bodies.values()) {
+			for (Body link = root; link.nextLink != null; link = link.nextLink) {
+				var hinge = new Rope(link.nextLink, link);
+				hinge.child.connection = hinge;
+				ropes.add(hinge);
+				children.computeIfAbsent(link, ignored -> new ArrayList<>()).add(hinge);
+			}
+		}
 		for (Body child : bodies.values()) {
 			Vec3 anchorPoint = child.prop.ropeFixedPoint();
 			Body parent = null;
@@ -86,6 +109,9 @@ Map<Body, List<Rope>> children = new LinkedHashMap<>();
 				}
 				parent = anchor instanceof PhysicsPropEntity prop ? bodies.get(prop) : null;
 				anchorPoint = child.prop.ropeAnchorPoint(anchor);
+				if (parent != null && parent.nextLink != null) {
+					parent = parent.attachmentBody(child, anchorPoint);
+				}
 				previousAnchorPoint = anchorPoint;
 				if (parent == null) {
 					if (child.prop.isPhysicsSleeping()) {
@@ -273,10 +299,18 @@ Map<Body, List<Rope>> children = new LinkedHashMap<>();
 
 	private static void writeBack(ServerLevel level, List<Body> dynamic) {
 		for (Body body : dynamic) {
-			if (body.prop.isPhysicsSleeping() || !body.prop.ropeMovable()) {
+			if (body.linkIndex != 0 || body.prop.isPhysicsSleeping() || !body.prop.ropeMovable()) {
 				continue;
 			}
 			boolean grounded = body.grounded && body.velocity.y <= PhysicsPropEntity.GROUND_IMPACT_SPEED_Y;
+			if (body.prop instanceof FirecrackerChainEntity chain) {
+				Vec3 baseVelocity = body.resolvedVelocity();
+				for (Body link = body.nextLink; link != null; link = link.nextLink) {
+					chain.links().setMotion(link.linkIndex, body.rotation, link.rotation,
+							link.resolvedVelocity().subtract(baseVelocity), limit(link.spin, MAX_SPIN));
+					grounded |= link.grounded && link.velocity.y <= PhysicsPropEntity.GROUND_IMPACT_SPEED_Y;
+				}
+			}
 			body.prop.applyRopeState(body.position(), body.rotation,
 					body.resolvedVelocity(), limit(body.spin, MAX_SPIN).scale(180.0 / Math.PI), grounded);
 			body.prop.setTopSupport(grounded ? body.supportEntity : null);
@@ -286,7 +320,7 @@ Map<Body, List<Rope>> children = new LinkedHashMap<>();
 			}
 		}
 		for (Body body : dynamic) {
-			if (!body.prop.isPhysicsSleeping() && body.prop.ropeMovable()) {
+			if (body.linkIndex == 0 && !body.prop.isPhysicsSleeping() && body.prop.ropeMovable()) {
 				body.reportImpact();
 			}
 		}
@@ -303,7 +337,7 @@ Map<Body, List<Rope>> children = new LinkedHashMap<>();
 	}
 
 	private static void sleepConnectedBodies(ServerLevel level, List<Body> bodies, List<Rope> ropes, ContactSet contacts) {
-		SupportEdges supports = new SupportEdges(ropes.size() + contacts.ordered.size());
+		SupportEdges supports = new SupportEdges(2 * ropes.size() + contacts.ordered.size());
 		for (Body body : bodies) {
 			body.sleepCandidate = !body.prop.isPhysicsSleeping();
 		}
@@ -327,6 +361,11 @@ Map<Body, List<Rope>> children = new LinkedHashMap<>();
 			boolean bearing = rope.multiplier > 0.0 && lift.y > EPSILON;
 			if (parent != null && parent.sleepCandidate) {
 				child.linkSleepComponent(parent);
+				if (child.prop == parent.prop) {
+					supports.add(parent, child);
+					supports.add(child, parent);
+					continue;
+				}
 				if (bearing) {
 					supports.add(parent, child);
 				}
@@ -397,12 +436,13 @@ Map<Body, List<Rope>> children = new LinkedHashMap<>();
 			boolean valid = prop.isAlive() && prop.ropeMovable()
 					&& (!prop.isGlued() || (body.connection != null && !body.connection.broken));
 			boolean supported = valid && body.supported && !body.blocked;
-			boolean ready = prop.canSleepAfterMotion(supported, body.ropeExcess);
+			boolean ready = body.linkIndex == 0 ? prop.canSleepAfterMotion(supported, body.ropeExcess)
+					: body.velocity.lengthSqr() < 1E-4 && body.spin.lengthSqr() < 1E-4;
 			body.sleepRoot().sleepReady &= supported && ready;
 		}
 		Map<Body, List<PhysicsPropEntity>> readyGroups = new LinkedHashMap<>();
 		for (Body body : bodies) {
-			if (body.sleepCandidate) {
+			if (body.sleepCandidate && body.linkIndex == 0) {
 				Body root = body.sleepRoot();
 				if (root.sleepReady) {
 					readyGroups.computeIfAbsent(root, ignored -> new ArrayList<>()).add(body.prop);
@@ -499,6 +539,8 @@ Map<Body, List<Rope>> children = new LinkedHashMap<>();
 	}
 
 	private static boolean solveBodyPair(Body body, Body other, ContactSet contacts) {
+		// 共用铰点的两节允许绕接头转动，隔节和其他物体仍逐节求接触。
+		if (body.jointedTo(other) || other.jointedTo(body)) return false;
 		if ((body.prop.isPhysicsSleeping()
 				&& other.prop.isPhysicsSleeping())
 				|| !body.sweptBounds().intersects(other.sweptBounds())) {
@@ -683,6 +725,8 @@ Map<Body, List<Rope>> children = new LinkedHashMap<>();
 
 	private static class Body {
 		private final PhysicsPropEntity prop;
+		private final int linkIndex;
+		private Body nextLink;
 
 		private final @Nullable MotionSample previous;
 
@@ -735,32 +779,58 @@ Map<Body, List<Rope>> children = new LinkedHashMap<>();
 		private @Nullable AABB cachedSweep;
 
 		private Body(PhysicsPropEntity prop) {
+			this(prop, 0, prop instanceof FirecrackerChainEntity chain ? chain.pose(1) : null);
+		}
+
+		private Body(PhysicsPropEntity prop, int linkIndex, @Nullable ChainBodyPhysics.Pose pose) {
 			this.prop = prop;
+			this.linkIndex = linkIndex;
 			pivot = new Vec3(0.0, EntityContactBoxes.pivotY(prop), 0.0);
-			rotation = prop.copyPhysicsRotation(new Quaternionf());
+			rotation = pose == null ? prop.copyPhysicsRotation(new Quaternionf()) : new Quaternionf(pose.angle(linkIndex));
 			initialInverse = new Quaternionf(rotation).conjugate();
 			inverseRotation.set(initialInverse);
-			OrientedBox shape = EntityContactBoxes.at(prop);
+			OrientedBox shape = pose == null ? EntityContactBoxes.at(prop)
+					: pose.box(linkIndex, ((FirecrackerChainEntity) prop).getPoppedCount() / FirecrackerChainEntity.PER_SECTION);
 			initialParts = shape.parts();
 			initialShell = shape;
 			cachedShell = initialShell;
 			cachedParts = initialParts;
 			material = prop.physicsMaterial();
-			BodyMass mass = new BodyMass(shape, material);
+			BodyMass mass = new BodyMass(pose == null ? shape : pose.box(linkIndex, 0), material);
 			initialCenter = mass.center;
 			localCenter = rotate(initialInverse, initialCenter.subtract(prop.position().add(pivot)));
 			center = initialCenter;
 			inverseMass = mass.inverseMass;
 			inverseInertia = mass.inverseInertia;
 			double gravity = prop.isNoGravity() ? 0 : prop.ropeGravity();
-			acceleration = prop.takeForce().scale(inverseMass).add(0, -gravity, 0);
-			torque = prop.takeTorque();
-			velocity = prop.getDeltaMovement();
+			acceleration = (linkIndex == 0 ? prop.takeForce().scale(inverseMass) : Vec3.ZERO).add(0, -gravity, 0);
+			torque = linkIndex == 0 ? prop.takeTorque() : Vec3.ZERO;
+			if (prop instanceof FirecrackerChainEntity chain && linkIndex > 0) {
+				velocity = chain.links().velocity(linkIndex, prop.getDeltaMovement());
+				spin = chain.links().spin(linkIndex);
+			} else {
+				velocity = prop.getDeltaMovement();
+				spin = spinOf(prop);
+			}
 			incomingVelocity = velocity;
-			spin = spinOf(prop);
-			MotionSample sample = LAST_MOTION.get(prop);
+			MotionSample sample = linkIndex == 0 ? LAST_MOTION.get(prop) : null;
 			previous = sample != null && sample.tick == prop.level().getGameTime() - 1 ? sample : null;
 			continuous = previous != null && previous.matches(this);
+		}
+
+		private boolean jointedTo(Body other) {
+			return connection != null && !connection.broken && connection.parent == other
+					&& prop instanceof FirecrackerChainEntity && other.prop instanceof FirecrackerChainEntity;
+		}
+
+		private Body attachmentBody(Body child, Vec3 anchor) {
+			Body nearest = this;
+			for (Body link = nextLink; link != null; link = link.nextLink) {
+				if (child.prop instanceof FirecrackerChainEntity || link.center.distanceToSqr(anchor) < nearest.center.distanceToSqr(anchor)) {
+					nearest = link;
+				}
+			}
+			return nearest;
 		}
 
 		private Vec3 position() {
@@ -990,6 +1060,18 @@ Map<Body, List<Rope>> children = new LinkedHashMap<>();
 		private Vec3 anchorVelocity;
 		private double axisMass;
 
+		// 一挂内部的接头传递力矩和位移，只有两挂之间的连接可被拉断。
+		private Rope(Body child, Body parent) {
+			this.child = child;
+			this.parent = parent;
+			childPoint = new Vec3(0, ChainBodyPhysics.HALF_LENGTH, 0);
+			anchorPoint = childPoint.reverse();
+			previousAnchorPoint = parent.center.add(rotate(parent.rotation, anchorPoint));
+			constraintLength = 0;
+			rigid = true;
+			breakLength = Double.POSITIVE_INFINITY;
+		}
+
 		private Rope(Body child, @Nullable Body parent, Vec3 anchorPoint, @Nullable Vec3 previousAnchorPoint) {
 			this.child = child;
 			this.parent = parent;
@@ -1074,6 +1156,8 @@ Map<Body, List<Rope>> children = new LinkedHashMap<>();
 
 			childArm = rotate(child.rotation, childPoint);
 			parentArm = parent == null ? Vec3.ZERO : rotate(parent.rotation, anchorPoint);
+			if (parent != null && constraintLength == 0) return true;
+
 			Vec3 delta = child.center.add(childArm).subtract(anchorPosition(parentArm, progress));
 			double distance = delta.length();
 			if (distance < EPSILON || (distance < constraintLength - EPSILON && multiplier == 0.0)) {
@@ -1090,7 +1174,16 @@ Map<Body, List<Rope>> children = new LinkedHashMap<>();
 
 		private void solveVelocity() {
 			Vec3 anchor = parent == null ? anchorVelocity : parent.pointVelocity(parentArm);
-			double separatingSpeed = child.pointVelocity(childArm).subtract(anchor).dot(axis);
+			Vec3 relative = child.pointVelocity(childArm).subtract(anchor);
+			// 零长度接头没有固定的拉力方向，端点重合时也须约束横向相对速度。
+			if (parent != null && constraintLength == 0) {
+				double speed = relative.length();
+				if (speed <= EPSILON) return;
+
+				axis = relative.scale(1.0 / speed);
+				axisMass = effectiveMass(child, childArm, parent, parentArm, axis);
+			}
+			double separatingSpeed = relative.dot(axis);
 			if (separatingSpeed <= EPSILON) {
 				return;
 			}

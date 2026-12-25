@@ -37,6 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
 import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
 import top.ctnstudio.yearecho.world.entity.firework.LargeFireworkTubeEntity;
@@ -237,10 +238,10 @@ public final class PropPlacement {
 
 	private static @Nullable Contact joinChain(Player player, FirecrackerChainEntity child,
 			FirecrackerChainEntity parent, float partialTick) {
-		OrientedBox support = EntityContactBoxes.at(parent, partialTick);
-		Vec3 joint = support.center().subtract(support.axisY().scale(support.halfExtents().y));
+		var pose = parent.pose(partialTick);
+		Vec3 joint = pose.end(FirecrackerChainEntity.SECTIONS);
 		Level level = player.level();
-		Quaternionf rotation = parent.getPhysicsRotation(partialTick);
+		Quaternionf rotation = pose.angle(FirecrackerChainEntity.SECTIONS - 1);
 		OrientedBox body = alignChain(child, joint, rotation);
 		if (parent.isBurning() || parent.endOccupied()) {
 			return null;
@@ -250,7 +251,7 @@ public final class PropPlacement {
 		List<Obstacle> obstacles = obstacles(level, child, parent, area, partialTick);
 		if (!fits(level, body, obstacles)) {
 			// 上一挂靠向墙面时绕接头转成竖直，保持绳头不动。
-			if (support.axisY().y <= 0.5) {
+			if (rotation.transformPositiveY(new Vector3f()).y <= 0.5) {
 				return null;
 			}
 			body = alignChain(child, joint, new Quaternionf());

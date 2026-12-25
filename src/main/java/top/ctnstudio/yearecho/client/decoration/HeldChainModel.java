@@ -11,13 +11,14 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
-import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import org.joml.Matrix4f;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.common.resource.FireworkLocators;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
+import top.ctnstudio.yearecho.world.entity.firework.ChainBodyPhysics;
 import top.ctnstudio.yearecho.world.entity.firework.ChainSwing;
 import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
 
@@ -125,24 +126,22 @@ public class HeldChainModel {
 	}
 
 	public static void extract(FirecrackerChainEntity entity, float partial, State state) {
-		state.rotation = EntityContactBoxes.rotation(entity, partial);
-		state.pivot = EntityContactBoxes.pivotY(entity);
+		state.pose = entity.links().pose(Vec3.ZERO, entity.getPhysicsRotation(partial), partial);
 		state.popped = entity.getPoppedCount();
 		state.frame = entity.isBurning() ? PyroVisuals.evaluate("firecracker_chain",
 				FirecrackerChainEntity.STRING_POP_INTERVAL_TICKS - partial, entity.tickCount + partial) : PyroVisuals.OFF;
 	}
 
 	public static void drawWorld(PoseStack poses, MultiBufferSource buffers, int light, State state) {
-		poses.pushPose();
-		poses.translate(0, state.pivot, 0);
-		poses.mulPose(state.rotation);
-		poses.translate(0, -state.pivot, 0);
 		for (int i = 0; i < model.layers.size(); i++) {
 			poses.pushPose();
+			Vec3 start = state.pose.end(i);
+			poses.translate(start.x, start.y, start.z);
+			poses.mulPose(state.pose.angle(i));
+			poses.translate(0, i * model.length - 1, 0);
 			model.drawSection(poses, buffers, light, i, state.popped, state.frame);
 			poses.popPose();
 		}
-		poses.popPose();
 	}
 
 	private void drawSection(PoseStack poses, MultiBufferSource buffers, int light, int section, int popped, PyroVisuals.Frame frame) {
@@ -164,8 +163,7 @@ public class HeldChainModel {
 	}
 
 	public static class State {
-		private Quaternionf rotation;
-		private double pivot;
+		private ChainBodyPhysics.Pose pose;
 		private int popped;
 		private PyroVisuals.Frame frame;
 	}
