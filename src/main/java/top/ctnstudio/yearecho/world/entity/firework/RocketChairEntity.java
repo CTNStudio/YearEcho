@@ -58,6 +58,7 @@ public class RocketChairEntity extends FestivalGeoEntity {
 	private int charge;
 	private float aimYaw, aimPitch, headingYaw, prevHeading, flipPitch, yawRate, pitchRate, rollRate;
 	private float kick, prevKick, kickRate, prevBank, bank;
+	private float previousSpeed, acceleration;
 	private final Quaternionf rotation = new Quaternionf();
 	private final Quaternionf prevRotation = new Quaternionf();
 	private boolean predicting;
@@ -90,12 +91,18 @@ public class RocketChairEntity extends FestivalGeoEntity {
 	public int color() { return entityData.get(COLOR); }
 	public byte mode() { return entityData.get(MODE); }
 	public float bank(float partial) { return Mth.lerp(partial, prevBank, bank); }
+	/** 乘客前后倾斜使用的平滑速度变化量，单位为格/刻²。 */
+	public float acceleration() { return acceleration; }
 	public float recoil(float partial) { return Mth.lerp(partial, prevKick, kick); }
 	public Quaternionf attitude(float partial) {
+		var pose = new Quaternionf(rotation);
 		if (level().isClientSide) {
-			return prevRotation.slerp(rotation, partial, new Quaternionf()).rotateX(-recoil(partial) * Mth.DEG_TO_RAD);
+			prevRotation.slerp(rotation, partial, pose);
 		}
-		return new Quaternionf(rotation).rotateX(-kick * Mth.DEG_TO_RAD);
+		if (mode() < OVERHEAT_SPIN) {
+			pose.rotateZ(Mth.clamp(bank(partial), -12, 12) * Mth.DEG_TO_RAD);
+		}
+		return pose.rotateX(-recoil(partial) * Mth.DEG_TO_RAD);
 	}
 
 	public float headingYaw(float partial) {
@@ -357,6 +364,7 @@ public class RocketChairEntity extends FestivalGeoEntity {
 		} else {
 			if (charge > 0 && --charge == 0) {
 				entityData.set(RUNNING, true);
+				kickRate = 3;
 			}
 		}
 	}
@@ -372,11 +380,20 @@ public class RocketChairEntity extends FestivalGeoEntity {
 		}
 	}
 
+	private void updateAcceleration() {
+		float speed = (float) getDeltaMovement().length();
+		if (tickCount > 1) {
+			acceleration = Mth.lerp(0.3F, acceleration, speed - previousSpeed);
+		}
+		previousSpeed = speed;
+	}
+
 	private void tickClient() {
 		prevRotation.set(rotation);
 		prevHeading = headingYaw;
 		prevKick = kick;
 		prevBank = bank;
+		updateAcceleration();
 		var state = entityData.get(ATTITUDE);
 		var authoritative = entityData.get(ROTATION);
 		kick = state.y;
@@ -388,6 +405,7 @@ public class RocketChairEntity extends FestivalGeoEntity {
 			rotation.set(authoritative).normalize();
 			readAngles();
 			bank = state.x;
+			yawRate = 0;
 			pitchRate = state.z;
 			if (tickCount == 1) {
 				prevRotation.set(rotation);
@@ -433,7 +451,6 @@ public class RocketChairEntity extends FestivalGeoEntity {
 			serverPos = null;
 		}
 		rotate(mode());
-		bank = yawRate;
 		fly(running(), RocketChairEngine.speed(fuel(), heat()));
 	}
 
@@ -450,7 +467,7 @@ public class RocketChairEntity extends FestivalGeoEntity {
 		entityData.set(MODE, flightMode(powered, charging));
 		entityData.set(HEAT, engine.heat());
 		entityData.set(ROTATION, new Quaternionf(rotation));
-		entityData.set(ATTITUDE, new Vector3f(rollRate + yawRate, kick, pitchRate));
+		entityData.set(ATTITUDE, new Vector3f(bank, kick, pitchRate));
 		var star = engine.colorSource();
 		int color = -1;
 		if (star != null) {
@@ -463,7 +480,6 @@ public class RocketChairEntity extends FestivalGeoEntity {
 
 	private void rotate(byte flight) {
 		var rider = pilot();
-		float response = bamboo() ? 1.18F : 1;
 		if (flight >= OVERHEAT_SPIN) {
 			if (flight == OVERHEAT_SPIN) {
 				yawRate = 20;
@@ -474,21 +490,11 @@ public class RocketChairEntity extends FestivalGeoEntity {
 				rotation.rotateYXZ(-yawRate * Mth.DEG_TO_RAD, pitchRate * Mth.DEG_TO_RAD, rollRate * Mth.DEG_TO_RAD).normalize();
 			}
 			readAngles();
+			bank = rollRate + yawRate;
 		} else {
-			if (rider != null && flight != IDLE) {
-				yawRate = Mth.wrapDegrees(aimYaw - headingYaw);
-				pitchRate = Mth.wrapDegrees(aimPitch - flipPitch);
-				headingYaw = aimYaw;
-				flipPitch = aimPitch;
-				rollRate = 0;
-				rotation.rotationY(-headingYaw * Mth.DEG_TO_RAD).rotateX(flipPitch * Mth.DEG_TO_RAD).normalize();
-			} else {
-				pitchRate = rollRate = yawRate = 0;
-				if (flight != IDLE || onGround()) {
-					rotation.slerp(new Quaternionf().rotationY(-headingYaw * Mth.DEG_TO_RAD), 0.24F * response).normalize();
-					readAngles();
-				}
-			}
+			updateFlightAngles(rider != null && flight != IDLE, flight == IDLE && !onGround() && !isInWater());
+			float turn = yawRate * (float) Math.min(1, getDeltaMovement().horizontalDistance());
+			bank = Mth.lerp(0.35F, bank, turn);
 		}
 		setYRot(headingYaw);
 		setXRot(flipPitch);
@@ -496,6 +502,20 @@ public class RocketChairEntity extends FestivalGeoEntity {
 			kickRate = kickRate * 0.67F - kick * 0.18F;
 			kick = Mth.clamp(kick + kickRate, -5, 20);
 		}
+	}
+
+	private void updateFlightAngles(boolean steering, boolean drifting) {
+		if (steering) {
+			yawRate = RocketChairFlight.steer(yawRate, aimYaw - headingYaw, bamboo());
+			pitchRate = RocketChairFlight.steer(pitchRate, aimPitch - flipPitch, bamboo());
+		} else {
+			yawRate = drifting ? yawRate * 0.8F : 0;
+			pitchRate = drifting ? RocketChairFlight.drift(flipPitch, pitchRate, getDeltaMovement(), bamboo())
+					: -flipPitch * (bamboo() ? 0.28F : 0.24F);
+		}
+		headingYaw = Mth.wrapDegrees(headingYaw + yawRate);
+		flipPitch = Mth.wrapDegrees(flipPitch + pitchRate);
+		rotation.rotationY(-headingYaw * Mth.DEG_TO_RAD).rotateX(flipPitch * Mth.DEG_TO_RAD).normalize();
 	}
 
 	// 局部 X 轴不随前后翻转改变，倒飞时不能用前向量的水平投影求偏航。
@@ -516,7 +536,7 @@ public class RocketChairEntity extends FestivalGeoEntity {
 		} else {
 			if (powered) {
 				Vec3 direction = new Vec3(rotation.transformPositiveY(new Vector3f()));
-				motion = motion.lerp(direction.scale(speed), bamboo() ? 0.1416 : 0.12);
+				motion = RocketChairFlight.accelerate(motion, direction, speed, fuel(), bamboo());
 			} else {
 				motion = motion.scale(onGround() ? 0.86 : 0.985).add(0, -0.055, 0);
 			}
@@ -608,6 +628,10 @@ public class RocketChairEntity extends FestivalGeoEntity {
 		tag.putBoolean("Running", running());
 		tag.putFloat("HeadingYaw", headingYaw);
 		tag.putFloat("FlipPitch", flipPitch);
+		tag.putFloat("YawRate", yawRate);
+		tag.putFloat("PitchRate", pitchRate);
+		tag.putFloat("Bank", bank);
+		tag.putFloat("Kick", kick);
 		tag.putFloat("RotX", rotation.x);
 		tag.putFloat("RotY", rotation.y);
 		tag.putFloat("RotZ", rotation.z);
@@ -623,10 +647,19 @@ public class RocketChairEntity extends FestivalGeoEntity {
 		entityData.set(HEAT, engine.heat());
 		if (tag.contains("Star")) { memory = ItemStack.of(tag.getCompound("Star")); }
 		entityData.set(RUNNING, tag.getBoolean("Running") && engine.fuel() > 0 && !engine.locked());
+		yawRate = pitchRate = bank = kick = 0;
 		if (tag.contains("RotW")) {
 			rotation.set(tag.getFloat("RotX"), tag.getFloat("RotY"), tag.getFloat("RotZ"), tag.getFloat("RotW"));
 			float lengthSquared = rotation.lengthSquared();
-			if (lengthSquared > 1E-8F && Float.isFinite(lengthSquared)) { rotation.normalize(); } else { rotation.identity(); }
+			if (lengthSquared > 1E-8F && Float.isFinite(lengthSquared)) {
+				rotation.normalize();
+				yawRate = tag.getFloat("YawRate");
+				pitchRate = tag.getFloat("PitchRate");
+				bank = tag.getFloat("Bank");
+				kick = tag.getFloat("Kick");
+			} else {
+				rotation.identity();
+			}
 		} else {
 			rotation.rotationY(-getYRot() * Mth.DEG_TO_RAD);
 		}
