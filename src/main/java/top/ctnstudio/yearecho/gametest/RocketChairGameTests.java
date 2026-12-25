@@ -151,14 +151,16 @@ public class RocketChairGameTests {
 		var coast = chair.getDeltaMovement();
 		helper.assertTrue(!chair.running() && coast.z > 0.3, "Fuel exhaustion erased momentum");
 		chair.tick();
-		helper.assertTrue(chair.getDeltaMovement().z > coast.z * 0.95 && chair.getDeltaMovement().y < coast.y, "Expected ballistic coast");
+		helper.assertTrue(chair.getDeltaMovement().z > coast.z * 0.99 && chair.getDeltaMovement().y < coast.y, "Expected ballistic coast");
 		for (int tick = 0; tick < 24; tick++) { chair.tick(); }
 		helper.assertTrue(chair.attitude(1).transformPositiveY(new Vector3f()).y < -0.7, "Chair did not tip down");
 		chair.feed(new ItemStack(Items.BLAZE_POWDER), pilot, true);
 		chair.control(new RocketChairInputPayload(0, 0, true, false));
 		for (int tick = 0; tick < 5; tick++) { chair.tick(); }
 		helper.assertTrue(chair.running() && chair.getDeltaMovement().y < 0, "Ignition cancelled the descent instantly");
-		for (int tick = 0; tick < 20; tick++) { chair.tick(); }
+		for (int tick = 0; tick < 9; tick++) { chair.tick(); }
+		helper.assertTrue(chair.getDeltaMovement().y < 0, "Pull-up lost downward momentum too quickly");
+		for (int tick = 0; tick < 11; tick++) { chair.tick(); }
 		helper.assertTrue(chair.getDeltaMovement().y > 0, "Unable to pull up");
 		helper.succeed();
 	}

@@ -6,8 +6,8 @@ import net.minecraft.world.phys.Vec3;
 class RocketChairFlight {
 	// 角速度单位为度/刻。限制每刻的转向力矩，跨越 ±180° 时仍沿短弧追随。
 	static float steer(float rate, float error, boolean bamboo) {
-		float torque = Mth.clamp(Mth.wrapDegrees(error) * 0.2F, -12, 12);
-		return rate * 0.46F + torque * (bamboo ? 1.25F : 1);
+		float torque = Mth.clamp(Mth.wrapDegrees(error) * 0.14F, -10, 10);
+		return rate * 0.5F + torque * (bamboo ? 1.25F : 1);
 	}
 
 	static float drift(float pitch, float rate, Vec3 velocity, boolean bamboo) {
@@ -21,9 +21,11 @@ class RocketChairFlight {
 	}
 
 	static Vec3 accelerate(Vec3 motion, Vec3 axis, double speed, float fuel, boolean bamboo) {
+		// 速度与推力同向时保留起步响应。侧滑或反推时减少每刻抵消的动量。
+		double slip = Mth.clamp((motion.length() - motion.dot(axis)) * 2, 0, 1);
+		double response = Mth.lerp(slip, bamboo ? 0.122 : 0.09, bamboo ? 0.047 : 0.034);
 		// 油量下降时同步减弱推力和速度修正，避免在熄火前将余速强行拉到零。
 		double throttle = Math.min(1, fuel / 10.0);
-		double response = bamboo ? 0.122 : 0.09;
 		double drag = 0.015 + (response - 0.015) * throttle;
 		double pulse = 1 + (1 - throttle) * 0.09 * (Math.sin(fuel * 4) + Math.sin(fuel * 7));
 		return motion.scale(1 - drag).add(axis.scale(speed * response * pulse));
