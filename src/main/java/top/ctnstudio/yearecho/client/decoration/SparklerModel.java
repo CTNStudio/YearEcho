@@ -14,7 +14,7 @@ import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
 import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
 import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
-import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
+import net.minecraft.world.phys.Vec3;
 
 public class SparklerModel {
 	static HeldChainModel chain;
@@ -66,7 +66,7 @@ public class SparklerModel {
 	public static void renderChain(FirecrackerChainEntity entity, float partialTick, PoseStack poses, MultiBufferSource buffers, int light) {
 		var vertices = buffers.getBuffer(RenderType.entityCutoutNoCull(ModGeoResources.texture("firecracker_chain")));
 		var frame = PyroVisuals.evaluate("firecracker_chain", entity.remainingPopTicks(partialTick), entity.tickCount + partialTick);
-		chain.drawWorld(poses, vertices, light, EntityContactBoxes.rotation(entity, partialTick), EntityContactBoxes.pivotY(entity),
+		chain.drawWorld(poses, vertices, light, entity.links().pose(Vec3.ZERO, entity.getPhysicsRotation(partialTick), partialTick),
 				entity.getPoppedCount(), frame, buffers);
 	}
 

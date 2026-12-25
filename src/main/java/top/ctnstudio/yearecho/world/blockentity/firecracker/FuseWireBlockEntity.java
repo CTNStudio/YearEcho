@@ -23,6 +23,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.world.block.firecracker.FuseWireBlock;
 import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
+import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
+import top.ctnstudio.yearecho.common.collision.OrientedBox;
+import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.WireBurnTiming;
 import top.ctnstudio.yearecho.registry.YearEchoBlockEntityTypes;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
@@ -431,7 +434,9 @@ public class FuseWireBlockEntity extends BlockEntity {
 		}
 		AABB activationBox = getBlockState().getShape(server, worldPosition).bounds().move(worldPosition).inflate(0.1);
 		List<Entity> entities = server.getEntities((Entity) null, activationBox,
-				entity -> entity.isAlive() && !(entity instanceof BigRedFirecracker));
+				entity -> entity.isAlive() && !(entity instanceof BigRedFirecracker)
+						&& (!(entity instanceof FirecrackerChainEntity)
+						|| EntityContactBoxes.at(entity).intersects(OrientedBox.fromAabb(activationBox))));
 		for (var red : BigRedFirecracker.near(server, activationBox)) {
 			if (red.touches(activationBox)) {
 				ChainIgnition.fromWire(server, red, worldPosition, ownerUuid);

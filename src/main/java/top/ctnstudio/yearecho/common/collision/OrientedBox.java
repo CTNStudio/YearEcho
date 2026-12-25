@@ -100,6 +100,15 @@ public class OrientedBox {
 		return new OrientedBox(center, halfExtents, axisX(), axisY(), axisZ(), List.copyOf(parts));
 	}
 
+	public OrientedBox withSectionBounds(List<OrientedBox> sections) {
+		var result = withParts(sections);
+		result.cachedBounds = sections.get(0).bounds();
+		for (int i = 1; i < sections.size(); i++) {
+			result.cachedBounds = result.cachedBounds.minmax(sections.get(i).bounds());
+		}
+		return result;
+	}
+
 	public boolean isHollow() {
 		return !parts.isEmpty();
 	}
@@ -113,7 +122,11 @@ public class OrientedBox {
 			return this;
 		}
 		List<OrientedBox> moved = isHollow() ? parts.stream().map(part -> part.move(offset)).toList() : parts;
-		return new OrientedBox(center.add(offset), halfExtents, axisX(), axisY(), axisZ(), moved);
+		var result = new OrientedBox(center.add(offset), halfExtents, axisX(), axisY(), axisZ(), moved);
+		if (cachedBounds != null) {
+			result.cachedBounds = cachedBounds.move(offset);
+		}
+		return result;
 	}
 
 	public Vec3 center() {

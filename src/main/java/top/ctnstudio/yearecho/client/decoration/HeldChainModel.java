@@ -16,6 +16,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import top.ctnstudio.yearecho.api.client.HeldItemRenderApi;
+import top.ctnstudio.yearecho.world.entity.firework.ChainBodyPhysics;
 import top.ctnstudio.yearecho.world.entity.firework.ChainSwing;
 import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
 import top.ctnstudio.yearecho.common.resource.FireworkLocators;
@@ -154,20 +155,19 @@ class HeldChainModel {
 		return tip;
 	}
 
-	void drawWorld(PoseStack poses, VertexConsumer vertices, int light, Quaternionf rotation, double pivot,
+	void drawWorld(PoseStack poses, VertexConsumer vertices, int light, ChainBodyPhysics.Pose pose,
 	               int popped, PyroVisuals.Frame frame, MultiBufferSource buffers) {
 		PoseStack.Pose glow = null;
-		poses.pushPose();
-		poses.translate(0, pivot, 0);
-		poses.mulPose(rotation);
-		poses.translate(0, -pivot, 0);
 		for (int i = 0; i < layers.size(); i++) {
 			poses.pushPose();
+			Vec3 start = pose.end(i);
+			poses.translate(start.x, start.y, start.z);
+			poses.mulPose(pose.angle(i));
+			poses.translate(0, i * length - 1, 0);
 			var active = drawSection(poses, vertices, light, i, popped, frame);
 			if (active != null) { glow = active; }
 			poses.popPose();
 		}
-		poses.popPose();
 		if (glow != null) { crackers[popped].glow(glow, buffers, frame); }
 	}
 

@@ -269,12 +269,17 @@ public class FixtureChecks {
 				new Vec3(rotation.transform(new Vector3f(0, 1, 0))),
 				new Vec3(rotation.transform(new Vector3f(0, 0, 1))));
 		var poses = new PoseStack();
+		var links = new ChainBodyPhysics();
+		for (int i = 1; i <= 5; i++) {
+			links.setMotion(i, rotation, new Quaternionf(rotation).rotateZ(0.34F * i), Vec3.ZERO, Vec3.ZERO);
+		}
+		var pose = links.pose(Vec3.ZERO, rotation, 1);
 		for (int popped : new int[]{0, 5, 23}) {
 			var placed = new ChainVertices();
-			model.drawWorld(poses, placed, 0, rotation, pivot.y, popped, PyroVisuals.OFF, null);
-			var parts = ChainBodyPhysics.sections(body, popped / 4).parts();
+			model.drawWorld(poses, placed, 0, pose, popped, PyroVisuals.OFF, null);
+			var parts = pose.sections(body, popped / 4).parts();
 			if (popped == 0) {
-				var tip = rotation.transform(FireworkLocators.CHAIN_SPARK.subtract(pivot).toVector3f()).add(pivot.toVector3f());
+				var tip = pose.locator(5, FireworkLocators.CHAIN_SPARK).toVector3f();
 				if (!placed.hasFaceAt(tip)) throw new AssertionError("World spark missed its fuse");
 			}
 			for (int i = popped; i < FireworkLocators.BURSTS.size(); i++) {
@@ -282,7 +287,7 @@ public class FixtureChecks {
 				var part = parts.get(i / 4);
 				Vec3 expected = part.center().add(part.axisX().scale(local.x))
 						.add(part.axisY().scale(local.y - (i / 4 + 0.5) / 6)).add(part.axisZ().scale(local.z));
-				if (!placed.hasFaceAt(expected.toVector3f())) {
+				if (!placed.hasFaceAt(expected.toVector3f()) || pose.locator(5 - i / 4, local).distanceTo(expected) > 1E-5) {
 					throw new AssertionError("World cap missed collision section: " + i + " at " + expected);
 				}
 			}
