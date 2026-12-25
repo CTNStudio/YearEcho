@@ -18,6 +18,7 @@ import top.ctnstudio.yearecho.world.entity.firework.ChainBodyPhysics;
 public class PhysicsChecks {
 	public static void run() {
 		checkChainPhysics();
+		checkJoinedStrings();
 		checkBigRed();
 		checkWallAndFloor();
 		checkShell();
@@ -153,6 +154,29 @@ public class PhysicsChecks {
 		for (int i = 1; i < nodes.size(); i++) {
 			check(Math.abs(nodes.get(i).position(1).distanceTo(nodes.get(i - 1).position(1)) - 0.25) < 0.03,
 					"Stretched Big Red link " + i);
+		}
+	}
+
+	private static void checkJoinedStrings() {
+		Vec3 top = new Vec3(0.55, 3, 0);
+		Vec3 slope = new Vec3(-0.28, -0.96, 0);
+		Vec3 joint = top.add(slope);
+		Vec3 down = new Vec3(0, -1, 0);
+		var upper = new ChainBodyPhysics(top, slope);
+		var lower = new ChainBodyPhysics(joint, down);
+		var wall = new AABB(-1, 0, -1, 0, 4, 1).inflate(ChainBodyPhysics.NODE_RADIUS);
+		for (int tick = 0; tick < 80; tick++) {
+			upper.brush(new AABB(joint, joint).inflate(0.4), new Vec3(0.4, 0, 0.1));
+			upper.advance(top, slope, true, List.of(wall));
+			upper.alignEnds(top, slope);
+			lower.advance(joint, down, true, List.of(wall));
+			lower.alignEnds(joint, down);
+			check(upper.node(6, 0.5F).distanceTo(lower.node(0, 0.5F)) < 1E-6, "Interpolated joint split");
+			check(upper.node(6, 1).distanceTo(joint) < 1E-6, "String end left the placement anchor");
+			for (int i = 1; i < 6; i++) {
+				check(upper.node(i, 1).distanceTo(top.lerp(joint, i / 6.0)) <= ChainBodyPhysics.NODE_RADIUS + 1E-6,
+						"String drifted away from its collision body");
+			}
 		}
 	}
 
