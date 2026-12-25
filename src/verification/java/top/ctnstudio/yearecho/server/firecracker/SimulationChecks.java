@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.server.firecracker;
 
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsChecks;
 import top.ctnstudio.yearecho.client.decoration.FixtureChecks;
 import top.ctnstudio.yearecho.client.granular.GrainConfigChecks;
 import top.ctnstudio.yearecho.client.decoration.InkChecks;
@@ -29,6 +30,7 @@ public final class SimulationChecks {
 		checkSharedContactPoint();
 		RocketChairChecks.run();
 		PyroChecks.run();
+		PhysicsChecks.run();
 		GrainConfigChecks.main(args);
 	}
 
