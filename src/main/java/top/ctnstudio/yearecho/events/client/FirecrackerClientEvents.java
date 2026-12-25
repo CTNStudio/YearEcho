@@ -1,6 +1,11 @@
 package top.ctnstudio.yearecho.events.client;
 
 import net.minecraft.ChatFormatting;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.glfw.GLFW;
+import top.ctnstudio.yearecho.world.entity.firework.RocketChairEngine;
+import top.ctnstudio.yearecho.world.item.firework.RocketChairItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.core.component.DataComponents;
@@ -205,11 +210,23 @@ public class FirecrackerClientEvents {
 	public static void itemTooltip(ItemTooltipEvent event) {
 		appendBurnInfo(event);
 		appendItemState(event);
-		OperationHints.append(event.getItemStack(), event.getToolTip());
+		var stack = event.getItemStack();
+		OperationHints.append(stack, event.getToolTip(), stack.has(YearEchoDataComponents.FUSE.get()), FirecrackerClientEvents::detailsHeld);
+	}
+
+	private static boolean detailsHeld() {
+		var window = Minecraft.getInstance().getWindow();
+		return InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_SHIFT)
+				|| InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_SHIFT);
 	}
 
 	private static void appendItemState(ItemTooltipEvent event) {
 		var stack = event.getItemStack();
+		if (stack.getItem() instanceof RocketChairItem) {
+			float fuel = stack.getOrDefault(YearEchoDataComponents.ROCKET_CHAIR_FUEL.get(), 0F);
+			int capacity = RocketChairEngine.CAPACITY_SECONDS;
+			event.getToolTip().add(Component.translatable("tooltip.yearecho.rocket_chair.fuel", (int) Math.ceil(fuel * capacity / 100), capacity));
+		}
 		if (IncenseItem.isLit(stack)) {
 			event.getToolTip().add(Component.translatable("tooltip.yearecho.incense_lit").withStyle(ChatFormatting.GOLD));
 		}

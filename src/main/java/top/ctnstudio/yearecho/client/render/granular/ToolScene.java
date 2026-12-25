@@ -45,7 +45,7 @@ final class ToolScene {
 	final Map<Integer,Vessel> vessels = new HashMap<>();
 	private final Map<Integer,Stroke> strokes = new HashMap<>();
 	private final List<Box> blasts = new ArrayList<>();
-	private final List<Box> pans = new ArrayList<>();
+	private final DustpanContacts pans = new DustpanContacts();
 	private double lastTime;
 
 	record Change(Vessel vessel, int kind) {}
@@ -141,7 +141,7 @@ final class ToolScene {
 			Quaternionf rotation = facing(facing.toYRot());
 			Vec3 center = pos.getBottomCenter().add(new Vec3(rotation.transform(0, 2.1f/16, -1f/16, new org.joml.Vector3f())));
 
-			dustpan(center, rotation);
+			pans.add(boxes, center, rotation);
 		}
 		for (var entity : level.entitiesForRendering()) {
 			if (!(entity instanceof FlyingBasinEntity basin) || !basin.isAlive() || basin.distanceToSqr(eye) > 128 * 128) continue;
@@ -178,17 +178,7 @@ final class ToolScene {
 	}
 
 	boolean inDustpan(Vec3 point) {
-		for (var pan : pans) {
-			if (point.distanceToSqr(pan.center) > 1) {
-				continue;
-			}
-			var local = pan.rotation.transformInverse(point.subtract(pan.center).toVector3f());
-			var h = pan.half;
-			if (Math.abs(local.x) <= h.x && Math.abs(local.y) <= h.y && Math.abs(local.z) <= h.z) {
-				return true;
-			}
-		}
-		return false;
+		return pans.contains(point);
 	}
 
 	private static boolean transition(Vessel a, Vessel b) {
@@ -217,7 +207,7 @@ final class ToolScene {
 		var pose = new HeldPose(center, rotation);
 		pose = grounded ? floorPose(player, partial, forward, pose)
 				: gripPose(player, right, pose);
-		dustpan(pose.center(), pose.rotation());
+		pans.add(boxes, pose.center(), pose.rotation());
 		renderPan(stack, pose, (ClientLevel) player.level(), poses, buffers, eye);
 	}
 
@@ -242,17 +232,6 @@ final class ToolScene {
 		HumanoidArm arm = right ? HumanoidArm.RIGHT : HumanoidArm.LEFT;
 		Vec3 grip = hands == null ? null : hands[arm.ordinal()];
 		return grip == null ? pose : new HeldPose(heldCenter(grip, pose.rotation(), true), pose.rotation());
-	}
-
-	private void dustpan(Vec3 center, Quaternionf rotation) {
-		var pan = new Box(center, new Vec3(.39, .135, .33), rotation, Vec3.ZERO, GrainEnvironment.DUSTPAN);
-		pans.add(pan);
-		boxes.add(pan);
-		for (var part : SweepPath.PAN_WALLS) {
-			Vec3 local = new Vec3(part.x(), part.y(), part.z()).scale(1. / 16);
-			Vec3 at = center.add(new Vec3(rotation.transform(local.toVector3f())));
-			boxes.add(new Box(at, new Vec3(part.width(), part.height(), part.depth()).scale(1. / 16), rotation, Vec3.ZERO, VESSEL));
-		}
 	}
 
 	private void walls(Vessel v, Vessel old, float elapsed) {

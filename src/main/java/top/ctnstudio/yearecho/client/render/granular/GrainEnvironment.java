@@ -70,6 +70,10 @@ final class GrainEnvironment {
 		Box(AABB box, Vec3 velocity, int kind) {
 			this(box.getCenter(), new Vec3(box.getXsize(), box.getYsize(), box.getZsize()).scale(.5), IDENTITY, velocity, kind);
 		}
+
+		Vec3 center() { return center; }
+		Vec3 half() { return half; }
+		Quaternionf rotation() { return rotation; }
 	}
 
 	private static final class Tile {
