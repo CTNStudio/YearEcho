@@ -19,6 +19,8 @@
   ],
   "client": [
     "client.creative.CreativeInventoryScreenMixin",
+    "client.RocketChairTurnMixin",
+
     "client.ShowBloomMixin",
     "client.PaperExplosionMixin",
     "client.BasinHeadLayerMixin",
