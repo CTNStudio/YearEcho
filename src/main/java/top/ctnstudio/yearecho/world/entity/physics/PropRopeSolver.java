@@ -16,6 +16,7 @@ import org.joml.Vector3d;
 import org.joml.Vector3f;
 import top.ctnstudio.yearecho.api.physics.PhysicsMaterial;
 import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
 import top.ctnstudio.yearecho.server.physics.PropTicks;
 import top.ctnstudio.yearecho.util.collision.ContactManifold;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
@@ -995,7 +996,9 @@ Map<Body, List<Rope>> children = new LinkedHashMap<>();
 			this.childPoint = child.localPoint(child.prop.ropeChildPoint());
 			this.anchorPoint = parent == null ? anchorPoint : parent.localPoint(anchorPoint);
 			this.previousAnchorPoint = previousAnchorPoint == null ? anchorPoint : previousAnchorPoint;
-			constraintLength = child.prop.ropeConstraintLength();
+			boolean joinedStrings = parent != null && parent.prop instanceof FirecrackerChainEntity
+					&& child.prop instanceof FirecrackerChainEntity;
+			constraintLength = joinedStrings ? 0 : child.prop.ropeConstraintLength();
 			rigid = child.prop.ropeIsRigid();
 			breakLength = Math.max(ROPE_LENGTH + EPSILON, child.prop.ropeBreakLength());
 		}

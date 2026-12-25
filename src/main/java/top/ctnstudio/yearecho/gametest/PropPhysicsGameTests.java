@@ -249,6 +249,30 @@ public final class PropPhysicsGameTests {
 	}
 
 	@GameTest(templateNamespace = "minecraft", template = EMPTY_TEMPLATE, batch = BATCH, timeoutTicks = TEST_TIMEOUT_TICKS)
+	public static void propStringRelay(GameTestHelper helper) {
+		BlockPos anchor = new BlockPos(0, 10, 0);
+		inTickingArea(helper, anchor, 4, 4, () -> {
+			var chain = verticalChain(helper, anchor);
+			var lower = chain.get(4);
+			var middle = chain.get(3);
+			int duration = FirecrackerChainEntity.STRING_CRACKER_COUNT * FirecrackerChainEntity.STRING_POP_INTERVAL_TICKS;
+			lower.ignite(helper.getLevel(), null);
+			helper.runAfterDelay(duration / 2, () -> check(helper, anchor, chain, !middle.isBurning(),
+					"Fire passed before the last pop"));
+			helper.runAfterDelay(duration + 5, () -> {
+				check(helper, anchor, chain, lower.isRemoved() && middle.isBurning() && !chain.get(2).isBurning(),
+						"Only the directly connected string should ignite");
+				middle.detachGlue();
+			});
+			helper.runAfterDelay(2 * duration + 10, () -> {
+				check(helper, anchor, chain, middle.isRemoved() && !chain.get(2).isBurning(),
+						"Fire passed through a detached joint");
+				finish(helper, anchor, chain);
+			});
+		});
+	}
+
+	@GameTest(templateNamespace = "minecraft", template = EMPTY_TEMPLATE, batch = BATCH, timeoutTicks = TEST_TIMEOUT_TICKS)
 	public static void propTailHitTravelsUpChainAndAttenuates(GameTestHelper helper) {
 		BlockPos anchor = new BlockPos(0, 10, 0);
 		inTickingArea(helper, anchor, 4, 4, () -> testTailHit(helper, anchor));

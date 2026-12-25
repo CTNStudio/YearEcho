@@ -40,6 +40,7 @@ import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
 import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
 import top.ctnstudio.yearecho.world.entity.firework.LargeFireworkTubeEntity;
 import top.ctnstudio.yearecho.world.entity.firework.TwoStageFirecrackerEntity;
+import top.ctnstudio.yearecho.server.physics.PropTicks;
 import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
 import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
@@ -80,9 +81,11 @@ public final class PropPlacement {
 		if (!(player.level() instanceof ServerLevel server)) {
 			return InteractionResult.SUCCESS;
 		}
-		boolean slime = player.getOffhandItem().is(ModCommonItemTags.SLIME_BALLS);
+
+		boolean joining = prop instanceof FirecrackerChainEntity && contact.support instanceof FirecrackerChainEntity;
+		boolean slime = !joining && player.getOffhandItem().is(ModCommonItemTags.SLIME_BALLS);
 		boolean sticky = FirecrackerAdhesion.isSticky(stack);
-		if (!attach(server, prop, contact, sticky || slime || naturalHang(stack, contact))) {
+		if (!attach(server, prop, contact, joining || sticky || slime || naturalHang(stack, contact))) {
 			return InteractionResult.FAIL;
 		}
 		var activeFuse = FuseStackUtil.explosiveFuse(stack);
@@ -231,12 +234,43 @@ public final class PropPlacement {
 				support)).orElse(null);
 	}
 
+	private static @Nullable Contact joinChain(Player player, FirecrackerChainEntity child,
+			FirecrackerChainEntity parent, float partialTick) {
+		OrientedBox support = EntityContactBoxes.at(parent, partialTick);
+		Vec3 down = support.axisY().scale(-1);
+		Vec3 joint = support.center().add(down.scale(support.halfExtents().y));
+		Vec3 center = joint.add(down.scale(child.modelHeight() * 0.5));
+		Vec3 position = center.add(0, -child.modelHeight() * 0.5, 0);
+		child.setPhysicsRotation(parent.getPhysicsRotation(partialTick));
+		child.setPos(position.x, position.y, position.z);
+		child.setOldPosAndRot();
+		child.resetChainBody();
+
+		Level level = player.level();
+		BlockPos block = BlockPos.containing(joint);
+		double reach = entityReach(player);
+		if (parent.isBurning() || PropTicks.hasRopeChild(parent, FirecrackerChainEntity.class)) {
+			return null;
+		}
+		if (joint.distanceToSqr(player.getEyePosition(partialTick)) > reach * reach
+				|| !level.hasChunkAt(block) || !level.mayInteract(player, block)) {
+			return null;
+		}
+
+		OrientedBox body = EntityContactBoxes.at(child);
+		return fits(level, body, obstacles(level, child, parent, body.bounds(), partialTick))
+				? new Contact(block, joint, down, parent) : null;
+	}
+
 	private static boolean naturalHang(ItemStack stack, Contact contact) {
 		return stack.is(YearEchoItems.FIRECRACKER_CHAIN.get()) && contact.support == null && contact.normal.y < 0.5;
 	}
 
 	private static @Nullable Contact resolve(Player player, ItemStack stack, PhysicsPropEntity prop, Contact contact,
 	                                         float partialTick) {
+		if (prop instanceof FirecrackerChainEntity child && contact.support instanceof FirecrackerChainEntity parent) {
+			return joinChain(player, child, parent, partialTick);
+		}
 		Level level = player.level();
 		Vec3 eye = player.getEyePosition(partialTick);
 		OrientedBox originalBody = positionProp(prop, contact, player, stack, eye);
