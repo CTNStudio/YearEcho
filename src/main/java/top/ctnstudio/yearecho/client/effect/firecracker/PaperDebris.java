@@ -1,7 +1,7 @@
 package top.ctnstudio.yearecho.client.effect.firecracker;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Blast;
+import top.ctnstudio.yearecho.network.clientbound.BlastProfile;
 import net.minecraft.client.Minecraft;
 import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
 import top.ctnstudio.yearecho.client.render.granular.GranularPass;
@@ -27,7 +27,6 @@ public final class PaperDebris {
 	private static final int AIR_RANGE = 96;
 	private static final List<PaperScrap> SCRAPS = new ArrayList<>();
 	private static Level world;
-	private record Contact(AABB bounds, Vec3 movement) {}
 
 	private PaperDebris() {}
 
@@ -52,19 +51,19 @@ public final class PaperDebris {
 		return Math.max(0, slots);
 	}
 
-	public static void burst(Level level, Vec3 origin, int count) {
-		burst(level, origin, count, RANGE, Blast.DEFAULT);
+	static void rocketBurst(Level level, Vec3 origin) {
+		burst(level, origin, 20, AIR_RANGE, BlastProfile.DEFAULT);
 	}
 
-	static void burst(Level level, Vec3 origin, int count, Blast blast) {
+	public static void burst(Level level, Vec3 origin, int count) {
+		burst(level, origin, count, RANGE, BlastProfile.DEFAULT);
+	}
+
+	static void burst(Level level, Vec3 origin, int count, BlastProfile blast) {
 		burst(level, origin, count, RANGE, blast);
 	}
 
-	static void rocketBurst(Level level, Vec3 origin) {
-		burst(level, origin, 20, AIR_RANGE, Blast.DEFAULT);
-	}
-
-	private static void burst(Level level, Vec3 origin, int count, int range, Blast blast) {
+	private static void burst(Level level, Vec3 origin, int count, int range, BlastProfile blast) {
 		Minecraft client = Minecraft.getInstance();
 		if (level != client.level || client.player == null) return;
 		GranularPass.blast(level, origin, blast);
@@ -105,7 +104,7 @@ public final class PaperDebris {
 		return Math.min(count, available);
 	}
 
-	static int disturb(List<PaperScrap> scraps, Vec3 origin, int slots, Blast blast) {
+	static int disturb(List<PaperScrap> scraps, Vec3 origin, int slots, BlastProfile blast) {
 		List<PaperScrap> resting = new ArrayList<>();
 		for (PaperScrap scrap : scraps) {
 			if (scrap.hidden() || scrap.position.distanceToSqr(origin) >= blast.radius * blast.radius) continue;
@@ -120,9 +119,9 @@ public final class PaperDebris {
 		return slots - count;
 	}
 
-	private static void blast(PaperScrap scrap, Vec3 origin, Blast blast) {
+	private static void blast(PaperScrap scrap, Vec3 origin, BlastProfile blast) {
 		Vec3 delta = scrap.position.subtract(origin);
-		scrap.kick(delta.multiply(1, 0, 1), (blast == Blast.DEFAULT ? .4 : blast.speed) * (1 - delta.length() / blast.radius));
+		scrap.kick(delta.multiply(1, 0, 1), (blast == BlastProfile.DEFAULT ? .4 : blast.speed) * (1 - delta.length() / blast.radius));
 	}
 
 	public static void tick() {
@@ -207,4 +206,6 @@ public final class PaperDebris {
 	static List<PaperScrap> visibleIn(Level level) {
 		return level == world ? SCRAPS : List.of();
 	}
+
+	private record Contact(AABB bounds, Vec3 movement) {}
 }

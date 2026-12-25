@@ -62,17 +62,6 @@ public record FirecrackerBurstPayload(Vec3 position, Style style) implements Cus
 	}
 
 	// Client debris radius in blocks and speed in blocks per tick.
-	public enum Blast {
-		DEFAULT(3, .42), SNAP(3, .43), MATCH(3.4, .48), STANDARD(3.75, .55), LARGE(3.75, 1.10);
-
-		public final double radius, speed;
-
-		Blast(double radius, double speed) {
-			this.radius = radius;
-			this.speed = speed;
-		}
-	}
-
 	public enum Style {
 		STANDARD,
 		WATER,
@@ -88,14 +77,8 @@ public record FirecrackerBurstPayload(Vec3 position, Style style) implements Cus
 		LARGE,
 		FIREWORK;
 
-		public Blast blast() {
-			return switch (this) {
-				case SNAP, STRING_POP, STRING_FINALE -> Blast.SNAP;
-				case MATCH -> Blast.MATCH;
-				case STANDARD, INSTANT, WATER, FIREWORK -> Blast.STANDARD;
-				case LARGE -> Blast.LARGE;
-				default -> Blast.DEFAULT;
-			};
+		public BlastProfile blast() {
+			return BlastProfile.forStyle(this);
 		}
 
 		public boolean isPriming() {

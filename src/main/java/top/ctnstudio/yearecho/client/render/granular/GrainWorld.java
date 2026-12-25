@@ -58,8 +58,7 @@ final class GrainWorld {
 	private BlockPos sampleBase;
 	private int nextId = 1, live, slots;
 	private int budget;
-	private int exactRange = 12;
-	private int slow, fast;
+	private final GrainDetail detailControl = new GrainDetail();
 	private final IdentityHashMap<BlockState, TextureAtlasSprite> sprites = new IdentityHashMap<>();
 	private final List<Spawn> pending = new ArrayList<>();
 
@@ -307,7 +306,7 @@ final class GrainWorld {
 		receive(batch, now);
 		updateBudget(batch, options, seconds);
 		int range = options.distance();
-		int detail = options.adaptive ? Math.min(range,exactRange) : range;
+		int detail = detailControl.range(options.adaptive, range);
 		int distance = Math.max(32,range);
 		boolean changed = !pending.isEmpty() || !tools.changes.isEmpty() || clearing;
 		clearing = false;
@@ -352,12 +351,7 @@ final class GrainWorld {
 
 	private void updateBudget(GrainBatch batch, GrainOptions options, float seconds) {
 		budget = Math.min(options.limit(), batch.hardwareLimit());
-		if (options.adaptive && seconds>0 && seconds<.25f) {
-			slow = seconds>.025 ? slow+1 : Math.max(0,slow-1);
-			fast = seconds<.019 ? fast+1 : 0;
-			if (slow>=8) { exactRange=Math.max(3,exactRange-2); slow=0; }
-			if (fast>=90) { exactRange=Math.min(24,exactRange+2); fast=0; }
-		}
+		detailControl.observe(options.adaptive, seconds);
 	}
 
 	private void allocatePages(GrainBatch batch, GrainOptions options, long now) {
