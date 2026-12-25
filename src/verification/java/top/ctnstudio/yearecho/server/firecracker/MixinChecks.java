@@ -21,7 +21,8 @@ import java.util.jar.JarFile;
 final class MixinChecks {
 	private final List<String> failures = new ArrayList<>();
 
-	static void run(String releasePath) throws IOException {
+	static void run(String[] args) throws IOException {
+		String releasePath = args[0];
 		MixinChecks checks = new MixinChecks();
 		try (JarFile release = new JarFile(releasePath)) {
 			JsonObject config = json(release, "yearecho.mixins.json");
