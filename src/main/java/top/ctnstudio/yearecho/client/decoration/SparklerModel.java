@@ -28,7 +28,7 @@ public final class SparklerModel {
 
 	public static void reload(ResourceManager resources) {
 		shoulderTube = new FixtureMesh(ModGeoResources.texture("firework_tube_long"));
-		var tube = FixtureMesh.geometry(resources, YearEcho.identifier("geckolib/models/entity/firework/tube/long.json"));
+		var tube = FixtureMesh.geometry(resources, YearEcho.id("geckolib/models/entity/firework/tube/long.json"));
 		shoulderTube.bake(tube, "tube", 0);
 		tubeMouth = FixtureMesh.locator(tube, "launch_points", "launch_01");
 		var rod = FixtureMesh.geometry(resources, "held_sparkler");
@@ -45,7 +45,7 @@ public final class SparklerModel {
 
 	SparklerModel(JsonObject geometry, String name) {
 		boolean stick = name.equals("incense") || name.equals("incense_lit");
-		var texture = YearEcho.identifier("textures/" + (stick ? "block/" : "item/") + ModGeoResources.path(name) + ".png");
+		var texture = YearEcho.id("textures/" + (stick ? "block/" : "item/") + ModGeoResources.path(name) + ".png");
 		grip = new FixtureMesh(texture);
 		grip.bake(geometry, stick ? "stick" : "grip", 0);
 		coating = stick ? null : new FixtureMesh(texture);

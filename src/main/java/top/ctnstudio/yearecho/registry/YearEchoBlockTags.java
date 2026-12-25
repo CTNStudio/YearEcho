@@ -1,12 +1,12 @@
 package top.ctnstudio.yearecho.registry;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import top.ctnstudio.yearecho.YearEcho;
 
 public class YearEchoBlockTags {
+
 	public static final TagKey<Block> FUSES = create("fuses");
 	public static final TagKey<Block> LANTERNS = common("lanterns");
 	public static final TagKey<Block> WRITABLE_PAPERS = create("writable_papers");
@@ -14,10 +14,10 @@ public class YearEchoBlockTags {
 	public static final TagKey<Block> MULTIBLOCK_LANTERNS = create("multiblock_lanterns");
 
 	private static TagKey<Block> common(String name) {
-		return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", name));
+		return TagKey.create(Registries.BLOCK, YearEcho.id("c", name));
 	}
 
 	private static TagKey<Block> create(String name) {
-		return TagKey.create(Registries.BLOCK, YearEcho.identifier(name));
+		return TagKey.create(Registries.BLOCK, YearEcho.id(name));
 	}
 }

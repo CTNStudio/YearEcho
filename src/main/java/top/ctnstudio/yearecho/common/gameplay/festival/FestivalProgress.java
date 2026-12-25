@@ -9,8 +9,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class FestivalProgress {
-	public static final Identifier LABA_PREP = YearEcho.identifier("laba_prep");
-	public static final Identifier KITCHEN_GOD_BLESSING = YearEcho.identifier("kitchen_god_blessing");
+	public static final Identifier LABA_PREP = YearEcho.id("laba_prep");
+	public static final Identifier KITCHEN_GOD_BLESSING = YearEcho.id("kitchen_god_blessing");
 
 	public static boolean hasCompleted(ServerPlayer player, Identifier id) {
 		AdvancementHolder advancement = player.level().getServer().getAdvancements().get(id);
@@ -43,20 +43,20 @@ public final class FestivalProgress {
 
 	public static void checkGreenNewYear(ServerPlayer player) {
 		if (!player.getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG).getBooleanOr(BURST, false)
-				&& hasCompleted(player, YearEcho.identifier("lantern_and_couplet"))
-				&& hasCompleted(player, YearEcho.identifier("sparkler_night"))) {
+				&& hasCompleted(player, YearEcho.id("lantern_and_couplet"))
+				&& hasCompleted(player, YearEcho.id("sparkler_night"))) {
 			trigger(player, "green_new_year");
 		}
 	}
 
 	public static String guidePage(ServerPlayer player) {
-		if (hasCompleted(player, YearEcho.identifier("lantern_festival_finale"))) return "reunion";
+		if (hasCompleted(player, YearEcho.id("lantern_festival_finale"))) return "reunion";
 		if (!hasCompleted(player, LABA_PREP)) return "prepare";
 		if (!hasCompleted(player, KITCHEN_GOD_BLESSING)) return "offer";
-		if (!hasCompleted(player, YearEcho.identifier("lantern_and_couplet"))) return "decorate";
-		if (!hasCompleted(player, YearEcho.identifier("door_god_ward"))) return "ward";
-		if (!hasCompleted(player, YearEcho.identifier("reunion_dumpling_luck"))) return "feast";
-		if (!hasCompleted(player, YearEcho.identifier("red_envelope_visit"))) return "visit";
+		if (!hasCompleted(player, YearEcho.id("lantern_and_couplet"))) return "decorate";
+		if (!hasCompleted(player, YearEcho.id("door_god_ward"))) return "ward";
+		if (!hasCompleted(player, YearEcho.id("reunion_dumpling_luck"))) return "feast";
+		if (!hasCompleted(player, YearEcho.id("red_envelope_visit"))) return "visit";
 		return "finale";
 	}
 }

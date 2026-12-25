@@ -9,7 +9,7 @@ import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.world.menu.RedEnvelopeMenu;
 
 public final class SealEnvelopePayload implements CustomPacketPayload {
-	private static final Type<SealEnvelopePayload> TYPE = new Type<>(YearEcho.identifier("seal_envelope"));
+	private static final Type<SealEnvelopePayload> TYPE = new Type<>(YearEcho.id("seal_envelope"));
 	private static final StreamCodec<ByteBuf, SealEnvelopePayload> CODEC = StreamCodec.composite(
 			ByteBufCodecs.INT, packet -> packet.menuId,
 			ByteBufCodecs.stringUtf8(RedEnvelopeMenu.MAX_WISH), packet -> packet.wish, SealEnvelopePayload::new);

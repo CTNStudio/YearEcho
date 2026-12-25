@@ -12,6 +12,6 @@ import top.ctnstudio.yearecho.common.resource.ModGeoResources;
 public final class NianBeastRenderer<State extends LivingEntityRenderState & GeoRenderState> extends GeoEntityRenderer<NianBeast, State> {
 	public NianBeastRenderer(EntityRendererProvider.Context context) {
 		super(context, new SimpleGeoModel<>(ModGeoResources.model("nian_beast"), ModGeoResources.texture("nian_beast"),
-				YearEcho.identifier("entity/nian_beast")));
+				YearEcho.id("entity/nian_beast")));
 	}
 }

@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import top.ctnstudio.yearecho.YearEcho;
 
 public record GuidePayload(int page) implements CustomPacketPayload {
-	private static final Type<GuidePayload> TYPE = new Type<>(YearEcho.identifier("festival_guide"));
+	private static final Type<GuidePayload> TYPE = new Type<>(YearEcho.id("festival_guide"));
 	private static final StreamCodec<ByteBuf, GuidePayload> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, GuidePayload::page, GuidePayload::new);
 

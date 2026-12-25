@@ -22,7 +22,7 @@ public enum BasinHeadwear {
 	BASIN("iron_basin", 6, 1.0F),
 	BUCKET("iron_bucket", 11, 1.18F);
 
-	public static final ContextKey<BasinHeadwear> WORN = new ContextKey<>(YearEcho.identifier("basin_headwear"));
+	public static final ContextKey<BasinHeadwear> WORN = new ContextKey<>(YearEcho.id("basin_headwear"));
 
 	public static void register(RegisterRenderStateModifiersEvent event) {
 		event.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
@@ -55,7 +55,7 @@ public enum BasinHeadwear {
 	}
 
 	private void bake(ResourceManager resources) {
-		var geometry = FixtureMesh.geometry(resources, YearEcho.identifier("geckolib/models/entity/" + name + ".json"));
+		var geometry = FixtureMesh.geometry(resources, YearEcho.id("geckolib/models/entity/" + name + ".json"));
 		var texture = ModGeoResources.texture(name);
 		body = new FixtureMesh(texture);
 		body.bake(geometry, "root", 0);

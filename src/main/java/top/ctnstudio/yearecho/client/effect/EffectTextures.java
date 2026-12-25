@@ -6,7 +6,7 @@ import net.minecraft.resources.Identifier;
 import top.ctnstudio.yearecho.YearEcho;
 
 public class EffectTextures {
-	public static final Identifier WHITE = YearEcho.identifier("dynamic/effect_white");
+	public static final Identifier WHITE = YearEcho.id("dynamic/effect_white");
 
 	public static void reload() {
 		var texture = new DynamicTexture("YearEcho effect white", 1, 1, true);

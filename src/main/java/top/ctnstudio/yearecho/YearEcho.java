@@ -51,7 +51,11 @@ public final class YearEcho {
 				Equippable.builder(EquipmentSlot.HEAD).setSwappable(false).build()));
 	}
 
-	public static Identifier identifier(String path) {
-		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	public static Identifier id(String path) {
+		return id(MOD_ID, path);
+	}
+
+	public static Identifier id(String namespace, String path) {
+		return Identifier.fromNamespaceAndPath(namespace, path);
 	}
 }

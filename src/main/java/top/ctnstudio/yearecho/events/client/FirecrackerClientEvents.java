@@ -273,9 +273,9 @@ public class FirecrackerClientEvents {
 
 	@SubscribeEvent
 	public static void registerGuiLayers(RegisterGuiLayersEvent event) {
-		event.registerAboveAll(YearEcho.identifier("rocket_chair"), (graphics, delta) -> RocketChairHud.render(graphics));
+		event.registerAboveAll(YearEcho.id("rocket_chair"), (graphics, delta) -> RocketChairHud.render(graphics));
 		event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS,
-				YearEcho.identifier("basin_overlay"),
+				YearEcho.id("basin_overlay"),
 				BasinOverlay::render);
 	}
 

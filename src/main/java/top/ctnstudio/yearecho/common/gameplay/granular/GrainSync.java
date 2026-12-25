@@ -26,7 +26,7 @@ public record GrainSync(int kind, Identifier dimension, UUID namespace, long key
                         long tick, GrainSnapshot snapshot) implements CustomPacketPayload {
 	public static final int REQUEST = 0, UPDATE = 1, DATA = 2, ACK = 3, BASIN = 6, CLEAR = 7;
 	public static final UUID UNASSIGNED = new UUID(0, 0);
-	private static final Type<GrainSync> TYPE = new Type<>(YearEcho.identifier("grain_snapshot"));
+	private static final Type<GrainSync> TYPE = new Type<>(YearEcho.id("grain_snapshot"));
 	private static final Map<ServerPlayer, Allowance> ALLOWANCES = new WeakHashMap<>();
 	private static final StreamCodec<FriendlyByteBuf, GrainSync> CODEC = StreamCodec.of((buffer, packet) -> {
 		buffer.writeByte(packet.kind);

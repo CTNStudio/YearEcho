@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import top.ctnstudio.yearecho.YearEcho;
 
 public record HeldTubeLaunchPayload(int playerId, boolean offhand) implements CustomPacketPayload {
-	private static final Type<HeldTubeLaunchPayload> TYPE = new Type<>(YearEcho.identifier("held_tube_launch"));
+	private static final Type<HeldTubeLaunchPayload> TYPE = new Type<>(YearEcho.id("held_tube_launch"));
 	private static final StreamCodec<ByteBuf, HeldTubeLaunchPayload> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, HeldTubeLaunchPayload::playerId,
 			ByteBufCodecs.BOOL, HeldTubeLaunchPayload::offhand, HeldTubeLaunchPayload::new);

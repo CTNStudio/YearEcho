@@ -14,7 +14,7 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import java.util.ArrayList;
 
 public final class PaperDebrisRenderer {
-	private static final Identifier WHITE = YearEcho.identifier("textures/particle/firecracker_confetti.png");
+	private static final Identifier WHITE = YearEcho.id("textures/particle/firecracker_confetti.png");
 
 	private PaperDebrisRenderer() {}
 

@@ -88,7 +88,7 @@ public class HeldChainModel {
 	}
 
 	public static void reload(ResourceManager resources) {
-		model = new HeldChainModel(FixtureMesh.geometry(resources, YearEcho.identifier("geckolib/models/entity/firecracker/chain.json")));
+		model = new HeldChainModel(FixtureMesh.geometry(resources, YearEcho.id("geckolib/models/entity/firecracker/chain.json")));
 	}
 
 	static Vector3f render(Player player, HumanoidArm arm, PoseStack poses, SubmitNodeCollector buffers,

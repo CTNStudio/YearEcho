@@ -39,7 +39,7 @@ public class BigRedModel {
 	}
 
 	public static void reload(ResourceManager resources) {
-		model = new BigRedModel(FixtureMesh.geometry(resources, YearEcho.identifier("geo/entity/firecracker/big_red_section.geo.json")));
+		model = new BigRedModel(FixtureMesh.geometry(resources, YearEcho.id("geo/entity/firecracker/big_red_section.geo.json")));
 	}
 
 	public static void extract(BigRedFirecracker red, float partial, State state) {

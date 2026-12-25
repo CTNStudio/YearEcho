@@ -35,7 +35,7 @@ public final class ModAdvancementProvider implements AdvancementSubProvider {
 	}
 
 	private static Identifier id(String name) {
-		return YearEcho.identifier(name);
+		return YearEcho.id(name);
 	}
 
 	@Override

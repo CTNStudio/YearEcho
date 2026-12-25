@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class FuseWireBlockEntityRenderer implements BlockEntityRenderer<FuseWireBlockEntity, FuseWireBlockEntityRenderer.State> {
-	private static final Identifier TEXTURE = YearEcho.identifier("textures/block/fuse_wire.png");
+	private static final Identifier TEXTURE = YearEcho.id("textures/block/fuse_wire.png");
 	private static final float HALF_WIDTH = FuseWireBlock.MODEL_HALF_WIDTH / 16.0F;
 	private static final float HEIGHT = FuseWireBlock.MODEL_HEIGHT / 16.0F;
 	private static final float BASE_Y = FuseWireBlock.MODEL_BASE_Y / 16.0F;

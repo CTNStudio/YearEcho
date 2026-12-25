@@ -37,14 +37,14 @@ public class YearEchoCreativeModeTabs {
 					: "creative.yearecho.filter." + section.name().toLowerCase(Locale.ROOT));
 			layout.filter(label, label, stack -> CreativeCatalog.matches(stack, section));
 		}
-		var fireworks = YearEcho.identifier("fireworks");
+		var fireworks = YearEcho.id("fireworks");
 		layout.group(fireworks, Component.translatable("creative.yearecho.group.fireworks"), 0, null, false,
 				stack -> stack.is(YearEchoItemTags.FIREWORKS));
-		layout.childGroup(fireworks, YearEcho.identifier("firecrackers"), Component.translatable("creative.yearecho.group.firecrackers"),
+		layout.childGroup(fireworks, YearEcho.id("firecrackers"), Component.translatable("creative.yearecho.group.firecrackers"),
 				1, false, stack -> stack.is(YearEchoItemTags.FIRECRACKERS));
-		layout.childGroup(fireworks, YearEcho.identifier("tubes"), Component.translatable("creative.yearecho.group.tubes"),
+		layout.childGroup(fireworks, YearEcho.id("tubes"), Component.translatable("creative.yearecho.group.tubes"),
 				2, false, stack -> stack.is(YearEchoItemTags.FIREWORK_TUBES));
-		layout.group(YearEcho.identifier("lanterns"), Component.translatable("creative.yearecho.group.lanterns"), 3, null, false,
+		layout.group(YearEcho.id("lanterns"), Component.translatable("creative.yearecho.group.lanterns"), 3, null, false,
 				stack -> stack.is(YearEchoItemTags.LANTERNS));
 		CreativeTabLayout.register(MAIN.getKey(), layout.build());
 	}

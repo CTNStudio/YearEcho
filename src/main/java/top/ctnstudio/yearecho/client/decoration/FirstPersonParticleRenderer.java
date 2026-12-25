@@ -11,8 +11,8 @@ import top.ctnstudio.yearecho.YearEcho;
 
 /** Draws hand-local particles during the hand pass, after the world particle pass. */
 final class FirstPersonParticleRenderer {
-	private static final Identifier FIRE = YearEcho.identifier("textures/particle/fire.png");
-	private static final Identifier LIGHTER = YearEcho.identifier("textures/particle/lighter_flame.png");
+	private static final Identifier FIRE = YearEcho.id("textures/particle/fire.png");
+	private static final Identifier LIGHTER = YearEcho.id("textures/particle/lighter_flame.png");
 
 	private FirstPersonParticleRenderer() {}
 

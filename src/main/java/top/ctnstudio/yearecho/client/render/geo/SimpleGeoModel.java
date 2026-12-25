@@ -8,7 +8,7 @@ import top.ctnstudio.yearecho.common.resource.ModGeoResources;
 import net.minecraft.resources.Identifier;
 
 public class SimpleGeoModel<T extends GeoAnimatable> extends GeoModel<T> {
-	public static final Identifier EMPTY_ANIMATION = YearEcho.identifier("empty");
+	public static final Identifier EMPTY_ANIMATION = YearEcho.id("empty");
 
 	private final Identifier modelLocation;
 	private final Identifier textureLocation;

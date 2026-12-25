@@ -17,7 +17,7 @@ public final class RegionLedger extends SavedData {
 	public static final int LIMIT = 512;
 	public static final long LIFETIME = 60 * 20;
 	public record Entry(long version, long tick, GrainSnapshot snapshot) {}
-	private static final SavedDataType<RegionLedger> FACTORY = new SavedDataType<>(YearEcho.identifier("grains"),
+	private static final SavedDataType<RegionLedger> FACTORY = new SavedDataType<>(YearEcho.id("grains"),
 			RegionLedger::new, CompoundTag.CODEC.xmap(RegionLedger::read, RegionLedger::save));
 	private final LinkedHashMap<Long, Entry> chunks = new LinkedHashMap<>();
 	private UUID namespace = UUID.randomUUID();

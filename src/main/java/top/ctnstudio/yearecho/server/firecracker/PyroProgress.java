@@ -19,7 +19,6 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Explosion;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
 import top.ctnstudio.yearecho.world.entity.firework.TwoStageFirecrackerEntity;
@@ -42,7 +41,7 @@ import java.util.function.Consumer;
 
 /** Server-thread attribution. Each device counts once, even for a multi-shot tube or a string. */
 public final class PyroProgress extends SavedData {
-	public static final SavedDataType<PyroProgress> DATA_KEY = new SavedDataType<>(YearEcho.identifier("pyro_progress"),
+	public static final SavedDataType<PyroProgress> DATA_KEY = new SavedDataType<>(YearEcho.id("pyro_progress"),
 			PyroProgress::new, CompoundTag.CODEC.xmap(PyroProgress::restore, PyroProgress::snapshot));
 
 	public static PyroProgress get(SavedDataStorage storage) {

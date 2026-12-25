@@ -75,7 +75,7 @@ public final class PropPhysicsGameTests {
 	}
 
 	private static void registerTests(RegisterGameTestsEvent event) {
-		var environment = event.registerEnvironment(YearEcho.identifier(BATCH));
+		var environment = event.registerEnvironment(YearEcho.id(BATCH));
 		for (var function : FUNCTIONS.getEntries()) {
 			var id = function.getId();
 			var test = new TestData<>(environment, Identifier.withDefaultNamespace(EMPTY_TEMPLATE), TEST_TIMEOUT_TICKS, 0, true);

@@ -19,7 +19,7 @@ public class PyroVisuals {
 	public static final Frame OFF = new Frame(0, 0, 0, 0, 0, 0);
 
 	public static void reload(ResourceManager resources) {
-		try (var reader = resources.openAsReader(YearEcho.identifier("pyro_visuals.json"))) {
+		try (var reader = resources.openAsReader(YearEcho.id("pyro_visuals.json"))) {
 			load(JsonParser.parseReader(reader).getAsJsonObject());
 		} catch (IOException error) {
 			throw new UncheckedIOException(error);

@@ -22,7 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 public final class CreativeTabLayout {
-	public static final Identifier UNGROUPED = YearEcho.identifier("ungrouped");
+	public static final Identifier UNGROUPED = YearEcho.id("ungrouped");
 	public static final String ALL_TITLE_KEY = "creative.yearecho.all";
 	public static final String OTHER_TITLE_KEY = "creative.yearecho.other";
 	public static final String SELECT_CATEGORY_KEY = "creative.yearecho.category.select";

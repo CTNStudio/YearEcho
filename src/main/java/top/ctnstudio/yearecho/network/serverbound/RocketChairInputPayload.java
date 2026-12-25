@@ -8,7 +8,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import top.ctnstudio.yearecho.YearEcho;
 
 public record RocketChairInputPayload(float lookYaw, float lookPitch, boolean ignite, boolean dismountPressed) implements CustomPacketPayload {
-	private static final Type<RocketChairInputPayload> TYPE = new Type<>(YearEcho.identifier("rocket_chair_input"));
+	private static final Type<RocketChairInputPayload> TYPE = new Type<>(YearEcho.id("rocket_chair_input"));
 	private static final StreamCodec<ByteBuf, RocketChairInputPayload> CODEC = StreamCodec.composite(
 			ByteBufCodecs.FLOAT, RocketChairInputPayload::lookYaw, ByteBufCodecs.FLOAT, RocketChairInputPayload::lookPitch,
 			ByteBufCodecs.BOOL, RocketChairInputPayload::ignite, ByteBufCodecs.BOOL, RocketChairInputPayload::dismountPressed,

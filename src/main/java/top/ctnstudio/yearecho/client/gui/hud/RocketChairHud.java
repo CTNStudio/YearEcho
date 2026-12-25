@@ -9,8 +9,8 @@ import top.ctnstudio.yearecho.world.entity.firework.RocketChairEngine;
 import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
 
 public class RocketChairHud {
-	private static final Identifier OAK = YearEcho.identifier("textures/gui/rocket_chair_oak.png");
-	private static final Identifier BAMBOO = YearEcho.identifier("textures/gui/rocket_chair_bamboo.png");
+	private static final Identifier OAK = YearEcho.id("textures/gui/rocket_chair_oak.png");
+	private static final Identifier BAMBOO = YearEcho.id("textures/gui/rocket_chair_bamboo.png");
 
 	public static void render(GuiGraphicsExtractor graphics) {
 		var mc = Minecraft.getInstance();

@@ -24,6 +24,6 @@ public final class FestivalGiftClient {
 	public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
 		event.registerEntityRenderer(YearEchoEntityTypes.FESTIVAL_CHILD.get(), context -> new GeoEntityRenderer<>(context,
 				new SimpleGeoModel<FestivalChild>(ModGeoResources.model("festival_child"), ModGeoResources.texture("festival_child"),
-						YearEcho.identifier("entity/festival_child"))));
+						YearEcho.id("entity/festival_child"))));
 	}
 }

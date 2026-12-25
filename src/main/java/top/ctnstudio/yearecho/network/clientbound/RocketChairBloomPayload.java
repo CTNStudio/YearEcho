@@ -12,7 +12,7 @@ import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.util.ModStreamCodecs;
 
 public record RocketChairBloomPayload(Vec3 position, boolean large, ItemStack star) implements CustomPacketPayload {
-	private static final Type<RocketChairBloomPayload> TYPE = new Type<>(YearEcho.identifier("rocket_chair_bloom"));
+	private static final Type<RocketChairBloomPayload> TYPE = new Type<>(YearEcho.id("rocket_chair_bloom"));
 	private static final StreamCodec<RegistryFriendlyByteBuf, RocketChairBloomPayload> CODEC = StreamCodec.composite(
 			ModStreamCodecs.VEC3_STREAM_CODEC, RocketChairBloomPayload::position, ByteBufCodecs.BOOL, RocketChairBloomPayload::large,
 			ItemStack.OPTIONAL_STREAM_CODEC, RocketChairBloomPayload::star, RocketChairBloomPayload::new);

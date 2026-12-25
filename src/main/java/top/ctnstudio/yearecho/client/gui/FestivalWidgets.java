@@ -8,7 +8,7 @@ import top.ctnstudio.yearecho.YearEcho;
 public final class FestivalWidgets {
 	public static final int INK = 0xFF404040;
 	public static final int WHITE = 0xFFFFFFFF;
-	private static final Identifier ATLAS = YearEcho.identifier("textures/gui/festival_widgets.png");
+	private static final Identifier ATLAS = YearEcho.id("textures/gui/festival_widgets.png");
 	private static final Identifier CONTAINER = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
 	private static final Identifier BUTTON = Identifier.withDefaultNamespace("widget/button");
 	private static final Identifier BUTTON_HIGHLIGHTED = Identifier.withDefaultNamespace("widget/button_highlighted");

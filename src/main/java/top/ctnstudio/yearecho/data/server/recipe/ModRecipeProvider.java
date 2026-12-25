@@ -186,11 +186,11 @@ public final class ModRecipeProvider extends RecipeProvider {
 				.save(output);
 
 		SpecialRecipeBuilder.special(StickyFirecrackerRecipe::new)
-				.save(output, YearEcho.identifier("sticky_firecracker").toString());
+				.save(output, YearEcho.id("sticky_firecracker").toString());
 		SpecialRecipeBuilder.special(WaxingRecipe::new)
-				.save(output, YearEcho.identifier("waxing").toString());
+				.save(output, YearEcho.id("waxing").toString());
 		SpecialRecipeBuilder.special(UnwaxingRecipe::new)
-				.save(output, YearEcho.identifier("unwaxing").toString());
+				.save(output, YearEcho.id("unwaxing").toString());
 	}
 
 

@@ -56,7 +56,8 @@ public final class YearEchoJeiPlugin implements IModPlugin {
 				|| Arrays.stream(ingredients).skip(1).anyMatch(ingredient -> stacks(ingredient).isEmpty())) {
 			return;
 		}
-		Identifier id = YearEcho.identifier(path);
+
+		Identifier id = YearEcho.id(path);
 		recipes.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), new DynamicTagCraftingRecipe(mode, targetTag, List.of(ingredients))));
 	}
 
@@ -100,7 +101,7 @@ public final class YearEchoJeiPlugin implements IModPlugin {
 
 	@Override
 	public @NotNull Identifier getPluginUid() {
-		return YearEcho.identifier("jei_plugin");
+		return YearEcho.id("jei_plugin");
 	}
 
 	private static String subtype(ItemStack stack) {

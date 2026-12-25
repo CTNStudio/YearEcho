@@ -12,7 +12,7 @@ import top.ctnstudio.yearecho.YearEcho;
 
 @EventBusSubscriber(modid = YearEcho.MOD_ID)
 public record ShowPayload(BlockPos pos, int revision, String data) implements CustomPacketPayload {
-	private static final Type<ShowPayload> TYPE = new Type<>(YearEcho.identifier("firework_program"));
+	private static final Type<ShowPayload> TYPE = new Type<>(YearEcho.id("firework_program"));
 	private static final StreamCodec<ByteBuf, ShowPayload> CODEC = StreamCodec.composite(
 			BlockPos.STREAM_CODEC, ShowPayload::pos, ByteBufCodecs.INT, ShowPayload::revision,
 			ByteBufCodecs.stringUtf8(2048), ShowPayload::data, ShowPayload::new);

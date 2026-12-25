@@ -52,8 +52,8 @@ public class NianBeast extends PathfinderMob implements GeoEntity {
 	private static final int RETREAT = 60;
 	private static final int RAID = 120;
 	private static final EntityDataAccessor<Integer> POSE = SynchedEntityData.defineId(NianBeast.class, EntityDataSerializers.INT);
-	private static final AttributeModifier PIERCE = new AttributeModifier(YearEcho.identifier("nian_claw"), -0.3, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-	private static final AttributeModifier SOFTEN = new AttributeModifier(YearEcho.identifier("nian_toughness"), -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+	private static final AttributeModifier PIERCE = new AttributeModifier(YearEcho.id("nian_claw"), -0.3, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+	private static final AttributeModifier SOFTEN = new AttributeModifier(YearEcho.id("nian_toughness"), -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private final ServerBossEvent interestBar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("boss.yearecho.nian.interest"),

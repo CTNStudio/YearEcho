@@ -18,8 +18,8 @@ public record FirecrackerBurstPayload(Vec3 position, Style style) implements Cus
 			ModStreamCodecs.VEC3_STREAM_CODEC, FirecrackerBurstPayload::position,
 			ByteBufCodecs.VAR_INT.map(Style::fromId, Style::ordinal), FirecrackerBurstPayload::style,
 			FirecrackerBurstPayload::new);
-	private static final Type<FirecrackerBurstPayload> TYPE = new Type<>(YearEcho.identifier("firecracker_burst"));
-	private static final Type<FirecrackerBurstPayload> PRIME_TYPE = new Type<>(YearEcho.identifier("firecracker_prime"));
+	private static final Type<FirecrackerBurstPayload> TYPE = new Type<>(YearEcho.id("firecracker_burst"));
+	private static final Type<FirecrackerBurstPayload> PRIME_TYPE = new Type<>(YearEcho.id("firecracker_prime"));
 
 	public FirecrackerBurstPayload(Vec3 position) {
 		this(position, Style.STANDARD);

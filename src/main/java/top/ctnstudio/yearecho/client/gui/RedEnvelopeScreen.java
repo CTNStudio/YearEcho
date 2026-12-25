@@ -54,7 +54,7 @@ public final class RedEnvelopeScreen extends AbstractContainerScreen<RedEnvelope
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractBackground(graphics, mouseX, mouseY, partialTick);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, YearEcho.identifier("textures/gui/red_envelope.png"), leftPos, topPos, 0, 0, 176, 166, 176, 166);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, YearEcho.id("textures/gui/red_envelope.png"), leftPos, topPos, 0, 0, 176, 166, 176, 166);
 		for (var slot : menu.slots) {
 			int x = leftPos + slot.x;
 			int y = topPos + slot.y;
