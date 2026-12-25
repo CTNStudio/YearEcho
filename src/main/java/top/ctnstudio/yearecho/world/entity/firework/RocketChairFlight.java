@@ -20,13 +20,19 @@ class RocketChairFlight {
 		return bamboo ? rate * 0.82F + torque * 0.047F : rate * 0.79F + torque * 0.032F;
 	}
 
+	static double glideRetention(boolean bamboo) {
+		return bamboo ? 0.9955 : 0.997;
+	}
+
 	static Vec3 accelerate(Vec3 motion, Vec3 axis, double speed, float fuel, boolean bamboo) {
 		// 速度与推力同向时保留起步响应。侧滑或反推时减少每刻抵消的动量。
 		double slip = Mth.clamp((motion.length() - motion.dot(axis)) * 2, 0, 1);
-		double response = Mth.lerp(slip, bamboo ? 0.122 : 0.09, bamboo ? 0.047 : 0.034);
+		double correction = Mth.lerp(slip, bamboo ? 0.122 : 0.09, bamboo ? 0.047 : 0.034);
+		// 将一次速度修正分摊到两刻。接近直飞时平滑恢复原有加速，避免起步变慢。
+		double response = Mth.lerp(Math.min(1, slip * 5), correction, 1 - Math.sqrt(1 - correction));
 		// 油量下降时同步减弱推力和速度修正，避免在熄火前将余速强行拉到零。
 		double throttle = Math.min(1, fuel / 10.0);
-		double drag = 0.015 + (response - 0.015) * throttle;
+		double drag = Mth.lerp(throttle, 1 - glideRetention(bamboo), response);
 		double pulse = 1 + (1 - throttle) * 0.09 * (Math.sin(fuel * 4) + Math.sin(fuel * 7));
 		return motion.scale(1 - drag).add(axis.scale(speed * response * pulse));
 	}
