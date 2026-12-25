@@ -53,7 +53,7 @@ public class RocketChairClient {
 	public static void animate(HumanoidModel<?> model, Player player, RocketChairEntity chair, float time) {
 		float partial = time - player.tickCount;
 		float lean = Mth.clamp(chair.bank(partial) / 10F, -1, 1);
-		float g = Mth.clamp(chair.recoil(partial) / 20 + chair.boost() * 0.14F, 0, 1);
+		float g = Mth.clamp(chair.recoil(partial) / 20 + chair.boost() * 0.14F + chair.acceleration() * 2, -0.45F, 1);
 		model.body.xRot = -0.25F * g;
 		model.body.zRot = -0.12F * lean;
 		float pitch = (player.getViewXRot(partial) - chair.getViewXRot(partial)) * Mth.DEG_TO_RAD;

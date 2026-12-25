@@ -4,8 +4,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -122,15 +124,42 @@ public class RocketChairGameTests {
 		var pilot = helper.makeMockPlayer(GameType.SURVIVAL);
 		helper.assertTrue(pilot.startRiding(chair, true) && chair.launch(), "Could not start steering test");
 		for (int tick = 0; tick < 5; tick++) { chair.tick(); }
-		for (int pitch : new int[]{0, 45, -45, 90}) {
-			var input = new RocketChairInputPayload(60, pitch, true, false);
-			chair.control(input);
+		for (int pitch : new int[]{45, -45, 90, 179, -179, -90, 0}) {
+			chair.control(new RocketChairInputPayload(60, pitch, true, false));
+			float previous = chair.getXRot();
 			chair.tick();
+			float turn = Mth.wrapDegrees(chair.getXRot() - previous);
+			helper.assertTrue(turn * Mth.wrapDegrees(pitch - previous) > 0 && Math.abs(turn) < 25, "Expected gradual short-arc steering");
+			for (int tick = 0; tick < 22; tick++) { chair.tick(); }
 			var thrust = new Vec3(chair.attitude(1).transformPositiveY(new Vector3f()));
 			var look = Vec3.directionFromRotation(pitch, 60);
-			helper.assertTrue(Math.abs(thrust.dot(look)) < 1E-5, "Thrust must stay perpendicular to gaze");
+			helper.assertTrue(Math.abs(thrust.dot(look)) < 0.001, "Settled thrust must stay perpendicular to gaze");
 			helper.assertTrue(thrust.dot(Vec3.directionFromRotation(pitch - 90, 60)) > 0.999, "Incorrect thrust direction");
 		}
+		helper.succeed();
+	}
+
+	@GameTest(template = "bastion/mobs/empty", batch = "rocket_chair")
+	public static void coastAndRecover(GameTestHelper helper) {
+		var chair = new RocketChairEntity(YearEchoEntityTypes.ROCKET_CHAIR.get(), helper.getLevel());
+		chair.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(1, 100, 1))));
+		chair.place(false, 10);
+		var pilot = helper.makeMockPlayer(GameType.SURVIVAL);
+		helper.assertTrue(pilot.startRiding(chair, true) && chair.launch(), "Could not start glide test");
+		chair.control(new RocketChairInputPayload(0, 90, false, false));
+		for (int tick = 0; tick < 30; tick++) { chair.tick(); }
+		var coast = chair.getDeltaMovement();
+		helper.assertTrue(!chair.running() && coast.z > 0.3, "Fuel exhaustion erased momentum");
+		chair.tick();
+		helper.assertTrue(chair.getDeltaMovement().z > coast.z * 0.95 && chair.getDeltaMovement().y < coast.y, "Expected ballistic coast");
+		for (int tick = 0; tick < 24; tick++) { chair.tick(); }
+		helper.assertTrue(chair.attitude(1).transformPositiveY(new Vector3f()).y < -0.7, "Chair did not tip down");
+		chair.feed(new ItemStack(Items.BLAZE_POWDER), pilot, true);
+		chair.control(new RocketChairInputPayload(0, 0, true, false));
+		for (int tick = 0; tick < 5; tick++) { chair.tick(); }
+		helper.assertTrue(chair.running() && chair.getDeltaMovement().y < 0, "Ignition cancelled the descent instantly");
+		for (int tick = 0; tick < 20; tick++) { chair.tick(); }
+		helper.assertTrue(chair.getDeltaMovement().y > 0, "Unable to pull up");
 		helper.succeed();
 	}
 
