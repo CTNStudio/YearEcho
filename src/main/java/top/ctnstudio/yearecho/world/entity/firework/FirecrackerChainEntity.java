@@ -40,6 +40,7 @@ import top.ctnstudio.yearecho.registry.YearEchoSounds;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
 import top.ctnstudio.yearecho.server.firecracker.FuseExposure;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
+import top.ctnstudio.yearecho.server.physics.PropTicks;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.util.entity.PropInteractionUtil;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
@@ -63,6 +64,8 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 
 	private static final EntityDataAccessor<ItemStack> ITEM = SynchedEntityData.defineId(
 			FirecrackerChainEntity.class, EntityDataSerializers.ITEM_STACK);
+	private static final EntityDataAccessor<Boolean> END_OCCUPIED = SynchedEntityData.defineId(
+			FirecrackerChainEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> BURNING = SynchedEntityData.defineId(
 			FirecrackerChainEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Integer> POPPED_COUNT = SynchedEntityData.defineId(
@@ -193,12 +196,18 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 	protected void defineSynchedData() {
 		super.defineSynchedData();
 		entityData.define(ITEM, ItemStack.EMPTY);
+		entityData.define(END_OCCUPIED, false);
 		entityData.define(BURNING, false);
 		entityData.define(POPPED_COUNT, 0);
 	}
 
 	public boolean isBurning() {
 		return entityData.get(BURNING);
+	}
+
+	public boolean endOccupied() {
+		return level() instanceof ServerLevel ? PropTicks.hasRopeChild(this, FirecrackerChainEntity.class)
+				: entityData.get(END_OCCUPIED);
 	}
 
 	public int getPoppedCount() {
@@ -298,7 +307,11 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		Vec3 top = EntityContactBoxes.localToWorldPosition(this, localTop(), 1);
 		var bounds = chain.bounds(top).inflate(0.25);
 		var blocks = new ArrayList<AABB>();
-		boolean pinned = isGlued() || isAirborne();
+		if (level() instanceof ServerLevel) {
+			entityData.set(END_OCCUPIED, endOccupied());
+		}
+		boolean attached = isGlued() || entityData.get(END_OCCUPIED);
+		boolean pinned = attached || isAirborne();
 		for (var shape : level().getBlockCollisions(this, bounds)) {
 			for (var box : shape.toAabbs()) {
 				blocks.add(box.inflate(ChainBodyPhysics.NODE_RADIUS));
@@ -318,7 +331,11 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 					getUUID().getLeastSignificantBits() ^ (simulatedPops * 0x9E3779B97F4A7C15L));
 			simulatedPops++;
 		}
-		chain.advance(top, EntityContactBoxes.localToWorldVector(this, new Vec3(0, -1, 0), 1), pinned, blocks);
+		Vec3 down = EntityContactBoxes.localToWorldVector(this, new Vec3(0, -1, 0), 1);
+		chain.advance(top, down, pinned, blocks);
+		if (attached) {
+			chain.alignEnds(top, down);
+		}
 	}
 
 	public Vec3 burstPosition(int index) {
