@@ -8,7 +8,7 @@ import java.nio.file.Files;
 public final class GrainConfigChecks {
 	public static void main(String[] args) throws IOException {
 		var defaults = GrainOptions.DEFAULT;
-		if (defaults.limit() != 16384 || defaults.distance() != 32 || !defaults.enabled() || !defaults.adaptive) {
+		if (defaults.limit() != 16384 || defaults.distance() != 32 || !defaults.enabled() || !defaults.adaptive()) {
 			throw new AssertionError("Wrong defaults");
 		}
 		for (int detail = 1; detail <= 8; detail++) {

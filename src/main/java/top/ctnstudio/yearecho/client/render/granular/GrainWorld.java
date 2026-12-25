@@ -307,7 +307,7 @@ final class GrainWorld {
 		receive(batch, now);
 		updateBudget(batch, options, seconds);
 		int range = options.distance();
-		int detail = detailControl.range(options.adaptive, range);
+		int detail = detailControl.range(options.adaptive(), range);
 		int distance = Math.max(32,range);
 		boolean changed = !pending.isEmpty() || !tools.changes.isEmpty() || clearing;
 		clearing = false;
@@ -352,7 +352,7 @@ final class GrainWorld {
 
 	private void updateBudget(GrainBatch batch, GrainOptions options, float seconds) {
 		budget = Math.min(options.limit(), batch.hardwareLimit());
-		detailControl.observe(options.adaptive, seconds);
+		detailControl.observe(options.adaptive(), seconds);
 	}
 
 	private void allocatePages(GrainBatch batch, GrainOptions options, long now) {
@@ -361,7 +361,7 @@ final class GrainWorld {
 		int skip = Math.max(0, demand - budget);
 		retire(batch,now,Math.min(demand,budget));
 		int capacity = Math.min(batch.hardwareLimit(), Math.max(budget + Math.min(4096,budget/4),live));
-		batch.quality(capacity,options.detail);
+		batch.quality(capacity,options.detail());
 		for (var request : pending) {
 			if (skip >= request.count) {
 				skip -= request.count;

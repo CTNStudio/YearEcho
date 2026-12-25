@@ -29,11 +29,11 @@ public final class GrainScreen extends Screen {
 	}
 
 	private void load(GrainOptions options) {
-		detail = options.detail;
-		gpu = options.gpu;
-		budget = options.budget;
-		range = options.range;
-		adaptive = options.adaptive;
+		detail = options.detail();
+		gpu = options.gpu();
+		budget = options.budget();
+		range = options.range();
+		adaptive = options.adaptive();
 	}
 
 	private GrainOptions draft() { return new GrainOptions(detail, gpu, budget, range, adaptive); }
