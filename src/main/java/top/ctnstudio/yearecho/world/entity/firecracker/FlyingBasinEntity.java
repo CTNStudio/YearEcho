@@ -1,6 +1,7 @@
 package top.ctnstudio.yearecho.world.entity.firecracker;
 
 import net.minecraft.nbt.IntArrayTag;
+import top.ctnstudio.yearecho.common.gameplay.placement.PropPlacement;
 import top.ctnstudio.yearecho.api.physics.BlastField;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -739,6 +740,10 @@ public class FlyingBasinEntity extends PhysicsPropEntity implements GeoEntity {
 
 	@Override
 	public @NotNull InteractionResult interact(@NotNull Player player, @NotNull InteractionHand hand, Vec3 hitPosition) {
+		if (!player.isShiftKeyDown()) {
+			return tntSupport == null && !isFireworkCarried()
+					? PropPlacement.tryStandUpright(this, player, hand) : InteractionResult.PASS;
+		}
 		if (!isBucket() && !isRemoved() && !player.isSpectator() && PropInteractionUtil.hasEmptyInteractionHand(player, hand)) {
 			if (level() instanceof ServerLevel server) {
 				var basin = new ItemStack(YearEchoItems.IRON_BASIN.get());
