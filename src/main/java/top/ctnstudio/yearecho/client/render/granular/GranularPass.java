@@ -188,9 +188,10 @@ public final class GranularPass {
 			return false;
 		}
 		if (batch != null) return true;
-		if (world.pending().isEmpty()) return false;
+
 		if (!GrainBatch.supported()) throw new IllegalStateException("OpenGL compute unavailable");
-		batch = new GrainBatch(options.limit());
+
+		batch = GrainBatch.prepare(options.limit());
 		LOGGER.info("World grain simulation active, limit {}", batch.hardwareLimit());
 		return true;
 	}

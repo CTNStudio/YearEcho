@@ -27,7 +27,7 @@ public class SnapCrackerItem extends Item {
 		ItemStack stack = player.getItemInHand(hand);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.SNOWBALL_THROW, SoundSource.NEUTRAL,
-				0.5F, 0.6F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
+				0.5F, 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
 
 		if (!level.isClientSide) {
 			ThrownSnapCracker projectile = new ThrownSnapCracker(YearEchoEntityTypes.FIRECRACKER_SNAP.get(), level);
@@ -36,9 +36,10 @@ public class SnapCrackerItem extends Item {
 			projectile.setItem(stack.copyWithCount(1));
 			projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F,
 					THROW_SPEED, THROW_INACCURACY);
-			if (level.addFreshEntity(projectile)) {
-				FuseIgnitionUtil.consumeLaunched(player, stack);
+			if (!level.addFreshEntity(projectile)) {
+				return InteractionResultHolder.fail(stack);
 			}
+			FuseIgnitionUtil.consumeLaunched(player, stack);
 		}
 
 		player.awardStat(Stats.ITEM_USED.get(this));

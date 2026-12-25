@@ -78,12 +78,6 @@ final class GrainWorld {
 		clearing = true;
 	}
 
-	record Spawn(Vec3 origin, Vec3 velocity, BlockState material, int count, boolean restored, boolean impact, long expires) {
-		Spawn(Vec3 origin, Vec3 velocity, BlockState material, int count) {
-			this(origin, velocity, material, count, false, false, 0);
-		}
-	}
-
 	void resume(Vec3 point, BlockState material, int count) {
 		resume(point, material, count, 0);
 	}
@@ -110,21 +104,6 @@ final class GrainWorld {
 		capture.finish();
 		capture = null;
 		observed = false;
-	}
-
-	private static final class Page {
-		final int id;
-		final Spawn start;
-		long retiring = -1;
-		long expires;
-		boolean clear, expire;
-		double nearest;
-		boolean carried, dead, sampled;
-		Page(int id, Spawn start, long now) {
-			this.id = id;
-			this.start = start;
-			expires = start.expires > 0 ? start.expires : now + RegionLedger.LIFETIME;
-		}
 	}
 
 	GrainWorld(ClientLevel level) {
@@ -269,37 +248,58 @@ final class GrainWorld {
 	}
 
 	private void retire(GrainBatch batch, long now, int demand) {
-		int retiring = 0;
-		var it = pages.iterator();
-		while (it.hasNext()) {
-			var page = it.next();
-			if (page.expires - now <= RETIRE_TICKS && page.retiring < 0) {
-				if (page.carried || !tools.vessels.isEmpty() || !tools.changes.isEmpty()) {
-					page.expire = true;
-					page.expires = now + RegionLedger.LIFETIME;
-				} else { page.retiring = Math.max(0, page.expires - RETIRE_TICKS); }
-			}
-			if (page.dead || page.retiring >= 0 && now - page.retiring >= RETIRE_TICKS) {
-				it.remove();
-				live -= page.start.count;
-				slots -= (page.start.count + 127) / 128;
-				batch.release(page.id);
-			} else {
-				if (page.retiring >= 0) { retiring += page.start.count; }
-			}
-		}
+		boolean protect = !tools.vessels.isEmpty() || !tools.changes.isEmpty();
+		int retiring = releaseExpired(batch, now, protect);
 		int excess = live - retiring + demand - budget;
-		if (excess <= 0 && pages.size() < MAX_PAGES && slots + pending.size()*3 < batch.pageLimit()) return;
-		// Allocation order is creation order. Retire old batches first without sorting every frame.
+		if (excess <= 0 && pages.size() < MAX_PAGES && slots + pending.size() * 3 < batch.pageLimit()) return;
+
+		// 保持创建顺序，优先淘汰最早的可回收批次。
 		for (Page page : pages) {
 			if (page.retiring >= 0 || page.carried || page.expire) continue;
-			if (tools.vessels.isEmpty() && tools.changes.isEmpty()) { page.retiring = now; }
-			else {
-				if (!page.expire) { page.expire = true; }
+
+			if (protect) {
+				page.expire = true;
+			} else {
+				page.retiring = now;
 			}
 			excess -= page.start.count;
 			if (excess <= 0) break;
 		}
+	}
+
+	private int releaseExpired(GrainBatch batch, long now, boolean protect) {
+		int retiring = 0;
+		int kept = 0;
+		// 原地压紧存活页，避免批量到期时每删除一页都搬移后续元素。
+		for (int i = 0; i < pages.size(); i++) {
+			Page page = pages.get(i);
+			if (page.expires - now <= RETIRE_TICKS && page.retiring < 0) {
+				if (page.carried || protect) {
+					page.expire = true;
+					page.expires = now + RegionLedger.LIFETIME;
+				} else {
+					page.retiring = Math.max(0, page.expires - RETIRE_TICKS);
+				}
+			}
+			if (page.dead || page.retiring >= 0 && now - page.retiring >= RETIRE_TICKS) {
+				live -= page.start.count;
+				slots -= (page.start.count + 127) / 128;
+				batch.release(page.id);
+				continue;
+			}
+
+			if (page.retiring >= 0) {
+				retiring += page.start.count;
+			}
+			if (kept != i) {
+				pages.set(kept, page);
+			}
+			kept++;
+		}
+		if (kept < pages.size()) {
+			pages.subList(kept, pages.size()).clear();
+		}
+		return retiring;
 	}
 
 	float submit(GrainBatch batch, Vec3 eye, GrainOptions options, float partial, float seconds, Matrix4f view) {
@@ -433,6 +433,27 @@ final class GrainWorld {
 			BlockPos camera = BlockPos.containing(eye);
 			sampleBase = new BlockPos(camera.getX() & ~3, camera.getY() & ~3, camera.getZ() & ~3);
 			sampleTick=now+2;
+		}
+	}
+
+	record Spawn(Vec3 origin, Vec3 velocity, BlockState material, int count, boolean restored, boolean impact, long expires) {
+		Spawn(Vec3 origin, Vec3 velocity, BlockState material, int count) {
+			this(origin, velocity, material, count, false, false, 0);
+		}
+	}
+
+	private static final class Page {
+		final int id;
+		final Spawn start;
+		long retiring = -1;
+		long expires;
+		boolean clear, expire;
+		double nearest;
+		boolean carried, dead, sampled;
+		Page(int id, Spawn start, long now) {
+			this.id = id;
+			this.start = start;
+			expires = start.expires > 0 ? start.expires : now + RegionLedger.LIFETIME;
 		}
 	}
 }

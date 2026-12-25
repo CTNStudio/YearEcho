@@ -23,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import top.ctnstudio.yearecho.common.gameplay.firework.Fireworks;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.network.PacketDistributor;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram.Shot;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
@@ -132,7 +133,7 @@ public final class ShowItems {
 		if (tube != null) { PyroProgress.launched(level, rocket, tube, last); }
 		if (heldHand != null && owner != null) {
 			PyroProgress.heldShot(level, rocket, owner);
-			FirecrackerPayloadEvents.send(level, owner.chunkPosition(),
+			FirecrackerPayloadEvents.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> owner),
 					new HeldTubeLaunchPayload(owner.getId(), heldHand == InteractionHand.OFF_HAND));
 		} else {
 			FirecrackerPayloadEvents.send(level, new ChunkPos(BlockPos.containing(origin)),

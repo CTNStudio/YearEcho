@@ -62,13 +62,17 @@ public class FirstPersonParticleManager {
 
 	public static void tick() {
 		var client = Minecraft.getInstance();
-		if (client.player == null || !HeldEffects.matchesView(client, client.player, true) || client.options.hideGui) {
+		if (client.player == null) {
 			clear();
+			return;
+		}
+		bind(client.player);
+		if (!HeldEffects.matchesView(client, client.player, true) || client.options.hideGui) {
+			clearParticles();
 			return;
 		}
 		if (client.isPaused()) return;
 
-		bind(client.player);
 		LighterHandAnimator.tick(owner);
 		long now = owner.level().getGameTime();
 		HANDS.values().removeIf(e -> now - e.lastTouched > 2);
@@ -90,11 +94,15 @@ public class FirstPersonParticleManager {
 		}
 	}
 
-	public static void clear() {
+	private static void clearParticles() {
 		HANDS.clear();
 		PARTICLES.clear();
-		owner = null;
 		LighterHandAnimator.clear();
+	}
+
+	public static void clear() {
+		clearParticles();
+		owner = null;
 		HeldEffects.clearHands();
 	}
 }
