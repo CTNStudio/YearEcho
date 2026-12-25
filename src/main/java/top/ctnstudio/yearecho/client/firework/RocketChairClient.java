@@ -20,6 +20,9 @@ import top.ctnstudio.yearecho.network.serverbound.RocketChairInputPayload;
 import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
 
 public class RocketChairClient {
+	// 单独累计座舱俯仰，原版玩家的旋转数据仍遵守上下 90 度限制。
+	private static float viewPitch;
+
 	private static RocketChairEntity mounted;
 	private static float fov, oldFov;
 
@@ -27,15 +30,20 @@ public class RocketChairClient {
 		var mc = Minecraft.getInstance();
 		var player = mc.player;
 		if (player == null || !(player.getVehicle() instanceof RocketChairEntity chair)) {
+			if (player != null && mounted != null && mounted.level() == player.level()) {
+				leaveCockpit(player);
+			}
 			mounted = null;
 			fov = oldFov = 0;
 			return;
 		}
 		if (mc.isPaused()) { return; }
+
+		viewPitch = pitch(chair, player.getXRot());
 		mounted = chair;
 		var keys = mc.options;
 		boolean exit = keys.keyShift.isDown();
-		var input = new RocketChairInputPayload(player.getYRot(), player.getXRot(), keys.keyJump.isDown(), exit);
+		var input = new RocketChairInputPayload(player.getYRot(), viewPitch, keys.keyJump.isDown(), exit);
 		if (!exit) {
 			chair.control(input);
 		}
@@ -44,9 +52,29 @@ public class RocketChairClient {
 		fov = Mth.lerp(0.22F, fov, Math.min(14, chair.boost() * 9 + Math.max(0, chair.heat() - 50) * 0.07F));
 	}
 
+	public static void turn(Player player, RocketChairEntity chair, float delta) {
+		viewPitch = Mth.wrapDegrees(pitch(chair, player.getXRot()) + delta);
+		mounted = chair;
+	}
+
+	public static float pitch(RocketChairEntity chair, float fallback) {
+		return mounted == chair ? viewPitch : fallback;
+	}
+
+	private static void leaveCockpit(Player player) {
+		float angle = viewPitch;
+		if (Math.abs(angle) > 90) {
+			player.setYRot(player.getYRot() + 180);
+			player.yRotO = player.getYRot();
+			angle = Math.copySign(180 - Math.abs(angle), angle);
+		}
+		player.setXRot(angle);
+		player.xRotO = angle;
+	}
+
 	public static Quaternionf cockpitRotation(Player player, RocketChairEntity chair, float partial) {
 		float yaw = player.getViewYRot(partial);
-		float pitch = player.getViewXRot(partial);
+		float pitch = pitch(chair, player.getViewXRot(partial));
 		float strength = chair.impact() * 2.2F + Math.abs(chair.recoil(partial)) * 0.035F + (chair.heat() >= 80 ? 0.42F : 0);
 		pitch += strength * Mth.sin((chair.tickCount + partial) * 2.6F);
 		if (chair.mode() >= RocketChairEntity.OVERHEAT_SPIN) {

@@ -25,6 +25,8 @@
     "client.ClientEntityTickMixin",
     "client.creative.CreativeInventoryScreenMixin",
     "client.PaperPickMixin",
+    "client.RocketChairTurnMixin",
+    "client.RocketChairViewMixin",
     "client.ShowBloomMixin",
     "client.PaperExplosionMixin",
     "client.BasinHeadLayerMixin",
