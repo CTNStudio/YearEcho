@@ -258,6 +258,10 @@ public class PyroProgress extends SavedData {
 		count(level, device(level, entity, owner), false);
 	}
 
+	public static void relayString(ServerLevel level, Entity source, UUID owner, Runnable action) {
+		propagate(level, device(level, source, owner), action);
+	}
+
 	private static Ignition device(ServerLevel level, @Nullable Entity source, UUID owner) {
 		PyroProgress state = state(level);
 		Ignition device = source == null ? state.parent : state.devices.get(source.getUUID());

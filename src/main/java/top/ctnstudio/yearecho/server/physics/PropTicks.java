@@ -49,6 +49,24 @@ public class PropTicks {
 		return participants != null && participants.children.containsKey(prop.getUUID());
 	}
 
+	public static boolean hasRopeChild(PhysicsPropEntity parent, Class<? extends PhysicsPropEntity> type) {
+		if (!(parent.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		Participants participants = LEVELS.get(level);
+		if (participants == null) {
+			return false;
+		}
+
+		for (UUID id : participants.children.getOrDefault(parent.getUUID(), Set.of())) {
+			if (PhysicsWorld.find(level, id) instanceof PhysicsPropEntity child && type.isInstance(child)
+					&& child.isAlive() && child.isGluedTo(parent)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public static void track(ServerLevel level, PhysicsPropEntity prop) {
 		if (PhysicsEntities.added(prop)) {
 			register(level, prop);
