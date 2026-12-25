@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.common.gameplay.placement;
 
+import top.ctnstudio.yearecho.common.gameplay.placement.PlacementSearch.Obstacle;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.AABB;
@@ -51,21 +52,13 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Quaternionf;
 
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 
 @SuppressWarnings("deprecation")
 public final class PropPlacement {
 	static final Vec3 WORLD_UP = new Vec3(0, 1, 0);
-	private static final double SEPARATION = 0.0001;
-	private static final double SEARCH_STEP = 0.125;
-	private static final int SEARCH_STEPS = 6;
-	private static final List<Vec3> FACE_OFFSETS = faceOffsets();
 
 	public static InteractionResult tryStandUpright(PhysicsPropEntity prop, Player player, InteractionHand hand) {
 		return PlacementAssist.tryStandUpright(prop, player, hand);
@@ -205,7 +198,7 @@ public final class PropPlacement {
 			BlockHitResult fluidHit = level.clip(new ClipContext(eye, eye.add(view.scale(player.blockInteractionRange())),
 					ClipContext.Block.OUTLINE, ClipContext.Fluid.SOURCE_ONLY, player));
 			if (fluidHit.getType() == HitResult.Type.BLOCK && (hit.getType() == HitResult.Type.MISS
-					|| eye.distanceToSqr(fluidHit.getLocation()) <= eye.distanceToSqr(hit.getLocation()) + SEPARATION)) {
+					|| eye.distanceToSqr(fluidHit.getLocation()) <= eye.distanceToSqr(hit.getLocation()) + PlacementSearch.SEPARATION)) {
 				BlockPos pos = fluidHit.getBlockPos();
 				var state = level.getBlockState(pos);
 				var fluid = level.getFluidState(pos);
@@ -272,14 +265,15 @@ public final class PropPlacement {
 				&& fits(level, originalBody, obstacles(level, prop, contact.support, originalBody.bounds(), partialTick))) {
 			return contact;
 		}
-		double searchRadius = SEARCH_STEPS * SEARCH_STEP + 2 * originalBody.halfExtents().length() + SEPARATION;
+
+		double searchRadius = PlacementSearch.RADIUS + 2 * originalBody.halfExtents().length() + PlacementSearch.SEPARATION;
 		AABB region = new AABB(contact.point, contact.point).inflate(searchRadius);
 		List<Obstacle> obstacles = obstacles(level, prop, contact.support, region, partialTick);
 		Vec3 tangent = Math.abs(contact.normal.y) < 0.9 ? WORLD_UP.cross(contact.normal).normalize()
 				: new Vec3(0, 0, 1).cross(contact.normal).normalize();
 		Vec3 bitangent = contact.normal.cross(tangent);
 		double reach = contact.support == null ? player.blockInteractionRange() : entityReach(player);
-		for (Vec3 offset : candidateOffsets(originalBody, obstacles, contact.normal, tangent, bitangent)) {
+		for (Vec3 offset : PlacementSearch.candidateOffsets(originalBody, obstacles, contact.normal, tangent, bitangent)) {
 			Vec3 point = contact.point.add(tangent.scale(offset.x)).add(bitangent.scale(offset.y));
 			Contact candidate = contact.at(point);
 			if (point.distanceToSqr(eye) > reach * reach || !onSurface(level, candidate, support, requiresGlue)
@@ -292,68 +286,6 @@ public final class PropPlacement {
 		}
 		positionProp(prop, contact, player, stack, eye);
 		return null;
-	}
-
-	private static List<Vec3> faceOffsets() {
-		List<Vec3> offsets = new ArrayList<>();
-		for (int horizontal = -SEARCH_STEPS; horizontal <= SEARCH_STEPS; horizontal++) {
-			for (int vertical = -SEARCH_STEPS; vertical <= SEARCH_STEPS; vertical++) {
-				int squared = horizontal * horizontal + vertical * vertical;
-				if (squared > 0 && squared <= SEARCH_STEPS * SEARCH_STEPS) {
-					offsets.add(new Vec3(horizontal * SEARCH_STEP, vertical * SEARCH_STEP, 0));
-				}
-			}
-		}
-		offsets.sort(Comparator.comparingDouble(Vec3::lengthSqr));
-		return List.copyOf(offsets);
-	}
-
-	private static List<Vec3> candidateOffsets(
-			OrientedBox body,
-			List<Obstacle> obstacles,
-			Vec3 normal, Vec3 tangent, Vec3 bitangent) {
-		Set<Double> horizontal = new LinkedHashSet<>();
-		Set<Double> vertical = new LinkedHashSet<>();
-		horizontal.add(0.0);
-		vertical.add(0.0);
-		double normalRadius = body.projectedRadius(normal);
-		double tangentRadius = body.projectedRadius(tangent);
-		double bitangentRadius = body.projectedRadius(bitangent);
-		for (Obstacle entry : obstacles) {
-			OrientedBox obstacle = entry.shape;
-			Vec3 delta = obstacle.center().subtract(body.center());
-			if (Math.abs(delta.dot(normal)) >= normalRadius + obstacle.projectedRadius(normal)) {
-				continue;
-			}
-			addEdges(horizontal, delta.dot(tangent), tangentRadius + obstacle.projectedRadius(tangent));
-			addEdges(vertical, delta.dot(bitangent), bitangentRadius + obstacle.projectedRadius(bitangent));
-		}
-		if (horizontal.size() == 1 && vertical.size() == 1) {
-			return FACE_OFFSETS;
-		}
-		List<Vec3> offsets = new ArrayList<>(FACE_OFFSETS);
-		double radius = SEARCH_STEPS * SEARCH_STEP;
-		for (double across : horizontal) {
-			for (double along : vertical) {
-				double distance = across * across + along * along;
-				if (distance > 0.0 && distance <= radius * radius) {
-					offsets.add(new Vec3(across, along, 0));
-				}
-			}
-		}
-		offsets.sort(Comparator.comparingDouble(Vec3::lengthSqr));
-		return offsets;
-	}
-
-	private static void addEdges(Set<Double> offsets, double center, double radius) {
-		double lower = center - radius - SEPARATION;
-		double upper = center + radius + SEPARATION;
-		if (Math.abs(lower) <= SEARCH_STEPS * SEARCH_STEP) {
-			offsets.add(lower);
-		}
-		if (Math.abs(upper) <= SEARCH_STEPS * SEARCH_STEP) {
-			offsets.add(upper);
-		}
 	}
 
 	static double entityReach(Player player) {
@@ -391,7 +323,7 @@ public final class PropPlacement {
 			ItemStack stack,
 			Vec3 eye) {
 		boolean hanging = naturalHang(stack, contact);
-		prop.setPhysicsRotation(orientation(contact, player, stack, eye, hanging));
+		prop.setPhysicsRotation(PlacementSearch.orientation(contact.normal, contact.point, player, isBasin(stack), eye, hanging));
 		OrientedBox body = EntityContactBoxes.at(prop, Vec3.ZERO, 1.0F);
 		Vec3 normal = contact.normal;
 		Vec3 anchor = body.deepestContactPoint(normal);
@@ -399,7 +331,7 @@ public final class PropPlacement {
 		if (hanging && !player.isShiftKeyDown() && Math.abs(normal.y) < 0.5) {
 			anchor = anchor.add(0, body.bounds().maxY - anchor.y, 0);
 		}
-		Vec3 position = contact.point.subtract(anchor).add(normal.scale(SEPARATION));
+		Vec3 position = contact.point.subtract(anchor).add(normal.scale(PlacementSearch.SEPARATION));
 		prop.setPos(position.x, position.y, position.z);
 		prop.setOldPosAndRot();
 		return body.move(position);
@@ -436,35 +368,11 @@ public final class PropPlacement {
 			return false;
 		}
 		for (Obstacle obstacle : obstacles) {
-			if (bounds.intersects(obstacle.bounds) && body.minimumTranslationVector(obstacle.shape) != null) {
+			if (bounds.intersects(obstacle.bounds()) && body.minimumTranslationVector(obstacle.shape()) != null) {
 				return false;
 			}
 		}
 		return true;
-	}
-
-	private static Quaternionf orientation(Contact contact, Player player, ItemStack stack, Vec3 eye, boolean hanging) {
-		Vec3 normal = contact.normal;
-		boolean wall = Math.abs(normal.y) < 0.5;
-		Vec3 heading = Vec3.directionFromRotation(0.0F, player.getYRot());
-		Vec3 up = normal;
-		Vec3 front = wall ? WORLD_UP : heading;
-		if (player.isShiftKeyDown() && !isBasin(stack)) {
-			Vec3 toPlayer = eye.subtract(contact.point);
-			up = toPlayer.lengthSqr() < 1.0E-10 ? normal : toPlayer.normalize();
-			front = Math.abs(up.y) < 0.99 ? WORLD_UP : heading;
-		} else {
-			if (hanging || player.isShiftKeyDown() && wall) {
-				up = WORLD_UP;
-				front = wall ? normal : heading;
-			} else {
-			if (player.isShiftKeyDown()) {
-					up = normal.scale(-1.0);
-				}
-		}
-		}
-		front = front.subtract(up.scale(front.dot(up))).normalize();
-		return new Quaternionf().lookAlong(front.scale(-1.0).toVector3f(), up.toVector3f()).conjugate();
 	}
 
 	private static boolean isBasin(ItemStack stack) {
@@ -535,8 +443,6 @@ public final class PropPlacement {
 		return carrier;
 	}
 
-	private record Obstacle(OrientedBox shape, AABB bounds) {
-	}
 
 	record Contact(BlockPos block, Vec3 point, Vec3 normal, @Nullable Entity support) {
 
