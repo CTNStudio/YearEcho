@@ -16,11 +16,11 @@ public final class GrainConfig {
 	static {
 		var builder = new ModConfigSpec.Builder();
 		builder.push("granular");
-		DETAIL = builder.defineInRange("detail", GrainOptions.DEFAULT.detail, 1, 8);
-		GPU = builder.define("gpu", GrainOptions.DEFAULT.gpu);
+		DETAIL = builder.defineInRange("detail", GrainOptions.DEFAULT.detail(), 1, 8);
+		GPU = builder.define("gpu", GrainOptions.DEFAULT.gpu());
 		BUDGET = builder.defineInRange("budget", 0, 0, GrainOptions.MAX_BUDGET);
 		RANGE = builder.defineInRange("range", 0, 0, GrainOptions.MAX_RANGE);
-		ADAPTIVE = builder.define("adaptive", GrainOptions.DEFAULT.adaptive);
+		ADAPTIVE = builder.define("adaptive", GrainOptions.DEFAULT.adaptive());
 		builder.pop();
 		SPEC = builder.build();
 	}
