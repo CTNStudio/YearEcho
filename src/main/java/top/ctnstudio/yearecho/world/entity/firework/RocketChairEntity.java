@@ -549,7 +549,7 @@ public class RocketChairEntity extends Entity implements IPyroAnimatable {
 				Vec3 direction = new Vec3(rotation.transformPositiveY(new Vector3f()));
 				motion = RocketChairFlight.accelerate(motion, direction, speed, fuel(), bamboo());
 			} else {
-				double glide = bamboo() ? 0.991 : 0.994;
+				double glide = RocketChairFlight.glideRetention(bamboo());
 				motion = onGround() ? motion.scale(0.86) : motion.multiply(glide, 0.985, glide);
 				motion = motion.add(0, -0.055, 0);
 			}
