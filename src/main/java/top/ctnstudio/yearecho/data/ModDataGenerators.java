@@ -6,6 +6,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import top.ctnstudio.yearecho.data.client.lang.EnUsLanguageProvider;
@@ -14,6 +15,7 @@ import top.ctnstudio.yearecho.data.client.model.GeoParticleAtlas;
 import top.ctnstudio.yearecho.data.client.model.ModModelProvider;
 import top.ctnstudio.yearecho.data.client.model.PaperModels;
 import top.ctnstudio.yearecho.data.server.advancement.ModAdvancementProvider;
+import top.ctnstudio.yearecho.common.gameplay.festival.EnvelopeRewards;
 import top.ctnstudio.yearecho.data.server.loot.ModBlockLoot;
 import top.ctnstudio.yearecho.data.server.recipe.ModRecipeProvider;
 import top.ctnstudio.yearecho.data.server.tag.ModBlockTagsProvider;
@@ -51,7 +53,22 @@ public class ModDataGenerators {
 									.apply(SetItemCountFunction.setCount(UniformGenerator.between(3, 6)));
 							tables.accept(YearEchoEntityTypes.NIAN_BEAST.get().getDefaultLootTable(),
 									LootTable.lootTable().withPool(LootPool.lootPool().add(coins)));
-						}, LootContextParamSets.ENTITY)),
+						}, LootContextParamSets.ENTITY),
+						envelopeRewards()),
 				registries));
+	}
+
+	private static LootTableProvider.SubProviderEntry envelopeRewards() {
+		return new LootTableProvider.SubProviderEntry(lookup -> tables -> {
+			var coins = LootItem.lootTableItem(YearEchoItems.COPPER_COIN.get()).setWeight(9)
+					.apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 5)));
+			var sycee = LootItem.lootTableItem(YearEchoItems.GOLD_INGOT_SYCEE.get());
+			tables.accept(EnvelopeRewards.LUCKY_MONEY, LootTable.lootTable()
+					.withPool(LootPool.lootPool().add(coins).add(sycee)));
+
+			var gift = LootItem.lootTableItem(YearEchoItems.COPPER_COIN.get())
+					.apply(SetItemCountFunction.setCount(ConstantValue.exactly(3)));
+			tables.accept(EnvelopeRewards.VISIT, LootTable.lootTable().withPool(LootPool.lootPool().add(gift)));
+		}, LootContextParamSets.CHEST);
 	}
 }

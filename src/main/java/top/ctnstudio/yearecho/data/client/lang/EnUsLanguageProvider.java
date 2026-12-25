@@ -131,7 +131,8 @@ public class EnUsLanguageProvider extends LanguageProvider {
 		add("screen.yearecho.festival_trade", "New Year Market");
 		add("message.yearecho.envelope.wish", "New Year wish “%s”");
 		add("message.yearecho.envelope.visited", "You already received a gift today. Your market discount is still active.");
-		add("message.yearecho.envelope.thanks", "The villager gave you three copper coins. For one day, festival goods cost one coin or sycee less.");
+		add("message.yearecho.envelope.empty", "No reward available. You kept your item.");
+		add("message.yearecho.envelope.thanks", "The villager gave you a gift in return. For one day, festival goods cost one coin or sycee less.");
 		add("message.yearecho.child.thanks", "Thank you for the gift! May every year bring you peace!");
 		add("message.yearecho.child.return_gift", "Sneak and use lucky money on the child to give it to them.");
 		add("message.yearecho.child.greet", "Happy New Year! Come back tomorrow for more lucky money!");
