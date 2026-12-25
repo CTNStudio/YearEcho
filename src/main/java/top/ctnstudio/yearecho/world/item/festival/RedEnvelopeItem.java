@@ -3,6 +3,7 @@ package top.ctnstudio.yearecho.world.item.festival;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.SimpleMenuProvider;
@@ -11,8 +12,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import top.ctnstudio.yearecho.common.gameplay.festival.EnvelopeRewards;
 import top.ctnstudio.yearecho.world.menu.RedEnvelopeMenu;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
+
+import java.util.List;
 
 public class RedEnvelopeItem extends Item {
 	private static final String GIFT = "yearecho_gift";
@@ -60,38 +64,58 @@ public class RedEnvelopeItem extends Item {
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
-		if (player instanceof ServerPlayer server && !player.isSpectator()) {
-			ItemStack reward;
-			if (stack.is(YearEchoItems.LUCKY_MONEY.get())) {
-				reward = level.random.nextInt(10) == 0
-						? new ItemStack(YearEchoItems.GOLD_INGOT_SYCEE.get())
-						: new ItemStack(YearEchoItems.COPPER_COIN.get(), 1 + level.random.nextInt(5));
-			} else {
-				if (!sealed(stack)) {
-					server.openMenu(new SimpleMenuProvider((id, inventory, owner) ->
-							new RedEnvelopeMenu(id, inventory, hand), stack.getHoverName()));
-					return InteractionResultHolder.success(stack);
-				} else {
-					reward = gift(stack);
-					if (reward.isEmpty()) return InteractionResultHolder.fail(stack);
-					String wish = stack.getOrCreateTag().getString(WISH);
-					if (!wish.isBlank()) { server.sendSystemMessage(Component.translatable("message.yearecho.envelope.wish", wish)); }
-				}
-			}
-			// Forge restores the original count and damage on the returned stack in creative mode.
-			if (server.isCreative()) {
-				if (stack.getCount() == 1) { server.setItemInHand(hand, reward); }
-				else {
-					server.setItemInHand(hand, stack.copyWithCount(stack.getCount() - 1));
-					server.getInventory().placeItemBackInInventory(reward);
-				}
-				server.inventoryMenu.sendAllDataToRemote();
-				return InteractionResultHolder.success(stack);
-			}
-			if (stack.getCount() == 1) return InteractionResultHolder.success(reward);
-			stack.shrink(1);
-			player.getInventory().placeItemBackInInventory(reward);
+		if (!(player instanceof ServerPlayer server) || player.isSpectator()) {
+			return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
 		}
-		return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+
+		boolean luckyMoney = stack.is(YearEchoItems.LUCKY_MONEY.get());
+		if (!luckyMoney && !sealed(stack)) {
+			server.openMenu(new SimpleMenuProvider((id, inventory, owner) ->
+					new RedEnvelopeMenu(id, inventory, hand), stack.getHoverName()));
+			return InteractionResultHolder.success(stack);
+		}
+
+		var rewards = luckyMoney ? EnvelopeRewards.roll(server, EnvelopeRewards.LUCKY_MONEY) : unseal(server, stack);
+		if (rewards.isEmpty()) return InteractionResultHolder.fail(stack);
+
+		server.awardStat(Stats.ITEM_USED.get(this));
+		if (luckyMoney && server.getAbilities().instabuild) {
+			rewards.forEach(server.getInventory()::placeItemBackInInventory);
+			return InteractionResultHolder.success(stack);
+		}
+		// Forge 会恢复创造模式返回栈的数量，另行同步已封红包的拆包结果。
+		if (server.isCreative()) {
+			if (stack.getCount() == 1) {
+				server.setItemInHand(hand, rewards.get(0));
+			} else {
+				server.setItemInHand(hand, stack.copyWithCount(stack.getCount() - 1));
+				server.getInventory().placeItemBackInInventory(rewards.get(0));
+			}
+			server.inventoryMenu.sendAllDataToRemote();
+			return InteractionResultHolder.success(stack);
+		}
+		if (stack.getCount() == 1) {
+			var first = rewards.get(0);
+			if (rewards.size() > 1) {
+				// 先占用腾出的手持格，后续奖励才能与第一份合并。
+				server.setItemInHand(hand, first);
+				rewards.subList(1, rewards.size()).forEach(server.getInventory()::placeItemBackInInventory);
+			}
+			return InteractionResultHolder.success(first);
+		}
+		stack.shrink(1);
+		rewards.forEach(server.getInventory()::placeItemBackInInventory);
+		return InteractionResultHolder.success(stack);
+	}
+
+	private static List<ItemStack> unseal(ServerPlayer player, ItemStack stack) {
+		var contents = gift(stack);
+		if (contents.isEmpty()) return List.of();
+
+		String wish = stack.getOrCreateTag().getString(WISH);
+		if (!wish.isBlank()) {
+			player.sendSystemMessage(Component.translatable("message.yearecho.envelope.wish", wish));
+		}
+		return List.of(contents);
 	}
 }
