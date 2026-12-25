@@ -86,7 +86,7 @@ public class FirecrackerEffects {
 			var sound = large ? YearEchoSounds.FIRECRACKER_LARGE_BLAST : YearEchoSounds.FIRECRACKER_POP;
 			float pitch = water ? 0.9F : 1.0F;
 			level.playLocalSound(pos.x, pos.y, pos.z, sound.get(), SoundSource.BLOCKS,
-					large ? 1.0F : 0.92F, pitch, false);
+					1.0F, pitch, false);
 		}
 	}
 
@@ -124,7 +124,7 @@ public class FirecrackerEffects {
 
 	private static void burstMatch(Level level, Vec3 pos) {
 		level.playLocalSound(pos.x, pos.y, pos.z, YearEchoSounds.FIRECRACKER_SNAP.get(),
-				SoundSource.BLOCKS, 0.96F, 1.0F, false);
+				SoundSource.BLOCKS, 1.0F, 1.0F, false);
 		flash(level, pos.add(0.0, 0.06, 0.0));
 		FestivalParticles.emit(level, pos, ModParticleEffects.FIRECRACKER_MATCH_BURST);
 		FestivalParticles.emit(level, pos, ModParticleEffects.FIRECRACKER_SNAP_FRAGMENTS);
@@ -134,7 +134,7 @@ public class FirecrackerEffects {
 
 	private static void burstSnap(Level level, Vec3 pos) {
 		level.playLocalSound(pos.x, pos.y, pos.z, YearEchoSounds.FIRECRACKER_SNAP.get(),
-				SoundSource.NEUTRAL, 0.95F, 1.0F, false);
+				SoundSource.NEUTRAL, 1.0F, 1.0F, false);
 		flash(level, pos);
 		FestivalParticles.emit(level, pos, ModParticleEffects.FIRECRACKER_SNAP_BURST);
 		FestivalParticles.emit(level, pos, ModParticleEffects.FIRECRACKER_SNAP_FRAGMENTS);
@@ -145,7 +145,7 @@ public class FirecrackerEffects {
 	private static void burstString(Level level, Vec3 pos, boolean finale) {
 		RandomSource random = level.getRandom();
 		level.playLocalSound(pos.x, pos.y, pos.z, YearEchoSounds.FIRECRACKER_STRING_POP.get(),
-				SoundSource.BLOCKS, 0.88F, 1.0F, false);
+				SoundSource.BLOCKS, 1.0F, 1.0F, false);
 		if (finale) {
 			flash(level, pos.add(0.0, 0.12, 0.0));
 		} else {
@@ -192,10 +192,10 @@ public class FirecrackerEffects {
 		} else {
 			if (entity instanceof Player player && !player.isSpectator() && entity.tickCount % 2 == 0) {
 				if (SparklerItem.isLit(player.getMainHandItem()) || SparklerItem.isLit(player.getOffhandItem())) {
-					FuseSound.sustain(player, player.position(), true);
+					FuseSound.sustain(player, player.getEyePosition().add(0, -0.35, 0), true);
 				}
 				if (lit(player.getMainHandItem()) || lit(player.getOffhandItem())) {
-					FuseSound.sustain(player, player.position(), false);
+					FuseSound.sustain(player, player.getEyePosition().add(0, -0.35, 0), false);
 				}
 				// First-person fuse particles are submitted by SparklerHand during the hand
 				// pass. Sending them through the world particle engine here puts them behind

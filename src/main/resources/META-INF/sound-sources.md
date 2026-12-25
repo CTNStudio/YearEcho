@@ -37,14 +37,14 @@ The three string variants use only the Beijing string recording. The client laye
 
 ## Project audio masters
 
-The project supplied the following mono 48 kHz Vorbis effects for use in YearEcho. No separate public license is asserted. Each numbered burst combines the matching WAV main and crackle at their original relative frame offset. All other entries come directly from the OGG master.
+The project supplied the following mono 48 kHz Vorbis effects for use in YearEcho. No separate public license is asserted. Each numbered burst combines the matching WAV main and crackle at their original relative frame offset. The 90 ms ignite and chain_ignite clips use the mono WAV fold-down with 9 dB of gain before Vorbis encoding. Other entries come directly from the OGG master.
 
 | File | SHA-256 | Source |
 | --- | --- | --- |
-| `ignite.ogg` | 2b478fe94f7dc2c602b06ea1879722d26fb564c8b86683969c8bfb1492606e31 | Project master |
+| `ignite.ogg` | 9011ff920a77872f00ba5f83d25a4b95a03cb5f1c3a0a372a86683ecb90be39c | Project master |
 | `burn.ogg` | b1da05c57b1990cbc8dfa115713690d0d814f4e9c72393f0dad28678c1ac8502 | Project master |
 | `sparkler.ogg` | d6cd6ef367d95151b916eaeab2ccc1f90aed85c8666905c0dd59fd0f1ac9045b | Project master |
-| `chain_ignite.ogg` | 2d900c87132bf641777dc1c356598fd1e9e826c04a8315a19e7098ae40499990 | Project master |
+| `chain_ignite.ogg` | 42070b6bb388f797ca370304589b9a6b85ade695f6b6f115573a4f5326a2eaef | Project master |
 | `chain_burn.ogg` | 1c0c6cb2ab4bed974f309b167a12a4bfa16f9e707804934ce603e7ce39c67990 | Project master |
 | `firecracker/pop_1.ogg` | ea27f892f3744e2ccadeaff5b79390f2fdb5a8f7194c46d41cef1fbfc584d958 | Project master |
 | `firecracker/pop_2.ogg` | 85780d543afd694178ff071d97b413336d48cd4749d69a4e8da152a079ae0328 | Project master |
