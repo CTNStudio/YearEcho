@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.firework;
 
+import net.neoforged.neoforge.common.Tags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -20,8 +21,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -174,7 +173,7 @@ public class RocketChairEntity extends FestivalGeoEntity {
 	}
 
 	private boolean eligible(Mob mob) {
-		return mob.isAlive() && !mob.isPassenger() && !mob.isVehicle() && !(mob instanceof WitherBoss) && !(mob instanceof EnderDragon);
+		return mob.isAlive() && !mob.isPassenger() && !mob.isVehicle() && !mob.getType().builtInRegistryHolder().is(Tags.EntityTypes.BOSSES);
 	}
 
 	@Override

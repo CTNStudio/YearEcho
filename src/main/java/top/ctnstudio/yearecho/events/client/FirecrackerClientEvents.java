@@ -301,6 +301,7 @@ public class FirecrackerClientEvents {
 		BasinHeadwear.reload(resources);
 		SparklerModel.reload(resources);
 		PyroVisuals.reload(resources);
+		FirstPersonParticleManager.reload(resources);
 		BigRedModel.reload(resources);
 		HeldChainModel.reload(resources);
 		RocketChairExhaust.reload(resources);

@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import top.ctnstudio.yearecho.client.decoration.FirstPersonParticleEmitter.Effect;
 import top.ctnstudio.yearecho.mixin.client.ItemStackStateAccessor;
 import top.ctnstudio.yearecho.mixin.client.ItemLayerAccessor;
 import net.minecraft.world.entity.player.PlayerModelPart;
@@ -8,7 +9,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -51,7 +51,7 @@ public final class SparklerHand {
 			poses.scale(0.4F, 0.4F, 0.4F);
 			var tip = HeldChainModel.render(player, arm, true, poses, event.getSubmitNodeCollector(), event.getPackedLight(),
 					event.getPartialTick());
-			renderFirstPersonParticle(arm, stack, tip, event.getSubmitNodeCollector(), 0.08F);
+			followTip(arm, stack, tip);
 			poses.popPose();
 			return;
 		}
@@ -71,8 +71,7 @@ public final class SparklerHand {
 			SparklerModel.drawTube(stack, player.level().getGameTime(), event.getPartialTick(), poses,
 					event.getSubmitNodeCollector(), event.getPackedLight());
 			var tip = SparklerModel.tubeMouth(poses);
-			FirstPersonParticleManager.renderLaunch(arm, stack.getItem(), tip, event.getSubmitNodeCollector());
-			HeldEffects.emit(player, arm, stack, tip, true);
+			HeldEffects.tubeMouth(player, arm, stack, tip);
 		} else {
 			float time = player.tickCount + event.getPartialTick();
 			float wave = stack.getItem() instanceof SparklerItem && SparklerItem.isLit(stack) ? (float) Math.sin(time * 0.15F) : 0;
@@ -82,12 +81,12 @@ public final class SparklerHand {
 			poses.scale(0.64F, 0.64F, 0.64F);
 			poses.translate(0, 0.29, 0);
 			var tip = SparklerModel.render(stack, player.level().getGameTime(), poses, event.getSubmitNodeCollector(), event.getPackedLight());
-			renderFirstPersonParticle(arm, stack, tip, event.getSubmitNodeCollector(), 0.10F);
+			followTip(arm, stack, tip);
 		}
 	}
 
 	public static void renderFuse(LocalPlayer player, ItemStack stack, ItemStackRenderState model, boolean left,
-			PoseStack poses, SubmitNodeCollector buffers) {
+			PoseStack poses) {
 		if (model.isEmpty() || !HeldEffects.matchesView(Minecraft.getInstance(), player, true)) return;
 		poses.pushPose();
 		var layer = ((ItemStackStateAccessor) model).yearEcho$firstLayer();
@@ -96,7 +95,7 @@ public final class SparklerHand {
 				: stack.is(YearEchoItems.FIRECRACKER_MATCH.get()) ? new Vector3f(-4.5F, -1.5F, 0.5F)
 				: new Vector3f(5.5F, 4.5F, 0.5F);
 		poses.last().pose().transformPosition(tip.div(16));
-		renderFirstPersonParticle(left ? HumanoidArm.LEFT : HumanoidArm.RIGHT, stack, tip, buffers, 0.04F);
+		followTip(left ? HumanoidArm.LEFT : HumanoidArm.RIGHT, stack, tip);
 		poses.popPose();
 	}
 
@@ -108,17 +107,20 @@ public final class SparklerHand {
 		return chain || tube || sparkler || lighter || stack.getItem() instanceof IncenseItem;
 	}
 
-	private static void renderFirstPersonParticle(HumanoidArm arm, ItemStack stack, Vector3f tip,
-	                                              SubmitNodeCollector buffers, float size) {
-		boolean active = stack.has(YearEchoDataComponents.FUSE.get())
-				|| (stack.getItem() instanceof SparklerItem && SparklerItem.isLit(stack))
-				|| (stack.getItem() instanceof IncenseItem && IncenseItem.isLit(stack));
-		if (!active) {
-			FirstPersonParticleManager.stop(arm);
+	private static void followTip(HumanoidArm arm, ItemStack stack, Vector3f tip) {
+		if (stack.getItem() instanceof SparklerItem && SparklerItem.isLit(stack)) {
+			FirstPersonParticleManager.follow(arm, Effect.SPARKLER, tip);
 			return;
 		}
-		FirstPersonParticleManager.render(arm, stack.getItem(), tip, buffers, size,
-				stack.getItem() instanceof SparklerItem, stack.getItem() instanceof IncenseItem);
+		if (stack.getItem() instanceof IncenseItem && IncenseItem.isLit(stack)) {
+			FirstPersonParticleManager.follow(arm, Effect.INCENSE, tip);
+			return;
+		}
+		if (stack.has(YearEchoDataComponents.FUSE.get())) {
+			FirstPersonParticleManager.follow(arm, Effect.FUSE, tip);
+			return;
+		}
+		FirstPersonParticleManager.stop(arm);
 	}
 
 	static void tubePose(PoseStack poses, int side, float equip, float recoil) {

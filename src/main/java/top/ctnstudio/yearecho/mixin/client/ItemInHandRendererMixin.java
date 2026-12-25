@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.mixin.client;
 
+import top.ctnstudio.yearecho.client.decoration.FirstPersonParticleManager;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
@@ -26,7 +27,14 @@ public abstract class ItemInHandRendererMixin {
 							@Local ItemStackRenderState model) {
 		if (display.firstPerson() && actor instanceof LocalPlayer player && !stack.isEmpty()
 				&& stack.has(YearEchoDataComponents.FUSE.get()) && FirecrackerItem.isThrowable(stack)) {
-			SparklerHand.renderFuse(player, stack, model, display.leftHand(), poses, buffers);
+			SparklerHand.renderFuse(player, stack, model, display.leftHand(), poses);
 		}
+	}
+
+	@Inject(method = "renderHandsWithItems", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher;renderAllFeatures()V"))
+	private void yearEcho$handParticles(float partial, PoseStack poses, SubmitNodeCollector buffers,
+			LocalPlayer player, int light, CallbackInfo callback) {
+		FirstPersonParticleManager.renderHandParticles(buffers, partial);
 	}
 }

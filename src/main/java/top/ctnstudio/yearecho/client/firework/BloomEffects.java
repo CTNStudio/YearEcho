@@ -58,7 +58,7 @@ public final class BloomEffects {
 		}
 		var fireworks = ShowItems.inherited(stack);
 		var movement = rocket.getDeltaMovement();
-		stars(rocket, movement, fireworks == null ? List.of() : fireworks.explosions());
+		stars((ClientLevel) rocket.level(), rocket.position(), movement, fireworks == null ? List.of() : fireworks.explosions());
 	}
 
 	public static void start(Level level, Vec3 center, Shot shot) {
@@ -73,7 +73,7 @@ public final class BloomEffects {
 		if (inherited != null && inherited.explosions().size() > 1) {
 			var extra = inherited.explosions().subList(1, inherited.explosions().size());
 			var movement = rocket.getDeltaMovement();
-			stars(rocket, movement, extra);
+			stars((ClientLevel) rocket.level(), rocket.position(), movement, extra);
 		}
 		start(rocket.level(), rocket.position(), shot);
 	}
@@ -108,15 +108,18 @@ public final class BloomEffects {
 		return age >= shot.duration();
 	}
 
-	private static void stars(Entity rocket, Vec3 motion, List<FireworkExplosion> stars) {
-		if (stars.isEmpty()) return;
+	public static void stars(ClientLevel level, Vec3 center, Vec3 motion, List<FireworkExplosion> stars) {
+		if (stars.isEmpty()) {
+			level.createFireworks(center.x, center.y, center.z, motion.x, motion.y, motion.z, stars);
+			return;
+		}
 
-		Minecraft.getInstance().particleEngine.add(new VisualStarter(rocket, motion, stars));
+		Minecraft.getInstance().particleEngine.add(new VisualStarter(level, center, motion, stars));
 	}
 
 	public static class VisualStarter extends FireworkParticles.Starter {
-		private VisualStarter(Entity rocket, Vec3 motion, List<FireworkExplosion> stars) {
-			super((ClientLevel) rocket.level(), rocket.getX(), rocket.getY(), rocket.getZ(),
+		private VisualStarter(ClientLevel level, Vec3 center, Vec3 motion, List<FireworkExplosion> stars) {
+			super(level, center.x, center.y, center.z,
 					motion.x, motion.y, motion.z, Minecraft.getInstance().particleEngine, stars);
 		}
 	}

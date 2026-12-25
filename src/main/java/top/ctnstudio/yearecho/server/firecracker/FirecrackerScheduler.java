@@ -153,7 +153,7 @@ public class FirecrackerScheduler {
 			bursts.add(() -> settlePlayerBlast(level, player, pos, snapshot, fuse, scrambled));
 		});
 		return (stack, replace) -> {
-			if (FuseInventory.isChainSlot(player, stack) && (FirecrackerChainEntity.isPopping(stack)
+			if (FuseInventory.isChainSlot(stack) && (FirecrackerChainEntity.isPopping(stack)
 					|| player.getMainHandItem() == stack || player.getOffhandItem() == stack)) {
 				return FirecrackerChainEntity.tickHeld(level, player, stack, now);
 			}

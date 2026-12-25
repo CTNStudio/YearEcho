@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import org.joml.Vector3f;
+import top.ctnstudio.yearecho.client.decoration.FirstPersonParticleEmitter.Effect;
 import com.mojang.math.Axis;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -33,6 +35,7 @@ class LighterHandAnimator {
 					&& (hand != InteractionHand.MAIN_HAND || state.slot == player.getInventory().getSelectedSlot())) {
 				return false;
 			}
+			FirstPersonParticleManager.stop(state.arm);
 			return true;
 		});
 	}
@@ -82,7 +85,7 @@ class LighterHandAnimator {
 		LighterModel.alignGrip(poses, side);
 		var tip = LighterModel.render(poses, event.getSubmitNodeCollector(), event.getPackedLight(), lid);
 		if (state.lit) {
-			FirstPersonParticleRenderer.fire(poses, event.getSubmitNodeCollector(), tip, 0.14F, 0.95F);
+			FirstPersonParticleManager.follow(arm, Effect.LIGHTER, poses.last().pose().transformPosition(new Vector3f(tip)));
 		}
 	}
 }

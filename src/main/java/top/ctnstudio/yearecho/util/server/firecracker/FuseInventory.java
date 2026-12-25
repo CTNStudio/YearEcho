@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.util.server.firecracker;
 
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -8,7 +9,6 @@ import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.server.firecracker.FuseExposure;
-import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 
 public class FuseInventory {
 	public static boolean has(ItemStack stack) {
@@ -34,7 +34,7 @@ public class FuseInventory {
 				: FuseExposure.clearEnvironmentExposure(stack);
 	}
 
-	public static boolean isChainSlot(ServerPlayer player, ItemStack stack) {
-		return stack.getItem() instanceof FirecrackerChainItem && stack != player.containerMenu.getCarried();
+	public static boolean isChainSlot(ItemStack stack) {
+		return stack.is(YearEchoItems.FIRECRACKER_CHAIN.get());
 	}
 }

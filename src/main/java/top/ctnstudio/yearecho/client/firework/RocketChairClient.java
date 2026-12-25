@@ -1,8 +1,9 @@
 package top.ctnstudio.yearecho.client.firework;
 
+import net.minecraft.world.phys.Vec3;
+import top.ctnstudio.yearecho.registry.YearEchoSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -63,7 +64,7 @@ public class RocketChairClient {
 		float g = Mth.clamp(chair.recoil(partial) / 20 + chair.boost() * 0.14F + chair.acceleration() * 2, -0.45F, 1);
 		model.body.xRot = -0.25F * g;
 		model.body.zRot = -0.12F * lean;
-		float pitch = player.getViewXRot(partial) * Mth.DEG_TO_RAD;
+		float pitch = (player.getViewXRot(partial) - chair.getViewXRot(partial)) * Mth.DEG_TO_RAD;
 		float yaw = Mth.wrapDegrees(player.getViewYRot(partial) - chair.headingYaw(partial)) * Mth.DEG_TO_RAD;
 		model.head.xRot = Mth.clamp(pitch - g * 0.28F, -0.7F, 0.7F);
 		model.head.yRot = Mth.clamp(yaw + lean * 0.24F, -1, 1);
@@ -98,11 +99,11 @@ public class RocketChairClient {
 					true, true, 2, 10, 20, 140, 40, shot.trigger(), shot.action(), shot.pattern()));
 		} else {
 			if (large) {
-				level.createFireworks(center.x, center.y, center.z, 0, 0, 0, ShowItems.inherited(packet.star()).explosions());
+				BloomEffects.stars(level, center, Vec3.ZERO, ShowItems.inherited(packet.star()).explosions());
 			}
 		}
 		if (!large) {
-			level.playLocalSound(center.x, center.y, center.z, SoundEvents.FIREWORK_ROCKET_BLAST,
+			level.playLocalSound(center.x, center.y, center.z, YearEchoSounds.FIREWORK_BURST.get(),
 					SoundSource.AMBIENT, 0.7F, 1.3F, true);
 		}
 	}

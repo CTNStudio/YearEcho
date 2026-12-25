@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import com.mojang.math.Axis;
+import org.joml.Matrix4f;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -11,25 +13,29 @@ import top.ctnstudio.yearecho.YearEcho;
 
 /** Draws hand-local particles during the hand pass, after the world particle pass. */
 final class FirstPersonParticleRenderer {
-	static final Identifier FIRE = YearEcho.id("textures/particle/fire.png");
-	static final Identifier SPARK = YearEcho.id("textures/particle/firecracker_spark.png");
-	static final Identifier STAR = YearEcho.id("textures/particle/sparkler_star.png");
+	private static final Identifier FIRE = YearEcho.id("textures/particle/fire.png");
+	private static final Identifier SPARK = YearEcho.id("textures/particle/firecracker_spark.png");
+	private static final Identifier IGNITION = YearEcho.id("textures/particle/two_stage_spark.png");
 	private static final Identifier LIGHTER = YearEcho.id("textures/particle/lighter_flame.png");
 
 	private FirstPersonParticleRenderer() {}
 
-	static void fire(PoseStack poses, SubmitNodeCollector buffers, Vector3f localPosition, float size, float alpha) {
-		var tip = poses.last().pose().transformPosition(new Vector3f(localPosition));
-		fireViewSpace(buffers, tip, size, alpha, LIGHTER, 0xffffff);
-	}
-
-	static void fireViewSpace(SubmitNodeCollector buffers, Vector3f viewPosition, float size, float alpha,
-			Identifier texture, int rgb) {
-		PoseStack poses = new PoseStack();
+	static void draw(SubmitNodeCollector buffers, Matrix4f inverse, Vector3f viewPosition, HandParticle particle, float partial) {
+		var texture = switch (particle.effect()) {
+			case SPARKLER -> IGNITION;
+			case LIGHTER -> LIGHTER;
+			case INCENSE -> FIRE;
+			case LAUNCH, FUSE -> SPARK;
+		};
+		float progress = particle.progress(partial);
+		float half = particle.size(progress) * 0.5F;
+		int color = particle.color(progress);
+		var poses = new PoseStack();
+		poses.mulPose(inverse);
 		poses.translate(viewPosition.x, viewPosition.y, viewPosition.z);
-		int color = ((int) (Math.max(0.0F, Math.min(1.0F, alpha)) * 255.0F) << 24) | rgb;
+		poses.mulPose(Axis.ZP.rotation(particle.rotation()));
 		buffers.submitCustomGeometry(poses, RenderTypes.entityTranslucent(texture),
-				(pose, output) -> quad(output, pose, -size * 0.5F, -size * 0.5F, size * 0.5F, size * 0.5F, color));
+				(pose, output) -> quad(output, pose, -half, -half, half, half, color));
 	}
 
 	private static void quad(VertexConsumer output, PoseStack.Pose pose, float left, float bottom, float right, float top, int color) {

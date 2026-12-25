@@ -463,7 +463,7 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 			entityData.set(FIRED, fired);
 			if (inheritedFireworks != null) { setFireworks(inheritedFireworks); }
 		}
-		boolean ignited = tag.contains("Ignited") ? tag.getBooleanOr("Ignited", false) : this instanceof FireworkTubeEntity;
+		boolean ignited = tag.getBooleanOr("Ignited", false);
 		if (!tag.contains("ShowWait") && ignited && tag.getIntOr("FuseTicks", 0) == 0 && entityData.get(FIRED) > 0 && !isSpentTube()) {
 			waitTicks = salvoInterval();
 		}
