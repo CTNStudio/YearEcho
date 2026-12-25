@@ -18,6 +18,7 @@ import top.ctnstudio.yearecho.world.entity.firework.ChainBodyPhysics;
 public class PhysicsChecks {
 	public static void run() {
 		checkChainPhysics();
+		checkSoftContacts();
 		checkBentString();
 		checkJoinedStrings();
 		checkWallAndFloor();
@@ -194,6 +195,39 @@ public class PhysicsChecks {
 				"Upper string missed joint");
 		check(start.center().add(start.axisY().scale(start.halfExtents().y)).distanceTo(joint) < 1E-6,
 				"Lower string missed joint");
+	}
+
+	private static void checkSoftContacts() {
+		var links = new StringContacts[18];
+		for (int i = 0; i < links.length; i++) {
+			links[i] = new StringContacts();
+			if (i > 0) {
+				links[i].follow(links[i - 1], false);
+			}
+		}
+		check(links[0].ignores(links[5]) && links[0].ignores(links[17]), "Folded string collided with itself");
+		check(!links[0].ignores(null) && !links[0].ignores(new StringContacts()), "Ignored independent contact");
+		for (int i = 6; i < links.length; i++) {
+			links[i].follow(links[i - 1], i == 6);
+		}
+		check(!links[0].ignores(links[17]) && links[6].ignores(links[17]), "Broken joint retained collision filter");
+
+		var pose = new ChainBodyPhysics().pose(Vec3.ZERO, new Quaternionf(), 1);
+		var top = pose.collisionBox(0, 0);
+		var bottom = pose.collisionBox(5, 0);
+		double r = ChainBodyPhysics.CONTACT_RADIUS;
+		check(Math.abs(top.bounds().maxY - 1) < 1E-7 && Math.abs(bottom.bounds().minY) < 1E-7, "String end drift");
+		var wall = OrientedBox.fromAabb(new AABB(0, 0, 0, 1, 1, 1));
+		var corner = bottom.move(new Vec3(-0.12, 0, -0.12));
+		check(StringContacts.separate(corner, r, wall, 0, Vec3.ZERO) == null, "Square corner snag");
+		var hit = bottom.move(new Vec3(-0.1, 0, -0.1));
+		Vec3 delta = StringContacts.separate(hit, r, wall, 0, Vec3.ZERO);
+		check(delta != null && delta.x < 0 && delta.x == delta.z, "Rounded corner normal");
+		check(StringContacts.separate(wall, 0, hit, r, Vec3.ZERO).add(delta).lengthSqr() < 1E-12, "Reversed contacts");
+		check(StringContacts.separate(bottom, r, bottom.move(new Vec3(0.25, 0, 0)), r, Vec3.ZERO).x < 0,
+				"Independent strings passed through each other");
+		var fast = bottom.move(new Vec3(2, 0, 0.5));
+		check(StringContacts.separate(fast, r, wall, 0, new Vec3(3, 0, 0)).x < -2, "String crossed wall");
 	}
 
 	private static void checkChainPhysics() {
