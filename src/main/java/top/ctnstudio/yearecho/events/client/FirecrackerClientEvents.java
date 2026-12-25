@@ -195,9 +195,14 @@ public class FirecrackerClientEvents {
 	}
 
 	@SubscribeEvent
-	public static void showWaterproofTooltip(ItemTooltipEvent event) {
-		var stack = event.getItemStack();
+	public static void itemTooltip(ItemTooltipEvent event) {
 		appendBurnInfo(event);
+		appendItemState(event);
+		OperationHints.append(event.getItemStack(), event.getToolTip());
+	}
+
+	private static void appendItemState(ItemTooltipEvent event) {
+		var stack = event.getItemStack();
 		if (IncenseItem.isLit(stack)) {
 			event.getToolTip().add(Component.translatable("tooltip.yearecho.incense_lit").withStyle(ChatFormatting.GOLD));
 		}

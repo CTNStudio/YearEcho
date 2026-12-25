@@ -60,6 +60,6 @@ public class RocketChairItem extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, Level level, List<Component> lines, TooltipFlag flag) {
-		lines.add(Component.translatable("tooltip.yearecho.rocket_chair.fuel", Mth.ceil(fuel(stack) * RocketChairEngine.CAPACITY_SECONDS / 100)));
+		lines.add(Component.translatable("tooltip.yearecho.rocket_chair.fuel", Mth.ceil(fuel(stack) * RocketChairEngine.CAPACITY_SECONDS / 100), RocketChairEngine.CAPACITY_SECONDS));
 	}
 }

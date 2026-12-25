@@ -8,7 +8,6 @@ import top.ctnstudio.yearecho.world.blockentity.granular.GrainCell;
 import net.minecraft.util.Mth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -110,7 +109,6 @@ public class GrainTool extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, Level level, List<Component> lines, TooltipFlag flag) {
-		lines.add(Component.translatable("grain.yearecho.help." + BuiltInRegistries.ITEM.getKey(this).getPath()));
 		if (!vessel(stack)) {
 			lines.add(settings(stack));
 			return;
