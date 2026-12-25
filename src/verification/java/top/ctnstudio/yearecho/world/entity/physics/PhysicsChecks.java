@@ -18,6 +18,7 @@ import top.ctnstudio.yearecho.world.entity.firework.ChainBodyPhysics;
 public class PhysicsChecks {
 	public static void run() {
 		checkChainPhysics();
+		checkBentString();
 		checkJoinedStrings();
 		checkWallAndFloor();
 		checkShell();
@@ -27,16 +28,51 @@ public class PhysicsChecks {
 		checkAnchor();
 	}
 
+	private static OrientedBox straight(OrientedBox body, int spent) {
+		var axis = body.axisY().toVector3f();
+		var angle = new Quaternionf().rotationTo(0, 1, 0, axis.x, axis.y, axis.z);
+		return new ChainBodyPhysics().pose(body.center().add(0, -0.5, 0), angle, 1).sections(body, spent);
+	}
+
+	private static void checkBentString() {
+		var links = new ChainBodyPhysics();
+		var head = new Quaternionf();
+		var box = OrientedBox.fromAabb(new AABB(-0.25, 0, -0.25, 0.25, 1, 0.25));
+		var client = new ChainBodyPhysics();
+		client.receive(links.encode());
+		for (int i = 1; i <= 5; i++) {
+			links.setMotion(i, head, new Quaternionf().rotateZ(i * 0.36F), Vec3.ZERO, Vec3.ZERO);
+		}
+		client.receive(links.encode());
+		var solved = links.pose(Vec3.ZERO, head, 1);
+		var rendered = client.pose(Vec3.ZERO, head, 1);
+		var halfway = client.pose(Vec3.ZERO, head, 0.5F);
+		check(solved.end(6).x > 0.5, "The string remained rigid");
+		var bent = solved.sections(box, 1);
+		check(bent.bounds().maxX > 0.5, "Broad phase missed bent tail");
+		for (int i = 0; i < 6; i++) {
+			check(rendered.end(i + 1).distanceTo(solved.end(i + 1)) < 1E-4, "Joint sync mismatch");
+			check(Math.abs(halfway.end(i).distanceTo(halfway.end(i + 1)) - 1.0 / 6) < 1E-6, "Interpolated link stretched");
+			var part = bent.parts().get(5 - i);
+			check(part.center().distanceTo(solved.end(i).lerp(solved.end(i + 1), 0.5)) < 1E-7, "Box left link");
+			var wall = OrientedBox.fromAabb(new AABB(part.center(), part.center()).inflate(0.01));
+			check(bent.intersects(wall), "Missing collision at link " + i);
+		}
+		Vec3 tail = solved.end(6);
+		var lower = links.pose(tail.add(0, -1, 0), head, 1);
+		check(lower.end(0).distanceTo(tail) < 1E-7, "Connection did not follow bent tail");
+	}
+
 	private static void checkWallAndFloor() {
 		var floor = OrientedBox.fromAabb(new AABB(-2, -1, -2, 2, 0, 2));
 		var wall = OrientedBox.fromAabb(new AABB(-1, 0, -2, 0, 2, 2));
-		var upright = ChainBodyPhysics.sections(OrientedBox.fromAabb(new AABB(0, 0, 0, 0.5, 1, 0.5)), 0);
+		var upright = straight(OrientedBox.fromAabb(new AABB(0, 0, 0, 0.5, 1, 0.5)), 0);
 		check(upright.minimumTranslationVector(floor) == null && upright.minimumTranslationVector(wall) == null, "Flush placement rejected");
 		check(upright.move(new Vec3(-0.01, 0, 0)).minimumTranslationVector(wall) != null, "Missed wall penetration");
 		check(upright.move(new Vec3(0, -0.01, 0)).minimumTranslationVector(floor) != null, "Missed floor penetration");
 		var flat = new OrientedBox(new Vec3(0.5, 0.25, 0.25), upright.halfExtents(),
 				new Vec3(0, -1, 0), new Vec3(1, 0, 0), new Vec3(0, 0, 1));
-		var fallen = ChainBodyPhysics.sections(flat, 0);
+		var fallen = straight(flat, 0);
 		check(fallen.minimumTranslationVector(floor) == null && fallen.minimumTranslationVector(wall) == null, "Horizontal placement rejected");
 		check(fallen.move(new Vec3(0, -0.01, 0)).minimumTranslationVector(floor) != null, "Horizontal string missed floor");
 	}
@@ -148,21 +184,21 @@ public class PhysicsChecks {
 		Vec3 axis = new Vec3(0.28, 0.96, 0);
 		Vec3 joint = top.subtract(axis);
 		Vec3 half = new Vec3(0.25, 0.5, 0.25);
-		var upper = ChainBodyPhysics.sections(new OrientedBox(top.subtract(axis.scale(0.5)), half,
+		var upper = straight(new OrientedBox(top.subtract(axis.scale(0.5)), half,
 				new Vec3(0.96, -0.28, 0), axis, new Vec3(0, 0, 1)), 0);
-		var lower = ChainBodyPhysics.sections(OrientedBox.fromAabb(new AABB(
+		var lower = straight(OrientedBox.fromAabb(new AABB(
 				joint.add(-0.25, -1, -0.25), joint.add(0.25, 0, 0.25))), 0);
 		var bottom = upper.parts().get(0);
 		var start = lower.parts().get(5);
-		check(bottom.center().subtract(bottom.axisY().scale(bottom.halfExtents().y)).distanceTo(joint) < 1E-8,
+		check(bottom.center().subtract(bottom.axisY().scale(bottom.halfExtents().y)).distanceTo(joint) < 1E-6,
 				"Upper string missed joint");
-		check(start.center().add(start.axisY().scale(start.halfExtents().y)).distanceTo(joint) < 1E-8,
+		check(start.center().add(start.axisY().scale(start.halfExtents().y)).distanceTo(joint) < 1E-6,
 				"Lower string missed joint");
 	}
 
 	private static void checkChainPhysics() {
 		var box = OrientedBox.fromAabb(new AABB(-0.25, 0, -0.25, 0.25, 1, 0.25));
-		var chain = ChainBodyPhysics.sections(box, 2);
+		var chain = straight(box, 2);
 		check(chain.parts().size() == 6, "Wrong number of string sections");
 		for (int i = 0; i < 6; i++) {
 			var part = chain.parts().get(i);

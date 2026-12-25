@@ -41,7 +41,6 @@ import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
 import top.ctnstudio.yearecho.server.firecracker.FuseExposure;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.server.physics.PropTicks;
-import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.util.entity.PropInteractionUtil;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
@@ -64,6 +63,8 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 
 	private static final EntityDataAccessor<ItemStack> ITEM = SynchedEntityData.defineId(
 			FirecrackerChainEntity.class, EntityDataSerializers.ITEM_STACK);
+	private static final EntityDataAccessor<CompoundTag> JOINTS = SynchedEntityData.defineId(
+			FirecrackerChainEntity.class, YearEchoDataComponents.SECTION_DATA);
 	private static final EntityDataAccessor<Boolean> END_OCCUPIED = SynchedEntityData.defineId(
 			FirecrackerChainEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> BURNING = SynchedEntityData.defineId(
@@ -72,6 +73,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 			FirecrackerChainEntity.class, EntityDataSerializers.INT);
 
 	private final AnimatableInstanceCache animatableCache = GeckoLibUtil.createInstanceCache(this);
+	private final ChainBodyPhysics links = new ChainBodyPhysics();
 	private int nextPopDelay;
 	private long chainTriggerTick = UNSET_CHAIN_TRIGGER_TICK;
 	@Nullable
@@ -194,6 +196,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(ITEM, ItemStack.EMPTY);
+		builder.define(JOINTS, new CompoundTag());
 		builder.define(END_OCCUPIED, false);
 		builder.define(BURNING, false);
 		builder.define(POPPED_COUNT, 0);
@@ -281,20 +284,52 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		ignite(server, owner);
 	}
 
+	@Override
+	public boolean usesRopeSolver() {
+		return true;
+	}
+
+	@Override
+	public void sleepPhysics() {
+		super.sleepPhysics();
+		links.rest();
+		entityData.set(JOINTS, links.encode());
+	}
+
+	public ChainBodyPhysics links() {
+		return links;
+	}
+
+	public ChainBodyPhysics.Pose pose(float partial) {
+		return links.pose(getPosition(partial), getPhysicsRotation(partial), partial);
+	}
+
 	public Vec3 burstPosition(int index) {
-		return EntityContactBoxes.localToWorldPosition(this, FireworkLocators.BURSTS.get(index), 1);
+		return pose(1).locator(ChainBodyPhysics.TAIL - index / PER_SECTION, FireworkLocators.BURSTS.get(index));
 	}
 
 	public Vec3 sparkPosition() {
-		return EntityContactBoxes.localToWorldPosition(this, FireworkLocators.CHAIN_SPARK, 1);
+		int popped = getPoppedCount();
+		return popped == 0 ? pose(1).locator(ChainBodyPhysics.TAIL, FireworkLocators.CHAIN_SPARK)
+				: burstPosition(Math.min(popped, STRING_CRACKER_COUNT - 1));
+	}
+
+	@Override
+	public Vec3 ropeAnchorPoint(Entity anchor) {
+		return anchor instanceof FirecrackerChainEntity parent ? parent.pose(1).end(SECTIONS) : super.ropeAnchorPoint(anchor);
 	}
 
 	@Override
 	protected void afterPhysicsTick() {
-		if (isRemoved() || !(level() instanceof ServerLevel server)) {
+		if (isRemoved()) return;
+		if (!(level() instanceof ServerLevel server)) {
+			links.receive(entityData.get(JOINTS));
+			refreshContactBoundingBox();
 			return;
 		}
-
+		if (!isPhysicsSleeping()) {
+			entityData.set(JOINTS, links.encode());
+		}
 		entityData.set(END_OCCUPIED, endOccupied());
 		if (!isBurning() && FuseIgnitionUtil.isInLavaHazard(server, this)) {
 			detonateNow(server, burnOwner);
@@ -320,7 +355,19 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 			discard();
 			return;
 		}
+		popSection(server, popped);
+	}
+
+	private void popSection(ServerLevel server, int popped) {
 		Vec3 popPos = burstPosition(popped);
+		int section = ChainBodyPhysics.TAIL - popped / PER_SECTION;
+		Vec3 recoil = pose(1).box(section, 0).center().subtract(popPos).normalize().scale(0.05);
+		wakePhysics();
+		if (section == 0) {
+			setDeltaMovement(getDeltaMovement().add(recoil));
+		} else {
+			links.impulse(section, recoil);
+		}
 		boolean finale = popped == STRING_CRACKER_COUNT - 1;
 		entityData.set(POPPED_COUNT, popped + 1);
 		if (popped == 0) {
@@ -403,6 +450,9 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		nextPopDelay = tag.getIntOr(NEXT_POP_DELAY_TAG, 0);
 		burnOwner = tag.read(OWNER_TAG, UUIDUtil.CODEC).orElse(null);
 		slimePlacer = tag.read("SlimePlacer", UUIDUtil.CODEC).orElse(null);
+		links.receive(tag);
+		entityData.set(JOINTS, links.encode());
+		refreshContactBoundingBox();
 		chainTriggerTick = tag.contains(CHAIN_TRIGGER_TICK_TAG)
 				? tag.getLongOr(CHAIN_TRIGGER_TICK_TAG, 0L) : UNSET_CHAIN_TRIGGER_TICK;
 	}
@@ -412,6 +462,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		super.addAdditionalSaveData(values);
 		CompoundTag tag = new CompoundTag();
 		values.store(ITEM_TAG, ItemStack.CODEC, recoveryStack());
+		tag.merge(links.encode());
 		tag.putBoolean(BURNING_TAG, isBurning());
 		tag.putInt(POPPED_COUNT_TAG, getPoppedCount());
 		tag.putInt(NEXT_POP_DELAY_TAG, nextPopDelay);

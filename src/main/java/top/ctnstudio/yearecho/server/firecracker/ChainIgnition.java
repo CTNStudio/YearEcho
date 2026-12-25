@@ -135,7 +135,9 @@ public class ChainIgnition {
 		double chainRadiusSqr = chainRadius * chainRadius;
 		AABB area = new AABB(center, center).inflate(chainRadius);
 		List<Entity> candidateEntities = server.getEntities(sourceEntity, area,
-				entity -> entity.isAlive() && entity.position().distanceToSqr(center) <= chainRadiusSqr
+				entity -> entity.isAlive() && (entity instanceof FirecrackerChainEntity chain
+						? chain.pose(1).within(center, chainRadiusSqr, chain.getPoppedCount() / FirecrackerChainEntity.PER_SECTION)
+						: entity.position().distanceToSqr(center) <= chainRadiusSqr)
 						&& !(entity instanceof BigRedFirecracker) && isChainCandidateEntity(entity));
 		for (var red : BigRedFirecracker.near(server, area)) {
 			if (red != sourceEntity && red.within(center, chainRadiusSqr)) {
