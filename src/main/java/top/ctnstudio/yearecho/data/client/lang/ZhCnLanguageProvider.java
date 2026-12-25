@@ -131,7 +131,8 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 		add("screen.yearecho.festival_trade", "迎财神 · 节日交易");
 		add("message.yearecho.envelope.wish", "红包祝福「%s」");
 		add("message.yearecho.envelope.visited", "今天已收到回礼，节日交易仍享折扣。");
-		add("message.yearecho.envelope.thanks", "村民回赠了三枚铜钱。接下来一天，节日商品每笔少付一枚钱币或元宝。");
+		add("message.yearecho.envelope.empty", "没有可领取的奖励，物品已保留。");
+		add("message.yearecho.envelope.thanks", "村民送上了回礼。接下来一天，节日商品每笔少付一枚钱币或元宝。");
 		add("message.yearecho.child.thanks", "谢谢你的红包！祝你岁岁平安！");
 		add("message.yearecho.child.return_gift", "潜行并右键小孩，送出一份压岁钱。");
 		add("message.yearecho.child.greet", "新年好！明天再来领压岁钱吧！");

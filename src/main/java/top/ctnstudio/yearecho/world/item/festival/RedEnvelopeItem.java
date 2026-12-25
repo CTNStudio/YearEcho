@@ -3,6 +3,7 @@ package top.ctnstudio.yearecho.world.item.festival;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
@@ -12,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
+import top.ctnstudio.yearecho.common.gameplay.festival.EnvelopeRewards;
 import top.ctnstudio.yearecho.world.menu.RedEnvelopeMenu;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 
@@ -58,28 +60,47 @@ public class RedEnvelopeItem extends Item {
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
-		if (player instanceof ServerPlayer server && !player.isSpectator()) {
-			ItemStack reward;
-			if (stack.is(YearEchoItems.LUCKY_MONEY.get())) {
-				reward = level.getRandom().nextInt(10) == 0
-						? new ItemStack(YearEchoItems.GOLD_INGOT_SYCEE.get())
-						: new ItemStack(YearEchoItems.COPPER_COIN.get(), 1 + level.getRandom().nextInt(5));
-			} else {
-				if (!sealed(stack)) {
-					server.openMenu(new SimpleMenuProvider((id, inventory, owner) ->
-							new RedEnvelopeMenu(id, inventory, hand), stack.getHoverName()));
-					return InteractionResult.SUCCESS;
-				} else {
-					reward = gift(stack);
-					if (reward.isEmpty()) return InteractionResult.FAIL;
-					String wish = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getStringOr(WISH, "");
-					if (!wish.isBlank()) { server.sendSystemMessage(Component.translatable("message.yearecho.envelope.wish", wish)); }
-				}
-			}
-			if (stack.getCount() == 1) return InteractionResult.SUCCESS.heldItemTransformedTo(reward);
-			stack.shrink(1);
-			player.getInventory().placeItemBackInInventory(reward);
+		if (!(player instanceof ServerPlayer server) || player.isSpectator()) {
+			return InteractionResult.SUCCESS;
 		}
+
+		boolean luckyMoney = stack.is(YearEchoItems.LUCKY_MONEY.get());
+		if (!luckyMoney && !sealed(stack)) {
+			server.openMenu(new SimpleMenuProvider((id, inventory, owner) ->
+					new RedEnvelopeMenu(id, inventory, hand), stack.getHoverName()));
+			return InteractionResult.SUCCESS;
+		}
+
+		var rewards = luckyMoney ? EnvelopeRewards.roll(server, EnvelopeRewards.LUCKY_MONEY) : unseal(server, stack);
+		if (rewards.isEmpty()) return InteractionResult.FAIL;
+
+		server.awardStat(Stats.ITEM_USED.get(this));
+		if (luckyMoney && server.getAbilities().instabuild) {
+			rewards.forEach(server.getInventory()::placeItemBackInInventory);
+			return InteractionResult.SUCCESS;
+		}
+		if (stack.getCount() == 1) {
+			var first = rewards.get(0);
+			if (rewards.size() > 1) {
+				// 先占用腾出的手持格，后续奖励才能与第一份合并。
+				server.setItemInHand(hand, first);
+				rewards.subList(1, rewards.size()).forEach(server.getInventory()::placeItemBackInInventory);
+			}
+			return InteractionResult.SUCCESS.heldItemTransformedTo(first);
+		}
+		stack.shrink(1);
+		rewards.forEach(server.getInventory()::placeItemBackInInventory);
 		return InteractionResult.SUCCESS;
+	}
+
+	private static List<ItemStack> unseal(ServerPlayer player, ItemStack stack) {
+		var contents = gift(stack);
+		if (contents.isEmpty()) return List.of();
+
+		String wish = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getStringOr(WISH, "");
+		if (!wish.isBlank()) {
+			player.sendSystemMessage(Component.translatable("message.yearecho.envelope.wish", wish));
+		}
+		return List.of(contents);
 	}
 }

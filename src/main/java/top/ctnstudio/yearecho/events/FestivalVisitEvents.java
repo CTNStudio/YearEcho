@@ -6,12 +6,12 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.ai.gossip.GossipType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.world.entity.festival.FestivalChild;
+import top.ctnstudio.yearecho.common.gameplay.festival.EnvelopeRewards;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalTrade;
 import top.ctnstudio.yearecho.world.item.festival.RedEnvelopeItem;
@@ -34,11 +34,14 @@ public final class FestivalVisitEvents {
 			player.sendSystemMessage(Component.translatable("message.yearecho.envelope.visited"));
 			return;
 		}
+		var rewards = EnvelopeRewards.roll(player, EnvelopeRewards.VISIT);
+		if (rewards.isEmpty()) return;
+
 		saved.putLong(FestivalTrade.DISCOUNT_UNTIL, now + 24000L);
 		data.put(Player.PERSISTED_NBT_TAG, saved);
 		event.getItemStack().shrink(1);
 		villager.getGossips().add(player.getUUID(), GossipType.MINOR_POSITIVE, 25);
-		player.getInventory().placeItemBackInInventory(new ItemStack(YearEchoItems.COPPER_COIN.get(), 3));
+		rewards.forEach(player.getInventory()::placeItemBackInInventory);
 		player.sendSystemMessage(Component.translatable("message.yearecho.envelope.thanks"));
 		FestivalProgress.trigger(player, "red_envelope_visit");
 		FestivalChild.visit(villager);
