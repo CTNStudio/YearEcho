@@ -8,9 +8,10 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
+import top.ctnstudio.yearecho.YearEcho;
 
 public final class PaperDebrisRenderer {
-	private static final ResourceLocation WHITE = new ResourceLocation("minecraft", "textures/misc/white.png");
+	private static final ResourceLocation WHITE = YearEcho.identifier("textures/particle/firecracker_confetti.png");
 
 	private PaperDebrisRenderer() {}
 
@@ -53,7 +54,7 @@ public final class PaperDebrisRenderer {
 		int color = scrap.color;
 		vertices.vertex(pose.pose(), (float) point.x, (float) point.y, (float) point.z)
 				.color(color >> 16, color >> 8 & 255, color & 255, 255)
-				.uv(0.125F, 0.125F)
+				.uv(0.5F, 0.5F)
 				.overlayCoords(OverlayTexture.NO_OVERLAY)
 				.uv2(scrap.light)
 				.normal(pose.normal(), (float) normal.x, (float) normal.y, (float) normal.z).endVertex();
