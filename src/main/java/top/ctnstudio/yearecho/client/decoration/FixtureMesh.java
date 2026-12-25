@@ -154,6 +154,11 @@ final class FixtureMesh {
 		};
 	}
 
+	void glow(PoseStack poses, SubmitNodeCollector buffers, PyroVisuals.Frame frame) {
+		buffers.submitCustomGeometry(poses, RenderTypes.entityTranslucentEmissive(texture),
+				(pose, vertices) -> draw(pose, vertices, 0xf000f0, frame.color()));
+	}
+
 	void draw(PoseStack poses, SubmitNodeCollector buffers, int light) {
 		draw(poses, buffers, light, -1);
 	}

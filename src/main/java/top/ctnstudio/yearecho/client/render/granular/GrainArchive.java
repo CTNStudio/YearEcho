@@ -115,7 +115,7 @@ final class GrainArchive {
 	private void applyReplies(long now) {
 		for (var message : replies.values()) {
 			long key = message.key();
-			var entry = new RegionLedger.Entry(message.version(), message.tick(), message.snapshot());
+			var entry = new RegionLedger.Entry(message.version(), message.tick(), message.snapshot().withoutPaper());
 			var local = recent.get(key);
 			if (local != null && local.version() == entry.version() && local.tick() >= entry.tick()
 					&& now - local.tick() <= RegionLedger.LIFETIME) { entry = local; }

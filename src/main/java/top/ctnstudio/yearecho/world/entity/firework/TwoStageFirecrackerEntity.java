@@ -111,7 +111,7 @@ public class TwoStageFirecrackerEntity extends FireworkCarrierEntity implements 
 		setIgnited(true);
 		resetFuseExposure();
 		PyroProgress.entityLit(this, owner);
-		setFuseTicks(DEFAULT_FUSE_TICKS);
+		startFuse(DEFAULT_FUSE_TICKS);
 		setFlightTicks(0);
 		claimBasin();
 	}
@@ -154,12 +154,16 @@ public class TwoStageFirecrackerEntity extends FireworkCarrierEntity implements 
 	}
 
 	public Vec3 fuseTipWorldPosition(float partialTick) {
-		float elapsedSeconds = (DEFAULT_FUSE_TICKS - getFuseTicks()) / 20.0F;
+		float elapsedSeconds = fuseAnimationTick(partialTick) / 20.0F;
 		Vec3 tip = FireworkLocators.spark("firecracker_two_stage");
 		float first = Mth.clamp(elapsedSeconds / 1.5F, 0.0F, 1.0F);
 		float second = Mth.clamp(elapsedSeconds - 1.5F, 0.0F, 1.0F);
 		Vec3 local = tip.add(0, 3 * second / 16.0, (5 * first + 2 * second) / 16.0);
 		return EntityContactBoxes.localToWorldPosition(this, local, partialTick);
+	}
+
+	private float fuseAnimationTick(float partialTick) {
+		return (1 - fuseRemainingRatio(partialTick)) * DEFAULT_FUSE_TICKS;
 	}
 
 	@Override
@@ -272,7 +276,7 @@ public class TwoStageFirecrackerEntity extends FireworkCarrierEntity implements 
 		int fuse = getFuseTicks();
 		if (fuse > 0) {
 			if (level() instanceof ServerLevel server) {
-				if (fuse == DEFAULT_FUSE_TICKS) {
+				if (fuse == getFuseTotalTicks()) {
 					FirecrackerExplosion.sendEffect(server, position().add(0, 0.3, 0), Style.TWO_STAGE_PRIME);
 				}
 				int nextFuse = fuse - 1;

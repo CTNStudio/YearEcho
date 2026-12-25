@@ -24,10 +24,8 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -37,30 +35,34 @@ import org.jetbrains.annotations.Nullable;
 public final class FuseExposure {
 	private static final double CONTACT_EPSILON = 1.0E-6;
 	private static final float WATER_CHANCE = 0.70F;
-	private static final float SNOW_CHANCE = 0.30F;
+	private static final float POWDER_SNOW_CHANCE = 0.30F;
 
-	public static boolean tickStack(ServerLevel level, ItemStack stack, Vec3 point, @Nullable AABB contact) {
-		return contact == null ? clearEnvironmentExposure(stack) : updateExposure(level, stack, point, contact, false) != null;
+	public static boolean tickStack(ServerLevel level, ItemStack stack, Player player) {
+		FuseState fuse = vulnerableFuse(stack);
+		return fuse != null && updateExposure(level, stack, fuse, player.position(), heldExposure(level, player), false) != null;
+	}
+
+	public static float heldExposure(ServerLevel level, Player player) {
+		return exposure(level, player.position(), player.getBoundingBox(), player.getBoundingBox().maxY);
 	}
 
 	static @Nullable ItemStack exposedCopy(ServerLevel level, ItemStack stack, Vec3 point, AABB contact) {
-		return updateExposure(level, stack, point, contact, true);
+		FuseState fuse = vulnerableFuse(stack);
+		return fuse == null ? null : updateExposure(level, stack, fuse, point, exposure(level, point, contact), true);
 	}
 
-	private static @Nullable ItemStack updateExposure(ServerLevel level, ItemStack stack, Vec3 point, AABB contact,
-	                                                 boolean copyOnChange) {
-		FuseState fuse = vulnerableFuse(stack);
-		if (fuse == null) {
-			return null;
-		}
-		float chance = exposure(level, point, contact);
+	private static @Nullable ItemStack updateExposure(ServerLevel level, ItemStack stack, FuseState fuse, Vec3 point,
+	                                                  float chance, boolean copyOnChange) {
 		boolean exposed = chance > 0.0F;
+		// 每次接触雨水、水体或细雪方块只判定一次。持续暴露时逐刻重试会让引信几乎必然熄灭。
 		if (exposed == fuse.wasEnvironmentExposed()) {
 			return null;
 		}
 		ItemStack updated = copyOnChange ? stack.copy() : stack;
 		if (exposed && roll(level, chance, point)) {
-			if (FirecrackerItem.canLight(stack)) { weatherDud(level, fuse, point, chance); }
+			if (FirecrackerItem.canLight(stack)) {
+				weatherDud(level, fuse, point, chance);
+			}
 			SparklerItem.extinguish(updated, FuseState.now(level));
 		} else {
 			updated.set(YearEchoDataComponents.FUSE.get(), fuse.withEnvironmentExposed(exposed));
@@ -86,14 +88,16 @@ public final class FuseExposure {
 	}
 
 	public static float exposure(ServerLevel level, Vec3 point, AABB contact) {
+		return exposure(level, point, contact, contact.maxY - 1.0E-4);
+	}
+
+	private static float exposure(ServerLevel level, Vec3 point, AABB contact, double top) {
 		BlockPos position = BlockPos.containing(point);
-		BlockPos upper = BlockPos.containing(point.x, Math.max(point.y, contact.maxY - CONTACT_EPSILON), point.z);
-		Biome.Precipitation lowerWeather = precipitationAt(level, position);
-		Biome.Precipitation upperWeather = upper.equals(position) ? lowerWeather : precipitationAt(level, upper);
-		if (lowerWeather == Biome.Precipitation.RAIN || upperWeather == Biome.Precipitation.RAIN) {
+		BlockPos upper = BlockPos.containing(point.x, Math.max(point.y, top), point.z);
+		if (isRainingAt(level, position) || (!upper.equals(position) && isRainingAt(level, upper))) {
 			return WATER_CHANCE;
 		}
-		boolean snow = lowerWeather == Biome.Precipitation.SNOW || upperWeather == Biome.Precipitation.SNOW;
+		boolean powderSnow = false;
 		AABB probe = contact.inflate(CONTACT_EPSILON);
 		for (BlockPos candidate : BlockPos.betweenClosed(BlockPos.containing(probe.minX, probe.minY, probe.minZ),
 				BlockPos.containing(probe.maxX, probe.maxY, probe.maxZ))) {
@@ -107,26 +111,16 @@ public final class FuseExposure {
 				return WATER_CHANCE;
 			}
 			BlockState block = level.getBlockState(candidate);
-			if (block.is(Blocks.SNOW_BLOCK) || block.is(Blocks.POWDER_SNOW)) {
-				snow = true;
-			} else {
-				if (block.is(Blocks.SNOW)) {
-					snow |= block.getShape(level, candidate).toAabbs().stream()
-							.anyMatch(shape -> shape.move(candidate).intersects(probe));
-				}
+			if (block.is(Blocks.POWDER_SNOW) && contact.intersects(candidate.getX(), candidate.getY(), candidate.getZ(),
+					candidate.getX() + 1, candidate.getY() + 1, candidate.getZ() + 1)) {
+				powderSnow = true;
 			}
 		}
-		return snow ? SNOW_CHANCE : 0.0F;
+		return powderSnow ? POWDER_SNOW_CHANCE : 0.0F;
 	}
 
-	private static Biome.Precipitation precipitationAt(ServerLevel level, BlockPos pos) {
-		if (!level.isRaining()
-				|| !level.hasChunkAt(pos)
-				|| !level.canSeeSky(pos)
-				|| level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos).getY() > pos.getY()) {
-			return Biome.Precipitation.NONE;
-		}
-		return level.getBiome(pos).value().getPrecipitationAt(pos, level.getSeaLevel());
+	private static boolean isRainingAt(ServerLevel level, BlockPos pos) {
+		return level.isRaining() && level.hasChunkAt(pos) && level.isRainingAt(pos);
 	}
 
 	public static Vec3 handPoint(Player player, InteractionHand hand) {
@@ -147,7 +141,7 @@ public final class FuseExposure {
 
 	public static void weatherDud(ServerLevel level, FuseState fuse, Vec3 point, float chance) {
 		if (fuse.owner() == null) return;
-		if (chance == SNOW_CHANCE || precipitationAt(level, BlockPos.containing(point)) != Biome.Precipitation.NONE) {
+		if (chance == POWDER_SNOW_CHANCE || isRainingAt(level, BlockPos.containing(point))) {
 			FestivalProgress.trigger(level.getServer().getPlayerList().getPlayer(fuse.owner()), "rain_snow_dud");
 		}
 	}

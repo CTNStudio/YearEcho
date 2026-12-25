@@ -12,8 +12,11 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.StringJoiner;
 
-final class PixelCanvas {
+class PixelCanvas {
 	private static final int HISTORY = 32;
+	final int width;
+	private final InkBrush brush;
+	final int height;
 	private final ArrayDeque<State> undo = new ArrayDeque<>();
 	private final ArrayDeque<State> redo = new ArrayDeque<>();
 	private final BufferedImage composite;
@@ -22,41 +25,7 @@ final class PixelCanvas {
 	private State baseline;
 	private State state;
 	private boolean dirty = true;
-	private int textExtent;
-	final int width;
-	private final InkBrush brush;
-	final int height;
-
-	static final class State {
-		private final byte[] ink;
-		String text = "";
-		int font;
-		double centerX, centerY, rotation;
-		int size = 32;
-		int opacity = 100;
-
-		State(int width, int height) {
-			ink = new byte[width * height];
-			centerX = width * 0.5;
-			centerY = height * 0.5;
-		}
-
-		State(State original) {
-			ink = original.ink.clone();
-			text = original.text;
-			font = original.font;
-			centerX = original.centerX;
-			centerY = original.centerY;
-			rotation = original.rotation;
-			size = original.size;
-			opacity = original.opacity;
-		}
-
-		boolean same(State other) {
-			return text.equals(other.text) && font == other.font && centerX == other.centerX && centerY == other.centerY
-					&& rotation == other.rotation && size == other.size && opacity == other.opacity && Arrays.equals(ink, other.ink);
-		}
-	}
+	private PaperFonts.TextBounds textBounds = new PaperFonts.TextBounds(0, 0);
 
 	PixelCanvas(List<String> tiles, boolean horizontal, boolean diamond) {
 		width = Ink.SIZE * (horizontal ? tiles.size() : 1);
@@ -93,7 +62,9 @@ final class PixelCanvas {
 	void finish() {
 		if (baseline != null && !state.same(baseline)) {
 			undo.push(baseline);
-			if (undo.size() > HISTORY) { undo.removeLast(); }
+			if (undo.size() > HISTORY) {
+				undo.removeLast();
+			}
 			redo.clear();
 			changed();
 		}
@@ -105,7 +76,9 @@ final class PixelCanvas {
 	}
 
 	void history(boolean forward) {
-		if (!available(forward)) return;
+		if (!available(forward)) {
+			return;
+		}
 		(forward ? undo : redo).push(state);
 		state = (forward ? redo : undo).pop();
 		changed();
@@ -122,14 +95,20 @@ final class PixelCanvas {
 		changed();
 	}
 
-	int textExtent() {
-		return textExtent;
+	PaperFonts.TextBounds textBounds() {
+		return textBounds;
 	}
 
 	byte[][] tiles(PaperFonts fonts) {
-		if (!dirty) return rendered;
-		for (int index = 0; index < colors.length; index++) { colors[index] = state.ink[index] << 24; }
-		if (!state.text.isEmpty()) {
+		if (!dirty) {
+			return rendered;
+		}
+		for (int index = 0; index < colors.length; index++) {
+			colors[index] = state.ink[index] << 24;
+		}
+		if (state.text.isEmpty()) {
+			textBounds = new PaperFonts.TextBounds(0, 0);
+		} else {
 			var graphics = composite.createGraphics();
 			try {
 				graphics.translate(state.centerX, state.centerY);
@@ -137,7 +116,8 @@ final class PixelCanvas {
 				graphics.setComposite(AlphaComposite.SrcOver.derive(state.opacity / 100.0F));
 				graphics.setColor(Color.BLACK);
 				graphics.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-				textExtent = fonts.draw(graphics, state.font, state.text, state.size);
+				textBounds = fonts.draw(graphics, state.font, state.text, state.size, state.vertical, state.autoWrap,
+						Math.max(state.size, width - 12), Math.max(state.size, height - 8));
 			} finally {
 				graphics.dispose();
 			}
@@ -151,8 +131,12 @@ final class PixelCanvas {
 					int alpha = brush.inside(column, row) ? colors[offset + column] >>> 24 : 0;
 					byte value = (byte) (((alpha * 7 + 127) / 255 * 255 + 3) / 7);
 					int pixel = row * Ink.SIZE + column;
-					if (next == null) { next = new byte[Ink.PIXELS]; }
-					if (next == previous && next[pixel] != value) { next = previous.clone(); }
+					if (next == null) {
+						next = new byte[Ink.PIXELS];
+					}
+					if (next == previous && next[pixel] != value) {
+						next = previous.clone();
+					}
 					next[pixel] = value;
 				}
 			}
@@ -164,7 +148,45 @@ final class PixelCanvas {
 
 	String save(PaperFonts fonts) {
 		var data = new StringJoiner(".");
-		for (var tile : tiles(fonts)) { data.add(Ink.encode(tile)); }
+		for (var tile : tiles(fonts)) {
+			data.add(Ink.encode(tile));
+		}
 		return data.toString();
+	}
+
+	static class State {
+		private final byte[] ink;
+		String text = "";
+		int font;
+		double centerX, centerY, rotation;
+		int size = 32;
+		int opacity = 100;
+		boolean vertical;
+		boolean autoWrap = true;
+
+		State(int width, int height) {
+			ink = new byte[width * height];
+			centerX = width * 0.5;
+			centerY = height * 0.5;
+		}
+
+		State(State original) {
+			ink = original.ink.clone();
+			text = original.text;
+			font = original.font;
+			centerX = original.centerX;
+			centerY = original.centerY;
+			rotation = original.rotation;
+			size = original.size;
+			opacity = original.opacity;
+			vertical = original.vertical;
+			autoWrap = original.autoWrap;
+		}
+
+		boolean same(State other) {
+			return text.equals(other.text) && font == other.font && centerX == other.centerX && centerY == other.centerY
+					&& vertical == other.vertical && autoWrap == other.autoWrap
+					&& rotation == other.rotation && size == other.size && opacity == other.opacity && Arrays.equals(ink, other.ink);
+		}
 	}
 }

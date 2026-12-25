@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.client.render.entity;
 
+import top.ctnstudio.yearecho.client.decoration.PyroMotion;
+import top.ctnstudio.yearecho.client.render.geo.PyroGlowLayer;
 import net.minecraft.resources.Identifier;
 import top.ctnstudio.yearecho.client.render.geo.SimpleGeoModel;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
@@ -27,12 +29,14 @@ public class RocketChairRenderer<State extends EntityRenderState & GeoRenderStat
 				return Boolean.TRUE.equals(state.getGeckolibData(BAMBOO_VARIANT)) ? BAMBOO : OAK;
 			}
 		});
+		withRenderLayer(new PyroGlowLayer<>(this));
 	}
 
 	@Override
 	public void addRenderData(RocketChairEntity chair, Void unused, State state, float partialTick) {
 		state.addGeckolibData(BAMBOO_VARIANT, chair.bamboo());
 		super.addRenderData(chair, unused, state, partialTick);
+		state.addGeckolibData(PyroGlowLayer.MOTION, PyroMotion.sample(chair, partialTick));
 		state.addGeckolibData(ATTITUDE, chair.attitude(partialTick).rotateY(Mth.PI));
 	}
 

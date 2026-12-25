@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.events.client;
 
+import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
 import net.minecraft.ChatFormatting;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -104,6 +105,20 @@ import top.ctnstudio.yearecho.world.item.decoration.PaperItem;
 
 @EventBusSubscriber(modid = YearEcho.MOD_ID, value = Dist.CLIENT)
 public class FirecrackerClientEvents {
+	@SubscribeEvent
+	public static void chairDistance(CalculateDetachedCameraDistanceEvent event) {
+		var client = Minecraft.getInstance();
+		if (client.player != null && event.getCamera() == client.gameRenderer.getMainCamera()
+				&& event.getCamera().entity() == client.player && client.player.getVehicle() instanceof RocketChairEntity chair) {
+			float base = Math.max(event.getEntityScalingFactor() * event.getEntityDistance(),
+					event.getVehicleEntityScalingFactor() * event.getVehicleEntityDistance());
+			if (base > 0) {
+				float distance = 7.8F + Math.min(1.8F, chair.boost() * 0.36F);
+				event.setDistance(distance * (event.getDistance() / base));
+			}
+		}
+	}
+
 	@SubscribeEvent
 	public static void cockpit(ViewportEvent.ComputeCameraAngles event) {
 		RocketChairClient.camera(event);

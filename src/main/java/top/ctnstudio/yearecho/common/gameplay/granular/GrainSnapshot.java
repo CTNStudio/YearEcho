@@ -63,6 +63,23 @@ public record GrainSnapshot(List<Bin> bins) {
 		return total <= (vessel ? CAPACITY : MAX_TOTAL) && paper <= (vessel ? PAPER_LIMIT : 4096);
 	}
 
+	public GrainSnapshot withoutPaper() {
+		for (int i = 0; i < bins.size(); i++) {
+			if (!bins.get(i).paper()) continue;
+
+			var material = new ArrayList<Bin>(bins.size() - 1);
+			material.addAll(bins.subList(0, i));
+			for (int j = i + 1; j < bins.size(); j++) {
+				Bin bin = bins.get(j);
+				if (!bin.paper()) {
+					material.add(bin);
+				}
+			}
+			return material.isEmpty() ? EMPTY : new GrainSnapshot(material);
+		}
+		return this;
+	}
+
 	public Map<BlockState, Integer> counts() {
 		var counts = new LinkedHashMap<BlockState, Integer>();
 		for (var bin : bins) { counts.merge(bin.state, bin.amount, Integer::sum); }

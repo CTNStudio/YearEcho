@@ -150,12 +150,15 @@ public final class FuseIgnitionUtil {
 				: FuseState.ignite(server, player.getUUID(), duration);
 		lit.set(YearEchoDataComponents.FUSE.get(), fuse);
 		if (stack.getCount() > 1 && !canReturnRemainder(player.getInventory(), stack)) {
-			ItemEntity drop = new ItemEntity(server, player.getX(), player.getY(), player.getZ(), lit);
-			drop.setDefaultPickUpDelay();
-			if (!server.addFreshEntity(drop)) {
-				return true;
+			if (lit.getItem() instanceof FirecrackerChainItem) {
+				FirecrackerChainEntity.burnSingle(server, player, hand, lit);
+			} else {
+				ItemEntity drop = new ItemEntity(server, player.getX(), player.getY(), player.getZ(), lit);
+				drop.setDefaultPickUpDelay();
+				if (!server.addFreshEntity(drop)) {
+					return true;
+				}
 			}
-
 			stack.shrink(1);
 		} else {
 			stack.shrink(1);

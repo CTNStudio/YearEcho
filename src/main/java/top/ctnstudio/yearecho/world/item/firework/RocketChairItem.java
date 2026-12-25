@@ -1,5 +1,12 @@
 package top.ctnstudio.yearecho.world.item.firework;
 
+import com.geckolib.animatable.client.GeoRenderProvider;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
+import top.ctnstudio.yearecho.client.render.item.RocketChairItemRenderer;
+import java.util.function.Consumer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -9,12 +16,26 @@ import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 
-public class RocketChairItem extends Item {
+public class RocketChairItem extends Item implements GeoItem {
+	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private final boolean bamboo;
 
 	public RocketChairItem(Properties properties, boolean bamboo) {
 		super(properties.stacksTo(1));
 		this.bamboo = bamboo;
+	}
+
+	@Override
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
+		return cache;
+	}
+
+	@Override
+	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {}
+
+	@Override
+	public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+		consumer.accept(new RocketChairItemRenderer(bamboo));
 	}
 
 	private static float fuel(ItemStack stack) {

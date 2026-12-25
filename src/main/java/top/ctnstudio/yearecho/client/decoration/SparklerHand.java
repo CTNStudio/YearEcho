@@ -1,15 +1,17 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import top.ctnstudio.yearecho.mixin.client.ItemStackStateAccessor;
+import top.ctnstudio.yearecho.mixin.client.ItemLayerAccessor;
+import net.minecraft.world.entity.player.PlayerModelPart;
+import net.minecraft.world.entity.player.PlayerModelType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import org.joml.Vector3f;
@@ -17,7 +19,6 @@ import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
-import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
 import top.ctnstudio.yearecho.world.item.firecracker.LighterItem;
 import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
 import top.ctnstudio.yearecho.world.item.firework.LongFireworkTubeItem;
@@ -26,28 +27,31 @@ public final class SparklerHand {
 
 	public static void render(RenderHandEvent event) {
 		var stack = event.getItemStack();
-		if (!renders(stack)) return;
 
 		Minecraft minecraft = Minecraft.getInstance();
 		var player = minecraft.player;
 		if (player == null || !HeldEffects.matchesView(minecraft, player, true)) return;
+		boolean lighter = player.getItemInHand(event.getHand()).getItem() instanceof LighterItem;
+		if (!lighter && !renders(stack)) return;
 		event.setCanceled(true);
+		if (!lighter && stack.getItem() instanceof LighterItem) return;
 		HumanoidArm arm = event.getHand() == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
 		int side = arm == HumanoidArm.LEFT ? -1 : 1;
 		float swing = (float) Math.sin(Math.PI * Math.sqrt(event.getSwingProgress()));
 		PoseStack poses = event.getPoseStack();
 		poses.pushPose();
-		if (stack.getItem() instanceof FirecrackerChainItem) {
-			poses.translate(side * (0.42 - 0.08 * swing), -0.02 - event.getEquipProgress() * 0.65, -0.88 - 0.1 * swing);
-			poses.scale(0.4F, 0.4F, 0.4F);
-			var tip = HeldChainModel.render(player, arm, poses, event.getSubmitNodeCollector(), event.getPackedLight(),
-					FirecrackerChainItem.popped(stack), event.getPartialTick());
-			renderFirstPersonParticle(arm, stack, tip, event.getSubmitNodeCollector(), 0.08F);
+		if (lighter) {
+			LighterHandAnimator.render(event, player, arm, side, swing);
 			poses.popPose();
 			return;
 		}
-		if (stack.getItem() instanceof LighterItem) {
-			LighterHandAnimator.render(event, poses, side);
+		if (stack.getItem() instanceof FirecrackerChainItem) {
+			poses.translate(side * (0.42 - 0.08 * swing), -0.02 - event.getEquipProgress() * 0.65, -0.88 - 0.1 * swing);
+			renderArm(event, player, side, 0.07, 0.055, 0.075, 32, -60, 0.78F);
+			poses.scale(0.4F, 0.4F, 0.4F);
+			var tip = HeldChainModel.render(player, arm, true, poses, event.getSubmitNodeCollector(), event.getPackedLight(),
+					event.getPartialTick());
+			renderFirstPersonParticle(arm, stack, tip, event.getSubmitNodeCollector(), 0.08F);
 			poses.popPose();
 			return;
 		}
@@ -58,25 +62,16 @@ public final class SparklerHand {
 	private static void renderLitItem(RenderHandEvent event, PoseStack poses, LocalPlayer player,
 			HumanoidArm arm, int side, float swing) {
 		var stack = event.getItemStack();
-		var minecraft = Minecraft.getInstance();
-		if (stack.getItem() instanceof FirecrackerItem || stack.is(YearEchoItems.FIRECRACKER_LARGE.get())) {
-			// Render the vanilla item ourselves so the hand-local flame can be submitted
-			// after the world particle pass in this same first-person hand pass.
-			var model = new ItemStackRenderState();
-			minecraft.getItemModelResolver().updateForLiving(model, stack,
-					arm == HumanoidArm.RIGHT ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
-							: ItemDisplayContext.FIRST_PERSON_LEFT_HAND, player);
-			model.submit(poses, event.getSubmitNodeCollector(), event.getPackedLight(), OverlayTexture.NO_OVERLAY, 0);
-			var tip = new Vector3f(0.55F * 4.5F / 16, (3 + 0.55F * 6.5F) / 16, 1.0F / 16);
-			poses.last().pose().transformPosition(tip);
-			renderFirstPersonParticle(arm, stack, tip, event.getSubmitNodeCollector(), 0.10F);
-			return;
-		}
 		if (stack.getItem() instanceof LongFireworkTubeItem) {
-			tubePose(poses, side, event.getEquipProgress());
-			SparklerModel.shoulderTube.draw(poses, event.getSubmitNodeCollector(), event.getPackedLight());
+			float recoil = HeldEffects.recoil(player, arm, event.getPartialTick());
+			tubePose(poses, side, event.getEquipProgress(), recoil);
+			renderArm(event, player, side, 0.035, 0.30, -0.135, 12, 24, 0.72F);
+			poses.translate(0, -0.14, 0);
+			poses.scale(0.66F, 0.92F, 0.66F);
+			SparklerModel.drawTube(stack, player.level().getGameTime(), event.getPartialTick(), poses,
+					event.getSubmitNodeCollector(), event.getPackedLight());
 			var tip = SparklerModel.tubeMouth(poses);
-			renderFirstPersonParticle(arm, stack, tip, event.getSubmitNodeCollector(), 0.09F);
+			FirstPersonParticleManager.renderLaunch(arm, stack.getItem(), tip, event.getSubmitNodeCollector());
 			HeldEffects.emit(player, arm, stack, tip, true);
 		} else {
 			float time = player.tickCount + event.getPartialTick();
@@ -88,8 +83,21 @@ public final class SparklerHand {
 			poses.translate(0, 0.29, 0);
 			var tip = SparklerModel.render(stack, player.level().getGameTime(), poses, event.getSubmitNodeCollector(), event.getPackedLight());
 			renderFirstPersonParticle(arm, stack, tip, event.getSubmitNodeCollector(), 0.10F);
-			HeldEffects.emit(player, arm, stack, tip, true);
 		}
+	}
+
+	public static void renderFuse(LocalPlayer player, ItemStack stack, ItemStackRenderState model, boolean left,
+			PoseStack poses, SubmitNodeCollector buffers) {
+		if (model.isEmpty() || !HeldEffects.matchesView(Minecraft.getInstance(), player, true)) return;
+		poses.pushPose();
+		var layer = ((ItemStackStateAccessor) model).yearEcho$firstLayer();
+		((ItemLayerAccessor) layer).yearEcho$applyTransform(poses.last());
+		Vector3f tip = stack.is(YearEchoItems.FIRECRACKER_LARGE.get()) ? new Vector3f(7.5F, 7.5F, 0.5F)
+				: stack.is(YearEchoItems.FIRECRACKER_MATCH.get()) ? new Vector3f(-4.5F, -1.5F, 0.5F)
+				: new Vector3f(5.5F, 4.5F, 0.5F);
+		poses.last().pose().transformPosition(tip.div(16));
+		renderFirstPersonParticle(left ? HumanoidArm.LEFT : HumanoidArm.RIGHT, stack, tip, buffers, 0.04F);
+		poses.popPose();
 	}
 
 	private static boolean renders(ItemStack stack) {
@@ -97,9 +105,7 @@ public final class SparklerHand {
 		boolean chain = stack.is(YearEchoItems.FIRECRACKER_CHAIN.get());
 		boolean tube = stack.getItem() instanceof LongFireworkTubeItem;
 		boolean lighter = stack.getItem() instanceof LighterItem;
-		boolean throwable = (stack.getItem() instanceof FirecrackerItem || stack.is(YearEchoItems.FIRECRACKER_LARGE.get()))
-				&& stack.has(YearEchoDataComponents.FUSE.get());
-		return chain || tube || sparkler || lighter || throwable || stack.getItem() instanceof IncenseItem;
+		return chain || tube || sparkler || lighter || stack.getItem() instanceof IncenseItem;
 	}
 
 	private static void renderFirstPersonParticle(HumanoidArm arm, ItemStack stack, Vector3f tip,
@@ -115,11 +121,34 @@ public final class SparklerHand {
 				stack.getItem() instanceof SparklerItem, stack.getItem() instanceof IncenseItem);
 	}
 
-	static void tubePose(PoseStack poses, int side, float equip) {
-		poses.translate(side * 0.36, -0.24 - equip * 0.55, -0.16);
-		poses.mulPose(Axis.YP.rotationDegrees(side * 8));
-		poses.mulPose(Axis.XP.rotationDegrees(-81));
-		poses.scale(0.85F, 1.05F, 0.85F);
+	static void tubePose(PoseStack poses, int side, float equip, float recoil) {
+		poses.translate(side * 0.54, -0.04 - equip * 0.45, -0.14 + 0.08 * recoil);
+		poses.mulPose(Axis.YP.rotationDegrees(side * 2));
+		poses.mulPose(Axis.XP.rotationDegrees(-61 + recoil * 3.5F));
+		poses.mulPose(Axis.ZP.rotationDegrees(side * -10));
 	}
 
+	static void renderArm(RenderHandEvent event, LocalPlayer player, int side, double x, double y, double z,
+	                      float yaw, float pitch, float scale) {
+		if (player.isInvisible()) return;
+		var renderer = Minecraft.getInstance().getEntityRenderDispatcher().getPlayerRenderer(player);
+		var texture = player.getSkin().body().texturePath();
+		boolean slim = player.getSkin().model() == PlayerModelType.SLIM;
+		var poses = event.getPoseStack();
+		poses.pushPose();
+		poses.translate(side * x, y, z);
+		poses.mulPose(Axis.YP.rotationDegrees(side * yaw));
+		poses.mulPose(Axis.XP.rotationDegrees(pitch));
+		poses.mulPose(Axis.YP.rotationDegrees(180));
+		poses.scale(scale, scale, scale);
+		poses.translate(side * (slim ? 5.5 : 6.0) / 16.0, -(slim ? 11.0 : 10.5) / 16.0, 0.0);
+		if (side < 0) {
+			renderer.renderLeftHand(poses, event.getSubmitNodeCollector(), event.getPackedLight(), texture,
+					player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE), player);
+		} else {
+			renderer.renderRightHand(poses, event.getSubmitNodeCollector(), event.getPackedLight(), texture,
+					player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE), player);
+		}
+		poses.popPose();
+	}
 }

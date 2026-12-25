@@ -2,11 +2,8 @@ package top.ctnstudio.yearecho.util.server.firecracker;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
@@ -32,14 +29,9 @@ public class FuseInventory {
 
 	public static boolean tickExposure(ServerLevel level, ServerPlayer player, int slot, ItemStack stack) {
 		Inventory inventory = player.getInventory();
-		InteractionHand hand = slot == inventory.getSelectedSlot() ? InteractionHand.MAIN_HAND
-				: slot == Inventory.SLOT_OFFHAND ? InteractionHand.OFF_HAND : null;
-		if (hand == null || player.isSpectator()) {
-			return FuseExposure.clearEnvironmentExposure(stack);
-		}
-
-		Vec3 point = FuseExposure.handPoint(player, hand);
-		return FuseExposure.tickStack(level, stack, point, new AABB(point, point));
+		boolean inHand = slot == inventory.getSelectedSlot() || slot == Inventory.SLOT_OFFHAND;
+		return inHand && !player.isSpectator() ? FuseExposure.tickStack(level, stack, player)
+				: FuseExposure.clearEnvironmentExposure(stack);
 	}
 
 	public static boolean isChainSlot(ServerPlayer player, ItemStack stack) {

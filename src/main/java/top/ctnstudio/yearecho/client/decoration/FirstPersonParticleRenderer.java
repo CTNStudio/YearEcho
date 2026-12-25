@@ -11,26 +11,24 @@ import top.ctnstudio.yearecho.YearEcho;
 
 /** Draws hand-local particles during the hand pass, after the world particle pass. */
 final class FirstPersonParticleRenderer {
-	private static final Identifier FIRE = YearEcho.id("textures/particle/fire.png");
+	static final Identifier FIRE = YearEcho.id("textures/particle/fire.png");
+	static final Identifier SPARK = YearEcho.id("textures/particle/firecracker_spark.png");
+	static final Identifier STAR = YearEcho.id("textures/particle/sparkler_star.png");
 	private static final Identifier LIGHTER = YearEcho.id("textures/particle/lighter_flame.png");
 
 	private FirstPersonParticleRenderer() {}
 
 	static void fire(PoseStack poses, SubmitNodeCollector buffers, Vector3f localPosition, float size, float alpha) {
-		poses.pushPose();
-		poses.translate(localPosition.x, localPosition.y, localPosition.z);
-		int color = ((int) (Math.max(0.0F, Math.min(1.0F, alpha)) * 255.0F) << 24) | 0xFFFFFF;
-		float half = size * 0.5F;
-		buffers.submitCustomGeometry(poses, RenderTypes.entityTranslucent(LIGHTER),
-				(pose, output) -> quad(output, pose, -half, -half, half, half, color));
-		poses.popPose();
+		var tip = poses.last().pose().transformPosition(new Vector3f(localPosition));
+		fireViewSpace(buffers, tip, size, alpha, LIGHTER, 0xffffff);
 	}
 
-	static void fireViewSpace(SubmitNodeCollector buffers, Vector3f viewPosition, float size, float alpha) {
+	static void fireViewSpace(SubmitNodeCollector buffers, Vector3f viewPosition, float size, float alpha,
+			Identifier texture, int rgb) {
 		PoseStack poses = new PoseStack();
 		poses.translate(viewPosition.x, viewPosition.y, viewPosition.z);
-		int color = ((int) (Math.max(0.0F, Math.min(1.0F, alpha)) * 255.0F) << 24) | 0xFFFFFF;
-		buffers.submitCustomGeometry(poses, RenderTypes.entityTranslucent(FIRE),
+		int color = ((int) (Math.max(0.0F, Math.min(1.0F, alpha)) * 255.0F) << 24) | rgb;
+		buffers.submitCustomGeometry(poses, RenderTypes.entityTranslucent(texture),
 				(pose, output) -> quad(output, pose, -size * 0.5F, -size * 0.5F, size * 0.5F, size * 0.5F, color));
 	}
 

@@ -35,6 +35,12 @@ public class LighterItem extends Item {
 		return igniteBlock(context);
 	}
 
+	@Override
+	public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+		return (slotChanged || !oldStack.is(this) || !newStack.is(this))
+				&& super.shouldCauseReequipAnimation(oldStack, newStack, slotChanged);
+	}
+
 	public static InteractionResult igniteBlock(UseOnContext context) {
 		Player player = context.getPlayer();
 		Level level = context.getLevel();

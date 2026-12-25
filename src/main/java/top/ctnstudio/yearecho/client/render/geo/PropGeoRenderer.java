@@ -1,5 +1,10 @@
 package top.ctnstudio.yearecho.client.render.geo;
 
+import top.ctnstudio.yearecho.client.decoration.PyroMotion;
+import com.geckolib.renderer.base.BoneSnapshots;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
+import top.ctnstudio.yearecho.world.entity.firework.TwoStageFirecrackerEntity;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.model.GeoModel;
@@ -21,11 +26,13 @@ public abstract class PropGeoRenderer<Prop extends PhysicsPropEntity & GeoAnimat
 		extends GeoEntityRenderer<Prop, State> {
 	public static final DataTicket<Boolean> PREVIEW = DataTicket.create("yearecho:preview", Boolean.class);
 	private static final DataTicket<Pose> POSE = DataTicket.create("yearecho:pose", Pose.class);
+	private static final DataTicket<Fuse> FUSE = DataTicket.create("yearecho:fuse_pose", Fuse.class);
 	private final float shadow;
 
 	protected PropGeoRenderer(EntityRendererProvider.Context context, GeoModel<Prop> model, float shadow) {
 		super(context, model);
 		this.shadow = shadow;
+		withRenderLayer(new PyroGlowLayer<>(this));
 	}
 
 	@Override
@@ -36,10 +43,46 @@ public abstract class PropGeoRenderer<Prop extends PhysicsPropEntity & GeoAnimat
 	@Override
 	public void addRenderData(Prop entity, Void unused, State state, float partialTick) {
 		super.addRenderData(entity, unused, state, partialTick);
+		if (entity instanceof ThrownFirecracker || entity instanceof FireworkCarrierEntity) {
+			state.addGeckolibData(PyroGlowLayer.MOTION, PyroMotion.sample(entity, partialTick));
+		}
+		if (entity instanceof ThrownFirecracker cracker) {
+			state.addGeckolibData(FUSE, new Fuse(true, cracker.shouldHideFuse(), cracker.fuseRemainingRatio(partialTick)));
+		}
+		if (entity instanceof FireworkCarrierEntity tube) {
+			state.addGeckolibData(FUSE, new Fuse(false, tube.shouldHideFuse(),
+					tube instanceof TwoStageFirecrackerEntity ? -1 : tube.fuseRemainingRatio(partialTick)));
+		}
 		double offset = entity instanceof FlyingBasinEntity basin ? EntityContactBoxes.basinOffsetZ(basin) : 0;
 		float scale = entity instanceof FlyingBasinEntity basin ? EntityContactBoxes.basinScale(basin) : 1;
 		state.addGeckolibData(POSE, new Pose(EntityContactBoxes.pivotY(entity), offset, scale,
 				new Quaternionf(EntityContactBoxes.rotation(entity, partialTick))));
+	}
+
+	@Override
+	public void adjustModelBonesForRender(RenderPassInfo<State> pass, BoneSnapshots snapshots) {
+		super.adjustModelBonesForRender(pass, snapshots);
+		var state = pass.renderState();
+		if (!state.hasGeckolibData(FUSE)) return;
+		var fuse = state.getGeckolibData(FUSE);
+		snapshots.ifPresent("fuse", bone -> {
+			bone.skipRender(fuse.hidden());
+			if (fuse.remaining() < 0) return;
+			if (fuse.vertical()) {
+				bone.setScaleY(fuse.remaining());
+			} else {
+				bone.setScaleX(fuse.remaining());
+			}
+		});
+		if (fuse.remaining() < 0) return;
+
+		var motion = state.getGeckolibData(PyroGlowLayer.MOTION);
+		snapshots.ifPresent("body", bone -> bone.setTranslation(motion.x(), 0, motion.z())
+				.setRotation(motion.pitch(), 0, motion.roll())
+				.setScale(motion.scale(), motion.scale(), motion.scale()));
+		float kick = motion.kick();
+		snapshots.ifPresent("root", bone -> bone.setTranslateY(-0.45F * kick)
+				.setScale(1 + 0.06F * kick, 1 - 0.13F * kick, 1 + 0.06F * kick));
 	}
 
 	@Override
@@ -55,6 +98,8 @@ public abstract class PropGeoRenderer<Prop extends PhysicsPropEntity & GeoAnimat
 		poses.translate(0, -pose.pivot, pose.offset);
 		poses.scale(pose.scale, pose.scale, pose.scale);
 	}
+
+	private record Fuse(boolean vertical, boolean hidden, float remaining) {}
 
 	private record Pose(double pivot, double offset, float scale, Quaternionf rotation) {}
 }

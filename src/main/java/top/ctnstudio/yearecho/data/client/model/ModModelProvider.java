@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.data.client.model;
 
+import com.geckolib.renderer.internal.GeckolibItemSpecialRenderer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -178,74 +179,63 @@ public final class ModModelProvider extends ModelProvider {
 	}
 
 	private void registerFlatItems(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-		for (var item : YearEchoItems.ITEMS.getEntries()) {
-			if (item == YearEchoItems.FIREWORK_SPARKLER) {
-				continue;
-			}
-			Identifier model = YearEcho.id("item/" + item.getId().getPath());
-			if (item == YearEchoItems.OAK_ROCKET_CHAIR || item == YearEchoItems.BAMBOO_ROCKET_CHAIR) {
-				blockModels.modelOutput.accept(model, texturedModel("yearecho:item/firework/rocket_chair", "chair",
-						YearEcho.id("geo/entity/" + item.getId().getPath())));
-				itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(model));
-				continue;
-			}
-			if (item == YearEchoItems.DUSTPAN || item == YearEchoItems.TRASH_BIN || item == YearEchoItems.GRAIN_SHOVEL) {
-				String folder = item == YearEchoItems.GRAIN_SHOVEL ? "festival/" : "block/";
-				blockModels.modelOutput.accept(model, parentModel(YearEcho.id(folder + item.getId().getPath())));
-				itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(model));
-				continue;
-			}
-			if (item == YearEchoItems.PORCELAIN_PLATE) {
-				blockModels.modelOutput.accept(model, texturedModel("minecraft:item/generated", "layer0", YearEcho.id("item/food/porcelain_plate")));
-				itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(model));
-				continue;
-			}
-			if (item == YearEchoItems.WHOLE_FISH) {
-				blockModels.modelOutput.accept(model, parentModel(festival(item.getId().getPath() + "_4")));
-				itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(model));
-				continue;
-			}
-
-			if (item == YearEchoItems.MEDIUM_RED_LANTERN || item == YearEchoItems.LARGE_RED_LANTERN
-					|| item == YearEchoItems.MEDIUM_FESTIVAL_LANTERN || item == YearEchoItems.LARGE_FESTIVAL_LANTERN) {
-				blockModels.modelOutput.accept(model, fixtureItem(item.getId().getPath().replaceFirst("^(medium|large)_", "")));
-				itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(model));
-				continue;
-			}
-			if (item == YearEchoItems.INCENSE) {
-				Identifier lit = YearEcho.id("item/incense_lit");
-				blockModels.modelOutput.accept(model, fixtureItem("incense"));
-				blockModels.modelOutput.accept(lit, fixtureItem("incense_lit"));
-				itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.conditional(
-						ItemModelUtils.hasComponent(YearEchoDataComponents.INCENSE_LIT.get()),
-						heldModel(lit), heldModel(model)));
-				continue;
-			}
-			if (item == YearEchoItems.BROOM || item == YearEchoItems.FIRECRACKER_LARGE || item == YearEchoItems.RED_LANTERN || item == YearEchoItems.FESTIVAL_LANTERN
-					|| item == YearEchoItems.INCENSE_BURNER) {
-				blockModels.modelOutput.accept(model, fixtureItem(item.getId().getPath()));
-				itemModels.itemModelOutput.accept(item.get(), item == YearEchoItems.BROOM || item == YearEchoItems.FIRECRACKER_LARGE
-						? heldModel(model) : ItemModelUtils.plainModel(model));
-				continue;
-			}
-			if (item == YearEchoItems.RED_ENVELOPE) {
-				Identifier sealed = YearEcho.id("item/red_envelope_sealed");
-				blockModels.modelOutput.accept(sealed, texturedModel("minecraft:item/generated", "layer0", sealed));
-				blockModels.modelOutput.accept(model, texturedModel("minecraft:item/generated", "layer0",
-						YearEcho.id("item/red_envelope_open")));
-				itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.conditional(
-						ItemModelUtils.hasComponent(DataComponents.CONTAINER),
-						ItemModelUtils.plainModel(sealed), ItemModelUtils.plainModel(model)));
-				continue;
-			}
-			Identifier icon = model.withPath("item/" + ModGeoResources.path(item.getId().getPath()));
-			String texture = "/assets/" + model.getNamespace() + "/textures/" + icon.getPath() + ".png";
-			Identifier sprite = ModModelProvider.class.getResource(texture) == null ? PLACEHOLDER : icon;
-			String parent = item == YearEchoItems.WRITING_BRUSH
-					? YearEcho.id("festival/brush_handheld").toString() : "minecraft:item/generated";
-			blockModels.modelOutput.accept(model, texturedModel(parent, "layer0", sprite));
-			itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(model));
+		for (var entry : YearEchoItems.ITEMS.getEntries()) {
+			if (entry == YearEchoItems.FIREWORK_SPARKLER) continue;
+			Identifier model = YearEcho.id("item/" + entry.getId().getPath());
+			var definition = flatDefinition(blockModels, entry.get(), model, entry.getId().getPath());
+			itemModels.itemModelOutput.accept(entry.get(), definition);
 		}
+	}
+
+	private static ItemModel.Unbaked flatDefinition(BlockModelGenerators blocks, Item item, Identifier model, String path) {
+		if (item == YearEchoItems.OAK_ROCKET_CHAIR.get() || item == YearEchoItems.BAMBOO_ROCKET_CHAIR.get()) {
+			String wood = item == YearEchoItems.BAMBOO_ROCKET_CHAIR.get() ? "bamboo" : "oak";
+			blocks.modelOutput.accept(model, texturedModel("yearecho:item/firework/rocket_chair", "particle",
+					Identifier.withDefaultNamespace("block/" + wood + "_planks")));
+			return ItemModelUtils.specialModel(model, new GeckolibItemSpecialRenderer.Unbaked<>());
+		}
+		if (item == YearEchoItems.INCENSE.get()) {
+			Identifier lit = YearEcho.id("item/incense_lit");
+			blocks.modelOutput.accept(model, fixtureItem("incense"));
+			blocks.modelOutput.accept(lit, fixtureItem("incense_lit"));
+			return ItemModelUtils.conditional(ItemModelUtils.hasComponent(YearEchoDataComponents.INCENSE_LIT.get()),
+					heldModel(lit), heldModel(model));
+		}
+		if (item == YearEchoItems.RED_ENVELOPE.get()) {
+			Identifier sealed = YearEcho.id("item/red_envelope_sealed");
+			blocks.modelOutput.accept(sealed, flatIcon(sealed));
+			blocks.modelOutput.accept(model, flatIcon(YearEcho.id("item/red_envelope_open")));
+			return ItemModelUtils.conditional(ItemModelUtils.hasComponent(DataComponents.CONTAINER),
+					ItemModelUtils.plainModel(sealed), ItemModelUtils.plainModel(model));
+		}
+		blocks.modelOutput.accept(model, flatModel(item, model, path));
+		return item == YearEchoItems.BROOM.get() ? heldModel(model) : ItemModelUtils.plainModel(model);
+	}
+
+	private static ModelInstance flatModel(Item item, Identifier model, String path) {
+		if (item == YearEchoItems.DUSTPAN.get() || item == YearEchoItems.TRASH_BIN.get() || item == YearEchoItems.GRAIN_SHOVEL.get()) {
+			String folder = item == YearEchoItems.GRAIN_SHOVEL.get() ? "festival/" : "block/";
+			return parentModel(YearEcho.id(folder + path));
+		}
+		if (item == YearEchoItems.PORCELAIN_PLATE.get()) return flatIcon(YearEcho.id("item/food/porcelain_plate"));
+		if (item == YearEchoItems.WHOLE_FISH.get()) return flatIcon(model);
+		if (isLantern(item)) return fixtureItem(path.replaceFirst("^(medium|large)_", ""));
+		if (item == YearEchoItems.BROOM.get() || item == YearEchoItems.INCENSE_BURNER.get()) return fixtureItem(path);
+		Identifier icon = model.withPath("item/" + ModGeoResources.path(path));
+		String texture = "/assets/" + model.getNamespace() + "/textures/" + icon.getPath() + ".png";
+		Identifier sprite = ModModelProvider.class.getResource(texture) == null ? PLACEHOLDER : icon;
+		return item == YearEchoItems.WRITING_BRUSH.get()
+				? texturedModel(YearEcho.id("festival/brush_handheld").toString(), "layer0", sprite) : flatIcon(sprite);
+	}
+
+	private static boolean isLantern(Item item) {
+		return item == YearEchoItems.RED_LANTERN.get() || item == YearEchoItems.FESTIVAL_LANTERN.get()
+				|| item == YearEchoItems.MEDIUM_RED_LANTERN.get() || item == YearEchoItems.LARGE_RED_LANTERN.get()
+				|| item == YearEchoItems.MEDIUM_FESTIVAL_LANTERN.get() || item == YearEchoItems.LARGE_FESTIVAL_LANTERN.get();
+	}
+
+	private static ModelInstance flatIcon(Identifier sprite) {
+		return texturedModel("minecraft:item/generated", "layer0", sprite);
 	}
 
 	private void registerSparkler(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {

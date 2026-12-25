@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "yearecho:item/oak_rocket_chair"
+    "type": "minecraft:special",
+    "base": "yearecho:item/oak_rocket_chair",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
   }
 }
