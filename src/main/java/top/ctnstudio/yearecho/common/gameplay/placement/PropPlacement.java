@@ -47,8 +47,6 @@ import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
-import top.ctnstudio.yearecho.world.item.granular.GrainTool;
-import top.ctnstudio.yearecho.common.gameplay.granular.GrainSnapshot;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.common.collision.OrientedBox;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
@@ -181,7 +179,6 @@ public final class PropPlacement {
 	}
 
 	private static void consumePlaced(Player player, ItemStack stack) {
-		if (player.getAbilities().instabuild && stack.is(YearEchoItems.IRON_BASIN.get())) { GrainTool.identify(stack, 0); }
 		if (!player.getAbilities().instabuild || YearEchoDataComponents.FUSE.has(stack)) {
 			stack.shrink(1);
 		}
@@ -288,7 +285,7 @@ public final class PropPlacement {
 
 	private static @Nullable Contact tryCover(Player player, ItemStack stack, PhysicsPropEntity prop,
 	                                           Contact contact, float partialTick) {
-		if (!player.isShiftKeyDown() || !stack.is(YearEchoItems.IRON_BASIN.get()) || loadedBasin(stack)) {
+		if (!player.isShiftKeyDown() || !stack.is(YearEchoItems.IRON_BASIN.get())) {
 			return null;
 		}
 
@@ -562,7 +559,7 @@ public final class PropPlacement {
 				up = WORLD_UP;
 				front = wall ? normal : heading;
 			} else {
-			if (player.isShiftKeyDown() && !loadedBasin(stack)) {
+			if (player.isShiftKeyDown()) {
 					up = normal.scale(-1.0);
 				}
 		}
@@ -575,12 +572,8 @@ public final class PropPlacement {
 		return stack.is(YearEchoItems.IRON_BASIN.get()) || stack.is(Items.BUCKET);
 	}
 
-	private static boolean loadedBasin(ItemStack stack) {
-		return stack.is(YearEchoItems.IRON_BASIN.get()) && GrainSnapshot.hasLoad(stack);
-	}
-
 	public static boolean canPlace(Player player, ItemStack stack) {
-		return isPlaceable(stack) && (player.isShiftKeyDown() || !stack.is(Items.FIREWORK_ROCKET) && !loadedBasin(stack));
+		return isPlaceable(stack) && (player.isShiftKeyDown() || !stack.is(Items.FIREWORK_ROCKET));
 	}
 
 	public static boolean isPlaceable(ItemStack stack) {
@@ -606,10 +599,6 @@ public final class PropPlacement {
 		if (isBasin(stack)) {
 			FlyingBasinEntity basin = new FlyingBasinEntity(YearEchoEntityTypes.FLYING_BASIN.get(), level);
 			basin.setBucket(stack.is(Items.BUCKET));
-			if (!basin.isBucket()) {
-				basin.vesselId(GrainTool.vesselId(stack));
-				basin.cargo(GrainSnapshot.read(stack));
-			}
 			return basin;
 		}
 		boolean large = stack.is(YearEchoItems.FIRECRACKER_LARGE.get());

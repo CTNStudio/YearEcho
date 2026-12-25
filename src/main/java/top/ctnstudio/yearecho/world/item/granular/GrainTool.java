@@ -50,21 +50,23 @@ public class GrainTool extends Item {
 		return stack.is(YearEchoItems.DUSTPAN.get()) || stack.is(YearEchoItems.IRON_BASIN.get());
 	}
 
-	// The identity follows the physical vessel. Particle contents never go into an item or packet.
 	public static int vesselId(ItemStack stack) {
 		return stack.hasTag() ? stack.getTag().getInt("VesselId") : 0;
 	}
 
 	public static void identify(ItemStack stack, int id) {
+		if (id == 0) {
+			stack.removeTagKey("VesselId");
+			GrainSnapshot.EMPTY.write(stack);
+			return;
+		}
 		stack.getOrCreateTag().putInt("VesselId", id);
-		if (id == 0) { GrainSnapshot.EMPTY.write(stack); }
 	}
 
 	@Override
 	public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
-		if (level instanceof ServerLevel && vessel(stack) && entity instanceof Player player
-				&& (selected || player.getOffhandItem() == stack) && vesselId(stack) == 0) {
-			identify(stack, level.random.nextInt(0x7ffffe) + 1);
+		if (level instanceof ServerLevel && vessel(stack) && (GrainSnapshot.hasLoad(stack) || vesselId(stack) != 0)) {
+			identify(stack, 0);
 		}
 	}
 
@@ -113,13 +115,6 @@ public class GrainTool extends Item {
 			lines.add(settings(stack));
 			return;
 		}
-		var cargo = GrainSnapshot.read(stack);
-		int total = cargo.total();
-		lines.add(Component.translatable("grain.yearecho.space", total, GrainSnapshot.CAPACITY - total));
-		cargo.counts().forEach((state, amount) -> {
-			var name = state.isAir() ? Component.translatable("grain.yearecho.paper") : state.getBlock().getName();
-			lines.add(Component.translatable("grain.yearecho.share", name, amount, Math.round(100f * amount / total)));
-		});
 	}
 
 	@Override public int getUseDuration(ItemStack stack) { return 72000; }
@@ -127,7 +122,7 @@ public class GrainTool extends Item {
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		ItemStack tool = player.getItemInHand(hand);
-		if (player.isSpectator() || !player.mayBuild()) return InteractionResultHolder.pass(tool);
+		if (vessel(tool) || player.isSpectator() || !player.mayBuild()) return InteractionResultHolder.pass(tool);
 		if (hand == InteractionHand.OFF_HAND && player.getMainHandItem().is(YearEchoItems.BROOM.get())) return InteractionResultHolder.pass(tool);
 		if (tool.is(YearEchoItems.GRAIN_SHOVEL.get()) && (hand != InteractionHand.MAIN_HAND || output(player.getOffhandItem()).isAir())) {
 			if (level.isClientSide) { player.displayClientMessage(Component.translatable("grain.yearecho.sample"), true); }
@@ -146,13 +141,6 @@ public class GrainTool extends Item {
 		BlockPos pos = ctx.getClickedPos();
 		ItemStack tool = ctx.getItemInHand();
 		if (ctx.getHand() == InteractionHand.OFF_HAND && player.getMainHandItem().is(YearEchoItems.BROOM.get())) return InteractionResult.PASS;
-		if (vessel(tool) && level.getBlockState(pos).is(YearEchoBlocks.TRASH_BIN.get())) {
-			if (level instanceof ServerLevel server) {
-				GrainSnapshot.EMPTY.write(tool);
-				GrainMessage.send(server, player, GrainMessage.EMPTY, ctx.getClickLocation(), vesselId(tool), 0);
-			}
-			return InteractionResult.sidedSuccess(level.isClientSide);
-		}
 		if (player.isShiftKeyDown() && tool.is(YearEchoItems.DUSTPAN.get())) {
 			BlockPos at = pos.above();
 			if (ctx.getClickedFace() != Direction.UP || !level.isEmptyBlock(at) || !level.mayInteract(player, at)
@@ -160,14 +148,11 @@ public class GrainTool extends Item {
 			if (level instanceof ServerLevel server) {
 				if (!server.setBlockAndUpdate(at, YearEchoBlocks.DUSTPAN.get().defaultBlockState()
 						.setValue(GrainBlock.FACING, player.getDirection()))) return InteractionResult.FAIL;
-				if (!(server.getBlockEntity(at) instanceof GrainCell cell)) {
+				if (!(server.getBlockEntity(at) instanceof GrainCell)) {
 					server.removeBlock(at, false);
 					return InteractionResult.FAIL;
 				}
-				cell.identify(vesselId(tool));
-				cell.cargo(GrainSnapshot.read(tool));
-				if (player.getAbilities().instabuild) { identify(tool, 0); }
-				else { tool.shrink(1); }
+				if (!player.getAbilities().instabuild) { tool.shrink(1); }
 			}
 			return InteractionResult.sidedSuccess(level.isClientSide);
 		}

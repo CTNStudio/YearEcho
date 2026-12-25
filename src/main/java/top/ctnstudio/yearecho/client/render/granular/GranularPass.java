@@ -15,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import top.ctnstudio.yearecho.client.effect.firecracker.PaperDebris;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainMessage;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainClear;
-import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSync;
 import top.ctnstudio.yearecho.common.gameplay.granular.SweepPath;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
@@ -136,7 +135,7 @@ public final class GranularPass {
 	}
 
 	public static boolean worldHeld(Player player, ItemStack stack) {
-		return GrainTool.vessel(stack)
+		return stack.is(YearEchoItems.DUSTPAN.get())
 				|| stack.is(YearEchoItems.GRAIN_SHOVEL.get()) && player.isUsingItem() && player.getUseItem().is(YearEchoItems.GRAIN_SHOVEL.get())
 				|| stack.is(YearEchoItems.BROOM.get()) && world != null && world.tools.sweeping(player.getId());
 	}
@@ -152,6 +151,9 @@ public final class GranularPass {
 		var poses = event.getPoseStack();
 		var view = new Matrix4f(event.getProjectionMatrix()).mul(event.getPoseStack().last().pose());
 		world.tools.update(level,partial,eye,poses,buffers);
+		if (world.tools.hasDustpans()) {
+			PaperDebris.clearInDustpans(world.tools::inDustpan);
+		}
 		if (!world.tools.changes.isEmpty()) { PaperDebris.transfer(); }
 		world.archive.tick();
 		world.archive.restoreTools(world.tools);

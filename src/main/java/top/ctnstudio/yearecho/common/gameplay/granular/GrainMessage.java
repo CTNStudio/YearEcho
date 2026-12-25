@@ -27,7 +27,7 @@ import top.ctnstudio.yearecho.registry.YearEchoItems;
 @EventBusSubscriber(modid = YearEcho.MOD_ID)
 public record GrainMessage(int size, boolean offhand) {
 	public static final int THROW = -1;
-	public static final int SPRINKLE = 0, TOSS = 1, SWEEP = 2, EMPTY = 3, SNOW_IMPACT = 4;
+	public static final int SPRINKLE = 0, TOSS = 1, SWEEP = 2, SNOW_IMPACT = 4;
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void snowImpact(ProjectileImpactEvent event) {
 		if (!(event.getProjectile() instanceof Snowball ball) || !(ball.level() instanceof ServerLevel level)) return;

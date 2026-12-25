@@ -135,7 +135,7 @@ final class GrainWorld {
 	}
 
 	void action(GrainMessage.Action action) {
-		if (action.kind() == GrainMessage.SWEEP || action.kind() == GrainMessage.EMPTY) {
+		if (action.kind() == GrainMessage.SWEEP) {
 			tools.action(action, level.getGameTime());
 			return;
 		}
