@@ -18,7 +18,6 @@ import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
 import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
 import top.ctnstudio.yearecho.world.entity.firework.LargeFireworkTubeEntity;
 import top.ctnstudio.yearecho.world.entity.firework.TwoStageFirecrackerEntity;
-import top.ctnstudio.yearecho.server.physics.PropTicks;
 import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
 import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
@@ -53,6 +52,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -167,7 +167,12 @@ public final class PropPlacement {
 		if (contact == null) {
 			return null;
 		}
-		return resolve(player, stack, prop, contact, partialTick) != null;
+
+		boolean valid = resolve(player, stack, prop, contact, partialTick) != null;
+		if (prop instanceof FirecrackerChainEntity chain) {
+			chain.resetChainBody();
+		}
+		return valid;
 	}
 
 	private static boolean usesBlockFirst(Level level, BlockPos pos) {
@@ -240,29 +245,45 @@ public final class PropPlacement {
 	private static @Nullable Contact joinChain(Player player, FirecrackerChainEntity child,
 			FirecrackerChainEntity parent, float partialTick) {
 		OrientedBox support = EntityContactBoxes.at(parent, partialTick);
-		Vec3 down = support.axisY().scale(-1);
-		Vec3 joint = support.center().add(down.scale(support.halfExtents().y));
-		Vec3 center = joint.add(down.scale(child.modelHeight() * 0.5));
-		Vec3 position = center.add(0, -child.modelHeight() * 0.5, 0);
-		child.setPhysicsRotation(parent.getPhysicsRotation(partialTick));
-		child.setPos(position.x, position.y, position.z);
-		child.setOldPosAndRot();
-		child.resetChainBody();
-
+		Vec3 joint = support.center().subtract(support.axisY().scale(support.halfExtents().y));
 		Level level = player.level();
-		BlockPos block = BlockPos.containing(joint);
-		double reach = entityReach(player);
-		if (parent.isBurning() || PropTicks.hasRopeChild(parent, FirecrackerChainEntity.class)) {
+		Quaternionf rotation = parent.getPhysicsRotation(partialTick);
+		OrientedBox body = alignChain(child, joint, rotation);
+		if (parent.isBurning() || parent.endOccupied()) {
 			return null;
 		}
+
+		AABB area = new AABB(joint, joint).inflate(child.modelHeight() + child.getBbWidth());
+		List<Obstacle> obstacles = obstacles(level, child, parent, area, partialTick);
+		if (!fits(level, body, obstacles)) {
+			// 上一挂靠向墙面时绕接头转成竖直，保持绳头不动。
+			if (support.axisY().y <= 0.5) {
+				return null;
+			}
+			body = alignChain(child, joint, new Quaternionf());
+			if (!fits(level, body, obstacles)) {
+				body = alignChain(child, joint, new Quaternionf().rotationY((float) Math.PI).mul(rotation));
+				if (!fits(level, body, obstacles)) {
+					return null;
+				}
+			}
+		}
+		BlockPos block = BlockPos.containing(joint);
+		double reach = entityReach(player);
 		if (joint.distanceToSqr(player.getEyePosition(partialTick)) > reach * reach
 				|| !level.hasChunkAt(block) || !level.mayInteract(player, block)) {
 			return null;
 		}
+		return new Contact(block, joint, body.axisY().scale(-1), parent);
+	}
 
-		OrientedBox body = EntityContactBoxes.at(child);
-		return fits(level, body, obstacles(level, child, parent, body.bounds(), partialTick))
-				? new Contact(block, joint, down, parent) : null;
+	private static OrientedBox alignChain(FirecrackerChainEntity child, Vec3 joint, Quaternionf rotation) {
+		child.setPhysicsRotation(rotation);
+		Vec3 position = joint.subtract(EntityContactBoxes.localToWorldPosition(child, child.localTop(), 1)
+				.subtract(child.position()));
+		child.setPos(position.x, position.y, position.z);
+		child.setOldPosAndRot();
+		return EntityContactBoxes.at(child);
 	}
 
 	private static boolean naturalHang(ItemStack stack, Contact contact) {

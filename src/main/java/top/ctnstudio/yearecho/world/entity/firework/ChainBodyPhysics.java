@@ -82,6 +82,22 @@ public class ChainBodyPhysics {
 		}
 	}
 
+	// 整挂的刚体已经在摆动，节段只保留轴线周围的局部弯曲，两个绳头跟随接头。
+	public void alignEnds(Vec3 top, Vec3 down) {
+		Vec3 axis = down.normalize();
+		Vec3 end = nodes[SECTIONS];
+		for (int i = 1; i < SECTIONS; i++) {
+			Vec3 bend = nodes[i].subtract(nodes[0].lerp(end, (double) i / SECTIONS));
+			bend = bend.subtract(axis.scale(bend.dot(axis)));
+			if (bend.lengthSqr() > NODE_RADIUS * NODE_RADIUS) {
+				bend = bend.normalize().scale(NODE_RADIUS);
+			}
+			nodes[i] = top.add(axis.scale(i * LINK_LENGTH)).add(bend);
+		}
+		nodes[0] = top;
+		nodes[SECTIONS] = top.add(axis.scale(SECTIONS * LINK_LENGTH));
+	}
+
 	private void solveLinks(Vec3 down, boolean pinned, List<AABB> blocks, boolean last) {
 		if (!pinned) {
 			collide(0, blocks, false);
