@@ -161,12 +161,7 @@ public class PropPlacement {
 		if (contact == null) {
 			return null;
 		}
-		boolean valid = resolve(player, stack, prop, contact, partialTick) != null;
-		// The cached preview never ticks. Sync only the final pose after the placement search.
-		if (prop instanceof FirecrackerChainEntity chain) {
-			chain.resetChainBody();
-		}
-		return valid;
+		return resolve(player, stack, prop, contact, partialTick) != null;
 	}
 
 	private static boolean usesBlockFirst(Level level, BlockPos pos) {

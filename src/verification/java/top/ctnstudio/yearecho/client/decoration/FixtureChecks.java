@@ -16,6 +16,7 @@ import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.client.effect.CrossfadeLoopSound;
 import top.ctnstudio.yearecho.client.gui.hud.BasinOverlay;
 import top.ctnstudio.yearecho.world.entity.firework.ChainBodyPhysics;
+import top.ctnstudio.yearecho.common.collision.OrientedBox;
 import top.ctnstudio.yearecho.world.entity.firework.ChainSwing;
 import top.ctnstudio.yearecho.common.resource.FireworkLocators;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
@@ -261,25 +262,40 @@ public class FixtureChecks {
 		}
 	}
 
+	private static void checkPlacedChain(HeldChainModel model, Quaternionf rotation) {
+		Vec3 pivot = new Vec3(0, 0.5, 0);
+		var body = new OrientedBox(pivot, new Vec3(0.25, 0.5, 0.25),
+				new Vec3(rotation.transform(new Vector3f(1, 0, 0))),
+				new Vec3(rotation.transform(new Vector3f(0, 1, 0))),
+				new Vec3(rotation.transform(new Vector3f(0, 0, 1))));
+		var poses = new PoseStack();
+		for (int popped : new int[]{0, 5, 23}) {
+			var placed = new ChainVertices();
+			model.drawWorld(poses, placed, 0, rotation, pivot.y, popped, PyroVisuals.OFF, null);
+			var parts = ChainBodyPhysics.sections(body, popped / 4).parts();
+			if (popped == 0) {
+				var tip = rotation.transform(FireworkLocators.CHAIN_SPARK.subtract(pivot).toVector3f()).add(pivot.toVector3f());
+				if (!placed.hasFaceAt(tip)) throw new AssertionError("World spark missed its fuse");
+			}
+			for (int i = popped; i < FireworkLocators.BURSTS.size(); i++) {
+				var local = FireworkLocators.BURSTS.get(i);
+				var part = parts.get(i / 4);
+				Vec3 expected = part.center().add(part.axisX().scale(local.x))
+						.add(part.axisY().scale(local.y - (i / 4 + 0.5) / 6)).add(part.axisZ().scale(local.z));
+				if (!placed.hasFaceAt(expected.toVector3f())) {
+					throw new AssertionError("World cap missed collision section: " + i + " at " + expected);
+				}
+			}
+			if (!poses.clear()) throw new AssertionError("World string leaked its transform");
+		}
+	}
+
 	private static void checkHeldChain() throws IOException {
 		var geometry = read("geo/entity/firecracker/chain.geo").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
 		var model = new HeldChainModel(geometry);
-		var origin = new Vec3(10000, 12, -10000);
-		var down = new Vec3(0, -1, 0);
-		var world = new ChainBodyPhysics(origin, down);
-		world.recoil(5, 121);
-		world.advance(origin, down, true, List.of());
-		var bent = new ChainVertices();
-		model.drawWorld(new PoseStack(), bent, 0, world, origin, 0.5F, 0, PyroVisuals.OFF, null);
-		for (int i = 0; i < FireworkLocators.BURSTS.size(); i++) {
-			var cap = world.locator(5 - i / 4, FireworkLocators.BURSTS.get(i), 0.5F);
-			if (!bent.hasFaceAt(cap.subtract(origin).toVector3f())) {
-				throw new AssertionError("World burst missed its cracker cap: " + i);
-			}
-		}
-		if (!bent.hasFaceAt(world.locator(5, FireworkLocators.CHAIN_SPARK, 0.5F).subtract(origin).toVector3f())) {
-			throw new AssertionError("World spark missed the fuse");
-		}
+		checkPlacedChain(model, new Quaternionf());
+		checkPlacedChain(model, new Quaternionf().rotateZ((float) Math.PI / 2));
+		checkPlacedChain(model, new Quaternionf().rotateXYZ(0.7F, -1.2F, 0.36F));
 		var swing = new ChainSwing(6);
 		swing.follow(Vec3.ZERO, 0);
 		var poses = new PoseStack();

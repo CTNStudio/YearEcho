@@ -73,9 +73,6 @@ class PlacementAssist {
 		prop.setAngularVelocity(0, 0, 0);
 		prop.setPos(center.x, bounds.minY, center.z - offset);
 		prop.setPhysicsRotation(new Quaternionf());
-		if (prop instanceof FirecrackerChainEntity chain) {
-			chain.resetChainBody();
-		}
 	}
 
 	static @Nullable Contact tryCover(Player player, ItemStack stack, PhysicsPropEntity prop,
