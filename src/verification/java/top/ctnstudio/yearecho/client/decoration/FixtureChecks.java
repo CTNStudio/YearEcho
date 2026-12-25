@@ -1,6 +1,8 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import top.ctnstudio.yearecho.common.resource.FireworkLocators;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
@@ -226,43 +228,74 @@ public final class FixtureChecks {
 		}
 	}
 
+	private static Set<String> soundEvents() {
+		var expected = new HashSet<>(Set.of("chain_ignite", "chain_burn", "rocket_fuse",
+				"ignite", "burn", "sparkler", "firecracker_pop", "firecracker_large_blast",
+				"firecracker_snap", "firecracker_string_pop", "firework_launch", "firework_burst",
+				"rocket_chair_ignition", "rocket_chair_thrust", "rocket_chair_boost", "rocket_chair_overheat"));
+		Map.of("tube", 4, "large", 8, "long", 6).forEach((model, count) -> {
+			expected.add(model + "_fuse");
+			for (int i = 1; i <= count; i++) {
+				expected.add(model + "_flight_0" + i);
+				expected.add(model + "_burst_0" + i);
+			}
+		});
+		return expected;
+	}
+
 	private static void checkSounds() throws IOException {
 		var definitions = read("sounds");
-		var expected = Set.of("ignite", "burn", "sparkler", "firecracker_pop", "firecracker_large_blast",
-				"firecracker_snap", "firecracker_string_pop", "firework_launch", "firework_burst",
-				"rocket_chair_ignition", "rocket_chair_thrust", "rocket_chair_boost", "rocket_chair_overheat");
+		var expected = soundEvents();
 		if (!expected.equals(definitions.keySet())) {
 			throw new AssertionError("Unexpected sound events: " + definitions.keySet());
 		}
-		String credits;
-		try (var input = FixtureChecks.class.getResourceAsStream("/META-INF/sound-sources.md")) {
-			if (input == null) { throw new AssertionError("Missing sound credits"); }
-			credits = new String(input.readAllBytes(), StandardCharsets.UTF_8);
-		}
+
+		var sources = soundSources();
 		var paths = new HashSet<String>();
 		for (String name : expected) {
 			var sounds = definitions.getAsJsonObject(name).getAsJsonArray("sounds");
 			int variants = switch (name) {
-				case "firecracker_pop", "firecracker_string_pop" -> 3;
-				case "rocket_chair_ignition", "rocket_chair_boost", "rocket_chair_overheat" -> 1;
-				default -> 2;
+				case "firecracker_string_pop" -> 111;
+				case "firecracker_snap" -> 3;
+				case "firecracker_pop", "rocket_chair_thrust" -> 2;
+				default -> 1;
 			};
-			if (sounds.size() != variants) { throw new AssertionError("Wrong variant count: " + name); }
+			if (sounds.size() != variants) throw new AssertionError("Wrong variant count: " + name);
+
 			for (var entry : sounds) {
 				String sound = (entry.isJsonObject() ? entry.getAsJsonObject().get("name") : entry).getAsString();
 				if (!sound.startsWith(YearEcho.MOD_ID + ":") || !paths.add(sound)) {
 					throw new AssertionError("Foreign or duplicate sound: " + sound);
 				}
 				String path = sound.substring(sound.indexOf(':') + 1) + ".ogg";
-				if (credits.lines().noneMatch(line -> line.startsWith("| `" + path + "` |") && line.endsWith("| CC0 1.0 |"))) {
-					throw new AssertionError("Missing CC0 credit: " + path);
-				}
-				try (var input = FixtureChecks.class.getResourceAsStream(ROOT + "sounds/" + path)) {
-					if (input == null) { throw new AssertionError("Missing sound: " + path); }
-					if (!new String(input.readNBytes(4), StandardCharsets.US_ASCII).equals("OggS")) {
-						throw new AssertionError("Invalid Ogg: " + path);
-					}
-				}
+				boolean chair = name.startsWith("rocket_chair_");
+				String source = chair ? "CC0 1.0" : "Project master";
+				if (!source.equals(sources.get(path))) throw new AssertionError("Missing sound source: " + path);
+
+				checkSoundFile(path);
+			}
+		}
+	}
+
+	private static Map<String, String> soundSources() throws IOException {
+		var sources = new HashMap<String, String>();
+		try (var input = FixtureChecks.class.getResourceAsStream("/META-INF/sound-sources.md")) {
+			if (input == null) throw new AssertionError("Missing sound credits");
+
+			new String(input.readAllBytes(), StandardCharsets.UTF_8).lines().filter(line -> line.startsWith("| `")).forEach(line -> {
+				String[] columns = line.split("[|]");
+				sources.put(columns[1].replace("`", "").trim(), columns[columns.length - 1].trim());
+			});
+		}
+		return sources;
+	}
+
+	private static void checkSoundFile(String path) throws IOException {
+		try (var input = FixtureChecks.class.getResourceAsStream(ROOT + "sounds/" + path)) {
+			if (input == null) throw new AssertionError("Missing sound: " + path);
+
+			if (!new String(input.readNBytes(4), StandardCharsets.US_ASCII).equals("OggS")) {
+				throw new AssertionError("Invalid Ogg: " + path);
 			}
 		}
 	}

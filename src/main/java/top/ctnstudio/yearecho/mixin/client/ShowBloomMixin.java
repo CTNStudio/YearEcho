@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.mixin.client;
 
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,7 +20,9 @@ public abstract class ShowBloomMixin {
 			target = "Lnet/minecraft/world/entity/projectile/FireworkRocketEntity;hasExplosion()Z"))
 	private void yearEcho$burst(byte event, CallbackInfo callback) {
 		FireworkRocketEntity rocket = (FireworkRocketEntity) (Object) this;
-		FirecrackerEffects.rocketBurst(rocket.level(), rocket.position());
+		if (!YearEchoDataComponents.TUBE_LAUNCH.has(rocket.getItem()) && FireworkProgram.decode(ShowItems.data(rocket.getItem())) == null) {
+			FirecrackerEffects.rocketBurst(rocket.level(), rocket.position());
+		}
 	}
 
 	@Redirect(method = "handleEntityEvent", at = @At(value = "INVOKE",
@@ -27,11 +30,11 @@ public abstract class ShowBloomMixin {
 	private void yearEcho$bloom(Level level, double x, double y, double z, double vx, double vy, double vz,
 			CompoundTag fireworks) {
 		FireworkRocketEntity rocket = (FireworkRocketEntity) (Object) this;
-		var program = FireworkProgram.decode(ShowItems.data(rocket.getItem()));
-		if (program == null || program.shot(0).usesVanillaBloom()) {
-			level.createFireworks(x, y, z, vx, vy, vz, fireworks);
+		var stack = rocket.getItem();
+		if (YearEchoDataComponents.TUBE_LAUNCH.has(stack) || FireworkProgram.decode(ShowItems.data(stack)) != null) {
+			BloomEffects.physical(rocket, stack);
 			return;
 		}
-		BloomEffects.start(rocket, rocket.getItem(), program.shot(0));
+		level.createFireworks(x, y, z, vx, vy, vz, fireworks);
 	}
 }

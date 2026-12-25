@@ -101,8 +101,8 @@ public class CrossfadeLoopSound {
 	}
 
 	public enum Layer {
-		BURN(() -> YearEchoSounds.BURN.get(), SoundSource.BLOCKS, 20, 6, 12),
-		SPARKLER(() -> YearEchoSounds.FIREWORK_SPARKLER.get(), SoundSource.BLOCKS, 50, 10, 16),
+		BURN(() -> YearEchoSounds.BURN.get(), SoundSource.BLOCKS, 17, 3, 12),
+		SPARKLER(() -> YearEchoSounds.FIREWORK_SPARKLER.get(), SoundSource.BLOCKS, 300, 10, 16),
 		THRUST(() -> YearEchoSounds.ROCKET_CHAIR_THRUST.get(), SoundSource.NEUTRAL, 80, 14, 48),
 		OVERHEAT(() -> YearEchoSounds.ROCKET_CHAIR_OVERHEAT.get(), SoundSource.NEUTRAL, 60, 12, 48);
 

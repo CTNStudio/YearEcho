@@ -1,79 +1,898 @@
 {
   "ignite": {
     "sounds": [
-      "yearecho:ignite",
-      "yearecho:ignite_2"
+      {
+        "name": "yearecho:ignite",
+        "attenuation_distance": 16
+      }
     ]
   },
   "burn": {
     "sounds": [
-      { "name": "yearecho:burn", "attenuation_distance": 12 },
-      { "name": "yearecho:burn_2", "attenuation_distance": 12 }
+      {
+        "name": "yearecho:burn",
+        "attenuation_distance": 12
+      }
     ]
   },
   "sparkler": {
     "sounds": [
-      "yearecho:common/sizzle",
-      "yearecho:common/sparkler_crackle"
+      {
+        "name": "yearecho:sparkler",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "chain_ignite": {
+    "sounds": [
+      {
+        "name": "yearecho:chain_ignite",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "chain_burn": {
+    "sounds": [
+      {
+        "name": "yearecho:chain_burn",
+        "attenuation_distance": 12
+      }
     ]
   },
   "firecracker_pop": {
     "sounds": [
-      { "name": "yearecho:firecracker/pop_1", "attenuation_distance": 30 },
-      { "name": "yearecho:firecracker/pop_2", "attenuation_distance": 30 },
-      { "name": "yearecho:firecracker/pop_3", "attenuation_distance": 30 }
-    ]
-  },
-  "firecracker_large_blast": {
-    "sounds": [
-      { "name": "yearecho:firecracker/large_1", "attenuation_distance": 30 },
-      { "name": "yearecho:firecracker/large_2", "attenuation_distance": 30 }
+      {
+        "name": "yearecho:firecracker/pop_1",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:firecracker/pop_2",
+        "attenuation_distance": 30
+      }
     ]
   },
   "firecracker_snap": {
     "sounds": [
-      { "name": "yearecho:firecracker/snap_1", "attenuation_distance": 30 },
-      { "name": "yearecho:firecracker/snap_2", "attenuation_distance": 30 }
+      {
+        "name": "yearecho:firecracker/snap_1",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:firecracker/snap_2",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:firecracker/snap_3",
+        "attenuation_distance": 30
+      }
+    ]
+  },
+  "firecracker_large_blast": {
+    "sounds": [
+      {
+        "name": "yearecho:firecracker/large_1",
+        "attenuation_distance": 30
+      }
     ]
   },
   "firecracker_string_pop": {
     "sounds": [
-      { "name": "yearecho:firecracker/string_1", "attenuation_distance": 30 },
-      { "name": "yearecho:firecracker/string_2", "attenuation_distance": 30 },
-      { "name": "yearecho:firecracker/string_3", "attenuation_distance": 30 }
+      {
+        "name": "yearecho:chain/hits/pop_001",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_002",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_003",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_004",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_005",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_006",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_007",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_008",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_009",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_010",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_011",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_012",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_013",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_014",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_015",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_016",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_017",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_018",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_019",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_020",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_021",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_022",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_023",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_024",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_025",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_026",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_027",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_028",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_029",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_030",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_031",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_032",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_033",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_034",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_035",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_036",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_037",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_038",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_039",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_040",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_041",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_042",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_043",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_044",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_045",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_046",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_047",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_048",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_049",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_050",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_051",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_052",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_053",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_054",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_055",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_056",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_057",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_058",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_059",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_060",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_061",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_062",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_063",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_064",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_065",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_066",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_067",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_068",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_069",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_070",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_071",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_072",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_073",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_074",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_075",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_076",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_077",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_078",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_079",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_080",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_081",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_082",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_083",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_084",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_085",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_086",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_087",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_088",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_089",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_090",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_091",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_092",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_093",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_094",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_095",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_096",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_097",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_098",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_099",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_100",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_101",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_102",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_103",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_104",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_105",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_106",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_107",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_108",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_109",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_110",
+        "attenuation_distance": 30
+      },
+      {
+        "name": "yearecho:chain/hits/pop_111",
+        "attenuation_distance": 30
+      }
+    ]
+  },
+  "tube_fuse": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/tube/fuse_01",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "tube_flight_01": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/tube/flight_01",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "tube_burst_01": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/tube/burst_01",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "tube_flight_02": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/tube/flight_02",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "tube_burst_02": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/tube/burst_02",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "tube_flight_03": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/tube/flight_03",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "tube_burst_03": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/tube/burst_03",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "tube_flight_04": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/tube/flight_04",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "tube_burst_04": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/tube/burst_04",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "large_fuse": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/large/fuse_01",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "large_flight_01": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/large/flight_01",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "large_burst_01": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/large/burst_01",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "large_flight_02": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/large/flight_02",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "large_burst_02": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/large/burst_02",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "large_flight_03": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/large/flight_03",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "large_burst_03": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/large/burst_03",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "large_flight_04": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/large/flight_04",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "large_burst_04": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/large/burst_04",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "large_flight_05": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/large/flight_05",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "large_burst_05": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/large/burst_05",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "large_flight_06": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/large/flight_06",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "large_burst_06": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/large/burst_06",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "large_flight_07": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/large/flight_07",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "large_burst_07": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/large/burst_07",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "large_flight_08": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/large/flight_08",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "large_burst_08": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/large/burst_08",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "long_fuse": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/long/fuse_01",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "long_flight_01": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/long/flight_01",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "long_burst_01": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/long/burst_01",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "long_flight_02": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/long/flight_02",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "long_burst_02": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/long/burst_02",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "long_flight_03": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/long/flight_03",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "long_burst_03": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/long/burst_03",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "long_flight_04": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/long/flight_04",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "long_burst_04": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/long/burst_04",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "long_flight_05": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/long/flight_05",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "long_burst_05": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/long/burst_05",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "long_flight_06": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/long/flight_06",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "long_burst_06": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/long/burst_06",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "rocket_fuse": {
+    "sounds": [
+      {
+        "name": "yearecho:firework/rocket/fuse_01",
+        "attenuation_distance": 12
+      }
     ]
   },
   "firework_launch": {
     "sounds": [
-      { "name": "yearecho:firework/launch_1", "attenuation_distance": 30 },
-      { "name": "yearecho:firework/launch_2", "attenuation_distance": 30 }
+      {
+        "name": "yearecho:firework/rocket/flight_01",
+        "attenuation_distance": 40
+      }
     ]
   },
   "firework_burst": {
     "sounds": [
-      { "name": "yearecho:firework/burst_1", "attenuation_distance": 30 },
-      { "name": "yearecho:firework/burst_2", "attenuation_distance": 30 }
+      {
+        "name": "yearecho:firework/rocket/burst_01",
+        "attenuation_distance": 80
+      }
     ]
   },
   "rocket_chair_ignition": {
     "sounds": [
-      { "name": "yearecho:firework/chair_ignite", "attenuation_distance": 40 }
+      {
+        "name": "yearecho:firework/chair_ignite",
+        "attenuation_distance": 40
+      }
     ]
   },
   "rocket_chair_thrust": {
     "sounds": [
-      { "name": "yearecho:firework/chair_thrust_1", "attenuation_distance": 48 },
-      { "name": "yearecho:firework/chair_thrust_2", "attenuation_distance": 48 }
+      {
+        "name": "yearecho:firework/chair_thrust_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "yearecho:firework/chair_thrust_2",
+        "attenuation_distance": 48
+      }
     ]
   },
   "rocket_chair_boost": {
     "sounds": [
-      { "name": "yearecho:firework/chair_boost", "attenuation_distance": 40 }
+      {
+        "name": "yearecho:firework/chair_boost",
+        "attenuation_distance": 40
+      }
     ]
   },
   "rocket_chair_overheat": {
     "sounds": [
-      { "name": "yearecho:firework/chair_overheat", "attenuation_distance": 48 }
+      {
+        "name": "yearecho:firework/chair_overheat",
+        "attenuation_distance": 48
+      }
     ]
   }
 }

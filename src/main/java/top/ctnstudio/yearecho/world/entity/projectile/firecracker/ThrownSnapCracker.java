@@ -13,8 +13,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -210,8 +208,6 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 
 		PyroProgress.exploded(server, explosion, this, owner == null ? null : owner.getUUID());
 		server.gameEvent(this, GameEvent.EXPLODE, impact);
-		server.playSound(null, impact.x, impact.y, impact.z,
-				SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.NEUTRAL, 0.85F, 2.1F);
 
 		List<Entity> affected = server.getEntities(this, new AABB(impact, impact).inflate(BLAST_RADIUS),
 				entity -> entity instanceof LivingEntity && entity.isAlive() && !entity.isSpectator()

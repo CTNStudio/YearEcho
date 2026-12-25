@@ -18,8 +18,8 @@ public final class FuseSound extends AbstractTickableSoundInstance {
 	private static final Map<Object, FuseSound> SPARKLERS = new WeakHashMap<>();
 	private int remaining;
 
-	private FuseSound(boolean sparkler) {
-		super(sparkler ? YearEchoSounds.FIREWORK_SPARKLER.get() : YearEchoSounds.BURN.get(), SoundSource.BLOCKS, RandomSource.create());
+	private FuseSound(Object source, boolean sparkler) {
+		super(sparkler ? YearEchoSounds.FIREWORK_SPARKLER.get() : YearEchoSounds.fuse(source).get(), SoundSource.BLOCKS, RandomSource.create());
 		looping = true;
 		volume = sparkler ? 0.55F : 0.38F;
 	}
@@ -38,7 +38,7 @@ public final class FuseSound extends AbstractTickableSoundInstance {
 		FuseSound sound = sounds.get(source);
 		boolean start = sound == null || sound.isStopped();
 		if (start) {
-			sound = new FuseSound(sparkler);
+			sound = new FuseSound(source, sparkler);
 			sounds.put(source, sound);
 		}
 		sound.x = position.x;
