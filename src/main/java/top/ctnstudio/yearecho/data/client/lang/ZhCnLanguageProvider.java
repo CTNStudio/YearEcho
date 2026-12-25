@@ -21,7 +21,6 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 	@Override
 	protected void addTranslations() {
 		addConfigurationAndGrains();
-		addPortTranslations();
 		addItemsAndEntities();
 		addAdvancements();
 		addFestivalGuideAndTools();
@@ -481,18 +480,5 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 		add(FirecrackerAdhesion.NAME, "粘性鞭炮");
 		add(FirecrackerWaterproof.COATING_HINT, "蜜脾上蜡可防水");
 		add(FirecrackerWaterproof.COATED_TOOLTIP, "已上蜡 · 斧头除蜡");
-	}
-
-	private void addPortTranslations() {
-		add("creative.yearecho.filter.decoration", "装饰");
-		add("creative.yearecho.filter.fireworks", "烟花");
-		add("creative.yearecho.filter.food", "食物");
-		add("creative.yearecho.filter.next_page", "下一组筛选");
-		add("creative.yearecho.filter.previous_page", "上一组筛选");
-		add("creative.yearecho.group.firecrackers", "爆竹类");
-		add("creative.yearecho.group.fireworks", "烟花");
-		add("creative.yearecho.group.lanterns", "灯笼");
-		add("creative.yearecho.group.tubes", "礼花类");
-		add("hud.yearecho.rocket_chair", "燃料 %s%%   温度 %s%%");
 	}
 }

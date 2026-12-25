@@ -21,7 +21,6 @@ public class EnUsLanguageProvider extends LanguageProvider {
 	@Override
 	protected void addTranslations() {
 		addConfigurationAndGrains();
-		addPortTranslations();
 		addItemsAndEntities();
 		addAdvancements();
 		addFestivalGuideAndTools();
@@ -481,18 +480,5 @@ public class EnUsLanguageProvider extends LanguageProvider {
 		add(FirecrackerAdhesion.NAME, "Sticky Firecracker");
 		add(FirecrackerWaterproof.COATING_HINT, "Wax with honeycomb to waterproof");
 		add(FirecrackerWaterproof.COATED_TOOLTIP, "Waxed · Remove with an axe");
-	}
-
-	private void addPortTranslations() {
-		add("creative.yearecho.filter.decoration", "Decor");
-		add("creative.yearecho.filter.fireworks", "Fireworks");
-		add("creative.yearecho.filter.food", "Food");
-		add("creative.yearecho.filter.next_page", "Next filters");
-		add("creative.yearecho.filter.previous_page", "Previous filters");
-		add("creative.yearecho.group.firecrackers", "Firecrackers");
-		add("creative.yearecho.group.fireworks", "Fireworks");
-		add("creative.yearecho.group.lanterns", "Lanterns");
-		add("creative.yearecho.group.tubes", "Aerial Salutes");
-		add("hud.yearecho.rocket_chair", "Fuel %s%%   Heat %s%%");
 	}
 }

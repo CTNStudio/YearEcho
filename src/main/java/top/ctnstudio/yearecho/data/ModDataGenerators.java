@@ -11,8 +11,8 @@ import net.minecraft.data.advancements.AdvancementProvider;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
-import top.ctnstudio.yearecho.data.client.lang.EnUsLanguageProvider;
-import top.ctnstudio.yearecho.data.client.lang.ZhCnLanguageProvider;
+import top.ctnstudio.yearecho.data.client.lang.PortEnUsLanguageProvider;
+import top.ctnstudio.yearecho.data.client.lang.PortZhCnLanguageProvider;
 import top.ctnstudio.yearecho.data.client.model.GeoParticleAtlas;
 import top.ctnstudio.yearecho.data.client.model.ModModelProvider;
 import top.ctnstudio.yearecho.data.client.model.PaperModels;
@@ -33,8 +33,8 @@ public final class ModDataGenerators {
 		event.addProvider(new ModModelProvider(output));
 		event.addProvider(new GeoParticleAtlas(output));
 		event.addProvider(new PaperModels(output));
-		event.addProvider(new EnUsLanguageProvider(output));
-		event.addProvider(new ZhCnLanguageProvider(output));
+		event.addProvider(new PortEnUsLanguageProvider(output));
+		event.addProvider(new PortZhCnLanguageProvider(output));
 	}
 
 	public static void gatherServer(GatherDataEvent.Server event) {
