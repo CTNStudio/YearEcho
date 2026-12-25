@@ -57,6 +57,7 @@ public final class PropPhysicsGameTests {
 		FUNCTIONS.register("prop_bounds_ready_after_construction", () -> PropPhysicsGameTests::propBoundsReadyAfterConstruction);
 		FUNCTIONS.register("prop_column_settles_and_falls_when_undermined", () -> PropPhysicsGameTests::propColumnSettlesAndFallsWhenUndermined);
 		FUNCTIONS.register("prop_long_chain_sags_from_one_anchor", () -> PropPhysicsGameTests::propLongChainSagsFromOneAnchor);
+		FUNCTIONS.register("prop_string_relay", () -> PropPhysicsGameTests::propStringRelay);
 		FUNCTIONS.register("prop_tail_hit_travels_up_chain_and_attenuates", () -> PropPhysicsGameTests::propTailHitTravelsUpChainAndAttenuates);
 		FUNCTIONS.register("prop_blast_tears_tail_from_chain", () -> PropPhysicsGameTests::propBlastTearsTailFromChain);
 		FUNCTIONS.register("linked_paper", () -> PaperGameTests::linkedPaper);
@@ -276,6 +277,29 @@ public final class PropPhysicsGameTests {
 							+ ", fixedPoint=" + fixedPoint + ", tailPoint=" + tailPoint);
 			check(helper, anchor, chain, lateSpeed < 0.06, "Hanging tail did not settle; RMS blocks/tick=" + lateSpeed);
 			finish(helper, anchor, chain);
+		});
+	}
+
+	public static void propStringRelay(GameTestHelper helper) {
+		BlockPos anchor = new BlockPos(0, 10, 0);
+		inTickingArea(helper, anchor, 4, 4, () -> {
+			var chain = verticalChain(helper, anchor);
+			var lower = chain.get(4);
+			var middle = chain.get(3);
+			int duration = FirecrackerChainEntity.STRING_CRACKER_COUNT * FirecrackerChainEntity.STRING_POP_INTERVAL_TICKS;
+			lower.ignite(helper.getLevel(), null);
+			helper.runAfterDelay(duration / 2, () -> check(helper, anchor, chain, !middle.isBurning(),
+					"Fire passed before the last pop"));
+			helper.runAfterDelay(duration + 5, () -> {
+				check(helper, anchor, chain, lower.isRemoved() && middle.isBurning() && !chain.get(2).isBurning(),
+						"Only the directly connected string should ignite");
+				middle.detachGlue();
+			});
+			helper.runAfterDelay(2 * duration + 10, () -> {
+				check(helper, anchor, chain, middle.isRemoved() && !chain.get(2).isBurning(),
+						"Fire passed through a detached joint");
+				finish(helper, anchor, chain);
+			});
 		});
 	}
 

@@ -372,6 +372,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		}
 		FirecrackerExplosion.burstLight(server, popPos, this, burnOwner, finale ? Style.STRING_FINALE : Style.STRING_POP);
 		if (finale) {
+			passFire(server);
 			discard();
 		} else {
 			nextPopDelay = STRING_POP_INTERVAL_TICKS;
@@ -381,6 +382,14 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 	@Override
 	public boolean hurtServer(ServerLevel server, DamageSource source, float amount) {
 		return false;
+	}
+
+	private void passFire(ServerLevel server) {
+		if (resolveRopeAnchor(server) instanceof FirecrackerChainEntity next && !next.isBurning()) {
+			PyroProgress.relayString(server, this, burnOwner, () -> next.ignite(server, burnOwner));
+			// 同一刻尚未更新的上一挂也从下一刻开始倒计时。
+			next.chainTriggerTick = FuseState.now(server) + 1;
+		}
 	}
 
 	@Override
