@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.registry;
 
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -9,9 +10,11 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import top.ctnstudio.yearecho.YearEcho;
+import top.ctnstudio.yearecho.common.gameplay.firework.Fireworks;
 import top.ctnstudio.yearecho.api.creative.CreativeTabLayout;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class YearEchoCreativeModeTabs {
@@ -24,7 +27,7 @@ public class YearEchoCreativeModeTabs {
 			CreativeModeTab.builder()
 					.title(Component.translatable(TITLE_KEY))
 					.icon(() -> YearEchoItems.FIRECRACKER_NORMAL.get().getDefaultInstance())
-					.displayItems((parameters, output) -> Entries.BY_ITEM.keySet().forEach(output::accept))
+					.displayItems((parameters, output) -> Entries.display(output))
 					.build());
 
 	public static void register(IEventBus bus) {
@@ -96,6 +99,20 @@ public class YearEchoCreativeModeTabs {
 					YearEchoItems.LUCKY_MONEY.get(), YearEchoItems.LION_DANCE_TOKEN.get(),
 					YearEchoItems.LANTERN_RIDDLE.get(), YearEchoItems.IRON_FLOWER.get(), YearEchoItems.DRAGON_DANCE.get(),
 					YearEchoItems.LION_DANCE.get(), YearEchoItems.SKY_MONKEY.get());
+		}
+
+		private static void display(CreativeModeTab.Output output) {
+			for (Item item : BY_ITEM.keySet()) {
+				if (item != Items.FIREWORK_ROCKET) {
+					output.accept(item);
+					continue;
+				}
+				for (int flight = 1; flight <= 3; flight++) {
+					var rocket = new ItemStack(item);
+					YearEchoDataComponents.FIREWORKS.set(rocket, new Fireworks(flight, List.of()));
+					output.accept(rocket);
+				}
+			}
 		}
 
 		private static void add(Section section, Item... items) {
