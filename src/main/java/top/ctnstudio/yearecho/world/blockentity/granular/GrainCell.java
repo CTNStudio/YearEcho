@@ -1,15 +1,8 @@
 package top.ctnstudio.yearecho.world.blockentity.granular;
 
-import top.ctnstudio.yearecho.common.gameplay.granular.GrainSnapshot;
-import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import net.minecraft.world.item.ItemStack;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -26,28 +19,15 @@ import java.util.WeakHashMap;
 public class GrainCell extends BlockEntity {
 	private static final Map<Level,Set<BlockPos>> CLIENT_PANS = new WeakHashMap<>();
 
-	private GrainSnapshot cargo = GrainSnapshot.EMPTY;
 	private boolean taken;
-	private int key;
 
 	public GrainCell(BlockPos pos, BlockState state) {
 		super(YearEchoBlockEntityTypes.GRAIN_CELL.get(), pos, state);
-		key = (pos.hashCode() & 0x7fffff) + 1;
 	}
 
 	public static Set<BlockPos> pans(Level level) {
 		return CLIENT_PANS.getOrDefault(level, Set.of());
 	}
-
-	public GrainSnapshot cargo() { return cargo; }
-
-	public void cargo(GrainSnapshot cargo) {
-		if (this.cargo.equals(cargo)) return;
-		this.cargo = cargo;
-		identify(key);
-	}
-
-	public int key() { return key; }
 
 	public boolean taken() { return taken; }
 
@@ -57,12 +37,6 @@ public class GrainCell extends BlockEntity {
 		if (server.removeBlock(worldPosition, false)) return true;
 		taken = false;
 		return false;
-	}
-
-	public void identify(int id) {
-		if (id > 0) { key = id; }
-		setChanged();
-		if (level instanceof ServerLevel server) { server.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS); }
 	}
 
 	@Override
@@ -81,36 +55,12 @@ public class GrainCell extends BlockEntity {
 	}
 
 	@Override
-	protected void saveAdditional(ValueOutput output) {
-		super.saveAdditional(output);
-		if (!cargo.empty()) { output.store("PanLoad", CompoundTag.CODEC, cargo.save()); }
-		output.putInt("Key", key);
-	}
-
-	@Override
-	protected void loadAdditional(ValueInput input) {
-		super.loadAdditional(input);
-		cargo = input.read("PanLoad", CompoundTag.CODEC).map(tag -> GrainSnapshot.load(tag, true))
-				.orElseGet(() -> GrainSnapshot.legacyPan(input.read("Contents", CompoundTag.CODEC).orElseGet(CompoundTag::new)));
-		key = Math.max(1, input.getIntOr("Key", key));
-	}
-
-	@Override
 	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
 		if (!taken && level instanceof ServerLevel server) {
 			var stack = new ItemStack(YearEchoItems.DUSTPAN.get());
-			GrainTool.identify(stack, key);
-			cargo.write(stack);
 			Block.popResource(server, pos, stack);
 		}
 		super.preRemoveSideEffects(pos, state);
 	}
 
-	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-		return saveWithoutMetadata(registries);
-	}
-
-	@Override
-	public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 }

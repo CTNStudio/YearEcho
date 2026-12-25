@@ -32,7 +32,6 @@ public class ToolParticle {
 				stored = 0;
 			} else {
 				if (stored != 0 || !v.contains(position)) continue;
-				if (change.kind()==ToolScene.EMPTY) { retire(); continue; }
 				position = v.local(position);
 				stored = v.id();
 			}
@@ -51,7 +50,7 @@ public class ToolParticle {
 		if (scene == null || hidden()) return false;
 		boolean supported = false;
 		for (var box : scene.boxes) {
-			if (box.kind == BLAST || vesselsOnly && box.kind != VESSEL) continue;
+			if (box.kind == BLAST || box.kind == GrainEnvironment.DUSTPAN || vesselsOnly && box.kind != VESSEL) continue;
 			supported |= resolveContact(box, radius);
 		}
 		return supported;

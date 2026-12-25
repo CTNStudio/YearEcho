@@ -36,6 +36,10 @@ public final class PaperDebris {
 		world = null;
 	}
 
+	public static void clearInDustpans(Predicate<Vec3> inside) {
+		SCRAPS.removeIf(scrap -> !scrap.hidden() && inside.test(scrap.position));
+	}
+
 	public static void clearLoose(Predicate<Vec3> contained) {
 		SCRAPS.removeIf(scrap -> !scrap.hidden() && !contained.test(scrap.position));
 	}

@@ -1,17 +1,12 @@
 package top.ctnstudio.yearecho.gametest;
 
 import net.minecraft.server.permissions.PermissionSet;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSnapshot;
 import top.ctnstudio.yearecho.common.gameplay.granular.RegionLedger;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import org.joml.Vector3f;
 import top.ctnstudio.yearecho.common.gameplay.placement.PropPlacement;
 import net.minecraft.world.entity.player.Player;
@@ -199,6 +194,7 @@ public final class GranularChecks {
 		var placed = helper.getLevel().getEntitiesOfClass(FlyingBasinEntity.class, new AABB(hit.getBlockPos().above()));
 		helper.assertTrue(placed.size() == 1, "Expected one basin");
 		var basin = placed.getFirst();
+		helper.assertTrue(basin.cargo().empty() && basin.vesselId() > 0, "Basin inherited item contents");
 		for (var prop : List.of(preview, basin)) {
 			float up = prop.getPhysicsRotation(1).transformUnitPositiveY(new Vector3f()).y;
 			helper.assertTrue(up * expectedUp > .999, "Basin orientation " + up + " expected " + expectedUp);
@@ -210,8 +206,8 @@ public final class GranularChecks {
 		player.setShiftKeyDown(true);
 		basin.interact(player, hand, Vec3.ZERO);
 		player.setShiftKeyDown(false);
-		helper.assertTrue(basin.isRemoved() && GrainTool.vesselId(player.getMainHandItem()) == 117
-				&& GrainSnapshot.read(player.getMainHandItem()).equals(cargo), "Basin pickup changed load");
+		helper.assertTrue(basin.isRemoved() && GrainTool.vesselId(player.getMainHandItem()) == 0
+				&& !GrainSnapshot.hasLoad(player.getMainHandItem()), "Picked up basin kept entity cargo");
 	}
 
 	private static void exercise(GameTestHelper helper) {
@@ -296,48 +292,29 @@ public final class GranularChecks {
 		player.setShiftKeyDown(true);
 		basin.interact(player, hand, Vec3.ZERO);
 		player.setShiftKeyDown(false);
-		helper.assertTrue(GrainTool.vesselId(player.getMainHandItem())==117 && !basin.isAlive(),"Basin handoff");
-		helper.assertTrue(GrainSnapshot.read(player.getMainHandItem()).equals(cargo), "Basin lost cargo");
-		helper.assertTrue(PropPlacement.place(player, hand, hit) == InteractionResult.PASS, "Loaded basin intercepted pouring");
-		player.getMainHandItem().useOn(new UseOnContext(player, hand, hit));
-		helper.assertTrue(player.isUsingItem(), "Loaded basin did not tip");
-		player.stopUsingItem();
+		helper.assertTrue(!basin.isAlive() && player.getMainHandItem().is(YearEchoItems.IRON_BASIN.get())
+				&& GrainTool.vesselId(player.getMainHandItem()) == 0 && !GrainSnapshot.hasLoad(player.getMainHandItem()),
+				"Entity contents followed basin into inventory");
 		checkBasinPlacement(helper, player, hit, false, GrainSnapshot.EMPTY, 1);
 		checkBasinPlacement(helper, player, hit, true, GrainSnapshot.EMPTY, -1);
 		checkBasinAim(helper, player, hit);
-		checkBasinPlacement(helper, player, hit, true, cargo, 1);
+		checkBasinPlacement(helper, player, hit, true, cargo, -1);
 		var pan = new ItemStack(YearEchoItems.DUSTPAN.get());
 		GrainTool.identify(pan,221);
 		cargo.write(pan);
 		player.setItemInHand(hand,pan);
 		player.setShiftKeyDown(true);
 		pan.useOn(new UseOnContext(player,hand,hit));
-		helper.assertTrue(world.getBlockEntity(origin) instanceof GrainCell cell && cell.key()==221
-				&& cell.cargo().equals(cargo) && cell.saveWithoutMetadata(world.registryAccess()).contains("PanLoad"),"Pan dropped cargo");
+		helper.assertTrue(world.getBlockEntity(origin) instanceof GrainCell cell
+				&& !cell.saveWithoutMetadata(world.registryAccess()).contains("PanLoad"), "Dustpan stored cargo");
 		helper.assertTrue(world.getBlockState(origin).getCollisionShape(world, origin).isEmpty(), "Placed pan blocks walking");
-		var oldPan = new GrainCell(origin, world.getBlockState(origin));
-		var saved = new CompoundTag();
-		var contents = new CompoundTag();
-		var layers = new ListTag();
-		var layer = new CompoundTag();
-		var material = new CompoundTag();
-		material.putString("Name", "minecraft:sand");
-		layer.put("State", material);
-		layer.putInt("Amount", 25);
-		layers.add(layer);
-		contents.put("Layers", layers);
-		contents.putInt("Paper", 4);
-		saved.put("Contents", contents);
-		oldPan.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, world.registryAccess(), saved));
-		helper.assertTrue(oldPan.cargo().total() == 29 && oldPan.cargo().bins().getLast().paper(), "Old pan load lost contents");
 		player.setItemInHand(hand,ItemStack.EMPTY);
 		player.setShiftKeyDown(false);
 		var panHit = new BlockHitResult(origin.getBottomCenter().add(0, .16, 0), Direction.UP, origin, false);
 		world.getBlockState(origin).useWithoutItem(world, player, panHit);
-		helper.assertTrue(GrainTool.vesselId(player.getMainHandItem())==221 && world.isEmptyBlock(origin),"Pan handoff");
-		helper.assertTrue(GrainSnapshot.read(player.getMainHandItem()).equals(cargo), "Pan pickup lost cargo");
-		GrainSnapshot.EMPTY.write(player.getMainHandItem());
-		helper.assertTrue(GrainSnapshot.read(player.getMainHandItem()).empty() && GrainTool.vesselId(player.getMainHandItem()) == 221, "Clear lost vessel identity");
+		helper.assertTrue(world.isEmptyBlock(origin) && player.getMainHandItem().is(YearEchoItems.DUSTPAN.get())
+				&& !GrainSnapshot.hasLoad(player.getMainHandItem()) && GrainTool.vesselId(player.getMainHandItem()) == 0,
+				"Dustpan pickup returned cargo");
 		player.setItemInHand(hand, new ItemStack(YearEchoItems.BROOM.get()));
 		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(YearEchoItems.DUSTPAN.get()));
 		player.setShiftKeyDown(true);

@@ -1,8 +1,6 @@
 package top.ctnstudio.yearecho.client.render.granular;
 
 import top.ctnstudio.yearecho.client.render.entity.PileUv;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.util.Mth;
@@ -73,7 +71,7 @@ final class GrainFallback {
 		}
 
 		boolean tick(ClientLevel level, ToolScene tools, List<GrainEnvironment.Box> blasts) {
-			if (expired() || position.y<level.getMinY()-3) return true;
+			if (expired() || !hidden() && tools.inDustpan(position) || position.y<level.getMinY()-3) return true;
 			if (hidden() || tools.contains(position)) { expires = level.getGameTime() + RegionLedger.LIFETIME; }
 			if (hidden()) return false;
 			if (expires - level.getGameTime() <= 10) { retire(); }
@@ -215,6 +213,9 @@ final class GrainFallback {
 
 	private void simulate(ClientLevel level, GrainWorld world) {
 		if (!world.tools.changes.isEmpty()) { for (var p : particles) { p.transfer(); } }
+		if (world.tools.hasDustpans()) {
+			particles.removeIf(p -> !p.hidden() && world.tools.inDustpan(p.position));
+		}
 		if (lastTick!=level.getGameTime()) {
 			lastTick=level.getGameTime();
 			particles.removeIf(p -> p.tick(level, world.tools, blasts));

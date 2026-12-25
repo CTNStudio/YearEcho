@@ -1,7 +1,6 @@
 package top.ctnstudio.yearecho.world.block.granular;
 
 import top.ctnstudio.yearecho.world.blockentity.granular.GrainCell;
-import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -60,8 +59,6 @@ public class GrainBlock extends BaseEntityBlock {
 				|| !level.mayInteract(player, pos) || !(level.getBlockEntity(pos) instanceof GrainCell cell)) return InteractionResult.PASS;
 		if (level instanceof ServerLevel server) {
 			ItemStack stack = new ItemStack(YearEchoItems.DUSTPAN.get());
-			GrainTool.identify(stack, cell.key());
-			cell.cargo().write(stack);
 			if (!cell.takePan(server)) return InteractionResult.FAIL;
 			player.setItemInHand(InteractionHand.MAIN_HAND, stack);
 		}

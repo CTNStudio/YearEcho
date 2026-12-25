@@ -308,13 +308,13 @@ final class GrainArchive {
 		private void reportCargo(LocalPlayer player) {
 			for (var v : nearby) {
 				var current = world.tools.vessels.get(v.id());
-				if (current == null || v.id() <= 0 || !current.cargo().equals(v.cargo()) || current.kind() != v.kind()
+				if (current == null || v.id() <= 0 || !current.cargo().equals(v.cargo()) || current.target() != v.target()
 						|| lastReport.getOrDefault(v.id(), -100L) + 4 > time) continue;
-				if (v.kind() == GrainSync.HAND ? v.target() != player.getId() : !GrainSync.owns(player, v.center())) continue;
+				if (!GrainSync.owns(player, v.center())) continue;
 				var entry = cargo.get(v.id());
 				var value = entry == null ? GrainSnapshot.EMPTY : entry.snapshot();
 				if (!value.equals(v.cargo()) && value.valid(true)) {
-					send(v.kind(), v.target(), v.id(), v.cargo().fingerprint(), value);
+					send(GrainSync.BASIN, v.target(), v.id(), v.cargo().fingerprint(), value);
 					lastReport.put(v.id(), time);
 				}
 			}

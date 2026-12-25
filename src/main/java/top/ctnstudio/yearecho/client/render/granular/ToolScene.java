@@ -19,44 +19,38 @@ import top.ctnstudio.yearecho.common.gameplay.granular.SweepPath;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
-import top.ctnstudio.yearecho.client.decoration.BasinHeadwear;
 import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
 import top.ctnstudio.yearecho.world.block.granular.GrainBlock;
 import top.ctnstudio.yearecho.world.blockentity.granular.GrainCell;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainMessage;
 import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSnapshot;
-import top.ctnstudio.yearecho.common.gameplay.granular.GrainSync;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static top.ctnstudio.yearecho.client.render.granular.GrainEnvironment.*;
 
 /** A single pose supplies the visible tool, the container walls and the opening used on hand changes. */
 final class ToolScene {
-	static final int STORE = 1, RESTORE = 2, EMPTY = 3, PROTECT = 4;
+	static final int STORE = 1, RESTORE = 2, PROTECT = 4;
 	final List<Box> boxes = new ArrayList<>();
 	final List<Change> changes = new ArrayList<>();
 	private final Map<Integer, Vec3[]> grips = new HashMap<>();
 	private final Map<Integer,Vessel> previous = new HashMap<>();
 	final Map<Integer,Vessel> vessels = new HashMap<>();
-	private final Map<Integer,Float> tilt = new HashMap<>();
 	private final Map<Integer,Stroke> strokes = new HashMap<>();
 	private final List<Box> blasts = new ArrayList<>();
-	private final Set<Integer> empty = new HashSet<>();
+	private final List<Box> pans = new ArrayList<>();
 	private double lastTime;
 
 	record Change(Vessel vessel, int kind) {}
-	record Vessel(int id, Vec3 center, Quaternionf rotation, boolean pan, ItemStack held,
-	              int kind, long target, GrainSnapshot cargo) {
-		Vec3 inside() { return pan ? new Vec3(.39,.135,.33) : new Vec3(.33,.185,.33); }
+	record Vessel(int id, Vec3 center, Quaternionf rotation, long target, GrainSnapshot cargo) {
+		Vec3 inside() { return new Vec3(.33, .185, .33); }
 		Vec3 world(Vec3 point) { return center.add(new Vec3(rotation.transform(point.toVector3f()))); }
 		Vec3 local(Vec3 point) { return new Vec3(rotation.transformInverse(point.subtract(center).toVector3f())); }
 		boolean contains(Vec3 point) {
@@ -76,8 +70,6 @@ final class ToolScene {
 			var path = new SweepPath(action.position(), action.direction(), .5 + action.value() * .25,
 					(action.extra() & 1) != 0, (action.extra() & 2) != 0);
 			strokes.put(action.actor(), new Stroke(path, now));
-		} else {
-			if (action.kind() == GrainMessage.EMPTY) { empty.add(action.value()); }
 		}
 	}
 
@@ -110,11 +102,12 @@ final class ToolScene {
 		boxes.addAll(blasts);
 		changes.clear();
 		vessels.clear();
+		pans.clear();
 		blades.clear();
 		strokes.values().removeIf(stroke -> now - stroke.time >= GrainTool.STROKE_TICKS);
 		collectPlayers(level, partial, eye, poses, buffers, now, elapsed);
 		collectVessels(level, partial, eye);
-		updateVessels(level, poses, buffers, eye, elapsed);
+		updateVessels(elapsed);
 	}
 
 	private void collectPlayers(ClientLevel level, float partial, Vec3 eye, PoseStack poses,
@@ -130,7 +123,7 @@ final class ToolScene {
 			}
 			for (var hand : InteractionHand.values()) {
 				ItemStack stack = player.getItemInHand(hand);
-				if (GrainTool.vessel(stack)) { held(player, hand, stack, partial, elapsed); }
+				if (stack.is(YearEchoItems.DUSTPAN.get())) { held(player, hand, stack, partial, poses, buffers, eye); }
 			}
 			if (player.isUsingItem() && player.getUseItem().is(YearEchoItems.GRAIN_SHOVEL.get())) {
 				shovel(player, partial, poses, buffers, eye);
@@ -147,7 +140,8 @@ final class ToolScene {
 			var facing = cell.getBlockState().getValue(GrainBlock.FACING);
 			Quaternionf rotation = facing(facing.toYRot());
 			Vec3 center = pos.getBottomCenter().add(new Vec3(rotation.transform(0, 2.1f/16, -1f/16, new org.joml.Vector3f())));
-			vessels.put(cell.key(), new Vessel(cell.key(), center, rotation, true, ItemStack.EMPTY, GrainSync.PAN, pos.asLong(), cell.cargo()));
+
+			dustpan(center, rotation);
 		}
 		for (var entity : level.entitiesForRendering()) {
 			if (!(entity instanceof FlyingBasinEntity basin) || !basin.isAlive() || basin.distanceToSqr(eye) > 128 * 128) continue;
@@ -158,73 +152,73 @@ final class ToolScene {
 			}
 			int id = basin.vesselId() == 0 ? -basin.getId() : basin.vesselId();
 			Vec3 center = EntityContactBoxes.localToWorldPosition(basin, EntityContactBoxes.localBodyCenter(basin), partial);
-			vessels.put(id, new Vessel(id, center, EntityContactBoxes.rotation(basin, partial), false, ItemStack.EMPTY,
-					GrainSync.BASIN, basin.getId(), basin.cargo()));
+			vessels.put(id, new Vessel(id, center, EntityContactBoxes.rotation(basin, partial), basin.getId(), basin.cargo()));
 		}
 	}
 
-	private void updateVessels(ClientLevel level, PoseStack poses, SubmitNodeCollector buffers, Vec3 eye, float elapsed) {
+	private void updateVessels(float elapsed) {
 		for (var old : previous.values()) {
 			var next = vessels.get(old.id);
-			if (next == null || transition(old, next, elapsed)) { changes.add(new Change(old, STORE)); }
+			if (next == null || transition(old, next)) { changes.add(new Change(old, STORE)); }
 		}
 		for (var v : vessels.values()) {
 			var old = previous.get(v.id);
-			if (old == null || transition(old, v, elapsed)) {
+			if (old == null || transition(old, v)) {
 				changes.add(new Change(v, RESTORE));
 				old = null;
 			}
-			if (empty.contains(v.id)) { changes.add(new Change(v, EMPTY)); }
 			walls(v, old, elapsed);
-			if (!v.held.isEmpty()) { render(v, level, poses, buffers, eye); }
 		}
-		empty.clear();
-		tilt.keySet().retainAll(vessels.keySet());
 		previous.clear();
 		previous.putAll(vessels);
 	}
 
-	private static boolean transition(Vessel a, Vessel b, float elapsed) {
-		if (a.kind != b.kind || a.target != b.target) return true;
-		if (b.held.isEmpty()) return a.center.distanceToSqr(b.center) > .36;
-		// A large pose jump can skip the entire rim in one frame. Move only particles already inside.
-		double limit = Math.clamp(.28 * elapsed, .055, .18);
-		return a.center.distanceToSqr(b.center) > limit * limit || Math.abs(a.rotation.dot(b.rotation)) < .975f;
+	boolean hasDustpans() {
+		return !pans.isEmpty();
+	}
+
+	boolean inDustpan(Vec3 point) {
+		for (var pan : pans) {
+			if (point.distanceToSqr(pan.center) > 1) {
+				continue;
+			}
+			var local = pan.rotation.transformInverse(point.subtract(pan.center).toVector3f());
+			var h = pan.half;
+			if (Math.abs(local.x) <= h.x && Math.abs(local.y) <= h.y && Math.abs(local.z) <= h.z) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean transition(Vessel a, Vessel b) {
+		return a.target != b.target || a.center.distanceToSqr(b.center) > .36;
 	}
 
 	private static Quaternionf facing(float yaw) {
 		return new Quaternionf().rotateY((float)Math.toRadians(180 - yaw));
 	}
 
-	private void held(Player player, InteractionHand hand, ItemStack stack, float partial, float elapsed) {
-		int id = GrainTool.vesselId(stack);
-		if (id == 0) { id = -(player.getId() * 2 + hand.ordinal() + 1); }
-		boolean pan = stack.is(YearEchoItems.DUSTPAN.get());
-		boolean grounded = pan && hand == InteractionHand.OFF_HAND && player.isShiftKeyDown()
+	private void held(Player player, InteractionHand hand, ItemStack stack, float partial, PoseStack poses,
+			SubmitNodeCollector buffers, Vec3 eye) {
+		boolean grounded = hand == InteractionHand.OFF_HAND && player.isShiftKeyDown()
 				&& player.getMainHandItem().is(YearEchoItems.BROOM.get());
-		boolean pouring = !grounded && player.isUsingItem() && player.getUsedItemHand() == hand;
-		float angle = tilt.getOrDefault(id, 0f);
-		angle = Math.clamp(angle + elapsed * (pouring ? .14f : -.19f), 0f, 2.42f);
-		tilt.put(id, angle);
 		float yaw = player.getViewYRot(partial);
 		Vec3 forward = Vec3.directionFromRotation(0,yaw);
 		Vec3 side = new Vec3(-forward.z,0,forward.x);
 		boolean right = (player.getMainArm() == HumanoidArm.RIGHT) == (hand == InteractionHand.MAIN_HAND);
 		Vec3 velocity = player.position().subtract(player.xo,player.yo,player.zo);
 		if (velocity.lengthSqr() > 1) { velocity = Vec3.ZERO; }
-		boolean loaded = GrainSnapshot.hasLoad(stack);
-		boolean both = !pan && (loaded || pouring) && player.getItemInHand(hand == InteractionHand.MAIN_HAND
-				? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND).isEmpty();
-		Vec3 center = player.getEyePosition(partial).add(forward.scale(loaded ? .88 : .67))
-				.add(side.scale(both ? 0 : right ? .32 : -.32)).add(0, loaded || pouring ? -.52 : -.69, 0);
+		Vec3 center = player.getEyePosition(partial).add(forward.scale(.67))
+				.add(side.scale(right ? .32 : -.32)).add(0, -.69, 0);
 		float sway = (float)Math.clamp(velocity.y * .23 + Math.sin(player.walkAnimation.position(partial)) * velocity.horizontalDistance() * .35, -.16, .16);
-		Quaternionf rotation = facing(yaw).rotateX(-angle + sway - (float)Math.clamp(velocity.dot(forward)*.34,-.14,.14))
+		Quaternionf rotation = facing(yaw).rotateX(sway - (float)Math.clamp(velocity.dot(forward)*.34,-.14,.14))
 				.rotateZ((float)Math.clamp(velocity.dot(side)*.4,-.15,.15));
 		var pose = new HeldPose(center, rotation);
 		pose = grounded ? floorPose(player, partial, forward, pose)
-				: gripPose(player, right, both, pan, side, pose);
-		var cargo = GrainSnapshot.read(stack);
-		vessels.put(id, new Vessel(id, pose.center(), pose.rotation(), pan, stack, GrainSync.HAND, player.getId(), cargo));
+				: gripPose(player, right, pose);
+		dustpan(pose.center(), pose.rotation());
+		renderPan(stack, pose, (ClientLevel) player.level(), poses, buffers, eye);
 	}
 
 	private record HeldPose(Vec3 center, Quaternionf rotation) {}
@@ -243,35 +237,31 @@ final class ToolScene {
 		return fallback;
 	}
 
-	private HeldPose gripPose(Player player, boolean right, boolean both, boolean pan, Vec3 side, HeldPose pose) {
-		Vec3 center = pose.center();
-		Quaternionf rotation = pose.rotation();
+	private HeldPose gripPose(Player player, boolean right, HeldPose pose) {
 		Vec3[] hands = grips.get(player.getId());
 		HumanoidArm arm = right ? HumanoidArm.RIGHT : HumanoidArm.LEFT;
-		Vec3 handPoint = hands == null ? null : hands[arm.ordinal()];
-		if (handPoint != null) {
-			if (both) {
-				var other = hands[arm.getOpposite().ordinal()];
-				Vec3 midpoint = other == null ? handPoint.add(side.scale(right ? -.39 : .39)) : handPoint.lerp(other, .5);
-				center = midpoint.subtract(new Vec3(rotation.transform(new Vec3(0,2.4/16,0).toVector3f())));
-			} else { center = heldCenter(handPoint, rotation, pan); }
+		Vec3 grip = hands == null ? null : hands[arm.ordinal()];
+		return grip == null ? pose : new HeldPose(heldCenter(grip, pose.rotation(), true), pose.rotation());
+	}
+
+	private void dustpan(Vec3 center, Quaternionf rotation) {
+		var pan = new Box(center, new Vec3(.39, .135, .33), rotation, Vec3.ZERO, GrainEnvironment.DUSTPAN);
+		pans.add(pan);
+		boxes.add(pan);
+		for (var part : SweepPath.PAN_WALLS) {
+			Vec3 local = new Vec3(part.x(), part.y(), part.z()).scale(1. / 16);
+			Vec3 at = center.add(new Vec3(rotation.transform(local.toVector3f())));
+			boxes.add(new Box(at, new Vec3(part.width(), part.height(), part.depth()).scale(1. / 16), rotation, Vec3.ZERO, VESSEL));
 		}
-		return new HeldPose(center, rotation);
 	}
 
 	private void walls(Vessel v, Vessel old, float elapsed) {
-		if (v.pan) {
-			for (var part : SweepPath.PAN_WALLS) {
-				wall(v, old, elapsed, part.x(), part.y(), part.z(), part.width(), part.height(), part.depth());
-			}
-		} else {
-			wall(v,old,elapsed,0,-2.5,0,6,.5,6);
-			for (int side : new int[]{-1,1}) {
-				wall(v,old,elapsed,5.5*side,.5,0,.5,2.5,5);
-				wall(v,old,elapsed,0,.5,5.5*side,6,2.5,.5);
-				wall(v,old,elapsed,6.5*side,2.4,0,.5,.5,6);
-				wall(v,old,elapsed,0,2.4,6.5*side,7,.5,.5);
-			}
+		wall(v, old, elapsed, 0, -2.5, 0, 6, .5, 6);
+		for (int side : new int[]{-1, 1}) {
+			wall(v, old, elapsed, 5.5 * side, .5, 0, .5, 2.5, 5);
+			wall(v, old, elapsed, 0, .5, 5.5 * side, 6, 2.5, .5);
+			wall(v, old, elapsed, 6.5 * side, 2.4, 0, .5, .5, 6);
+			wall(v, old, elapsed, 0, 2.4, 6.5 * side, 7, .5, .5);
 		}
 	}
 
@@ -279,7 +269,7 @@ final class ToolScene {
 		Vec3 local = new Vec3(x,y,z).scale(1./16);
 		Vec3 at = v.world(local);
 		Vec3 velocity = old == null || elapsed <= .001 ? Vec3.ZERO : at.subtract(old.world(local)).scale(1./elapsed);
-		double limit = v.held.isEmpty() ? 1 : .24;
+		double limit = 1;
 		if (velocity.lengthSqr() > limit * limit) { velocity = velocity.normalize().scale(limit); }
 		Vec3 angular = Vec3.ZERO;
 		if (old != null && elapsed > .001) {
@@ -378,19 +368,14 @@ final class ToolScene {
 		model.submit(poses, buffers, light, OverlayTexture.NO_OVERLAY, 0);
 	}
 
-	private void render(Vessel v,ClientLevel level,PoseStack poses,SubmitNodeCollector buffers,Vec3 eye) {
+	private void renderPan(ItemStack stack, HeldPose v, ClientLevel level,PoseStack poses,SubmitNodeCollector buffers,Vec3 eye) {
 		Vec3 relative = v.center.subtract(eye);
 		int light = LevelRenderer.getLightCoords(level,BlockPos.containing(v.center));
 		poses.pushPose();
 		poses.translate(relative.x,relative.y,relative.z);
 		poses.mulPose(v.rotation);
-		if (v.pan) {
-			poses.translate(0,.5-2.1/16,1./16);
-			drawItem(v.held, poses, buffers, light);
-		} else {
-			poses.translate(0,-3./16,0);
-			BasinHeadwear.BASIN.renderBody(poses,buffers,light);
-		}
+		poses.translate(0,.5-2.1/16,1./16);
+		drawItem(stack, poses, buffers, light);
 		poses.popPose();
 	}
 }

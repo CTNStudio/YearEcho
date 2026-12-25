@@ -43,7 +43,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSnapshot;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -137,7 +136,11 @@ public class FlyingBasinEntity extends PhysicsPropEntity implements GeoEntity {
 		if (!snapshot.empty()) { snapshot.write(contents); }
 		entityData.set(CARGO, contents);
 	}
-	public int vesselId() { return entityData.get(VESSEL); }
+	public int vesselId() {
+		int stored = entityData.get(VESSEL);
+		return stored > 0 ? stored : (getUUID().hashCode() & 0x7fffff) + 1;
+	}
+
 	public void vesselId(int id) { entityData.set(VESSEL, id); }
 
 	public static Vec3 tntTopPosition(PrimedTnt tnt) {
@@ -714,10 +717,6 @@ public class FlyingBasinEntity extends PhysicsPropEntity implements GeoEntity {
 
 	private void equipOntoHead(ServerLevel server, ServerPlayer target) {
 		ItemStack helmet = isBucket() ? new ItemStack(Items.BUCKET) : new ItemStack(YearEchoItems.IRON_BASIN.get());
-		if (!isBucket()) {
-			GrainTool.identify(helmet, vesselId());
-			cargo().write(helmet);
-		}
 		target.setItemSlot(EquipmentSlot.HEAD, helmet);
 		server.playSound(null, target.getX(), target.getY() + target.getEyeHeight(), target.getZ(),
 				SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.7F, 1.6F);
@@ -746,10 +745,7 @@ public class FlyingBasinEntity extends PhysicsPropEntity implements GeoEntity {
 		}
 		if (!isBucket() && !isRemoved() && !player.isSpectator() && PropInteractionUtil.hasEmptyInteractionHand(player, hand)) {
 			if (level() instanceof ServerLevel server) {
-				var basin = new ItemStack(YearEchoItems.IRON_BASIN.get());
-				GrainTool.identify(basin, vesselId());
-				cargo().write(basin);
-				player.setItemInHand(hand, basin);
+				player.setItemInHand(hand, new ItemStack(YearEchoItems.IRON_BASIN.get()));
 				discard();
 				server.playSound(null, blockPosition(), SoundEvents.LANTERN_BREAK, SoundSource.BLOCKS, .7f, 1.1f);
 			}
