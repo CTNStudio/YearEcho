@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
-import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Blast;
+import top.ctnstudio.yearecho.network.clientbound.BlastProfile;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
@@ -31,9 +31,9 @@ import java.util.List;
 final class GrainEnvironment {
 	static final int BODY = 1, SLIME = 2, STICKY = 3, ICE = 4, WATER = 5, LAVA = 6, BIN = 7;
 	static final int BRUSH = 8, FOOT = 9, BLAST = 10, VESSEL = 11, DUSTPAN = 12;
-	static Box impulse(Vec3 center, Blast blast) {
+	static Box impulse(Vec3 center, BlastProfile blast) {
 		return new Box(center, new Vec3(blast.radius, blast.radius, blast.radius), IDENTITY,
-				new Vec3(blast.speed, 0, 0), BLAST);
+				new Vec3(blast.grainSpeed, 0, 0), BLAST);
 	}
 	static final Quaternionf IDENTITY = new Quaternionf();
 	private static final int TILE_LIMIT = 3072;
