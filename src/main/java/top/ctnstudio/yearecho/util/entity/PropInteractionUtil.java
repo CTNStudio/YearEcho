@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import top.ctnstudio.yearecho.common.gameplay.placement.PropPlacement;
+import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 
@@ -71,6 +73,9 @@ public final class PropInteractionUtil {
 			ItemStack item,
 			SoundEvent sound,
 			float volume, float pitch) {
+		if (!player.isShiftKeyDown() && prop instanceof PhysicsPropEntity body) {
+			return PropPlacement.tryStandUpright(body, player, hand);
+		}
 		if (prop.isRemoved() || !canRecover(player, hand)) {
 			return InteractionResult.PASS;
 		}
