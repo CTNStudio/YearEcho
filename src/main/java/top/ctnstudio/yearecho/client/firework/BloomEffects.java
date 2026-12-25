@@ -3,7 +3,6 @@ package top.ctnstudio.yearecho.client.firework;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -45,7 +44,7 @@ public class BloomEffects {
 	public static void physical(Entity rocket, ItemStack stack) {
 		var level = rocket.level();
 		FirecrackerEffects.rocketBurst(level, rocket.position());
-		level.playLocalSound(rocket.getX(), rocket.getY(), rocket.getZ(), YearEchoSounds.FIREWORK_BURST.get(),
+		level.playLocalSound(rocket.getX(), rocket.getY(), rocket.getZ(), YearEchoSounds.burst(ShowItems.soundCue(stack)),
 				SoundSource.AMBIENT, 1.0F, 1, true);
 		var program = FireworkProgram.decode(ShowItems.data(stack));
 		var fireworks = ShowItems.inherited(stack);
@@ -96,10 +95,6 @@ public class BloomEffects {
 				star.setColor(color);
 				star.setLifetime(shot.trail() ? 8 : 3);
 			}
-		}
-		if (age == shot.duration() && shot.flicker()) {
-			world.playLocalSound(center.x, center.y, center.z,
-					SoundEvents.FIREWORK_ROCKET_TWINKLE, SoundSource.AMBIENT, 1.875F, 1, true);
 		}
 		return age >= shot.duration();
 	}
