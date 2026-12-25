@@ -7,7 +7,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public final class BlastField {
+/** 在同一次爆炸的多个受力对象之间复用爆心与环境信息。 */
+public class BlastField {
 	private static final double CLOSE_RANGE = 2.5;
 	private static final double NEAR_BONUS = 0.10;
 	private static final double WALL_BONUS = 0.05;
@@ -22,6 +23,7 @@ public final class BlastField {
 	private final double spin;
 	private int walls = -1;
 
+	/** 用世界坐标、爆炸强度和整体缩放系数构造爆炸场。 */
 	public BlastField(Level level, Vec3 origin, float power, float scale) {
 		this.level = level;
 		this.origin = origin;
@@ -43,14 +45,17 @@ public final class BlastField {
 		spin = Math.min(2.2, power * 0.5) * scale;
 	}
 
+	/** 返回爆炸影响半径，单位为格。 */
 	public double range() {
 		return range;
 	}
 
+	/** 返回爆心的世界坐标。 */
 	public Vec3 origin() {
 		return origin;
 	}
 
+	/** 按目标包围盒及向上倍率计算速度增量。 */
 	public Vec3 impulse(AABB target, float upwardScale) {
 		Vec3 offset = target.getCenter().subtract(origin);
 		double length = offset.horizontalDistance();
@@ -59,6 +64,7 @@ public final class BlastField {
 		return upwardScale > 0 ? focus(target, base, 1.0) : base.scale(scale);
 	}
 
+	/** 按目标周围的环境对生物的基础冲量进行修正。 */
 	public Vec3 focus(AABB target, Vec3 base) {
 		return focus(target, base, LIVING_RESPONSE);
 	}
@@ -66,7 +72,9 @@ public final class BlastField {
 	private Vec3 focus(AABB target, Vec3 base, double response) {
 		Vec3 offset = target.getCenter().subtract(origin);
 		double proximity = Math.max(0.0, 1.0 - offset.length() / CLOSE_RANGE);
-		if (proximity == 0.0) return base.scale(scale);
+		if (proximity == 0.0) {
+			return base.scale(scale);
+		}
 		double gapX = Math.max(0.0, Math.abs(offset.x) - target.getXsize() * 0.5);
 		double gapZ = Math.max(0.0, Math.abs(offset.z) - target.getZsize() * 0.5);
 		double height = Math.max(0.0, offset.y);
@@ -78,21 +86,28 @@ public final class BlastField {
 		return new Vec3(base.x * lateral, lift, base.z * lateral).scale(gain);
 	}
 
+	/** 从水平速度计算自旋，水平速度近零或禁用自旋时返回零向量。 */
 	public Vec3 spin(Vec3 velocity, float spinScale) {
 		double speed = velocity.horizontalDistance();
-		if (speed < 1.0E-6 || spinScale == 0) return Vec3.ZERO;
+		if (speed < 1.0E-6 || spinScale == 0) {
+			return Vec3.ZERO;
+		}
 		double rate = 18.0 * spin * spinScale / speed;
 		return new Vec3(velocity.z * rate, 0.0, -velocity.x * rate);
 	}
 
 	private int walls() {
-		if (walls >= 0) return walls;
+		if (walls >= 0) {
+			return walls;
+		}
 		walls = 0;
 		BlockPos center = BlockPos.containing(origin);
 		for (Direction side : Direction.Plane.HORIZONTAL) {
 			BlockPos neighbor = center.relative(side);
-			if (level.hasChunkAt(neighbor) && level.getBlockState(neighbor)
-					.isFaceSturdy(level, neighbor, side.getOpposite())) { walls++; }
+			if (PhysicsWorld.loaded(level, neighbor) && level.getBlockState(neighbor)
+					.isFaceSturdy(level, neighbor, side.getOpposite())) {
+				walls++;
+			}
 		}
 		return walls;
 	}

@@ -4,7 +4,6 @@ import top.ctnstudio.yearecho.server.physics.BasinContacts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -900,7 +899,7 @@ public abstract class PhysicsPropEntity extends Entity implements IPhysicsBody {
 	}
 
 	protected double getBounceRestitution() {
-		return physicsMaterial().restitution;
+		return physicsMaterial().restitution();
 	}
 
 	protected double getTangentDamping() {

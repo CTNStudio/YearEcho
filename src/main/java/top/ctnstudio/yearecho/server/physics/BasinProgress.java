@@ -1,8 +1,6 @@
 package top.ctnstudio.yearecho.server.physics;
 
-import java.util.Map;
-import java.util.UUID;
-import java.util.WeakHashMap;
+import top.ctnstudio.yearecho.api.physics.PhysicsWorld;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,13 +12,17 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.api.physics.BlastField;
-import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.mixin.entity.ServerPlayerTeleportSequenceAccessor;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.util.entity.BasinHeadLandingUtil;
+import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.WeakHashMap;
 
 public class BasinProgress {
 	private static final Map<BlastField, UUID> IGNITERS = new WeakHashMap<>();
@@ -30,10 +32,12 @@ public class BasinProgress {
 
 	// 模组爆炸复用同一个爆炸场，原版爆炸在每次查询时都会新建爆炸场。
 	public static void beforeBlast(ServerLevel level, Explosion explosion) {
-		if (!BasinContacts.hasProps(level)) return;
+		if (!BasinContacts.hasProps(level)) {
+			return;
+		}
 
-		Vec3 origin = explosion.center();
-		if (explosion.getDirectSourceEntity() instanceof PrimedTnt) {
+		Vec3 origin = PhysicsWorld.center(explosion);
+		if (PhysicsWorld.direct(explosion) instanceof PrimedTnt) {
 			TNT.put(level, origin);
 			return;
 		}
@@ -46,7 +50,7 @@ public class BasinProgress {
 	}
 
 	public static void afterBlast(ServerLevel level, Explosion explosion) {
-		if (explosion.getDirectSourceEntity() instanceof PrimedTnt) {
+		if (PhysicsWorld.direct(explosion) instanceof PrimedTnt) {
 			TNT.remove(level);
 		}
 	}
@@ -107,14 +111,18 @@ public class BasinProgress {
 	}
 
 	private static boolean floating(FlyingBasinEntity basin) {
-		if (!basin.isAlive() || basin.isBucket() || basin.onGround() || basin.isAirborne()) return false;
+		if (!basin.isAlive() || basin.isBucket() || basin.onGround() || basin.isAirborne()) {
+			return false;
+		}
 
-		if (basin.isGlued() || basin.isPassenger() || basin.isFireworkCarried()) return false;
+		if (basin.isGlued() || basin.isPassenger() || basin.isFireworkCarried()) {
+			return false;
+		}
 
 		double bottom = basin.getBoundingBox().minY;
 		BlockPos pos = BlockPos.containing(basin.getX(), bottom - 0.06, basin.getZ());
 		var level = basin.level();
-		if (!level.hasChunkAt(pos)) {
+		if (!PhysicsWorld.loaded(level, pos)) {
 			return false;
 		}
 		var fluid = level.getFluidState(pos);

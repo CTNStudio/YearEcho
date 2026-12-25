@@ -1,12 +1,14 @@
 package top.ctnstudio.yearecho.world.entity.firework;
 
-import java.util.List;
-import java.util.Random;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+
+import java.util.List;
+import java.util.Random;
+
 import static top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity.SECTIONS;
 
 public class ChainBodyPhysics {
@@ -59,7 +61,7 @@ public class ChainBodyPhysics {
 	public void recoil(int section, long seed) {
 		// 两端按同一响序生成侧向冲量，不消耗世界随机数。
 		var random = new Random(seed);
-		double angle = random.nextDouble() * Math.TAU;
+		double angle = random.nextDouble() * (2 * Math.PI);
 		Vec3 impulse = new Vec3(Math.cos(angle) * 0.12, 0.045, Math.sin(angle) * 0.12);
 		int end = section + 1;
 		previous[end] = previous[end].subtract(impulse);
@@ -72,35 +74,30 @@ public class ChainBodyPhysics {
 		if (nodes[0].distanceToSqr(anchor) > 4) {
 			reset(anchor, down);
 		}
-		for (int i = 0; i <= SECTIONS; i++) {
-			Vec3 point = nodes[i];
-			Vec3 velocity = point.subtract(previous[i]).scale(contact[i] ? 0.62 : 0.96).add(0, -0.035, 0);
-			previous[i] = point;
-			contact[i] = false;
-			// 单步不跨过薄碰撞面两侧的节点半径。
-			if (velocity.lengthSqr() > 4 * NODE_RADIUS * NODE_RADIUS) {
-				velocity = velocity.normalize().scale(2 * NODE_RADIUS);
-			}
-			nodes[i] = point.add(velocity);
-		}
+		integrateNodes();
 		nodes[0] = pinned ? anchor : nodes[0].lerp(anchor, 0.32);
-		for (int pass = 0; pass < 8; pass++) {
-			if (!pinned) {
-				collide(0, blocks, false);
+		int passes = 8;
+		for (int pass = 0; pass < passes; pass++) {
+			solveLinks(down, pinned, blocks, pass == passes - 1);
+		}
+	}
+
+	private void solveLinks(Vec3 down, boolean pinned, List<AABB> blocks, boolean last) {
+		if (!pinned) {
+			collide(0, blocks, false);
+		}
+		for (int i = 1; i <= SECTIONS; i++) {
+			Vec3 start = nodes[i - 1];
+			Vec3 direction = linkDirection(i, down);
+			Vec3 target = start.add(direction.scale(LINK_LENGTH));
+			if (!last && (i > 1 || !pinned)) {
+				Vec3 correction = target.subtract(nodes[i]).scale(0.5);
+				nodes[i - 1] = start.subtract(correction);
+				nodes[i] = nodes[i].add(correction);
+			} else {
+				nodes[i] = target;
 			}
-			for (int i = 1; i <= SECTIONS; i++) {
-				Vec3 start = nodes[i - 1];
-				Vec3 direction = linkDirection(i, down);
-				Vec3 target = start.add(direction.scale(LINK_LENGTH));
-				if (pass < 7 && (i > 1 || !pinned)) {
-					Vec3 correction = target.subtract(nodes[i]).scale(0.5);
-					nodes[i - 1] = start.subtract(correction);
-					nodes[i] = nodes[i].add(correction);
-				} else {
-					nodes[i] = target;
-				}
-				collide(i, blocks, pass == 7);
-			}
+			collide(i, blocks, last);
 		}
 	}
 
@@ -119,6 +116,20 @@ public class ChainBodyPhysics {
 			}
 		}
 		return direction;
+	}
+
+	private void integrateNodes() {
+		for (int i = 0; i <= SECTIONS; i++) {
+			Vec3 point = nodes[i];
+			Vec3 velocity = point.subtract(previous[i]).scale(contact[i] ? 0.62 : 0.96).add(0, -0.035, 0);
+			previous[i] = point;
+			contact[i] = false;
+			// 单步不跨过薄碰撞面两侧的节点半径。
+			if (velocity.lengthSqr() > 4 * NODE_RADIUS * NODE_RADIUS) {
+				velocity = velocity.normalize().scale(2 * NODE_RADIUS);
+			}
+			nodes[i] = point.add(velocity);
+		}
 	}
 
 	private void collide(int index, List<AABB> blocks, boolean fixedLength) {

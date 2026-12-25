@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.firecracker;
 
+import top.ctnstudio.yearecho.api.physics.PhysicsWorld;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -49,7 +50,7 @@ public class BigRedContacts {
 			}
 		}
 		active.clear();
-		Grid blocks = new Grid(area -> server.getBlockCollisions(null, area));
+		Grid blocks = new Grid(area -> PhysicsWorld.blocks(server, null, area));
 		for (int pass = 0; pass < 2; pass++) {
 			for (int i = 0; i < count; i++) {
 				insert(entries.get(i), blocks);
@@ -84,7 +85,9 @@ public class BigRedContacts {
 						active.computeIfAbsent(key, ignored -> new ArrayList<>()).add(area);
 						continue;
 					}
-					if (intersectsActive(key, area)) return true;
+					if (intersectsActive(key, area)) {
+						return true;
+					}
 				}
 			}
 		}
@@ -93,10 +96,14 @@ public class BigRedContacts {
 
 	private boolean intersectsActive(long key, AABB area) {
 		var boxes = active.get(key);
-		if (boxes == null) return false;
+		if (boxes == null) {
+			return false;
+		}
 
 		for (AABB box : boxes) {
-			if (box.intersects(area)) return true;
+			if (box.intersects(area)) {
+				return true;
+			}
 		}
 		return false;
 	}
