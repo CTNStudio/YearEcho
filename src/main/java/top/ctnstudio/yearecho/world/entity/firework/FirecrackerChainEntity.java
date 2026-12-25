@@ -101,7 +101,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 	}
 
 	public static void trigger(ServerLevel server, Vec3 origin, UUID owner, int popped) {
-		YearEchoSounds.ignite(server, origin);
+		YearEchoSounds.igniteChain(server, origin);
 		if (popped == 0) {
 			PyroProgress.stringPop(server, null, owner);
 		}

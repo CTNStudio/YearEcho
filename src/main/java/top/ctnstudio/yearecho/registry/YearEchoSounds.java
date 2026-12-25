@@ -88,15 +88,21 @@ public class YearEchoSounds {
 
 	public static void ignite(ServerLevel level, Entity entity) {
 		SoundSource channel = entity instanceof Player ? SoundSource.PLAYERS : SoundSource.BLOCKS;
-		level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), fuse(entity) == CHAIN_BURN ? CHAIN_IGNITE.get() : IGNITE.get(), channel, 0.85F, 1.0F);
+		double y = entity instanceof Player ? entity.getEyeY() - 0.35 : entity.getY();
+		var sound = fuse(entity) == CHAIN_BURN ? CHAIN_IGNITE.get() : IGNITE.get();
+		level.playSound(null, entity.getX(), y, entity.getZ(), sound, channel, 1.0F, 1.0F);
 	}
 
 	public static void ignite(ServerLevel level, BlockPos position) {
-		level.playSound(null, position, IGNITE.get(), SoundSource.BLOCKS, 0.85F, 1.0F);
+		level.playSound(null, position, IGNITE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
 	}
 
 	public static void ignite(ServerLevel level, Vec3 origin) {
-		level.playSound(null, origin.x, origin.y, origin.z, IGNITE.get(), SoundSource.BLOCKS, 0.85F, 1.0F);
+		level.playSound(null, origin.x, origin.y, origin.z, IGNITE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+	}
+
+	public static void igniteChain(ServerLevel level, Vec3 origin) {
+		level.playSound(null, origin.x, origin.y, origin.z, CHAIN_IGNITE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
 	}
 
 	private static Supplier<SoundEvent> register(String name) {

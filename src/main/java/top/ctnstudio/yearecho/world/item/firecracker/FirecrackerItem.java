@@ -78,7 +78,6 @@ public class FirecrackerItem extends FirecrackerPropItem {
 		} else {
 			if (player.getAbilities().instabuild) {
 				stack.set(YearEchoDataComponents.FUSE.get(), FuseState.igniteAt(player.level().getGameTime(), player.getUUID(), duration));
-				player.playSound(YearEchoSounds.IGNITE.get(), 0.85F, 1.0F);
 			}
 		}
 		return true;
@@ -88,6 +87,10 @@ public class FirecrackerItem extends FirecrackerPropItem {
 		if (action != ClickAction.SECONDARY || !FuseIgnitionUtil.canIgnite(stack, source)
 				|| !slot.allowModification(player) || !igniteStack(stack, player)) {
 			return false;
+		}
+		if (player.level().isClientSide() && player.getAbilities().instabuild) {
+
+			player.playSound(YearEchoSounds.IGNITE.get(), 1.0F, 1.0F);
 		}
 		if (player.level() instanceof ServerLevel server) {
 			if (slot.getItem() == stack && (slot.container instanceof BlockEntity || slot.container instanceof CompoundContainer)) {

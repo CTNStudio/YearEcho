@@ -69,7 +69,7 @@ public class FirecrackerEffects {
 					var sound = large ? YearEchoSounds.FIRECRACKER_LARGE_BLAST : YearEchoSounds.FIRECRACKER_POP;
 					float pitch = water ? 0.9F : 1.0F;
 					level.playLocalSound(pos.x, pos.y, pos.z, sound.get(), SoundSource.BLOCKS,
-							large ? 1.0F : 0.92F, pitch, false);
+							1.0F, pitch, false);
 				}
 				if (water) {
 					burstWater(level, pos, large);
@@ -114,7 +114,7 @@ public class FirecrackerEffects {
 
 	private static void burstMatch(Level level, Vec3 pos) {
 		level.playLocalSound(pos.x, pos.y, pos.z, YearEchoSounds.FIRECRACKER_SNAP.get(),
-				SoundSource.BLOCKS, 0.96F, 1.0F, false);
+				SoundSource.BLOCKS, 1.0F, 1.0F, false);
 		flash(level, pos.add(0.0, 0.06, 0.0));
 		MolangParticleEngine.INSTANCE.addEmitter(new ParticleEmitter(level, pos, ModParticleEffects.FIRECRACKER_MATCH_BURST));
 		MolangParticleEngine.INSTANCE.addEmitter(new ParticleEmitter(level, pos, ModParticleEffects.FIRECRACKER_SNAP_FRAGMENTS));
@@ -124,7 +124,7 @@ public class FirecrackerEffects {
 
 	private static void burstSnap(Level level, Vec3 pos) {
 		level.playLocalSound(pos.x, pos.y, pos.z, YearEchoSounds.FIRECRACKER_SNAP.get(),
-				SoundSource.NEUTRAL, 0.95F, 1.0F, false);
+				SoundSource.NEUTRAL, 1.0F, 1.0F, false);
 		flash(level, pos);
 		MolangParticleEngine.INSTANCE.addEmitter(new ParticleEmitter(level, pos, ModParticleEffects.FIRECRACKER_SNAP_BURST));
 		MolangParticleEngine.INSTANCE.addEmitter(new ParticleEmitter(level, pos, ModParticleEffects.FIRECRACKER_SNAP_FRAGMENTS));
@@ -135,7 +135,7 @@ public class FirecrackerEffects {
 	private static void burstString(Level level, Vec3 pos, boolean finale) {
 		RandomSource random = level.getRandom();
 		level.playLocalSound(pos.x, pos.y, pos.z, YearEchoSounds.FIRECRACKER_STRING_POP.get(),
-				SoundSource.BLOCKS, 0.88F, 1.0F, false);
+				SoundSource.BLOCKS, 1.0F, 1.0F, false);
 		if (finale) {
 			flash(level, pos.add(0.0, 0.12, 0.0));
 		} else {
@@ -179,10 +179,10 @@ public class FirecrackerEffects {
 		ItemStack main = player.getMainHandItem();
 		ItemStack off = player.getOffhandItem();
 		if (SparklerItem.isLit(main) || SparklerItem.isLit(off)) {
-			FuseSound.sustain(player, player.position(), true);
+			FuseSound.sustain(player, player.getEyePosition().add(0, -0.35, 0), true);
 		}
 		if (lit(main) || lit(off)) {
-			FuseSound.sustain(player, player.position(), false);
+			FuseSound.sustain(player, player.getEyePosition().add(0, -0.35, 0), false);
 		}
 	}
 
