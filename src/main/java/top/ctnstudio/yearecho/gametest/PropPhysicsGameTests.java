@@ -63,6 +63,7 @@ public final class PropPhysicsGameTests {
 		FUNCTIONS.register("linked_paper", () -> PaperGameTests::linkedPaper);
 		FUNCTIONS.register("door_prints", () -> PaperGameTests::doorPrints);
 		FUNCTIONS.register("paper_faces", () -> PaperGameTests::paperFaces);
+		FUNCTIONS.register("recipe_sync", () -> RecipeChecks::recipeSync);
 		FUNCTIONS.register("festival_settlement", () -> FestivalGameTests::festivalSettlement);
 		FUNCTIONS.register("festival_progression", () -> FestivalGameTests::festivalProgression);
 		FUNCTIONS.register("lantern_and_incense", () -> FestivalGameTests::lanternAndIncense);
