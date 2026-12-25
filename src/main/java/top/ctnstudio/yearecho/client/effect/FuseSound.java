@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -19,9 +20,10 @@ public final class FuseSound extends AbstractTickableSoundInstance {
 	private int remaining;
 
 	private FuseSound(Object source, boolean sparkler) {
-		super(sparkler ? YearEchoSounds.FIREWORK_SPARKLER.get() : YearEchoSounds.fuse(source).get(), SoundSource.BLOCKS, RandomSource.create());
+		super(sparkler ? YearEchoSounds.FIREWORK_SPARKLER.get() : YearEchoSounds.fuse(source).get(),
+				source instanceof Player ? SoundSource.PLAYERS : SoundSource.BLOCKS, RandomSource.create());
 		looping = true;
-		volume = sparkler ? 0.55F : 0.38F;
+		volume = 1.0F;
 	}
 
 	public static void tickWire(Level level, BlockPos pos, BlockState state, FuseWireBlockEntity wire) {

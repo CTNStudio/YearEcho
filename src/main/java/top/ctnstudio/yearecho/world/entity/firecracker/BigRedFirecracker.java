@@ -548,7 +548,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 		dirty = true;
 		wakePhysics();
 		PyroProgress.entityLit(this, owner);
-		YearEchoSounds.ignite(server, node.pos);
+		YearEchoSounds.igniteChain(server, node.pos);
 		return true;
 	}
 
