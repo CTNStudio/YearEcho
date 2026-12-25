@@ -42,7 +42,21 @@ public final class GrainBatch implements AutoCloseable {
 	private FloatBuffer groups, scene;
 	private int compute, join, draw, vao, sampler, target;
 	private boolean hasSnow;
-	private int matrixUniform, deltaUniform;
+	private final int matrixUniform;
+	private final int deltaUniform;
+	private final int phaseUniform;
+	private final int substepUniform;
+	private final int gridUniform;
+	private final int contactGridUniform;
+	private final int activeCountUniform;
+	private final int countOnlyUniform;
+	private final int lightmapUniform;
+	private final int alphaUniform;
+	private final int contactPassUniform;
+	private final int joinedUniform;
+	private final int coverageMatrixUniform;
+	private final int boundsUniform;
+	private final int positionUniform;
 	private int capacity, pages, allocatedPages, count, tasks, groupCount, lightmap;
 	private int hashSize, frame;
 	private double remainder;
@@ -53,23 +67,6 @@ public final class GrainBatch implements AutoCloseable {
 	private final LinkedHashMap<Integer, Track> history = new LinkedHashMap<>(256, .75f, true);
 	private final Track[] visible = new Track[MAX_GROUPS];
 	private final ArrayList<Track> transfers = new ArrayList<>();
-
-	// Stable GPU pages survive culling, draw-order changes and growth of the working buffers.
-	private static final class Track {
-		final int[] slots = new int[4096 / PAGE];
-		int used, units, mode, revision, seen = -1, row, nextUnits, nextMode, nextRevision, source;
-		int activeUntil;
-		double x, y, z, nextX, nextY, nextZ;
-
-		void commit() {
-			x = nextX;
-			y = nextY;
-			z = nextZ;
-			units = nextUnits;
-			mode = nextMode;
-			revision = nextRevision;
-		}
-	}
 
 	private boolean reserve(Track track, int required) {
 		var entries = history.values().iterator();
@@ -92,11 +89,7 @@ public final class GrainBatch implements AutoCloseable {
 	static GrainBatch prepare(int budget) throws IOException {
 		var batch = new GrainBatch(budget);
 		try {
-			// Exercise the compute path without drawing into the game framebuffer.
-			batch.world(new float[10], 10);
-			batch.add(0, 1, WORLD, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, false);
-			batch.render(null, 0, (float) STEP, 0, 0, 0, 0, false);
-			batch.reset();
+			batch.warmUp();
 			return batch;
 		} catch (RuntimeException | Error failure) {
 			batch.close();
@@ -124,6 +117,20 @@ public final class GrainBatch implements AutoCloseable {
 			draw = program("cube.vert", "cube.frag");
 			matrixUniform = glGetUniformLocation(draw, "viewProjection");
 			deltaUniform = glGetUniformLocation(compute, "delta");
+			phaseUniform = glGetUniformLocation(compute, "phase");
+			substepUniform = glGetUniformLocation(compute, "substep");
+			gridUniform = glGetUniformLocation(compute, "gridMask");
+			contactGridUniform = glGetUniformLocation(contacts, "gridMask");
+			activeCountUniform = glGetUniformLocation(contacts, "activeCount");
+			countOnlyUniform = glGetUniformLocation(contacts, "countOnly");
+			glProgramUniform1f(contacts, glGetUniformLocation(contacts, "delta"), (float) STEP);
+			lightmapUniform = glGetUniformLocation(draw, "useLightmap");
+			alphaUniform = glGetUniformLocation(draw, "alpha");
+			contactPassUniform = glGetUniformLocation(draw, "contactPass");
+			joinedUniform = glGetUniformLocation(draw, "joined");
+			coverageMatrixUniform = glGetUniformLocation(coverage, "viewProjection");
+			boundsUniform = glGetUniformLocation(coverage, "boundsOffset");
+			positionUniform = glGetUniformLocation(coverage, "positionOffset");
 			groups = MemoryUtil.memAllocFloat(STRIDE * MAX_GROUPS);
 			work = MemoryUtil.memAllocInt(3 * 65535);
 			scene = MemoryUtil.memAllocFloat(Math.min(4_194_304, Math.max(65536, limit * 4)));
@@ -141,6 +148,35 @@ public final class GrainBatch implements AutoCloseable {
 			throw failure;
 		} finally {
 			glBindVertexArray(oldVao);
+		}
+	}
+
+	private void warmUp() {
+		int oldTexture = glGetInteger(GL_TEXTURE_BINDING_2D);
+		int atlas = glGenTextures(), color = glGenTextures(), depth = glGenTextures();
+		try {
+			glBindTexture(GL_TEXTURE_2D, atlas);
+			glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA8, 1, 1);
+			glBindTexture(GL_TEXTURE_2D, color);
+			glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA8, 1, 1);
+			glBindTexture(GL_TEXTURE_2D, depth);
+			glTexStorage2D(GL_TEXTURE_2D, 1, GL_DEPTH_COMPONENT24, 1, 1);
+			float[] identity = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+			lightmap(atlas);
+			for (boolean snow : new boolean[]{false, true}) {
+				world(new float[10], 10);
+				add(0, Math.min(2, limit), WORLD, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, snow);
+				appearance(1, 8, 32);
+				requestSample(true, true);
+				render(identity, atlas, (float) STEP, color, depth, 1, 1);
+				reset();
+			}
+		} finally {
+			lightmap(0);
+			glBindTexture(GL_TEXTURE_2D, oldTexture);
+			glDeleteTextures(atlas);
+			glDeleteTextures(color);
+			glDeleteTextures(depth);
 		}
 	}
 
@@ -321,9 +357,9 @@ public final class GrainBatch implements AutoCloseable {
 		}
 		glClearBufferSubData(GL_SHADER_STORAGE_BUFFER, GL_R32UI, 0, stagedCount * 4L, GL_RED_INTEGER, GL_UNSIGNED_INT, (IntBuffer)null);
 		glUseProgram(coverage);
-		if (measureBounds) { glUniformMatrix4fv(glGetUniformLocation(coverage, "viewProjection"), false, matrix); }
-		glUniform1i(glGetUniformLocation(coverage, "boundsOffset"), boundsOffset);
-		glUniform1i(glGetUniformLocation(coverage, "positionOffset"), positionOffset);
+		if (measureBounds) { glUniformMatrix4fv(coverageMatrixUniform, false, matrix); }
+		glUniform1i(boundsUniform, boundsOffset);
+		glUniform1i(positionUniform, positionOffset);
 		glDispatchCompute(tasks, 1, 1);
 		glMemoryBarrier(GL_BUFFER_UPDATE_BARRIER_BIT);
 		glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, buffers[5]);
@@ -477,16 +513,14 @@ public final class GrainBatch implements AutoCloseable {
 			return;
 		}
 		glUseProgram(compute);
-		glUniform1i(glGetUniformLocation(compute, "gridMask"), hashSize - 1);
+		glUniform1i(gridUniform, hashSize - 1);
 		glUniform1f(deltaUniform, steps > 0 ? (float) STEP : 0);
 		glUseProgram(contacts);
-		glUniform1i(glGetUniformLocation(contacts, "gridMask"), hashSize - 1);
-		glUniform1i(glGetUniformLocation(contacts, "activeCount"), count);
-		glUniform1f(glGetUniformLocation(contacts, "delta"), (float) STEP);
-		int countOnly = glGetUniformLocation(contacts, "countOnly");
+		glUniform1i(contactGridUniform, hashSize - 1);
+		glUniform1i(activeCountUniform, count);
 		for (int step = 0; step < Math.max(steps, 1); step++) {
 			glUseProgram(compute);
-			glUniform1i(glGetUniformLocation(compute, "substep"), step);
+			glUniform1i(substepUniform, step);
 			if (steps > 0) {
 				glMemoryBarrier(GL_BUFFER_UPDATE_BARRIER_BIT);
 				glClearBufferData(GL_SHADER_STORAGE_BUFFER, GL_R32I, GL_RED_INTEGER, GL_INT, (IntBuffer) null);
@@ -495,7 +529,7 @@ public final class GrainBatch implements AutoCloseable {
 			if (steps == 0) break;
 			glUseProgram(contacts);
 			for (int pass = 1; pass >= 0; pass--) {
-				glUniform1i(countOnly, pass);
+				glUniform1i(countOnlyUniform, pass);
 				glDispatchCompute((count + PAGE - 1) / PAGE, 1, 1);
 				glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 			}
@@ -512,7 +546,7 @@ public final class GrainBatch implements AutoCloseable {
 	}
 
 	private void dispatch(int phase) {
-		glUniform1i(glGetUniformLocation(compute, "phase"), phase);
+		glUniform1i(phaseUniform, phase);
 		glDispatchCompute(tasks, 1, 1);
 		glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 	}
@@ -644,8 +678,8 @@ public final class GrainBatch implements AutoCloseable {
 			glViewport(0, 0, width, height);
 		}
 		glUseProgram(draw);
-		glUniform1i(glGetUniformLocation(draw, "useLightmap"), lightmap != 0 ? 1 : 0);
-		glUniform1f(glGetUniformLocation(draw, "alpha"), (float) (remainder / STEP));
+		glUniform1i(lightmapUniform, lightmap != 0 ? 1 : 0);
+		glUniform1f(alphaUniform, (float) (remainder / STEP));
 		glActiveTexture(GL_TEXTURE1);
 		glBindTexture(GL_TEXTURE_2D, lightmap);
 		glBindSampler(1, sampler);
@@ -658,25 +692,23 @@ public final class GrainBatch implements AutoCloseable {
 		glDisable(GL_BLEND);
 		glEnable(GL_CULL_FACE);
 		glBindVertexArray(vao);
-		int contactPass = glGetUniformLocation(draw, "contactPass");
-		glUniform1i(contactPass, 0);
-		int joined = glGetUniformLocation(draw, "joined");
-		glUniform1i(joined, hasSnow ? 1 : 0);
+		glUniform1i(contactPassUniform, 0);
+		glUniform1i(joinedUniform, hasSnow ? 1 : 0);
 		if (hasSnow) { drawJoined(); }
 		else { glDrawElementsInstanced(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0L, count); }
 		if (hasWorld) {
-			drawContacts(joined, contactPass);
+			drawContacts();
 		}
 	}
 
-	private void drawContacts(int joined, int contactPass) {
-		glUniform1i(joined, 0);
+	private void drawContacts() {
+		glUniform1i(joinedUniform, 0);
 		int src = glGetInteger(GL_BLEND_SRC_RGB), dst = glGetInteger(GL_BLEND_DST_RGB);
 		int srcAlpha = glGetInteger(GL_BLEND_SRC_ALPHA), dstAlpha = glGetInteger(GL_BLEND_DST_ALPHA);
 		glEnable(GL_BLEND);
 		glBlendFuncSeparate(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA,GL_ZERO,GL_ONE);
 		glDepthMask(false);
-		glUniform1i(contactPass, 1);
+		glUniform1i(contactPassUniform, 1);
 		glDrawArraysInstanced(GL_TRIANGLES, 0, 6, count);
 		glBlendFuncSeparate(src,dst,srcAlpha,dstAlpha);
 	}
@@ -701,5 +733,22 @@ public final class GrainBatch implements AutoCloseable {
 		if (coverage != 0) { glDeleteProgram(coverage); }
 		if (join != 0) { glDeleteProgram(join); }
 		if (draw != 0) { glDeleteProgram(draw); }
+	}
+
+	// Stable GPU pages survive culling, draw-order changes and growth of the working buffers.
+	private static final class Track {
+		final int[] slots = new int[4096 / PAGE];
+		int used, units, mode, revision, seen = -1, row, nextUnits, nextMode, nextRevision, source;
+		int activeUntil;
+		double x, y, z, nextX, nextY, nextZ;
+
+		void commit() {
+			x = nextX;
+			y = nextY;
+			z = nextZ;
+			units = nextUnits;
+			mode = nextMode;
+			revision = nextRevision;
+		}
 	}
 }

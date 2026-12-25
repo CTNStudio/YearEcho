@@ -135,10 +135,8 @@ public final class HeldEffects {
 
 	static void clearHands() {
 		LAST_RECOIL.clear();
-		if (Minecraft.getInstance().level == null) {
-			TUBE_MOUTHS.clear();
-			LAST_EMISSION.clear();
-		}
+		TUBE_MOUTHS.clear();
+		LAST_EMISSION.clear();
 	}
 
 	private static void shoulderTube(PoseStack poses, int side) {

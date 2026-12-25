@@ -133,7 +133,7 @@ public final class ShowItems {
 		if (tube != null) { PyroProgress.launched(level, rocket, tube, last); }
 		if (heldHand != null && owner != null) {
 			PyroProgress.heldShot(level, rocket, owner);
-			PacketDistributor.sendToPlayersTrackingChunk(level, owner.chunkPosition(),
+			PacketDistributor.sendToPlayersTrackingEntityAndSelf(owner,
 					new HeldTubeLaunchPayload(owner.getId(), heldHand == InteractionHand.OFF_HAND));
 		} else {
 			PacketDistributor.sendToPlayersTrackingChunk(level, ChunkPos.containing(BlockPos.containing(origin)),

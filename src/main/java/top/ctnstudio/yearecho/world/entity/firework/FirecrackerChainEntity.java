@@ -77,6 +77,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 	private final AnimatableInstanceCache animatableCache = GeckoLibUtil.createInstanceCache(this);
 	private final ChainBodyPhysics links = new ChainBodyPhysics();
 	private int nextPopDelay;
+	private boolean environmentExposed;
 	private long chainTriggerTick = UNSET_CHAIN_TRIGGER_TICK;
 	@Nullable
 	private UUID burnOwner;
@@ -272,7 +273,9 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 	}
 
 	private void setItem(ItemStack stack) {
-		entityData.set(ITEM, stack.copyWithCount(1));
+		ItemStack item = stack.copyWithCount(1);
+		item.remove(YearEchoDataComponents.FUSE.get());
+		entityData.set(ITEM, item);
 	}
 
 	public ItemStack recoveryStack() {
@@ -288,6 +291,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		}
 		this.burnOwner = owner;
 		YearEchoSounds.ignite(server, this);
+		environmentExposed = false;
 		entityData.set(BURNING, true);
 		PyroProgress.entityLit(this, burnOwner);
 		schedulePop(STRING_POP_INTERVAL_TICKS);
@@ -313,6 +317,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		if (owner != null) {
 			burnOwner = owner;
 		}
+		environmentExposed = false;
 		entityData.set(BURNING, true);
 		PyroProgress.entityLit(this, burnOwner);
 		schedulePop(STRING_POP_INTERVAL_TICKS);
@@ -388,9 +393,10 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		if (!isBurning() && FuseIgnitionUtil.isTouchingFireHazard(server, this)) {
 			ignite(server, burnOwner);
 		}
-		if (!isBurning()) {
+		if (!isBurning() || extinguishOnExposure(server)) {
 			return;
 		}
+
 		if (nextPopDelay > 0 && --nextPopDelay > 0) {
 			return;
 		}
@@ -400,6 +406,20 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 			return;
 		}
 		popSection(server, popped);
+	}
+
+	private boolean extinguishOnExposure(ServerLevel server) {
+		if (FirecrackerWaterproof.isWaterproof(entityData.get(ITEM))) return false;
+
+		float chance = FuseExposure.exposure(server, position(), getBoundingBox());
+		boolean wasExposed = environmentExposed;
+		environmentExposed = chance > 0;
+		if (!environmentExposed || wasExposed || !FuseExposure.roll(server, chance, position())) {
+			return false;
+		}
+
+		entityData.set(BURNING, false);
+		return true;
 	}
 
 	private void popSection(ServerLevel server, int popped) {
@@ -490,6 +510,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		CompoundTag tag = values.read("simple_firework_entity", CompoundTag.CODEC).orElseGet(CompoundTag::new);
 		values.read(ITEM_TAG, ItemStack.CODEC).ifPresent(this::setItem);
 		entityData.set(BURNING, tag.getBooleanOr(BURNING_TAG, false));
+		environmentExposed = tag.getBooleanOr("EnvironmentExposed", false);
 		entityData.set(POPPED_COUNT, Math.max(0, Math.min(STRING_CRACKER_COUNT, tag.getIntOr(POPPED_COUNT_TAG, 0))));
 		schedulePop(tag.getIntOr(NEXT_POP_DELAY_TAG, 0));
 		burnOwner = tag.read(OWNER_TAG, UUIDUtil.CODEC).orElse(null);
@@ -508,6 +529,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		values.store(ITEM_TAG, ItemStack.CODEC, recoveryStack());
 		tag.merge(links.encode());
 		tag.putBoolean(BURNING_TAG, isBurning());
+		tag.putBoolean("EnvironmentExposed", environmentExposed);
 		tag.putInt(POPPED_COUNT_TAG, getPoppedCount());
 		tag.putInt(NEXT_POP_DELAY_TAG, nextPopDelay);
 		if (chainTriggerTick != UNSET_CHAIN_TRIGGER_TICK) {

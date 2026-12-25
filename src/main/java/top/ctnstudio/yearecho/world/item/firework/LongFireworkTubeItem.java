@@ -1,6 +1,5 @@
 package top.ctnstudio.yearecho.world.item.firework;
 
-import net.minecraft.world.level.gameevent.GameEvent;
 import top.ctnstudio.yearecho.mixin.entity.FireworkRocketInvoker;
 import java.util.List;
 import java.util.Set;
@@ -39,12 +38,7 @@ public class LongFireworkTubeItem extends Item {
 				return false;
 			}
 			// 先更新背包再结算伤害，防止玩家被这一发炸死后掉落发射前的物品栈。
-			bursts.add(() -> {
-				level.broadcastEntityEvent(rocket, (byte) 17);
-				rocket.gameEvent(GameEvent.EXPLODE, rocket.getOwner());
-				((FireworkRocketInvoker) rocket).yearEcho$damage(level);
-				rocket.discard();
-			});
+			bursts.add(() -> ((FireworkRocketInvoker) rocket).yearEcho$explode(level));
 			return true;
 		}
 		var axis = player.getLookAngle();

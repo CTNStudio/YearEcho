@@ -7,6 +7,9 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(FireworkRocketEntity.class)
 public interface FireworkRocketInvoker {
+	@Invoker("explode")
+	void yearEcho$explode(ServerLevel level);
+
 	@Invoker("dealExplosionDamage")
 	void yearEcho$damage(ServerLevel level);
 }
