@@ -6,13 +6,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import top.ctnstudio.yearecho.client.effect.EffectTextures;
+import net.minecraft.resources.Identifier;
+import top.ctnstudio.yearecho.YearEcho;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
 import java.util.ArrayList;
 
 public final class PaperDebrisRenderer {
+	private static final Identifier WHITE = YearEcho.identifier("textures/particle/firecracker_confetti.png");
 
 	private PaperDebrisRenderer() {}
 
@@ -22,7 +24,7 @@ public final class PaperDebrisRenderer {
 		if (scraps.isEmpty()) return;
 		float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(true);
 		Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
-		RenderType type = RenderTypes.entityTranslucent(EffectTextures.WHITE, false);
+		RenderType type = RenderTypes.entityTranslucent(WHITE, false);
 		var visible = new ArrayList<Quad>();
 		for (PaperScrap scrap : scraps) {
 			if (PaperDebris.visible(scrap, camera)) {
@@ -68,7 +70,7 @@ public final class PaperDebrisRenderer {
 		private void vertex(PoseStack.Pose pose, VertexConsumer vertices, Vec3 point, Vec3 normal) {
 			vertices.addVertex(pose, (float) point.x, (float) point.y, (float) point.z)
 					.setColor(color >> 16, color >> 8 & 255, color & 255, alpha)
-					.setUv(0.125F, 0.125F)
+					.setUv(0.5F, 0.5F)
 					.setOverlay(OverlayTexture.NO_OVERLAY)
 					.setLight(light)
 					.setNormal(pose, (float) normal.x, (float) normal.y, (float) normal.z);
