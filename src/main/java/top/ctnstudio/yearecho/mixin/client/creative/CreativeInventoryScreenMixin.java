@@ -29,18 +29,15 @@ public abstract class CreativeInventoryScreenMixin implements CreativeTabScreenS
 	private float scrollOffs;
 
 	@Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
-	private void yearEcho$group(@Nullable Slot slot, int index, int button, ClickType click, CallbackInfo callback) {
-		if (slot == null || yearEcho$creativeState.marker(slot.getItem()).isEmpty()) return;
-		callback.cancel();
-		if (click == ClickType.PICKUP && yearEcho$menu().getCarried().isEmpty()
-				&& yearEcho$creativeState.toggle(slot.getItem())) {
-			yearEcho$showLayout(false);
+	private void yearEcho$ignoreBannerClick(@Nullable Slot slot, int index, int button, ClickType click, CallbackInfo callback) {
+		if (slot != null && yearEcho$creativeState.isBannerSlot(slot.index, scrollOffs)) {
+			callback.cancel();
 		}
 	}
 
 	@Inject(method = "selectTab", at = @At("HEAD"))
 	private void yearEcho$clearCreativeLayout(CreativeModeTab tab, CallbackInfo callback) {
-		yearEcho$creativeState.deactivate();
+		yearEcho$creativeState.clear();
 	}
 
 	@Inject(method = "selectTab", at = @At("TAIL"))
@@ -67,18 +64,22 @@ public abstract class CreativeInventoryScreenMixin implements CreativeTabScreenS
 	private void yearEcho$refreshCreativeLayout() {
 		CreativeTabLayout layout = yearEcho$findLayout();
 		if (layout == null) {
-			yearEcho$creativeState.deactivate();
+			yearEcho$creativeState.clear();
 			return;
 		}
 
-		yearEcho$creativeState.activate(selectedTab, layout, yearEcho$menu().items);
-		yearEcho$showLayout(false);
+		var menu = yearEcho$menu();
+		yearEcho$creativeState.apply(layout, menu.items);
+		if (!menu.canScroll()) {
+			scrollOffs = 0;
+		}
+		menu.scrollTo(scrollOffs);
 	}
 
 	@ModifyArg(method = {"refreshCurrentTabContents", "resize"}, at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen$ItemPickerMenu;scrollTo(F)V"), index = 0)
 	private float yearEcho$normalizeScroll(float offset) {
-		if (yearEcho$creativeState.isActive() && !yearEcho$menu().canScroll()) {
+		if (yearEcho$findLayout() != null && !yearEcho$menu().canScroll()) {
 			scrollOffs = 0.0F;
 			return 0.0F;
 		}
@@ -91,22 +92,8 @@ public abstract class CreativeInventoryScreenMixin implements CreativeTabScreenS
 	}
 
 	@Override
-	public void yearEcho$showLayout(boolean resetScroll) {
-		if (!yearEcho$creativeState.isActive()) {
-			return;
-		}
-
-		var menu = yearEcho$menu();
-		var items = yearEcho$creativeState.visibleItems();
-		if (!resetScroll && menu.items.equals(items)) {
-			return;
-		}
-		menu.items.clear();
-		menu.items.addAll(items);
-		if (resetScroll || !menu.canScroll()) {
-			scrollOffs = 0.0F;
-		}
-		menu.scrollTo(scrollOffs);
+	public float yearEcho$scroll() {
+		return scrollOffs;
 	}
 
 	@Unique

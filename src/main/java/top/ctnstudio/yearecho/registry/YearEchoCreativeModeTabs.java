@@ -1,7 +1,6 @@
 package top.ctnstudio.yearecho.registry;
 
 import top.ctnstudio.yearecho.registry.CreativeCatalog.Section;
-import java.util.Locale;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -14,6 +13,7 @@ import top.ctnstudio.yearecho.common.gameplay.firework.Fireworks;
 import top.ctnstudio.yearecho.api.creative.CreativeTabLayout;
 
 import java.util.List;
+import java.util.Locale;
 
 public class YearEchoCreativeModeTabs {
 	public static final String TITLE_KEY = "itemGroup.yearecho.main";
@@ -30,21 +30,13 @@ public class YearEchoCreativeModeTabs {
 
 	public static void register(IEventBus bus) {
 		TABS.register(bus);
-		var layout = CreativeTabLayout.builder().toggleFilters();
-		for (Section section : Section.values()) {
-			var label = Component.translatable(section == Section.OTHER ? CreativeTabLayout.OTHER_TITLE_KEY
-					: "creative.yearecho.filter." + section.name().toLowerCase(Locale.ROOT));
-			layout.filter(label, label, stack -> CreativeCatalog.matches(stack, section));
+		var layout = CreativeTabLayout.builder();
+		for (var section : Section.values()) {
+			String name = section.name().toLowerCase(Locale.ROOT);
+			layout.group(YearEcho.id(name), Component.translatable("creative.yearecho.banner." + name), section.ordinal(),
+					YearEcho.id("textures/gui/creative/" + name + ".png"), true,
+					stack -> CreativeCatalog.matches(stack, section));
 		}
-		var fireworks = YearEcho.id("fireworks");
-		layout.group(fireworks, Component.translatable("creative.yearecho.group.fireworks"), 0, null, false,
-				stack -> stack.is(YearEchoItemTags.FIREWORKS));
-		layout.childGroup(fireworks, YearEcho.id("firecrackers"), Component.translatable("creative.yearecho.group.firecrackers"),
-				1, false, stack -> stack.is(YearEchoItemTags.FIRECRACKERS));
-		layout.childGroup(fireworks, YearEcho.id("tubes"), Component.translatable("creative.yearecho.group.tubes"),
-				2, false, stack -> stack.is(YearEchoItemTags.FIREWORK_TUBES));
-		layout.group(YearEcho.id("lanterns"), Component.translatable("creative.yearecho.group.lanterns"), 3, null, false,
-				stack -> stack.is(YearEchoItemTags.LANTERNS));
 		CreativeTabLayout.register(MAIN.getKey(), layout.build());
 	}
 

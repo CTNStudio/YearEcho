@@ -2,10 +2,11 @@ package top.ctnstudio.yearecho.client.creative;
 
 import com.google.gson.JsonParser;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.CreativeModeTab;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.api.creative.CreativeTabLayout;
+import top.ctnstudio.yearecho.util.client.creative.CreativeTabBannerUtil;
 
+import javax.imageio.ImageIO;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
@@ -14,49 +15,36 @@ import java.util.List;
 
 public final class CreativeChecks {
 	public static void run() throws IOException {
-		checkSidebar();
+		checkBanners();
+		checkBannerSlots();
 		checkModels();
 	}
 
-	private static void checkSidebar() {
-		var state = new CreativeTabScreenState();
-		var tab = CreativeModeTab.builder().build();
-		var layout = CreativeTabLayout.builder();
-		for (int index = 0; index < 11; index++) {
-			var label = Component.literal(Integer.toString(index));
-			layout.filter(label, label, stack -> true);
-			if (index == 3) {
-				state.activate(tab, layout.build(), List.of());
-				check(state.buttons().size() == 5, "Four filters should not require paging");
-				check(state.visibleItems().isEmpty(), "Empty menu was padded");
-				var toggles = CreativeTabLayout.builder().toggleFilters();
-				for (var filter : layout.build().filters()) {
-					toggles.filter(filter.label(), filter.title(), filter::matches);
-				}
-				state.activate(tab, toggles.build(), List.of());
-				check(state.buttons().size() == 4, "Toggle filters must not display an extra All button");
-				check(state.activateControl(0) && state.buttons().get(0).selected, "First filter not selected");
-				check(state.activateControl(0) && state.buttons().stream().noneMatch(button -> button.selected),
-						"Second click should show all items");
-				check(CreativeSidebar.hitTest(60, 56, 4, state.sidebarWidth(), 4, 75) == 0, "Wide label not clickable");
+	private static void checkBanners() throws IOException {
+		check(CreativeTabScreenState.nextRow(0) == 0 && CreativeTabScreenState.nextRow(9) == 1
+				&& CreativeTabScreenState.nextRow(10) == 2, "Creative row alignment");
+		for (String id : List.of("fireworks", "decoration", "food", "other")) {
+			String path = "/assets/" + YearEcho.MOD_ID + "/textures/gui/creative/" + id + ".png";
+			try (var stream = CreativeChecks.class.getResourceAsStream(path)) {
+				check(stream != null, "Missing banner " + id);
+				var banner = ImageIO.read(stream);
+				check(banner.getWidth() == 162 && banner.getHeight() == 36, "Wrong banner dimensions " + id);
 			}
 		}
-		state.activate(tab, layout.build(), List.of());
-		check(state.activateControl(2), "Choosing a different filter must refresh the menu");
-		check(!state.activateControl(6), "Paging filters must not reset the menu");
-		check(state.buttons().get(1).target == 5, "Second filter page starts at the wrong index");
-		int count = state.buttons().size();
-		int left = CreativeSidebar.left(60, state.sidebarWidth());
-		check(left + CreativeSidebar.WIDTH <= 60, "Sidebar overlaps inventory");
-		for (int row = 0; row < count; row++) {
-			int top = CreativeSidebar.top(56, count, row);
-			check(CreativeSidebar.hitTest(60, 56, count, state.sidebarWidth(), left, top) == row, "Button hit mismatch");
-			check(CreativeSidebar.hitTest(60, 56, count, state.sidebarWidth(), left, top + CreativeSidebar.HEIGHT) == -1, "Gap is clickable");
-		}
-		check(CreativeSidebar.hitTest(60, 56, count, state.sidebarWidth(), 245, 166) == -1, "Right pager still captures clicks");
-		check(!state.activateControl(7) && state.buttons().size() == 3, "Last filter page is incorrect");
-		check(!state.activateControl(2) && !state.activateControl(6), "Going back refreshed the menu");
-		check(state.buttons().get(2).selected, "Paging changed the active filter");
+	}
+
+	private static void checkBannerSlots() {
+		var group = CreativeTabLayout.builder()
+				.group(YearEcho.id("food"), Component.literal("Food"), 0, YearEcho.id("textures/gui/creative/food.png"), true, stack -> true)
+				.build().groups().get(0);
+		var state = new CreativeTabScreenState();
+		state.banners.add(new CreativeTabScreenState.Banner(3, group));
+		check(!state.isBannerSlot(26, 0) && state.isBannerSlot(27, 0) && state.isBannerSlot(44, 0),
+				"Banner must cover exactly the last two visible rows");
+		check(!state.isBannerSlot(45, 0) && !state.isBannerSlot(-1, 0), "Banner captured hotbar or outside click");
+		check(CreativeTabBannerUtil.firstRow(0.5F, 13) == 7, "Scroll must round to nearest row");
+		state.clear();
+		check(!state.isBannerSlot(27, 0), "Banner survived tab change");
 	}
 
 	private static void checkModels() throws IOException {
