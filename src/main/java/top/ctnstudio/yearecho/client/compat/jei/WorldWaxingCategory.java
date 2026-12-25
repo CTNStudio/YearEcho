@@ -1,6 +1,5 @@
 package top.ctnstudio.yearecho.client.compat.jei;
 
-import top.ctnstudio.yearecho.YearEcho;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -11,8 +10,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.NotNull;
+import top.ctnstudio.yearecho.YearEcho;
 
-public final class WorldWaxingCategory extends AbstractRecipeCategory<WorldWaxingRecipe> {
+public class WorldWaxingCategory extends AbstractRecipeCategory<WorldWaxingRecipe> {
 	public static final RecipeType<WorldWaxingRecipe> RECIPE_TYPE =
 			RecipeType.create(YearEcho.MOD_ID, "world_waxing", WorldWaxingRecipe.class);
 	public static final String TITLE_KEY = "jei.yearecho.world_waxing";
