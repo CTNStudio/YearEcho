@@ -22,7 +22,6 @@ public abstract class ThrowableProjectileCollisionMixin {
 			return SnapCrackerHitSelection.find(snap, filter);
 		}
 
-		var hit = original.call(projectile, filter.and(SnapCrackerHitSelection::ordinary));
-		return SnapCrackerHitSelection.includeProps(projectile, filter, hit);
+		return original.call(projectile, filter);
 	}
 }

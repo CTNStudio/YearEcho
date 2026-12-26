@@ -48,7 +48,6 @@ import top.ctnstudio.yearecho.registry.YearEchoSounds;
 import top.ctnstudio.yearecho.server.firecracker.FuseExposure;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.server.physics.EntityMotion;
-import top.ctnstudio.yearecho.util.collision.BasinRayBounds;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.common.collision.OrientedBox;
 import top.ctnstudio.yearecho.util.entity.PropInteractionUtil;
@@ -243,7 +242,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 			if (!section(0).pos.equals(position())) {
 				section(0).pos = section(0).prevPos = section(0).start = position();
 			}
-			setBoundingBox(BasinRayBounds.forBody(this, new AABB(position(), position()).inflate(MARGIN)));
+			setBoundingBox(new AABB(position(), position()).inflate(MARGIN));
 		}
 	}
 
@@ -271,8 +270,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 			super.setDeltaMovement(new Vec3(vx, vy, vz).scale(1.0 / size()));
 		}
 		setPosRaw(x / size(), y / size(), z / size());
-		var bounds = new AABB(minX, minY, minZ, maxX, maxY, maxZ).inflate(MARGIN);
-		setBoundingBox(BasinRayBounds.forBody(this, bounds));
+		setBoundingBox(new AABB(minX, minY, minZ, maxX, maxY, maxZ).inflate(MARGIN));
 	}
 
 	@Override
@@ -867,6 +865,12 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 		refreshBounds();
 		dirty = true;
 		sync();
+	}
+
+	@Override
+	protected boolean repositionEntityAfterLoad() {
+		// 多节长串已按所有炮节恢复范围，原版重新定位会把它缩回中心一节。
+		return size() <= 1 && super.repositionEntityAfterLoad();
 	}
 
 	@Override

@@ -16,7 +16,6 @@ import top.ctnstudio.yearecho.server.physics.EntityMotion;
 import top.ctnstudio.yearecho.registry.YearEchoCriteriaTriggers;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
-import top.ctnstudio.yearecho.util.collision.BasinRayBounds;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.common.collision.OrientedBox;
 import top.ctnstudio.yearecho.util.entity.BasinHeadLandingUtil;
@@ -769,7 +768,7 @@ public class FlyingBasinEntity extends PhysicsPropEntity implements GeoEntity {
 		EntityContactBoxes.ContactRayHit hit = contact.get();
 		AABB search = player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(EntityContactBoxes.BROAD_PHASE_MARGIN);
 		EntityHitResult nearer = ProjectileUtil.getEntityHitResult(player, eye, hit.position(),
-				BasinRayBounds.pickBounds(player, search), entity -> entity != this && entity.isPickable() && !entity.isSpectator(),
+				search, entity -> entity != this && entity.isPickable() && !entity.isSpectator(),
 				eye.distanceToSqr(hit.position()));
 		if (nearer != null) {
 			return;

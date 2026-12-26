@@ -40,7 +40,6 @@ import top.ctnstudio.yearecho.api.physics.BlastField;
 import top.ctnstudio.yearecho.api.physics.IPhysicsBody;
 import top.ctnstudio.yearecho.api.physics.PhysicsMaterial;
 import top.ctnstudio.yearecho.server.physics.PropTicks;
-import top.ctnstudio.yearecho.util.collision.BasinRayBounds;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.util.collision.EntityMovementContacts;
 import top.ctnstudio.yearecho.common.collision.OrientedBox;
@@ -164,13 +163,12 @@ public abstract class PhysicsPropEntity extends Entity implements IPhysicsBody {
 
 	@Override
 	protected @NotNull AABB makeBoundingBox(Vec3 position) {
-		if (!hasContactState()) return super.makeBoundingBox(position);
-		return BasinRayBounds.forBody(this, EntityContactBoxes.at(this, position, 1.0F).bounds());
+		return hasContactState() ? EntityContactBoxes.at(this, position, 1.0F).bounds() : super.makeBoundingBox(position);
 	}
 
 	protected void refreshContactBoundingBox() {
 		if (hasContactState()) {
-			setBoundingBox(BasinRayBounds.forBody(this, EntityContactBoxes.bounds(this)));
+			setBoundingBox(EntityContactBoxes.bounds(this));
 		}
 	}
 

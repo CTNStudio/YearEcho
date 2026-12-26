@@ -4,7 +4,6 @@ import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.api.physics.BlastField;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
-import top.ctnstudio.yearecho.util.collision.BasinRayBounds;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.world.entity.festival.FestivalChild;
 import top.ctnstudio.yearecho.world.entity.festival.Caishen;
@@ -15,7 +14,6 @@ import top.ctnstudio.yearecho.world.block.festival.FeastBlock;
 import top.ctnstudio.yearecho.world.item.festival.RedEnvelopeItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.commands.FillBiomeCommand;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
@@ -77,6 +75,7 @@ public final class FestivalGameTests {
 		player.setPos(helper.absolutePos(new BlockPos(1, 8, 1)).getCenter());
 		player.setYRot(0);
 		player.setXRot(0);
+		ProjectileCollisionChecks.verify(helper, player);
 		Vec3 origin = FuseExposure.handPoint(player, hand).add(0, 0, -1.4);
 		ItemStack spool = new ItemStack(YearEchoItems.BIG_RED_FIRECRACKER.get());
 		player.setItemInHand(hand, spool);
@@ -86,7 +85,6 @@ public final class FestivalGameTests {
 		helper.assertTrue(red != null && !red.section(0).pinned(), "Free end was anchored");
 		red.tick();
 		helper.assertTrue(red.size() == 6 && BigRedFirecrackerItem.remaining(spool) == 194, "Incorrect hand feed");
-		checkEndPick(helper, player, red);
 		red.interact(player, hand, red.position());
 		helper.assertTrue(red.holder() == null, "Right click failed to release");
 		red.igniteNear(level, player.getUUID(), red.point(0, 1), 15);
@@ -148,23 +146,6 @@ public final class FestivalGameTests {
 			halves.forEach(BigRedFirecracker::discard);
 			helper.succeed();
 		});
-	}
-
-	private static void checkEndPick(GameTestHelper helper, Player player, BigRedFirecracker red) {
-		var end = red.point(0, 1);
-		var from = end.add(0, 0.5, 0);
-		var to = end.add(0, -0.5, 0);
-		var narrow = new AABB(from, to).inflate(0.01);
-		var search = BasinRayBounds.pickBounds(player, narrow);
-		helper.assertTrue(search.inflate(1E-5).contains(red.position()), "Pick omitted the chain centre");
-		var hit = ProjectileUtil.getEntityHitResult(player, from, to, search, target -> target == red, 1.0);
-		var section = red.hitSectionIndex(from, to);
-		helper.assertTrue(hit != null && section != null && hit.getEntity() == red
-				&& hit.getLocation().distanceToSqr(section.point()) < 1E-8, "Pick missed the end section");
-		var hits = ProjectileUtil.getManyEntityHitResult(helper.getLevel(), player, from, to, search,
-				target -> target == red, false);
-		helper.assertTrue(hits.size() == 1 && hits.iterator().next().getLocation().distanceToSqr(section.point()) < 1E-8,
-				"Arrow hit the enclosing box instead of the end section");
 	}
 
 	public static void fuseWeather(GameTestHelper helper) {
@@ -646,12 +627,12 @@ public final class FestivalGameTests {
 		for (var item : List.of(YearEchoItems.IRON_BASIN.get(), Items.BUCKET)) {
 			var stack = new ItemStack(item);
 			var origin = center.getCenter();
-			var open = launchBasin(helper, player, stack, origin);
+			var open = launchBasin(player, stack, origin);
 			helper.assertTrue(open.y > 3 * open.horizontalDistance(), "Impulse from underneath should lift the basin");
 			for (var side : Direction.Plane.HORIZONTAL) {
 				helper.getLevel().setBlockAndUpdate(center.relative(side), Blocks.STONE.defaultBlockState());
 			}
-			var enclosed = launchBasin(helper, player, stack, origin);
+			var enclosed = launchBasin(player, stack, origin);
 			helper.assertTrue(enclosed.y > open.y, "Surrounding walls did not increase lift");
 			for (var side : Direction.Plane.HORIZONTAL) {
 				helper.getLevel().removeBlock(center.relative(side), false);
@@ -659,18 +640,9 @@ public final class FestivalGameTests {
 		}
 	}
 
-	private static Vec3 launchBasin(GameTestHelper helper, Player player, ItemStack stack, Vec3 origin) {
+	private static Vec3 launchBasin(Player player, ItemStack stack, Vec3 origin) {
 		var basin = (FlyingBasinEntity) PropPlacement.createPreview(player, stack);
 		basin.setPos(origin.add(0, 0.5, 0));
-		var shell = EntityContactBoxes.basinShell(basin);
-		var above = shell.center().add(shell.axisY());
-		var below = shell.center().subtract(shell.axisY());
-		var box = basin.getBoundingBox();
-		var expanded = box.inflate(0.3);
-		helper.assertTrue(expanded.maxX > box.maxX && box.clip(above, shell.center()).isEmpty()
-				&& expanded.clip(above, shell.center()).isEmpty(), "Arrow hit empty space above the basin floor");
-		var floor = EntityContactBoxes.clip(basin, above, below).orElseThrow().position();
-		helper.assertTrue(box.clip(above, below).orElseThrow().distanceToSqr(floor) < 1E-8, "Arrow missed the floor");
 		basin.launchFromBlast(origin, null, 3.0F);
 		return basin.getDeltaMovement();
 	}
