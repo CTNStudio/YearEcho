@@ -128,7 +128,7 @@ final class GrainEnvironment {
 		}
 
 		private void sampleEnvironment(Level level) {
-			rain = level.isRainingAt(start.offset(2,3,2)) ? 1 : 0;
+			rain = level.isRainingAt(start.offset(2, 0, 2)) ? 1 : 0;
 			heat = level.dimensionType().ultraWarm() ? 1 : level.getBiome(start).value().coldEnoughToSnow(start) ? -.15f : 0;
 			int index = 0;
 			for (var pos : BlockPos.betweenClosed(start, start.offset(4,4,4))) {

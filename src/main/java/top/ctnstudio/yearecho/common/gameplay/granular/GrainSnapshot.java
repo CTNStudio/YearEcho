@@ -4,7 +4,6 @@ import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.resources.ResourceLocation;
@@ -16,7 +15,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /** A sparse material histogram. The air entry represents decorative paper. */
 public record GrainSnapshot(List<Bin> bins) {
@@ -36,6 +34,16 @@ public record GrainSnapshot(List<Bin> bins) {
 			return new Bin(cell, state, packed & 8191, packed >>> 13);
 		}
 		public boolean paper() { return state.is(Blocks.AIR); }
+
+		private boolean valid(boolean vessel) {
+			if (amount <= 0 || amount > CAPACITY) return false;
+			if (remaining < 0 || remaining > (vessel ? 0 : RegionLedger.LIFETIME)) return false;
+			if (vessel && (cell < 0 || cell >= 4)) return false;
+			if (paper()) return true;
+
+			if (!GrainTool.isPowder(state) || state != state.getBlock().defaultBlockState()) return false;
+			return vessel || (cell >>> 26) <= (GrainTool.isSnow(state) ? 4 : 0);
+		}
 	}
 
 	public GrainSnapshot {
@@ -46,19 +54,22 @@ public record GrainSnapshot(List<Bin> bins) {
 
 	public boolean valid(boolean vessel) {
 		if (bins.size() > (vessel ? 128 : MAX_BINS)) return false;
+
+		int maxAmount = vessel ? CAPACITY : MAX_TOTAL;
+		int maxPaper = vessel ? PAPER_LIMIT : 4096;
 		int total = 0, paper = 0;
 		for (Bin bin : bins) {
-			if (bin.remaining < 0 || bin.remaining > RegionLedger.LIFETIME || vessel && bin.remaining != 0) return false;
-			if (bin.amount <= 0 || bin.amount > CAPACITY) return false;
-			if (vessel && (bin.cell < 0 || bin.cell >= 4)) return false;
-			if (!vessel && !bin.paper() && (bin.cell >>> 26) > (GrainTool.isSnow(bin.state) ? 4 : 0)) return false;
-			if (bin.paper()) { paper += bin.amount; }
-			else {
-				if (!GrainTool.isPowder(bin.state) || bin.state != bin.state.getBlock().defaultBlockState()) return false;
-			}
+			if (!bin.valid(vessel)) return false;
+
 			total += bin.amount;
+			if (total > maxAmount) return false;
+
+			if (bin.paper()) {
+				paper += bin.amount;
+				if (paper > maxPaper) return false;
+			}
 		}
-		return total <= (vessel ? CAPACITY : MAX_TOTAL) && paper <= (vessel ? PAPER_LIMIT : 4096);
+		return true;
 	}
 
 	public GrainSnapshot withoutPaper() {
@@ -76,12 +87,6 @@ public record GrainSnapshot(List<Bin> bins) {
 			return material.isEmpty() ? EMPTY : new GrainSnapshot(material);
 		}
 		return this;
-	}
-
-	public Map<BlockState, Integer> counts() {
-		var counts = new LinkedHashMap<BlockState, Integer>();
-		for (var bin : bins) { counts.merge(bin.state, bin.amount, Integer::sum); }
-		return counts;
 	}
 
 	public long fingerprint() {
@@ -137,24 +142,6 @@ public record GrainSnapshot(List<Bin> bins) {
 		}
 		var result = new GrainSnapshot(bins);
 		return result.valid(vessel) ? result : EMPTY;
-	}
-
-	public static GrainSnapshot legacyPan(CompoundTag contents) {
-		if (contents.isEmpty()) return EMPTY;
-		var bins = new ArrayList<Bin>();
-		int remaining = CAPACITY;
-		for (Tag raw : contents.getList("Layers", Tag.TAG_COMPOUND)) {
-			var entry = (CompoundTag) raw;
-			var state = BlockState.CODEC.parse(NbtOps.INSTANCE, entry.getCompound("State")).result().orElse(null);
-			int amount = Math.min(remaining, entry.getInt("Amount"));
-			if (amount <= 0 || state == null || !GrainTool.isPowder(state)) continue;
-			bins.add(new Bin(Math.min(3, bins.size()), state.getBlock().defaultBlockState(), amount));
-			remaining -= amount;
-			if (remaining == 0 || bins.size() == 127) break;
-		}
-		int paper = Math.min(Math.min(remaining, PAPER_LIMIT), contents.getInt("Paper"));
-		if (paper > 0) { bins.add(new Bin(3, Blocks.AIR.defaultBlockState(), paper)); }
-		return new GrainSnapshot(bins);
 	}
 
 	public static boolean hasLoad(ItemStack stack) {
