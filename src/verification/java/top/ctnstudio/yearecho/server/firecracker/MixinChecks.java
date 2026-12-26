@@ -114,7 +114,7 @@ final class MixinChecks {
 		return MixinChecks.class.getClassLoader().getResourceAsStream(name);
 	}
 
-	private static ClassNode readClass(String name) throws IOException {
+	static ClassNode readClass(String name) throws IOException {
 		try (InputStream input = resource(name.replace('.', '/') + ".class")) {
 			if (input == null) throw new IOException("Missing class: " + name);
 			ClassNode node = new ClassNode();

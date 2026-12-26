@@ -29,6 +29,7 @@ public class SimulationChecks {
 	public static void main(String[] args) throws IOException {
 		MixinChecks.run(args);
 		CreativeChecks.run();
+		TooltipChecks.run();
 		RocketChairChecks.run();
 		PyroChecks.run();
 		PhysicsChecks.run();
