@@ -6,7 +6,7 @@ description: 在年声送福（YearEcho）的 Minecraft Java 1.21.1 NeoForge 分
 # Minecraft 1.21.1 · NeoForge
 
 - 基线为 Minecraft `1.21.1`、NeoForge `21.1.268`、JDK `21`、ModDevGradle `2.0.149` 和 Gradle Wrapper `9.2.1`。开工时核对 `gradle.properties`、`build.gradle` 和 wrapper 配置。[NeoForge 官方 MDK 固定 ZIP](https://github.com/NeoForgeMDKs/MDK-1.21.1-ModDevGradle/archive/82b1a8d55938b8209e09848c626e5b8d0f9caaf9.zip)
-- 优先使用 `minecraft-modding`、`mc-mod-operations` 和 `minecraft-modder-neoforge` 技能。按 1.21.1 的注册、事件和资源格式实现，核对 `src/main/templates/META-INF/neoforge.mods.toml` 以及同版本实际依赖的签名。注册优先复用延迟注册，客户端类限定在客户端入口。
+- 按问题选用 `minecraft-modder-neoforge` 的加载器资料或 `mc-mod-operations` 的工程工具，跨加载器对照再查 `minecraft-modding`。按 1.21.1 的注册、事件和资源格式实现，核对 `src/main/templates/META-INF/neoforge.mods.toml` 以及同版本实际依赖的签名。注册优先复用延迟注册，客户端类限定在客户端入口。
 - 玩法状态由服务端负责。普通结构化资源与数据使用 DataGen。模型、动画、着色器、特效、贴图、音频及加载器与 Mixin 元数据可保留为手写资产。Java 类型通过 `import` 引入。
 - 以本分支配置和同版本官方资料为准，保留无关改动。安装、联网下载、构建、DataGen、IDE 同步、运行游戏和发布按任务授权执行，分别记录静态检查、编译、数据和实机验证。
 
@@ -14,8 +14,8 @@ description: 在年声送福（YearEcho）的 Minecraft Java 1.21.1 NeoForge 分
 
 ## 开发短路径
 
-- 先确认本次目标端，跨 Java 版本先做 1.21.1，再移植。简单改动不全跑、不启动客户端。已有结果仍适用就复用，不为凑齐步骤重复执行。明确的测试要求与禁令优先。
-- 在本仓根目录运行 `python -BX utf8 .agents/skills/minecraft-mod-development/scripts/yearecho.py` 查看三版工作树摘要。按需选 `advancement`（静态核对）、`compile`（并行增量编译）、`data`（生成和转换）、`test`（隔离 GameTest）或 `check`（更广验证）。不是顺序清单。只改文字就看差异；普通成就、标签或配方先核对目标数据和必要编译，不附带物理、模型和全客户端回归。
+- 先确认本次目标端，跨 Java 版本先做 1.21.1，再移植。按行为影响选验证，普通文案看差异，事件改动核对注册、触发和接收端。启动客户端和 GameTest 须明确授权。已有结果仍适用就复用，不为凑齐步骤重复执行。明确的测试要求与禁令优先。
+- 在本仓根目录运行 `python -BX utf8 .agents/skills/minecraft-mod-development/scripts/yearecho.py` 查看三版工作树摘要。按需选 `advancement`（静态核对）、`compile`（并行增量编译）、`data`（生成和转换）、`test`（隔离 GameTest）或 `check`（更广验证）。不是顺序清单。普通成就、标签或配方先核对目标数据和必要编译，不附带物理、模型和全客户端回归。
 - 使用[跨版本工作流](workflow.md)查询版本、参数和边界。同步同构 Java 片段前先对指定文件 `capture`，变更后只审差异；生成资源按路径、翻译按键同步。遇到映射歧义停在该文件，禁止全目录覆盖。玩法变更遵守[策划表前置约定](../../../AGENTS.md#强制协作约定)，已有行按表批量更新与回读。
 
 ## 跨版本同步手写模型
