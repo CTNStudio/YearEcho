@@ -45,10 +45,10 @@ public class YearEchoDataComponents {
 			COMPONENTS.registerComponentType("rocket_chair_fuel", builder -> builder.persistent(Codec.floatRange(0, 100))
 					.networkSynchronized(ByteBufCodecs.FLOAT));
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> FIRECRACKER_CHAIN_REMAINING =
-			COMPONENTS.registerComponentType("firecracker_chain_remaining", builder -> builder.persistent(Codec.intRange(1, 24))
+			COMPONENTS.registerComponentType("firecracker_chain_remaining", builder -> builder.persistent(Codec.INT)
 					.networkSynchronized(ByteBufCodecs.VAR_INT));
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BIG_RED_FIRECRACKER_REMAINING =
-			COMPONENTS.registerComponentType("big_red_firecracker_remaining", builder -> builder.persistent(Codec.intRange(1, 200))
+			COMPONENTS.registerComponentType("big_red_firecracker_remaining", builder -> builder.persistent(Codec.INT)
 					.networkSynchronized(ByteBufCodecs.VAR_INT));
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> SALVO_INDEX =
 			COMPONENTS.registerComponentType("salvo_index", builder -> builder.persistent(Codec.intRange(0, 8))
