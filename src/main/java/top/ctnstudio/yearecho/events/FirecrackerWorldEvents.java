@@ -1,7 +1,6 @@
 package top.ctnstudio.yearecho.events;
 
-import top.ctnstudio.yearecho.api.firework.FireworkProgram;
-import top.ctnstudio.yearecho.common.firework.ShowItems;
+import top.ctnstudio.yearecho.common.firework.ShowRocketFlight;
 import top.ctnstudio.yearecho.server.firecracker.PotTransfer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
@@ -33,12 +32,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraftforge.event.PlayLevelSoundEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.TickEvent.ServerTickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.player.ArrowLooseEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -229,16 +230,21 @@ public class FirecrackerWorldEvents {
 		if (!(event.getLevel() instanceof ServerLevel server) || event.getSound() == null
 				|| event.getSound().value() != SoundEvents.FIREWORK_ROCKET_LAUNCH) return;
 
-		var origin = event.getPosition();
-		var area = new AABB(origin, origin).inflate(0.01);
-		for (var rocket : server.getEntitiesOfClass(FireworkRocketEntity.class, area)) {
-			if (rocket.tickCount > 1 || rocket.isSilent() || !rocket.position().equals(origin)) continue;
-			var stack = rocket.getItem();
-			if (YearEchoDataComponents.TUBE_LAUNCH.has(stack) || FireworkProgram.decode(ShowItems.data(stack)) != null) {
-				event.setSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(YearEchoSounds.FIREWORK_LAUNCH.get()));
-				return;
-			}
+		if (ShowRocketFlight.takeLaunch(server, event.getPosition())) {
+			event.setSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(YearEchoSounds.FIREWORK_LAUNCH.get()));
 		}
+	}
+
+	@SubscribeEvent(priority = EventPriority.LOWEST)
+	public static void programmedRocketHit(ProjectileImpactEvent event) {
+		if (!(event.getProjectile() instanceof FireworkRocketEntity rocket)
+				|| !(event.getRayTraceResult() instanceof BlockHitResult hit) || !ShowRocketFlight.ignoresBlock(rocket)) return;
+
+		// Non-impact shots skip the block callback but keep Projectile.onHit's landing vibration.
+		event.setCanceled(true);
+		var level = rocket.level();
+		var pos = hit.getBlockPos();
+		level.gameEvent(GameEvent.PROJECTILE_LAND, pos, GameEvent.Context.of(rocket, level.getBlockState(pos)));
 	}
 
 	@SubscribeEvent
