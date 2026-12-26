@@ -161,6 +161,10 @@ public final class FestivalGameTests {
 		var section = red.hitSectionIndex(from, to);
 		helper.assertTrue(hit != null && section != null && hit.getEntity() == red
 				&& hit.getLocation().distanceToSqr(section.point()) < 1E-8, "Pick missed the end section");
+		var hits = ProjectileUtil.getManyEntityHitResult(helper.getLevel(), player, from, to, search,
+				target -> target == red, false);
+		helper.assertTrue(hits.size() == 1 && hits.iterator().next().getLocation().distanceToSqr(section.point()) < 1E-8,
+				"Arrow hit the enclosing box instead of the end section");
 	}
 
 	public static void fuseWeather(GameTestHelper helper) {
@@ -642,12 +646,12 @@ public final class FestivalGameTests {
 		for (var item : List.of(YearEchoItems.IRON_BASIN.get(), Items.BUCKET)) {
 			var stack = new ItemStack(item);
 			var origin = center.getCenter();
-			var open = launchBasin(player, stack, origin);
+			var open = launchBasin(helper, player, stack, origin);
 			helper.assertTrue(open.y > 3 * open.horizontalDistance(), "Impulse from underneath should lift the basin");
 			for (var side : Direction.Plane.HORIZONTAL) {
 				helper.getLevel().setBlockAndUpdate(center.relative(side), Blocks.STONE.defaultBlockState());
 			}
-			var enclosed = launchBasin(player, stack, origin);
+			var enclosed = launchBasin(helper, player, stack, origin);
 			helper.assertTrue(enclosed.y > open.y, "Surrounding walls did not increase lift");
 			for (var side : Direction.Plane.HORIZONTAL) {
 				helper.getLevel().removeBlock(center.relative(side), false);
@@ -655,9 +659,18 @@ public final class FestivalGameTests {
 		}
 	}
 
-	private static Vec3 launchBasin(Player player, ItemStack stack, Vec3 origin) {
+	private static Vec3 launchBasin(GameTestHelper helper, Player player, ItemStack stack, Vec3 origin) {
 		var basin = (FlyingBasinEntity) PropPlacement.createPreview(player, stack);
 		basin.setPos(origin.add(0, 0.5, 0));
+		var shell = EntityContactBoxes.basinShell(basin);
+		var above = shell.center().add(shell.axisY());
+		var below = shell.center().subtract(shell.axisY());
+		var box = basin.getBoundingBox();
+		var expanded = box.inflate(0.3);
+		helper.assertTrue(expanded.maxX > box.maxX && box.clip(above, shell.center()).isEmpty()
+				&& expanded.clip(above, shell.center()).isEmpty(), "Arrow hit empty space above the basin floor");
+		var floor = EntityContactBoxes.clip(basin, above, below).orElseThrow().position();
+		helper.assertTrue(box.clip(above, below).orElseThrow().distanceToSqr(floor) < 1E-8, "Arrow missed the floor");
 		basin.launchFromBlast(origin, null, 3.0F);
 		return basin.getDeltaMovement();
 	}
