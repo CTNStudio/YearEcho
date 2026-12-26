@@ -18,6 +18,6 @@ public abstract class FireworkStarterMixin {
 	                               SoundSource source, float volume, float pitch, boolean delay, Operation<Void> original) {
 		if ((Object) this instanceof BloomEffects.VisualStarter) return;
 
-		original.call(level, x, y, z, sound, source, volume, pitch, delay);
+		original.call(level, x, y, z, sound, source, 1.875F, pitch, delay);
 	}
 }
