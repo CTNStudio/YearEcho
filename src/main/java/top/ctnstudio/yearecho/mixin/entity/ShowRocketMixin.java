@@ -42,7 +42,10 @@ public abstract class ShowRocketMixin {
 			yearEcho$programItem = item;
 			yearEcho$program = FireworkProgram.decode(ShowItems.data(item));
 		}
-		if (yearEcho$program == null || isAttachedToEntity()) return;
+		boolean attached = isAttachedToEntity();
+		ShowRocketFlight.begin(rocket, yearEcho$program, life, attached);
+		if (yearEcho$program == null || attached) return;
+
 		lifetime = ShowRocketFlight.advance(rocket, yearEcho$program, life, lifetime);
 	}
 

@@ -24,6 +24,7 @@ import top.ctnstudio.yearecho.api.firework.FireworkProgram.Shot;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram;
 import top.ctnstudio.yearecho.common.firework.ShowEditing;
 import top.ctnstudio.yearecho.common.firework.ShowItems;
+import top.ctnstudio.yearecho.common.firework.ShowRocketFlight;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
 import top.ctnstudio.yearecho.common.gameplay.placement.PropPlacement;
 import top.ctnstudio.yearecho.registry.YearEchoBlocks;
@@ -76,6 +77,27 @@ final class SalvoChecks {
 			}
 		}
 		helper.assertTrue(tube.isSpentTube(), "Saved salvo did not finish");
+	}
+
+	private static void checkRocketEvents(GameTestHelper helper, FireworkProgram program) {
+		var level = helper.getLevel();
+		var stack = new ItemStack(Items.FIREWORK_ROCKET);
+		ShowItems.apply(stack, program);
+		var origin = helper.absolutePos(new BlockPos(0, 32, 0)).getCenter();
+		var rocket = new FireworkRocketEntity(level, stack, origin.x, origin.y, origin.z, true);
+		ShowRocketFlight.begin(rocket, program, 0, false);
+		helper.assertTrue(ShowRocketFlight.ignoresBlock(rocket), "Timed shot triggered a block");
+		rocket.setPos(origin.add(0, 1, 0));
+		helper.assertTrue(!ShowRocketFlight.takeLaunch(level, origin)
+				&& ShowRocketFlight.takeLaunch(level, rocket.position())
+				&& !ShowRocketFlight.takeLaunch(level, rocket.position()), "Wrong launch sound source or count");
+		ShowRocketFlight.begin(rocket, program, 1, true);
+		helper.assertTrue(!ShowRocketFlight.ignoresBlock(rocket), "Attached rocket ignored a block");
+		var impact = new FireworkProgram(1, program.interval(), List.of(program.shot(2)));
+		rocket.setSilent(true);
+		ShowRocketFlight.begin(rocket, impact, 0, false);
+		helper.assertTrue(!ShowRocketFlight.ignoresBlock(rocket) && !ShowRocketFlight.takeLaunch(level, rocket.position()),
+				"Impact shot or silent salvo state lost");
 	}
 
 	private static void checkPlayerShot(GameTestHelper helper, Player player, ItemStack stack, long due, int shot, boolean held) {
@@ -148,6 +170,7 @@ final class SalvoChecks {
 		shots.set(2, new Shot(FireworkProgram.Shape.RING, 0x112233, 0x445566, -1, false, true, 2, 10, 12, 64, 32,
 				FireworkProgram.Trigger.IMPACT, FireworkProgram.Action.BLOOM, 0L));
 		var program = new FireworkProgram(3, 5, shots);
+		checkRocketEvents(helper, program);
 		ShowItems.apply(partial, program);
 		player.setItemInHand(main, player.getOffhandItem());
 		player.setItemInHand(off, partial);
