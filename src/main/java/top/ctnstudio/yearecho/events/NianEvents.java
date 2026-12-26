@@ -7,14 +7,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.entity.projectile.Snowball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.UseAnim;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -26,7 +22,6 @@ import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.level.BlockEvent;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.world.entity.festival.NianBeast;
 import top.ctnstudio.yearecho.common.gameplay.festival.NianEncounter;
@@ -132,28 +127,5 @@ public final class NianEvents {
 		for (NianBeast beast : victim.level().getEntitiesOfClass(NianBeast.class, victim.getBoundingBox().inflate(48))) {
 			beast.landed(victim);
 		}
-	}
-
-	@SubscribeEvent(priority = EventPriority.LOWEST)
-	public static void harvest(BlockEvent.BreakEvent event) {
-		if (!(event.getPlayer() instanceof ServerPlayer player) || player.isCreative()) return;
-		var state = event.getState();
-		boolean wart = state.is(Blocks.NETHER_WART) && state.getValue(NetherWartBlock.AGE) == NetherWartBlock.MAX_AGE;
-		if (!wart && (!(state.getBlock() instanceof CropBlock crop) || !crop.isMaxAge(state))) return;
-		var pos = event.getPos();
-		ServerLevel level = player.serverLevel();
-		if (level.getEntitiesOfClass(NianBeast.class, new AABB(pos).inflate(48), beast -> beast.snowingAt(pos)).isEmpty()) return;
-		// Vanilla crops use binomial_with_bonus_count. Two additional trials leave the original tool and drops intact.
-		int count = 0;
-		if (wart) {
-			count = level.getRandom().nextInt(3);
-		} else {
-			for (int i = 0; i < 2; i++) {
-				if (level.getRandom().nextFloat() < 0.5714286F) { count++; }
-			}
-		}
-		if (count == 0) return;
-		var seed = state.is(Blocks.WHEAT) ? Items.WHEAT_SEEDS : state.is(Blocks.BEETROOTS) ? Items.BEETROOT_SEEDS : state.getBlock().asItem();
-		Block.popResource(level, pos, new ItemStack(seed, count));
 	}
 }

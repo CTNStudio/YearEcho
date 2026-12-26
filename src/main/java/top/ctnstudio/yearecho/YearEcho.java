@@ -11,6 +11,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.loading.FMLEnvironment;
+import top.ctnstudio.yearecho.common.gameplay.festival.NianHarvestModifier;
 import top.ctnstudio.yearecho.events.client.GrainClient;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -47,6 +48,7 @@ public final class YearEcho {
 		modBus.addListener(YearEcho::commonSetup);
 		FirecrackerPayloadEvents.register();
 		YearEchoRecipeSerializers.SERIALIZERS.register(modBus);
+		NianHarvestModifier.SERIALIZERS.register(modBus);
 		YearEchoCreativeModeTabs.register(modBus);
 	}
 
