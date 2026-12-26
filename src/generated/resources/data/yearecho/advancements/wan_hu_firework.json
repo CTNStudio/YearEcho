@@ -21,5 +21,6 @@
     [
       "wan_hu_firework"
     ]
-  ]
+  ],
+  "sends_telemetry_event": true
 }
