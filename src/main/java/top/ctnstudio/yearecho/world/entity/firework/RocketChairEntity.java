@@ -83,6 +83,11 @@ public class RocketChairEntity extends FestivalGeoEntity {
 				.define(COLOR, -1).define(MODE, IDLE).define(ATTITUDE, new Vector3f()).define(ROTATION, new Quaternionf());
 	}
 
+	@Override
+	public boolean isPickable() {
+		return isAlive();
+	}
+
 	public boolean bamboo() { return entityData.get(VARIANT); }
 	public boolean running() { return entityData.get(RUNNING); }
 	public float fuel() { return entityData.get(FUEL); }
@@ -562,7 +567,7 @@ public class RocketChairEntity extends FestivalGeoEntity {
 			}
 			move(MoverType.SELF, step);
 			if (!isInWater() && level.getFluidState(blockPosition()).is(FluidTags.WATER)) {
-				break;
+				updateFluidInteraction();
 			}
 			if (verticalCollision || horizontalCollision || isUnderWater()) { break; }
 		}
@@ -611,22 +616,22 @@ public class RocketChairEntity extends FestivalGeoEntity {
 	}
 
 	private void blowoutEffects(ServerLevel level) {
+		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY() + SEAT, getZ(), 1, 0, 0, 0, 0);
+		bloom(memory, true);
+	}
+
+	private void blowout(ServerLevel level) {
 		entityData.set(RUNNING, false);
 		entityData.set(FUEL, 0F);
 		level.playSound(null, getX(), getY() + SEAT, getZ(), SoundEvents.GENERIC_EXPLODE.value(),
 				SoundSource.BLOCKS, 1, 0.7F * (1 + (random.nextFloat() - random.nextFloat()) * 0.2F));
-		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY() + SEAT, getZ(), 1, 0, 0, 0, 0);
-		bloom(memory, true);
-		}
-
-	private void blowout(ServerLevel level) {
 		blowoutEffects(level);
 		pitchRate = random.nextBoolean() ? 14 : -14;
 		yawRate = random.nextFloat() * 24 - 12;
 		rollRate = random.nextFloat() * 16 + 10;
 		setDeltaMovement(getDeltaMovement().scale(0.45));
 		if (getFirstPassenger() instanceof ServerPlayer player) { YearEchoCriteriaTriggers.festival("wan_hu_firework").trigger(player); }
-		if (isVehicle()) { getFirstPassenger().hurt(damageSources().generic(), 1); }
+		if (isVehicle()) { getFirstPassenger().hurtServer(level, damageSources().generic(), 1); }
 	}
 
 	@Override

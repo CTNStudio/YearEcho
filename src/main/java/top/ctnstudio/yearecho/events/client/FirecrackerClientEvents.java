@@ -161,9 +161,13 @@ public class FirecrackerClientEvents {
 	}
 
 	@SubscribeEvent
-	public static void tickPaper(ClientTickEvent.Post event) {
-		if (net.minecraft.client.Minecraft.getInstance().level == null) { GranularPass.prepare(); }
+	public static void beforeClientTick(ClientTickEvent.Pre event) {
 		RocketChairClient.tick();
+	}
+
+	@SubscribeEvent
+	public static void afterClientTick(ClientTickEvent.Post event) {
+		if (net.minecraft.client.Minecraft.getInstance().level == null) { GranularPass.prepare(); }
 		CrossfadeLoopSound.tick();
 		FirstPersonParticleManager.tick();
 		PaperDebris.tick();

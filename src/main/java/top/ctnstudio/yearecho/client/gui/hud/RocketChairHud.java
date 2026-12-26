@@ -29,22 +29,20 @@ public class RocketChairHud {
 
 	private static void gauge(GuiGraphicsExtractor g, Identifier texture, int x, int y, float percent, boolean heat, boolean flash) {
 		boolean warning = heat ? percent >= 80 : percent <= 10;
-		if (warning && flash) {
-			g.fill(x - 1, y - 1, x + 19, y + 65, 0xafff3434);
-		}
-		g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, heat ? 18 : 0, 0, 18, 64, 64, 64);
+		int tint = warning && flash ? 0xFFFF4242 : 0xFFFFFFFF;
+		g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, heat ? 18 : 0, 0, 18, 64, 64, 64, tint);
 		int barX = x + 4;
 		int bottom = y + 58;
 		int width = 10;
 		int height = 52;
 		if (heat) {
 			int limitY = bottom - Math.round(height * RocketChairEngine.CRUISE_HEAT / 100F);
-			g.blit(RenderPipelines.GUI_TEXTURED, texture, x + 3, limitY - 3, 36, 52, 12, 6, 64, 64);
+			g.blit(RenderPipelines.GUI_TEXTURED, texture, x + 3, limitY - 3, 36, 52, 12, 6, 64, 64, tint);
 		}
 		int filled = Math.round(height * percent / 100);
 		if (filled > 0) {
 			int rows = Math.min(51, filled);
-			g.blit(RenderPipelines.GUI_TEXTURED, texture, barX, bottom - filled, heat ? 46F : 36F, 51F - rows, width, filled, width, rows, 64, 64);
+			g.blit(RenderPipelines.GUI_TEXTURED, texture, barX, bottom - filled, heat ? 46F : 36F, 51F - rows, width, filled, width, rows, 64, 64, tint);
 		}
 		if (warning) {
 			g.blit(RenderPipelines.GUI_TEXTURED, texture, x + 5, y + 9, 56, heat ? 8 : 0, 8, 8, 64, 64);
