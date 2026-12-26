@@ -10,26 +10,20 @@ class HandParticle {
 	private final float gravity;
 	private final float retention;
 	private final float variation;
-	final boolean smoke;
 	private Vec3 velocity;
 	private Vec3 previous;
 	private Vec3 position;
 	private int age;
 
 	HandParticle(FirstPersonParticleEmitter source, Vec3 velocity, float lifetime, float gravity,
-			float retention, float variation, boolean smoke) {
+			float retention, float variation) {
 		this.source = source;
 		this.velocity = velocity;
 		this.lifetime = Math.max(1, lifetime);
 		this.gravity = gravity;
 		this.retention = retention;
 		this.variation = variation;
-		this.smoke = smoke;
 		previous = position = source.pos;
-	}
-
-	static HandParticle incense(FirstPersonParticleEmitter source, boolean smoke) {
-		return new HandParticle(source, new Vec3(0, smoke ? 0.012 : 0, 0), smoke ? 13 : 10, 0, 1, 0, smoke);
 	}
 
 	Effect effect() {
@@ -47,7 +41,6 @@ class HandParticle {
 
 	Vec3 location(float partial) {
 		if (effect() == Effect.LIGHTER) return source.flamePosition((float) velocity.y * (age + partial));
-		if (effect() == Effect.INCENSE && !smoke) return source.pos;
 		return previous.lerp(position, partial);
 	}
 
@@ -61,7 +54,6 @@ class HandParticle {
 			case LIGHTER -> 0.4F * (1 - progress) * effect().scale;
 			case LAUNCH -> 0.08F * effect().scale;
 			case FUSE -> 0.09F * effect().scale;
-			case INCENSE -> smoke ? 0.036F + progress * 0.04F : 0.028F;
 		};
 	}
 
@@ -74,7 +66,6 @@ class HandParticle {
 		if (effect() == Effect.SPARKLER || effect() == Effect.LIGHTER) {
 			return argb(0.1F + left * 0.9F, 0.5F + 0.5F * left, left * left, 0);
 		}
-		if (effect() == Effect.INCENSE) return smoke ? argb(left * 0.45F, 0.6F, 0.6F, 0.6F) : 0xf2ffffff;
 
 		float fade = Math.max(0, (progress - 0.6F) / 0.4F);
 		float warm = Math.min(1, progress / 0.6F);

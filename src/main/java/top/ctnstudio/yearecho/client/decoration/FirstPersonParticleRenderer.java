@@ -13,7 +13,6 @@ import top.ctnstudio.yearecho.YearEcho;
 
 /** Draws hand-local particles during the hand pass, after the world particle pass. */
 final class FirstPersonParticleRenderer {
-	private static final ResourceLocation FIRE = YearEcho.id("textures/particle/fire.png");
 	private static final ResourceLocation SPARK = YearEcho.id("textures/particle/firecracker_spark.png");
 	private static final ResourceLocation IGNITION = YearEcho.id("textures/particle/two_stage_spark.png");
 	private static final ResourceLocation LIGHTER = YearEcho.id("textures/particle/lighter_flame.png");
@@ -24,7 +23,6 @@ final class FirstPersonParticleRenderer {
 		var texture = switch (particle.effect()) {
 			case SPARKLER -> IGNITION;
 			case LIGHTER -> LIGHTER;
-			case INCENSE -> FIRE;
 			case LAUNCH, FUSE -> SPARK;
 		};
 		float progress = particle.progress(partial);
@@ -35,20 +33,32 @@ final class FirstPersonParticleRenderer {
 		poses.translate(viewPosition.x, viewPosition.y, viewPosition.z);
 		poses.mulPose(Axis.ZP.rotation(particle.rotation()));
 		var output = buffers.getBuffer(RenderType.entityTranslucent(texture));
-		quad(output, poses.last(), -half, -half, half, half, color);
+		quad(output, poses.last(), -half, -half, half, half, color, 0xF000F0);
 	}
 
-	private static void quad(VertexConsumer output, PoseStack.Pose pose, float left, float bottom, float right, float top, int color) {
-		vertex(output, pose, left, bottom, 0, 0, 1, color);
-		vertex(output, pose, right, bottom, 1, 1, 1, color);
-		vertex(output, pose, right, top, 1, 0, 1, color);
-		vertex(output, pose, left, top, 0, 0, 1, color);
+	static void draw(MultiBufferSource buffers, Matrix4f inverse, Vector3f viewPosition, IncenseParticle particle, float partial) {
+		var sprite = particle.sprite();
+		int color = particle.color();
+		int light = particle.light(partial);
+		float half = particle.halfSize(partial);
+		var poses = new PoseStack();
+		poses.mulPoseMatrix(inverse);
+		poses.translate(viewPosition.x, viewPosition.y, viewPosition.z);
+		var output = sprite.wrap(buffers.getBuffer(RenderType.entityCutoutNoCull(sprite.atlasLocation())));
+		quad(output, poses.last(), -half, -half, half, half, color, light);
+	}
+
+	private static void quad(VertexConsumer output, PoseStack.Pose pose, float left, float bottom, float right, float top, int color, int light) {
+		vertex(output, pose, left, bottom, 0, 0, 1, color, light);
+		vertex(output, pose, right, bottom, 1, 1, 1, color, light);
+		vertex(output, pose, right, top, 1, 0, 1, color, light);
+		vertex(output, pose, left, top, 0, 0, 1, color, light);
 	}
 
 	private static void vertex(VertexConsumer output, PoseStack.Pose pose, float x, float y,
-	                           float u, float v, float normalZ, int color) {
+	                           float u, float v, float normalZ, int color, int light) {
 		output.vertex(pose.pose(), x, y, 0).color(color).uv(u, v)
-				.overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0)
+				.overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
 				.normal(pose.normal(), 0, 0, normalZ).endVertex();
 	}
 }

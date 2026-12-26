@@ -6,8 +6,6 @@ import net.minecraft.resources.ResourceLocation;
 import top.ctnstudio.yearecho.registry.YearEchoSounds;
 import top.ctnstudio.yearecho.client.effect.FuseSound;
 import top.ctnstudio.yearecho.client.effect.firework.FireworkEffects;
-import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
-import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.client.effect.IgnitionSparks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -214,8 +212,6 @@ public class FirecrackerEffects {
 	}
 
 	private static boolean lit(ItemStack stack) {
-		return (stack.getItem() instanceof FirecrackerItem || stack.is(YearEchoItems.FIRECRACKER_LARGE.get())
-				|| stack.is(YearEchoItems.FIRECRACKER_CHAIN.get()) || stack.is(YearEchoItems.FIREWORK_TUBE_LONG.get()))
-				&& YearEchoDataComponents.FUSE.has(stack);
+		return YearEchoDataComponents.FUSE.has(stack) && !(stack.getItem() instanceof SparklerItem);
 	}
 }
