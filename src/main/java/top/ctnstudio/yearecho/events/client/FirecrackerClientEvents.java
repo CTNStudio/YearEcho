@@ -141,9 +141,12 @@ public class FirecrackerClientEvents {
 	}
 
 	@SubscribeEvent
-	public static void tickPaper(TickEvent.ClientTickEvent event) {
-		if (event.phase != TickEvent.Phase.END) return;
-		RocketChairClient.tick();
+	public static void clientTick(TickEvent.ClientTickEvent event) {
+		if (event.phase == TickEvent.Phase.START) {
+			RocketChairClient.tick();
+			return;
+		}
+
 		CrossfadeLoopSound.tick();
 		FirstPersonParticleManager.tick();
 		PaperDebris.tick();

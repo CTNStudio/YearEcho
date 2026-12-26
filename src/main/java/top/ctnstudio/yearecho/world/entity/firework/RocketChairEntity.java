@@ -83,6 +83,11 @@ public class RocketChairEntity extends FestivalGeoEntity {
 		entityData.define(ROTATION, new Quaternionf());
 	}
 
+	@Override
+	public boolean isPickable() {
+		return isAlive();
+	}
+
 	public boolean bamboo() { return entityData.get(VARIANT); }
 	public boolean running() { return entityData.get(RUNNING); }
 	public float fuel() { return entityData.get(FUEL); }
@@ -611,15 +616,15 @@ public class RocketChairEntity extends FestivalGeoEntity {
 	}
 
 	private void blowoutEffects(ServerLevel level) {
+		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY() + SEAT, getZ(), 1, 0, 0, 0, 0);
+		bloom(memory, true);
+	}
+
+	private void blowout(ServerLevel level) {
 		entityData.set(RUNNING, false);
 		entityData.set(FUEL, 0F);
 		level.playSound(null, getX(), getY() + SEAT, getZ(), SoundEvents.GENERIC_EXPLODE,
 				SoundSource.BLOCKS, 1, 0.7F * (1 + (random.nextFloat() - random.nextFloat()) * 0.2F));
-		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY() + SEAT, getZ(), 1, 0, 0, 0, 0);
-		bloom(memory, true);
-		}
-
-	private void blowout(ServerLevel level) {
 		blowoutEffects(level);
 		pitchRate = random.nextBoolean() ? 14 : -14;
 		yawRate = random.nextFloat() * 24 - 12;

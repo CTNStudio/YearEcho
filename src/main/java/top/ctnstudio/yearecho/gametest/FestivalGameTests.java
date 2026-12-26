@@ -2,13 +2,18 @@ package top.ctnstudio.yearecho.gametest;
 
 import java.util.UUID;
 import com.mojang.authlib.GameProfile;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.Connection;
 import top.ctnstudio.yearecho.YearEcho;
+import top.ctnstudio.yearecho.api.physics.BlastField;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
+import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.world.entity.festival.FestivalChild;
 import top.ctnstudio.yearecho.world.entity.festival.Caishen;
 import top.ctnstudio.yearecho.world.entity.festival.NianBeast;
@@ -16,7 +21,11 @@ import top.ctnstudio.yearecho.world.blockentity.firecracker.FuseWireBlockEntity;
 import top.ctnstudio.yearecho.world.block.festival.GuzhengStandBlock;
 import top.ctnstudio.yearecho.world.block.festival.FeastBlock;
 import top.ctnstudio.yearecho.world.item.festival.RedEnvelopeItem;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
+import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
 import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
 import net.minecraft.world.phys.Vec3;
 import top.ctnstudio.yearecho.common.gameplay.firework.Fireworks;
@@ -28,12 +37,15 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import top.ctnstudio.yearecho.world.item.firecracker.BigRedFirecrackerItem;
 import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
@@ -57,6 +69,7 @@ import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
 import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
+import top.ctnstudio.yearecho.server.firecracker.FuseExposure;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
 
@@ -65,6 +78,155 @@ import java.util.List;
 @GameTestHolder("yearecho")
 @PrefixGameTestTemplate(false)
 public final class FestivalGameTests {
+	@GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty", batch = "big_red")
+	public static void bigRedSections(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var server = helper.getLevel().getServer();
+		var player = new ServerPlayer(server, helper.getLevel(), new GameProfile(UUID.randomUUID(), "festival-test"));
+		var connection = new Connection(PacketFlow.SERVERBOUND);
+		var channel = new EmbeddedChannel(connection);
+		server.getPlayerList().placeNewPlayer(connection, player);
+		player.setGameMode(GameType.SURVIVAL);
+		player.getAbilities().mayBuild = true;
+		player.getAbilities().instabuild = false;
+		var hand = InteractionHand.MAIN_HAND;
+		player.setPos(helper.absolutePos(new BlockPos(1, 8, 1)).getCenter());
+		player.setYRot(0);
+		player.setXRot(0);
+		Vec3 origin = FuseExposure.handPoint(player, hand).add(0, 0, -1.4);
+		ItemStack spool = new ItemStack(YearEchoItems.BIG_RED_FIRECRACKER.get());
+		player.setItemInHand(hand, spool);
+		helper.assertTrue(BigRedFirecracker.place(level, player, hand, origin)
+				&& BigRedFirecrackerItem.remaining(spool) == 199, "First section was not charged");
+		var red = BigRedFirecracker.pulledBy(player);
+		helper.assertTrue(red != null && !red.section(0).pinned(), "Free end was anchored");
+		red.tick();
+		helper.assertTrue(red.size() == 6 && BigRedFirecrackerItem.remaining(spool) == 194, "Incorrect hand feed");
+		red.interact(player, hand);
+		helper.assertTrue(red.holder() == null, "Right click failed to release");
+		red.igniteNear(level, player.getUUID(), red.point(0, 1), 15);
+		player.setPos(red.point(3, 1).add(0, 0.25, 0));
+		player.setXRot(90);
+		red.skipAttackInteraction(player);
+		var area = new AABB(origin, origin).inflate(3);
+		var runs = BigRedFirecracker.near(level, area);
+		helper.assertTrue(runs.size() == 2 && red.size() == 3 && red.isBurning(), "Emergency cut lost the lit run");
+		var safe = runs.stream().filter(run -> run != red).findFirst().orElseThrow();
+		helper.assertTrue(!safe.isBurning() && safe.size() == 3, "Emergency cut did not isolate the unlit run");
+		player.setItemInHand(hand, new ItemStack(Items.HONEYCOMB));
+		safe.interact(player, hand);
+		player.setItemInHand(hand, ItemStack.EMPTY);
+		safe.interact(player, hand);
+		helper.assertTrue(safe.isRemoved() && BigRedFirecrackerItem.remaining(player.getItemInHand(hand)) == 3
+				&& FirecrackerWaterproof.hasCoating(player.getItemInHand(hand)), "Recovery lost wax or length");
+		red.igniteNear(level, player.getUUID(), red.point(1, 1), 1);
+		helper.assertTrue(red.section(0).burning() && red.section(1).burning(), "Multiple ignition points lost");
+		CompoundTag saved = red.saveWithoutId(new CompoundTag());
+		var restored = new BigRedFirecracker(YearEchoEntityTypes.BIG_RED_FIRECRACKER.get(), level);
+		restored.load(saved);
+		helper.assertTrue(restored.size() == 3 && restored.section(1).remaining(level.getGameTime(), 0) == 1
+				&& restored.point(2, 1).equals(red.point(2, 1)), "Section persistence lost position or fuse");
+		var shape = EntityContactBoxes.at(restored);
+		helper.assertTrue(shape.parts().size() == 3 && shape.parts().get(2).center().equals(restored.point(2, 1)),
+				"Cut changed section collision geometry");
+		Vec3 farVelocity = restored.sectionVelocity(2);
+		Vec3 nearVelocity = restored.sectionVelocity(0);
+		var blast = new BlastField(level, restored.point(0, 1), 1, 1);
+		helper.assertTrue(restored.applyBlastImpulse(blast, BigRedFirecracker.SECTION_STEP, 1, 1)
+				&& restored.sectionVelocity(0).y > nearVelocity.y && restored.sectionVelocity(2).equals(farVelocity),
+				"Local blast must only move nearby sections");
+		Vec3 wet = red.point(0, 1);
+		helper.assertTrue(red.splash(level, new AABB(wet, wet).inflate(0.1), wet, 1)
+				&& !red.section(0).burning() && red.section(1).burning(), "Water extinguished another section");
+		var shortRoll = new ItemStack(YearEchoItems.BIG_RED_FIRECRACKER.get());
+		BigRedFirecrackerItem.setRemaining(shortRoll, 1);
+		player.setItemInHand(hand, shortRoll);
+		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SLIME_BALL));
+		var support = BlockPos.containing(origin).above(3);
+		level.setBlockAndUpdate(support, Blocks.STONE.defaultBlockState());
+		var wall = support.getCenter().add(0.5 + BigRedFirecracker.HEIGHT / 2, 0, 0);
+		helper.assertTrue(BigRedFirecracker.place(level, player, hand, wall, support)
+				&& shortRoll.isEmpty() && player.getOffhandItem().isEmpty(), "Slime or last section not consumed");
+		var pinned = BigRedFirecracker.near(level, new AABB(wall, wall).inflate(0.1)).get(0);
+		helper.assertTrue(pinned.holder() == null && pinned.section(0).pinned(), "Exhausted roll did not release");
+		helper.assertTrue(pinned.inverseMass(0) == 0 && !pinned.applyBlastImpulse(wall, 1, 1, 1),
+				"Blast dislodged a glued section");
+		level.removeBlock(support, false);
+		pinned.tick();
+		helper.assertTrue(!pinned.section(0).pinned() && pinned.point(0, 1).y < wall.y, "Removed support retained pin");
+		pinned.discard();
+		server.getPlayerList().remove(player);
+		channel.finishAndReleaseAll();
+		helper.runAfterDelay(2, () -> {
+			var halves = BigRedFirecracker.near(level, area);
+			helper.assertTrue(halves.size() == 2 && halves.stream().allMatch(run -> run.size() == 1 && run.isBurning()),
+					"Middle burst did not split and spread in both directions");
+			halves.forEach(BigRedFirecracker::discard);
+			helper.succeed();
+		});
+	}
+
+	@GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty", batch = "fuse_weather")
+	public static void fuseWeather(GameTestHelper helper) {
+		var level = helper.getLevel();
+		BlockPos pos = helper.absolutePos(new BlockPos(0, 28, 0));
+		var biome = level.getBiome(pos);
+		float rain = level.getRainLevel(1);
+		var player = helper.makeMockSurvivalPlayer();
+		player.setPos(Vec3.atBottomCenterOf(pos).add(0, 0, 0.4));
+		player.setYRot(0);
+		var box = new AABB(pos);
+		var thrown = new ThrownFirecracker(YearEchoEntityTypes.FIRECRACKER_NORMAL.get(), level);
+		var tube = new FireworkTubeEntity(YearEchoEntityTypes.FIREWORK_TUBE_NORMAL.get(), level);
+		thrown.setPos(Vec3.atBottomCenterOf(pos));
+		tube.setPos(Vec3.atBottomCenterOf(pos));
+		var from = pos.offset(-6, -6, -6);
+		var to = pos.offset(6, 8, 6);
+		level.setRainLevel(1);
+		try {
+			for (var climate : List.of(Biomes.PLAINS, Biomes.SNOWY_PLAINS)) {
+				fillClimate(level, from, to, level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(climate));
+				float chance = climate == Biomes.PLAINS ? 0.7F : 0.0F;
+				helper.assertTrue(FuseExposure.exposure(level, Vec3.atBottomCenterOf(pos), box) == chance
+						&& FuseExposure.heldExposure(level, player) == chance, "Open precipitation " + climate);
+				for (var roof : List.of(Blocks.STONE, Blocks.GLASS, Blocks.STONE_SLAB, Blocks.OAK_TRAPDOOR, Blocks.OAK_LEAVES)) {
+					for (int height : List.of(1, 3)) {
+						BlockPos cover = pos.above(height);
+						level.setBlockAndUpdate(cover, roof.defaultBlockState());
+						helper.assertTrue(FuseExposure.exposure(level, Vec3.atBottomCenterOf(pos), box) == 0, "Covered boundary " + roof);
+						for (var entity : List.of(thrown, tube)) {
+							helper.assertTrue(FuseExposure.exposure(level, entity.position(), entity.getBoundingBox()) == 0,
+									"Covered " + entity.getType() + " under " + roof);
+						}
+						level.removeBlock(cover, false);
+						cover = cover.above();
+						level.setBlockAndUpdate(cover, roof.defaultBlockState());
+						helper.assertTrue(FuseExposure.heldExposure(level, player) == 0, "Covered player facing out " + roof);
+						level.removeBlock(cover, false);
+					}
+				}
+			}
+		} finally {
+			level.setRainLevel(rain);
+			fillClimate(level, from, to, biome);
+		}
+		helper.succeed();
+	}
+
+	private static void fillClimate(ServerLevel level, BlockPos from, BlockPos to, Holder<Biome> biome) {
+		var sampler = level.getChunkSource().randomState().sampler();
+		for (int x = from.getX() >> 4; x <= to.getX() >> 4; x++) {
+			for (int z = from.getZ() >> 4; z <= to.getZ() >> 4; z++) {
+				var chunk = level.getChunk(x, z);
+				chunk.fillBiomesFromNoise((qx, qy, qz, context) ->
+						qx >= QuartPos.fromBlock(from.getX()) && qx <= QuartPos.fromBlock(to.getX())
+						&& qy >= QuartPos.fromBlock(from.getY()) && qy <= QuartPos.fromBlock(to.getY())
+						&& qz >= QuartPos.fromBlock(from.getZ()) && qz <= QuartPos.fromBlock(to.getZ())
+						? biome : chunk.getNoiseBiome(qx, qy, qz), sampler);
+			}
+		}
+	}
+
 	@GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty", batch = "festival")
 	public static void festivalSettlement(GameTestHelper helper) {
 		var level = helper.getLevel();
@@ -99,8 +261,15 @@ public final class FestivalGameTests {
 		helper.assertTrue(wire != null && wire.startBurningFromEdge(level, null, null) && wire.extinguish(level)
 				&& !wire.isBurning() && !wire.extinguish(level), "Extinguishing a fuse must be idempotent");
 		level.removeBlock(pos, false);
-		level.removeBlock(pos.below(), false);
-		helper.succeed();
+		var red = new BigRedFirecracker(YearEchoEntityTypes.BIG_RED_FIRECRACKER.get(), level);
+		red.setPos(Vec3.atBottomCenterOf(pos));
+		helper.assertTrue(level.addFreshEntity(red) && red.ignite(level, null) && !red.ignite(level, null),
+				"Big Red was not lit exactly once");
+		helper.runAfterDelay(BigRedFirecracker.INITIAL_DELAY + 1, () -> {
+			helper.assertTrue(red.isRemoved() && level.isEmptyBlock(pos), "Big Red remained after the burst");
+			level.removeBlock(pos.below(), false);
+			helper.succeed();
+		});
 	}
 
 	@GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty", batch = "festival")
