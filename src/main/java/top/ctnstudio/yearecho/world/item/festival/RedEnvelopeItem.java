@@ -8,19 +8,26 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import top.ctnstudio.yearecho.common.gameplay.festival.EnvelopeRewards;
+import top.ctnstudio.yearecho.server.firecracker.PotTransfer;
 import top.ctnstudio.yearecho.world.menu.RedEnvelopeMenu;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 import java.util.List;
+import java.util.Set;
 
 public class RedEnvelopeItem extends Item {
 	private static final String GIFT = "yearecho_gift";
 	private static final String WISH = "yearecho_wish";
+	// These blocks have a container component even when empty in 1.21.1.
+	private static final Set<Item> CONTAINERS = Set.of(Items.CHISELED_BOOKSHELF, Items.CHEST, Items.ENDER_CHEST,
+			Items.TRAPPED_CHEST, Items.BARREL, Items.FURNACE, Items.SMOKER, Items.BLAST_FURNACE, Items.HOPPER,
+			Items.DISPENSER, Items.DROPPER, Items.BREWING_STAND, Items.CAMPFIRE, Items.SOUL_CAMPFIRE);
 
 	public RedEnvelopeItem(Properties properties) {
 		super(properties);
@@ -32,9 +39,19 @@ public class RedEnvelopeItem extends Item {
 	}
 
 	public static boolean accepts(ItemStack gift) {
+		return validGift(gift) && !CONTAINERS.contains(gift.getItem()) && !storesItems(gift);
+	}
+
+	private static boolean validGift(ItemStack gift) {
 		return !gift.isEmpty() && gift.getCount() <= gift.getMaxStackSize()
 				&& !(gift.getItem() instanceof RedEnvelopeItem) && gift.getItem().canFitInsideContainerItems()
 				&& !gift.is(Items.BUNDLE);
+	}
+
+	private static boolean storesItems(ItemStack gift) {
+		var data = BlockItem.getBlockEntityData(gift);
+		return data != null && (data.contains("Items") || data.contains("item")
+				|| PotTransfer.hasStoredItem(data));
 	}
 
 	@Override
@@ -47,11 +64,15 @@ public class RedEnvelopeItem extends Item {
 	}
 
 	public static ItemStack gift(ItemStack stack) {
+		var gift = contents(stack);
+		return accepts(gift) ? gift : ItemStack.EMPTY;
+	}
+
+	private static ItemStack contents(ItemStack stack) {
 		if (!stack.is(YearEchoItems.RED_ENVELOPE.get())) return ItemStack.EMPTY;
 		CompoundTag contents = stack.getTagElement(GIFT);
 		if (contents == null) return ItemStack.EMPTY;
-		ItemStack gift = ItemStack.of(contents);
-		return accepts(gift) ? gift : ItemStack.EMPTY;
+		return ItemStack.of(contents);
 	}
 
 	public static ItemStack seal(ItemStack blank, ItemStack gift, String wish) {
@@ -109,13 +130,14 @@ public class RedEnvelopeItem extends Item {
 	}
 
 	private static List<ItemStack> unseal(ServerPlayer player, ItemStack stack) {
-		var contents = gift(stack);
-		if (contents.isEmpty()) return List.of();
+		// Earlier saves can hold containers. Let players recover them only by opening the envelope.
+		var gift = contents(stack);
+		if (!validGift(gift)) return List.of();
 
 		String wish = stack.getOrCreateTag().getString(WISH);
 		if (!wish.isBlank()) {
 			player.sendSystemMessage(Component.translatable("message.yearecho.envelope.wish", wish));
 		}
-		return List.of(contents);
+		return List.of(gift);
 	}
 }

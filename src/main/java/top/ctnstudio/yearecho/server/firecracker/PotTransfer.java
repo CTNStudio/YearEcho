@@ -25,6 +25,10 @@ public final class PotTransfer {
 	private static final String CONTENTS = "yearecho:pot_contents";
 
 	// In 1.20.1 decorated pots have no inventory. The block entity owns the saved slot.
+	public static boolean hasStoredItem(CompoundTag blockData) {
+		return blockData.getCompound("ForgeData").contains(CONTENTS);
+	}
+
 	public static ItemStack stored(DecoratedPotBlockEntity pot) {
 		var data = pot.getPersistentData();
 		return data.contains(CONTENTS) ? ItemStack.of(data.getCompound(CONTENTS)) : ItemStack.EMPTY;

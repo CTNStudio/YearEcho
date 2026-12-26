@@ -232,6 +232,7 @@ public final class FestivalGameTests {
 		var level = helper.getLevel();
 		var pos = helper.absolutePos(new BlockPos(0, 28, 0));
 		helper.assertTrue(YearEchoItems.IRON_BASIN.get().getDefaultInstance().getMaxStackSize() == 64, "Iron basin stack size");
+		checkEnvelopeContainers(helper);
 		var blank = new ItemStack(YearEchoItems.RED_ENVELOPE.get(), 2);
 		var gift = new ItemStack(YearEchoItems.COPPER_COIN.get(), 6);
 		var sealed = RedEnvelopeItem.seal(blank, gift, "新春快乐");
@@ -270,6 +271,18 @@ public final class FestivalGameTests {
 			level.removeBlock(pos.below(), false);
 			helper.succeed();
 		});
+	}
+
+	private static void checkEnvelopeContainers(GameTestHelper helper) {
+		for (var item : List.of(Items.BUNDLE, Items.SHULKER_BOX, Items.CHEST, Items.ENDER_CHEST, Items.HOPPER,
+				Items.CAMPFIRE, Items.BREWING_STAND, Items.CHISELED_BOOKSHELF, Items.BARREL, Items.FURNACE)) {
+			helper.assertTrue(!RedEnvelopeItem.accepts(new ItemStack(item)), "Envelope accepted a container: " + item);
+		}
+		var pot = new ItemStack(Items.DECORATED_POT);
+		helper.assertTrue(RedEnvelopeItem.accepts(pot), "Empty decorative gift refused");
+		var coin = new ItemStack(YearEchoItems.COPPER_COIN.get());
+		pot.getOrCreateTagElement("BlockEntityTag").put("item", coin.save(new CompoundTag()));
+		helper.assertTrue(!RedEnvelopeItem.accepts(pot), "Envelope accepted a loaded pot");
 	}
 
 	@GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty", batch = "festival")
@@ -626,7 +639,7 @@ public final class FestivalGameTests {
 		// Turning a mounted rocket towards the player can put it in the next chunk.
 		PropPhysicsGameTests.inTickingArea(helper, new BlockPos(0, 40, 0), 3, 3, () -> {
 			SalvoChecks.run(helper, player, center.above(12));
-			helper.succeed();
+			PotChecks.checkScheduledInsert(helper, player, center.above(20));
 		});
 	}
 

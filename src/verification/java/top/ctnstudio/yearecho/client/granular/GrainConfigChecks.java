@@ -21,7 +21,12 @@ public final class GrainConfigChecks {
 			try (var file = CommentedFileConfig.builder(path).sync().build()) {
 				file.load();
 				GrainConfig.SPEC.correct(file);
+				file.set("granular.detail", 3);
+				file.save();
+				file.load();
 				GrainConfig.SPEC.setConfig(file);
+				if (GrainConfig.current().detail() != 3) throw new AssertionError("Existing settings were not loaded");
+
 				var custom = new GrainOptions(7, false, 262144, 48, false);
 				GrainConfig.save(custom);
 				if (GrainConfig.current().enabled() || GrainConfig.current().distance() != 48) throw new AssertionError("Not applied");
@@ -33,6 +38,8 @@ public final class GrainConfigChecks {
 						throw new AssertionError("Saved file did not match");
 					}
 					GrainConfig.save(defaults);
+					if (!GrainConfig.current().equals(defaults)) throw new AssertionError("Reset was not applied");
+
 					disk.load();
 					if (disk.getInt("granular.detail") != 4 || disk.getInt("granular.range") != 0 || disk.getInt("granular.budget") != 0
 							|| !Boolean.TRUE.equals(disk.get("granular.gpu")) || !Boolean.TRUE.equals(disk.get("granular.adaptive"))) {

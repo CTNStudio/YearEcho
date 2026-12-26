@@ -31,6 +31,7 @@ import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.world.entity.festival.NianBeast;
 import top.ctnstudio.yearecho.common.gameplay.festival.NianEncounter;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
+import top.ctnstudio.yearecho.registry.YearEchoSounds;
 
 @EventBusSubscriber(modid = YearEcho.MOD_ID)
 public final class NianEvents {
@@ -118,7 +119,7 @@ public final class NianEvents {
 				for (NianBeast beast : level.getEntitiesOfClass(NianBeast.class, new AABB(point, point).inflate(3))) {
 					beast.interruptLaunch(player);
 				}
-				ball.playSound(SoundEvents.FIREWORK_ROCKET_BLAST, 1, 1.3F);
+				ball.playSound(YearEchoSounds.FIREWORK_BURST.get(), 1, 1.3F);
 				event.setCanceled(true);
 				ball.discard();
 			}
