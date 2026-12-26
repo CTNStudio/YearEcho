@@ -11,6 +11,8 @@ import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.util.GeckoLibUtil;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Style;
 import top.ctnstudio.yearecho.network.clientbound.TwoStageBurstPayload;
@@ -353,7 +355,18 @@ public class TwoStageFirecrackerEntity extends FireworkCarrierEntity implements 
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<>("stage", 0, this::animationPredicate));
+		controllers.add(new AnimationController<TwoStageFirecrackerEntity>("stage", 0, this::animationPredicate) {
+			@Override
+			protected boolean checkControllerState(TwoStageFirecrackerEntity entity, GeoRenderState state,
+					AnimatableManager<TwoStageFirecrackerEntity> manager, GeoModel<TwoStageFirecrackerEntity> model) {
+				boolean active = super.checkControllerState(entity, state, manager, model);
+				if (!active || timeline == null || !entity.isIgnited() || entity.getFuseTicks() <= 0) return active;
+				// A new timeline starts at zero even when the fuse was already burning on the server.
+				setAnimationTime(entity.fuseAnimationTick(state.getPartialTick()) / 20.0);
+				animationPoint = timeline.createAnimationPoint(timelineTime, animationPoint, easingOverride);
+				return true;
+			}
+		});
 	}
 
 	private PlayState animationPredicate(AnimationTest<TwoStageFirecrackerEntity> state) {

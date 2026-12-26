@@ -11,6 +11,5 @@ public class PortZhCnLanguageProvider extends ZhCnLanguageProvider {
 	@Override
 	protected void addTranslations() {
 		super.addTranslations();
-		add("hud.yearecho.rocket_chair", "燃料 %s%%   温度 %s%%");
 	}
 }

@@ -11,6 +11,7 @@ import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
 public class FirecrackerChainRenderer extends EntityRenderer<FirecrackerChainEntity, HeldChainModel.State> {
 	public FirecrackerChainRenderer(EntityRendererProvider.Context context) {
 		super(context);
+		shadowRadius = 0.22F;
 	}
 
 	@Override

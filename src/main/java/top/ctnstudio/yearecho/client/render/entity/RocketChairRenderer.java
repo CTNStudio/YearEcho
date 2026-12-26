@@ -30,6 +30,7 @@ public class RocketChairRenderer<State extends EntityRenderState & GeoRenderStat
 			}
 		});
 		withRenderLayer(new PyroGlowLayer<>(this));
+		shadowRadius = 0.55F;
 	}
 
 	@Override

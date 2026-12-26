@@ -7,9 +7,11 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.GeoRenderLayer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import top.ctnstudio.yearecho.client.decoration.PyroMotion;
+import top.ctnstudio.yearecho.client.decoration.PyroVisuals;
 
 public final class PyroGlowLayer<T extends GeoAnimatable, R extends GeoRenderState> extends GeoRenderLayer<T, Void, R> {
 	public static final DataTicket<PyroMotion> MOTION = DataTicket.create("yearecho:pyro_motion", PyroMotion.class);
@@ -22,10 +24,15 @@ public final class PyroGlowLayer<T extends GeoAnimatable, R extends GeoRenderSta
 	public void submitRenderTask(RenderPassInfo<R> pass, SubmitNodeCollector tasks) {
 		var state = pass.renderState();
 		if (!pass.willRender() || !state.hasGeckolibData(MOTION)) return;
-		int color = state.getGeckolibData(MOTION).glow();
-		if (color == 0) return;
 
-		var type = RenderTypes.entityTranslucentEmissive(renderer.getTextureLocation(state));
+		var frame = state.getGeckolibData(MOTION).glow();
+		if (frame == PyroVisuals.OFF) return;
+
+		var base = renderer.getTextureLocation(state);
+		var glow = base.withPath(path -> path.replace(".png", "_glow.png"));
+		boolean mask = Minecraft.getInstance().getResourceManager().getResource(glow).isPresent();
+		var type = mask ? RenderTypes.eyes(glow) : RenderTypes.entityTranslucentEmissive(base);
+		int color = mask ? 0xff000000 | frame.additive() : frame.color();
 		tasks.order(1).submitCustomGeometry(pass.poseStack(), type, (pose, vertices) -> {
 			var poses = pass.poseStack();
 			poses.pushPose();

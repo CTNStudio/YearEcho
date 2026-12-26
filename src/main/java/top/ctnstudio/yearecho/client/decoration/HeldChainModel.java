@@ -121,10 +121,10 @@ public class HeldChainModel {
 			remaining -= (model.crackers.length - popped - 1) * FirecrackerChainEntity.STRING_POP_INTERVAL_TICKS;
 		}
 		var frame = PyroVisuals.evaluate("firecracker_chain", remaining, player.tickCount + partialTick);
-		return model.drawHeld(poses, buffers, light, swing, popped, frame);
+		return model.drawHeld(poses, output(buffers, light), swing, popped, frame);
 	}
 
-	private Vector3f drawHeld(PoseStack poses, SubmitNodeCollector buffers, int light, ChainSwing swing, int popped, PyroVisuals.Frame frame) {
+	Vector3f drawHeld(PoseStack poses, MeshDraw output, ChainSwing swing, int popped, PyroVisuals.Frame frame) {
 		var orientation = poses.last().pose().getUnnormalizedRotation(new Quaternionf());
 		var link = new Vector3f(0, -length, 0);
 		var rotation = new Quaternionf();
@@ -137,7 +137,7 @@ public class HeldChainModel {
 			poses.pushPose();
 			poses.mulPose(rotation.rotationTo(0, -1, 0, link.x, link.y, link.z));
 			poses.translate(0, i * length - 1, 0);
-			drawSection(poses, buffers, light, i, popped, frame);
+			drawSection(poses, output, i, popped, frame);
 			if (i == layers.size() - 1 - popped / perSection) {
 				poses.last().pose().transformPosition(tip);
 			}
@@ -156,22 +156,35 @@ public class HeldChainModel {
 	}
 
 	public static void drawWorld(PoseStack poses, SubmitNodeCollector buffers, int light, State state) {
-		for (int i = 0; i < model.layers.size(); i++) {
+		model.drawWorld(poses, output(buffers, light), state.pose, state.popped, state.frame);
+	}
+
+	void drawWorld(PoseStack poses, MeshDraw output, ChainBodyPhysics.Pose pose, int popped, PyroVisuals.Frame frame) {
+		for (int i = 0; i < layers.size(); i++) {
 			poses.pushPose();
-			Vec3 start = state.pose.end(i);
+			Vec3 start = pose.end(i);
 			poses.translate(start.x, start.y, start.z);
-			poses.mulPose(state.pose.angle(i));
-			poses.translate(0, i * model.length - 1, 0);
-			model.drawSection(poses, buffers, light, i, state.popped, state.frame);
+			poses.mulPose(pose.angle(i));
+			poses.translate(0, i * length - 1, 0);
+			drawSection(poses, output, i, popped, frame);
 			poses.popPose();
 		}
 	}
 
-	private void drawSection(PoseStack poses, SubmitNodeCollector buffers, int light, int section, int popped, PyroVisuals.Frame frame) {
-		layers.get(section).draw(poses, buffers, light);
+	private static MeshDraw output(SubmitNodeCollector buffers, int light) {
+		return (mesh, poses, glow) -> {
+			mesh.draw(poses, buffers, light);
+			if (glow != PyroVisuals.OFF) {
+				mesh.glow(poses, buffers, glow);
+			}
+		};
+	}
+
+	private void drawSection(PoseStack poses, MeshDraw output, int section, int popped, PyroVisuals.Frame frame) {
+		output.draw(layers.get(section), poses, PyroVisuals.OFF);
 		int first = (layers.size() - 1 - section) * perSection;
 		for (int index = Math.max(first, popped + 1); index < first + perSection; index++) {
-			crackers[index].draw(poses, buffers, light);
+			output.draw(crackers[index], poses, PyroVisuals.OFF);
 		}
 		if (popped < first || popped >= first + perSection) return;
 
@@ -181,10 +194,12 @@ public class HeldChainModel {
 			frame.apply(poses);
 			poses.translate(-cap.x, -cap.y, -cap.z);
 		}
-		crackers[popped].draw(poses, buffers, light);
-		if (frame != PyroVisuals.OFF) {
-			crackers[popped].glow(poses, buffers, frame);
-		}
+		output.draw(crackers[popped], poses, frame);
+	}
+
+	@FunctionalInterface
+	interface MeshDraw {
+		void draw(FixtureMesh mesh, PoseStack poses, PyroVisuals.Frame glow);
 	}
 
 	public static class State extends EntityRenderState {

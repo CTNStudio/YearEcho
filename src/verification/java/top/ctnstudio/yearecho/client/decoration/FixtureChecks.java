@@ -1,26 +1,35 @@
 package top.ctnstudio.yearecho.client.decoration;
 
-import org.joml.Matrix4f;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-import top.ctnstudio.yearecho.common.resource.FireworkLocators;
-import top.ctnstudio.yearecho.common.resource.ModGeoResources;
-import org.joml.Quaternionf;
-import javax.imageio.ImageIO;
-import net.minecraft.client.CameraType;
-import top.ctnstudio.yearecho.client.gui.hud.BasinOverlay;
-import com.mojang.blaze3d.vertex.PoseStack;
-import org.joml.Vector3f;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.CameraType;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import top.ctnstudio.yearecho.YearEcho;
+import top.ctnstudio.yearecho.client.effect.CrossfadeLoopSound;
+import top.ctnstudio.yearecho.client.gui.hud.BasinOverlay;
+import top.ctnstudio.yearecho.common.collision.OrientedBox;
+import top.ctnstudio.yearecho.common.resource.FireworkLocators;
+import top.ctnstudio.yearecho.common.resource.ModGeoResources;
+import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
+import top.ctnstudio.yearecho.world.entity.firework.ChainBodyPhysics;
+import top.ctnstudio.yearecho.world.entity.firework.ChainSwing;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import javax.imageio.ImageIO;
 
 public final class FixtureChecks {
 	private static final String ROOT = "/assets/" + YearEcho.MOD_ID + "/";
@@ -58,6 +67,10 @@ public final class FixtureChecks {
 
 	public static void run() throws IOException {
 		checkLocators();
+		checkPyro();
+		checkFirecrackers();
+		checkHeldChain();
+		checkCrossfade();
 		checkHeadwear();
 		checkSounds();
 		checkSparkler();
@@ -66,6 +79,237 @@ public final class FixtureChecks {
 		checkBrush();
 		checkFlatItems();
 		checkItemDisplays();
+	}
+
+	private static void checkPyro() throws IOException {
+		var data = read("pyro_visuals");
+		PyroVisuals.load(data);
+		var shot = PyroMotion.frame("firework_tube_normal", 0, 0, 0, PyroVisuals.recoil("firework_tube_normal", 0), false);
+		var spent = PyroMotion.frame("firework_tube_normal", 6, 0, 0, PyroVisuals.recoil("firework_tube_normal", 6), false);
+		if (shot.kick() != 1 || shot.glow() != PyroVisuals.OFF || spent.kick() != 0 || spent.scale() != 1) {
+			throw new AssertionError("Incorrect tube recoil or stale burn frame");
+		}
+
+		var burn = PyroMotion.frame("firecracker_two_stage", 0, 3, 0.75F, 0, false);
+		var hidden = PyroMotion.frame("firecracker_two_stage", 0, 3, 0.75F, 0, true);
+		if (Math.abs(burn.x() - 0.0954F) > 1E-5 || Math.abs(burn.scale() - 1.05625F) > 1E-5
+				|| burn.glow() == PyroVisuals.OFF || hidden.glow() != PyroVisuals.OFF) {
+			throw new AssertionError("Incorrect two-stage fuse movement or glow");
+		}
+		for (String key : data.getAsJsonObject("overrides").keySet()) {
+			float early = 0, peak = 0;
+			for (int t = 0; t < 200; t++) {
+				early = Math.max(early, PyroVisuals.evaluate(key, 20, t).intensity());
+				peak = Math.max(peak, PyroVisuals.evaluate(key, 1, t).intensity());
+			}
+			if (PyroVisuals.evaluate(key, 0, 1).intensity() != 0 || early <= 0 || early >= peak || peak > 1) {
+				throw new AssertionError("Invalid pyro brightness for " + key);
+			}
+		}
+		String key = "firecracker_two_stage";
+		if (PyroVisuals.urgency(key, 11) <= 0) throw new AssertionError("Missing override");
+
+		data.getAsJsonObject("overrides").remove(key);
+		PyroVisuals.load(data);
+		if (PyroVisuals.urgency(key, 11) != 0) throw new AssertionError("Stale override");
+
+		PyroVisuals.load(read("pyro_visuals"));
+	}
+
+	private static void checkFirecrackers() throws IOException {
+		for (String name : List.of("firecracker_normal", "firecracker_large", "firework_rocket",
+				"firework_tube_normal", "firework_tube_large")) {
+			checkFuse(name);
+		}
+		var tube = read("geckolib/models/entity/firework/tube/long").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+		var mouth = FixtureMesh.locator(tube, "launch_points", "launch_01");
+		if (mouth.distance(FixtureMesh.locator(tube, "fuse", "spark")) > 1.0E-5F
+				|| mouth.distance(FireworkLocators.spark("firework_tube_long").toVector3f()) > 1.0E-5F) {
+			throw new AssertionError("Held long tube spark must share its launch point");
+		}
+
+		var large = read("models/item/firecracker_large");
+		if (!large.get("parent").getAsString().equals("minecraft:item/generated")
+				|| !large.getAsJsonObject("textures").get("layer0").getAsString().equals(YearEcho.MOD_ID + ":item/firecracker/large")) {
+			throw new AssertionError("Large firecracker must use its flat item sprite");
+		}
+
+		var model = read("geckolib/models/entity/firecracker/normal").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+		var description = model.getAsJsonObject("description");
+		double width = YearEchoEntityTypes.FIRECRACKER_WIDTH;
+		boolean foundBody = false;
+		var body = model.getAsJsonArray("bones").asList().stream().map(bone -> bone.getAsJsonObject())
+				.filter(bone -> bone.get("name").getAsString().equals("body")).findFirst().orElseThrow();
+		for (var element : body.getAsJsonArray("cubes")) {
+			var cube = element.getAsJsonObject();
+			var origin = cube.getAsJsonArray("origin");
+			var size = cube.getAsJsonArray("size");
+			foundBody |= origin.get(0).getAsDouble() == -width / 2 && origin.get(1).getAsDouble() == 0
+					&& origin.get(2).getAsDouble() == -width / 2 && size.get(0).getAsDouble() == width
+					&& size.get(1).getAsDouble() == YearEchoEntityTypes.FIRECRACKER_HEIGHT && size.get(2).getAsDouble() == width;
+		}
+		if (!foundBody) {
+			throw new AssertionError("Shared firecracker body does not match its collision bounds");
+		}
+
+		for (String name : List.of("firecracker/normal", "firecracker/match")) {
+			try (var input = FixtureChecks.class.getResourceAsStream(ROOT + "textures/geo/entity/" + name + ".png")) {
+				var image = input == null ? null : ImageIO.read(input);
+				if (image == null || image.getWidth() != description.get("texture_width").getAsInt()
+						|| image.getHeight() != description.get("texture_height").getAsInt()) {
+					throw new AssertionError("Missing or incompatible firecracker texture: " + name);
+				}
+			}
+		}
+	}
+
+	private static void checkFuse(String name) throws IOException {
+		var geometry = read("geckolib/models/entity/" + ModGeoResources.path(name))
+				.getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+		var fuse = geometry.getAsJsonArray("bones").asList().stream().map(entry -> entry.getAsJsonObject())
+				.filter(bone -> bone.get("name").getAsString().equals("fuse")).findFirst().orElseThrow();
+		var root = FixtureMesh.pivot(geometry, "fuse");
+		var tip = FixtureMesh.locator(geometry, "fuse", "spark");
+		boolean vertical = name.startsWith("firecracker_");
+		if (!fuse.get("parent").getAsString().equals("body") || fuse.getAsJsonArray("cubes").size() != (vertical ? 2 : 1)
+				|| root.distance(FixtureMesh.locator(geometry, "fuse", "fuse_root")) > 1E-5F || root.distance(tip) < 1E-5F) {
+			throw new AssertionError("Missing independent fuse or endpoints: " + name);
+		}
+		for (var element : fuse.getAsJsonArray("cubes")) {
+			var cube = element.getAsJsonObject();
+			var size = FixtureMesh.vector(cube, "size").div(16);
+			var center = FixtureMesh.vector(cube, "origin").div(16).fma(0.5F, size);
+			var half = vertical ? new Vector3f(0, size.y / 2, 0) : new Vector3f(-size.x / 2, 0, 0);
+			if ((!vertical && cube.has("rotation")) || new Vector3f(center).sub(half).distance(root) > 1E-5F
+					|| center.add(half).distance(tip) > 1E-5F) {
+				throw new AssertionError("Fuse geometry does not follow its local axis: " + name);
+			}
+		}
+		float angle = (float) Math.toRadians(FixtureMesh.vector(fuse, "rotation").z);
+		for (float ratio : new float[]{0, 0.5F, 1}) {
+			var point = new Vector3f(tip).sub(root).mul(ratio).rotateZ(-angle).add(root).mul(-1, 1, 1);
+			if (point.distance(FireworkLocators.fuseTip(name, ratio).toVector3f()) > 1E-5F) {
+				throw new AssertionError("Exported fuse tip mismatch: " + name);
+			}
+		}
+	}
+
+	private static void checkPlacedChain(HeldChainModel model, Quaternionf rotation) {
+		Vec3 pivot = new Vec3(0, 0.5, 0);
+		var body = new OrientedBox(pivot, new Vec3(0.25, 0.5, 0.25),
+				new Vec3(rotation.transform(new Vector3f(1, 0, 0))),
+				new Vec3(rotation.transform(new Vector3f(0, 1, 0))),
+				new Vec3(rotation.transform(new Vector3f(0, 0, 1))));
+		var poses = new PoseStack();
+		var links = new ChainBodyPhysics();
+		for (int i = 1; i <= 5; i++) {
+			links.setMotion(i, rotation, new Quaternionf(rotation).rotateZ(0.34F * i), Vec3.ZERO, Vec3.ZERO);
+		}
+		var pose = links.pose(Vec3.ZERO, rotation, 1);
+		for (int popped : new int[]{0, 5, 23}) {
+			var placed = new ChainVertices();
+			model.drawWorld(poses, placed, pose, popped, PyroVisuals.OFF);
+			var parts = pose.sections(body, popped / 4).parts();
+			if (popped == 0) {
+				var tip = pose.locator(5, FireworkLocators.CHAIN_SPARK).toVector3f();
+				if (!placed.hasFaceAt(tip)) throw new AssertionError("World spark missed its fuse");
+			}
+			for (int i = popped; i < FireworkLocators.BURSTS.size(); i++) {
+				var local = FireworkLocators.BURSTS.get(i);
+				var part = parts.get(i / 4);
+				Vec3 expected = part.center().add(part.axisX().scale(local.x))
+						.add(part.axisY().scale(local.y - (i / 4 + 0.5) / 6)).add(part.axisZ().scale(local.z));
+				if (!placed.hasFaceAt(expected.toVector3f()) || pose.locator(5 - i / 4, local).distanceTo(expected) > 1E-5) {
+					throw new AssertionError("World cap missed collision section: " + i + " at " + expected);
+				}
+			}
+			if (!poses.isEmpty()) throw new AssertionError("World string leaked its transform");
+		}
+	}
+
+	private static void checkHeldChain() throws IOException {
+		var geometry = read("geckolib/models/entity/firecracker/chain").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+		var model = new HeldChainModel(geometry);
+		checkPlacedChain(model, new Quaternionf());
+		checkPlacedChain(model, new Quaternionf().rotateZ((float) Math.PI / 2));
+		checkPlacedChain(model, new Quaternionf().rotateXYZ(0.7F, -1.2F, 0.36F));
+		var swing = new ChainSwing(6);
+		swing.follow(Vec3.ZERO, 0);
+		var poses = new PoseStack();
+		var rest = new ChainVertices();
+		var tip = model.drawHeld(poses, rest, swing, 0, PyroVisuals.OFF);
+		if (!poses.isEmpty() || rest.centres.size() != (24 * 3 + 6) * 6
+				|| tip.distance(FireworkLocators.CHAIN_SPARK.toVector3f().sub(0, 1, 0)) > 1.0E-5F) {
+			throw new AssertionError("Incomplete held chain or misplaced fuse");
+		}
+		for (var burst : FireworkLocators.BURSTS) {
+			if (!rest.hasFaceAt(burst.toVector3f().sub(0, 1, 0))) {
+				throw new AssertionError("Missing rotated cracker cap at " + burst);
+			}
+		}
+		var partial = new ChainVertices();
+		var next = model.drawHeld(poses, partial, swing, 5, PyroVisuals.OFF);
+		if (partial.centres.size() != (19 * 3 + 6) * 6 || !partial.hasFaceAt(next)) {
+			throw new AssertionError("Spent crackers or incorrect moving fuse");
+		}
+
+		swing.follow(new Vec3(0.24, 0, 0), 1);
+		var top = swing.link(0, new Vector3f());
+		if (top.x >= 0 || top.distance(swing.link(5, new Vector3f())) < 0.01F) {
+			throw new AssertionError("Chain did not flex behind the moving hand");
+		}
+		for (int i = 0; i < 6; i++) {
+			if (Math.abs(swing.link(i, new Vector3f()).length() - 1.0F / 6) > 1.0E-5F) {
+				throw new AssertionError("Held chain stretched at link " + i);
+			}
+		}
+		poses.mulPose(new Quaternionf().rotationYXZ(1.7F, -0.8F, 0));
+		poses.scale(0.4F, 0.4F, 0.4F);
+		var moving = new ChainVertices();
+		var movingTip = model.drawHeld(poses, moving, swing, 0, PyroVisuals.OFF);
+		if (!moving.hasFaceAt(movingTip)) {
+			throw new AssertionError("Held spark left the moving cracker cap");
+		}
+
+		swing.follow(new Vec3(100, 20, 0), 2);
+		if (swing.link(0, top).distance(0, -1.0F / 6, 0) > 1.0E-5F) {
+			throw new AssertionError("Held chain retained momentum across a teleport");
+		}
+	}
+
+	private static void checkCrossfade() {
+		for (var layer : CrossfadeLoopSound.Layer.values()) {
+			for (float pitch : new float[]{0.74F, 0.97F, 1, 1.03F, 1.45F}) {
+				checkOverlap(layer, pitch);
+			}
+		}
+		if (CrossfadeLoopSound.outgoing(0) != 1 || CrossfadeLoopSound.incoming(0) != 0
+				|| Math.abs(CrossfadeLoopSound.outgoing(1)) > 1E-6 || CrossfadeLoopSound.incoming(1) != 1) {
+			throw new AssertionError("Wrong crossfade endpoints");
+		}
+		for (int tick = 0; tick <= 6; tick++) {
+			if (Math.abs(CrossfadeLoopSound.release(tick) - Math.max(0, 5 - tick) / 5F) > 1E-6) {
+				throw new AssertionError("Incorrect stop fade at tick " + tick);
+			}
+		}
+	}
+
+	private static void checkOverlap(CrossfadeLoopSound.Layer layer, float pitch) {
+		float previous = 0;
+		int overlap = 0;
+		for (float elapsed = 0; elapsed < layer.durationTicks() + pitch; elapsed += pitch) {
+			float progress = layer.progress(elapsed);
+			float a = CrossfadeLoopSound.outgoing(progress);
+			float b = CrossfadeLoopSound.incoming(progress);
+			if (!(progress >= previous && progress <= 1 && Math.abs(a * a + b * b - 1) < 1E-6)) {
+				throw new AssertionError("Invalid crossfade: " + layer + " at " + elapsed);
+			}
+			if (progress > 0 && progress < 1) { overlap++; }
+			previous = progress;
+		}
+		if (overlap < 2 || previous != 1 || layer.progress(0) != 0) {
+			throw new AssertionError("Missing overlap: " + layer + " at pitch " + pitch);
+		}
 	}
 
 	private static void checkCameraModes() {
@@ -342,5 +586,37 @@ public final class FixtureChecks {
 			if (input == null) throw new AssertionError("Missing model: " + path);
 			return JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8)).getAsJsonObject();
 		}
+	}
+
+	private static class ChainVertices implements VertexConsumer, HeldChainModel.MeshDraw {
+		private final List<Vector3f> centres = new ArrayList<>();
+		private final Vector3f sum = new Vector3f();
+		private int count;
+
+		@Override
+		public void draw(FixtureMesh mesh, PoseStack poses, PyroVisuals.Frame glow) {
+			mesh.draw(poses.last(), this, 0, -1);
+		}
+
+		boolean hasFaceAt(Vector3f point) {
+			return centres.stream().anyMatch(centre -> centre.distance(point) < 1.0E-5F);
+		}
+
+		@Override
+		public VertexConsumer addVertex(float x, float y, float z) {
+			sum.add(x, y, z);
+			if (++count % 4 == 0) {
+				centres.add(new Vector3f(sum).mul(0.25F));
+				sum.zero();
+			}
+			return this;
+		}
+		@Override public VertexConsumer setColor(int red, int green, int blue, int alpha) { return this; }
+		@Override public VertexConsumer setColor(int color) { return this; }
+		@Override public VertexConsumer setUv(float u, float v) { return this; }
+		@Override public VertexConsumer setUv1(int u, int v) { return this; }
+		@Override public VertexConsumer setUv2(int u, int v) { return this; }
+		@Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
+		@Override public VertexConsumer setLineWidth(float width) { return this; }
 	}
 }

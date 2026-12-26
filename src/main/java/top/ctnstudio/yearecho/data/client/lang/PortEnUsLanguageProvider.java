@@ -11,6 +11,5 @@ public class PortEnUsLanguageProvider extends EnUsLanguageProvider {
 	@Override
 	protected void addTranslations() {
 		super.addTranslations();
-		add("hud.yearecho.rocket_chair", "Fuel %s%%   Heat %s%%");
 	}
 }

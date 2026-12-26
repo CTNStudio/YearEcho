@@ -74,12 +74,13 @@ public abstract class PropGeoRenderer<Prop extends PhysicsPropEntity & GeoAnimat
 				bone.setScaleX(fuse.remaining());
 			}
 		});
-		if (fuse.remaining() < 0) return;
-
 		var motion = state.getGeckolibData(PyroGlowLayer.MOTION);
-		snapshots.ifPresent("body", bone -> bone.setTranslation(motion.x(), 0, motion.z())
+		// The two-stage animation owns the body and fuse. Its burn track acts on the parent.
+		boolean twoStage = fuse.remaining() < 0;
+		snapshots.ifPresent(twoStage ? "root" : "body", bone -> bone.setTranslation(motion.x(), 0, motion.z())
 				.setRotation(motion.pitch(), 0, motion.roll())
 				.setScale(motion.scale(), motion.scale(), motion.scale()));
+		if (twoStage) return;
 		float kick = motion.kick();
 		snapshots.ifPresent("root", bone -> bone.setTranslateY(-0.45F * kick)
 				.setScale(1 + 0.06F * kick, 1 - 0.13F * kick, 1 + 0.06F * kick));
