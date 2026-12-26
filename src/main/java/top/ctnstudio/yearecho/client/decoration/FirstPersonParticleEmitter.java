@@ -38,13 +38,12 @@ class FirstPersonParticleEmitter {
 	FirstPersonParticleEmitter(Effect effect, Vec3 position) {
 		this.effect = effect;
 		pos = position;
-		profile = effect == Effect.INCENSE ? null : new Profile(effect, position);
+		profile = new Profile(effect, position);
 	}
 
 	static void reload(ResourceManager manager) {
 		DEFINITIONS.clear();
 		for (var effect : Effect.values()) {
-			if (effect == Effect.INCENSE) continue;
 			var path = YearEcho.id("particle_definitions/" + effect.name + ".json");
 			try (var reader = manager.openAsReader(path)) {
 				DEFINITIONS.put(effect, JsonParser.parseReader(reader).getAsJsonObject()
@@ -64,15 +63,6 @@ class FirstPersonParticleEmitter {
 
 		boolean fresh = lastTouched == Long.MIN_VALUE;
 		lastTouched = now;
-		if (effect == Effect.INCENSE) {
-			if (now % 6 == 0) {
-				particles.add(HandParticle.incense(this, false));
-			}
-			if (now % 10 == 0) {
-				particles.add(HandParticle.incense(this, true));
-			}
-			return;
-		}
 		if (effect == Effect.SPARKLER && now % 2 != 0 || effect == Effect.LAUNCH && !fresh) return;
 
 		profile.context.setPos(pos);
@@ -128,8 +118,7 @@ class FirstPersonParticleEmitter {
 		SPARKLER("hand_ignition_spark", 0.64F),
 		FUSE("firecracker_spark", 0.4F),
 		LAUNCH("firework_launch_spark", 0.35F),
-		LIGHTER("lighter_flame", 0.24F),
-		INCENSE("incense_flame", 1);
+		LIGHTER("lighter_flame", 0.24F);
 
 		final String name;
 		final float scale;
@@ -183,7 +172,7 @@ class FirstPersonParticleEmitter {
 			var direction = new Vec3(x.calculate(context), y.calculate(context), z.calculate(context));
 			var velocity = direction.normalize().scale(speed.calculate(context) * scale / 20);
 			return new HandParticle(emitter, velocity, life.calculate(context) * 20, gravity * scale / 400,
-					1 - drag / 20, random.nextFloat(), false);
+					1 - drag / 20, random.nextFloat());
 		}
 	}
 }

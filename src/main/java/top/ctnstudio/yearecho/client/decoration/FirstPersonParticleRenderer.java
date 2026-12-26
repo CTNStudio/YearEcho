@@ -13,7 +13,6 @@ import top.ctnstudio.yearecho.YearEcho;
 
 /** Draws hand-local particles during the hand pass, after the world particle pass. */
 final class FirstPersonParticleRenderer {
-	private static final Identifier FIRE = YearEcho.id("textures/particle/fire.png");
 	private static final Identifier SPARK = YearEcho.id("textures/particle/firecracker_spark.png");
 	private static final Identifier IGNITION = YearEcho.id("textures/particle/two_stage_spark.png");
 	private static final Identifier LIGHTER = YearEcho.id("textures/particle/lighter_flame.png");
@@ -24,7 +23,6 @@ final class FirstPersonParticleRenderer {
 		var texture = switch (particle.effect()) {
 			case SPARKLER -> IGNITION;
 			case LIGHTER -> LIGHTER;
-			case INCENSE -> FIRE;
 			case LAUNCH, FUSE -> SPARK;
 		};
 		float progress = particle.progress(partial);
@@ -35,17 +33,29 @@ final class FirstPersonParticleRenderer {
 		poses.translate(viewPosition.x, viewPosition.y, viewPosition.z);
 		poses.mulPose(Axis.ZP.rotation(particle.rotation()));
 		buffers.submitCustomGeometry(poses, RenderTypes.entityTranslucent(texture),
-				(pose, output) -> quad(output, pose, -half, -half, half, half, color));
+				(pose, output) -> quad(output, pose, -half, -half, half, half, color, 0xF000F0));
 	}
 
-	private static void quad(VertexConsumer output, PoseStack.Pose pose, float left, float bottom, float right, float top, int color) {
+	static void draw(SubmitNodeCollector buffers, Matrix4f inverse, Vector3f viewPosition, IncenseParticle particle, float partial) {
+		var sprite = particle.sprite();
+		int color = particle.color();
+		int light = particle.light(partial);
+		float half = particle.halfSize(partial);
+		var poses = new PoseStack();
+		poses.mulPose(inverse);
+		poses.translate(viewPosition.x, viewPosition.y, viewPosition.z);
+		buffers.submitCustomGeometry(poses, RenderTypes.entityCutout(sprite.atlasLocation()),
+				(pose, output) -> quad(sprite.wrap(output), pose, -half, -half, half, half, color, light));
+	}
+
+	private static void quad(VertexConsumer output, PoseStack.Pose pose, float left, float bottom, float right, float top, int color, int light) {
 		output.addVertex(pose, left, bottom, 0).setColor(color).setUv(0, 1)
-				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0, 0, 1);
+				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 0, 1);
 		output.addVertex(pose, right, bottom, 0).setColor(color).setUv(1, 1)
-				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0, 0, 1);
+				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 0, 1);
 		output.addVertex(pose, right, top, 0).setColor(color).setUv(1, 0)
-				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0, 0, 1);
+				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 0, 1);
 		output.addVertex(pose, left, top, 0).setColor(color).setUv(0, 0)
-				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0, 0, 1);
+				.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 0, 1);
 	}
 }

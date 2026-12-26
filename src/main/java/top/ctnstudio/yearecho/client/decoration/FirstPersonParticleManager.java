@@ -12,21 +12,45 @@ import org.joml.Vector3f;
 import top.ctnstudio.yearecho.client.decoration.FirstPersonParticleEmitter.Effect;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 
 public class FirstPersonParticleManager {
 	private static final EnumMap<HumanoidArm, FirstPersonParticleEmitter> HANDS = new EnumMap<>(HumanoidArm.class);
 	private static final List<HandParticle> PARTICLES = new ArrayList<>();
+	private static final List<IncenseParticle> INCENSE = new ArrayList<>();
+	private static final EnumMap<HumanoidArm, Vec3> TIPS = new EnumMap<>(HumanoidArm.class);
+	private static final long[] LAST_TIP = {-1, -1};
 	private static LocalPlayer owner;
 
 	public static void reload(ResourceManager resources) {
 		clear();
 		FirstPersonParticleEmitter.reload(resources);
+		IncenseParticle.reload(resources);
 	}
 
 	static void follow(HumanoidArm arm, Effect effect, Vector3f tip) {
 		sync(arm, effect, HeldEffects.worldPoint(tip));
+	}
+
+	static void incense(HumanoidArm arm, Vector3f localTip) {
+		var client = Minecraft.getInstance();
+		if (client.player == null || client.level == null) return;
+
+		bind(client.player);
+		var tip = HeldEffects.worldPoint(localTip);
+		TIPS.put(arm, tip);
+		long now = client.level.getGameTime();
+		if (client.isPaused() || LAST_TIP[arm.ordinal()] == now) return;
+
+		LAST_TIP[arm.ordinal()] = now;
+		if (now % 6 == 0 && INCENSE.stream().filter(p -> p.arm == arm && p.isFlame()).count() < 2) {
+			INCENSE.add(new IncenseParticle(client.level, arm, tip, false));
+		}
+		if (now % 10 == 0) {
+			INCENSE.add(new IncenseParticle(client.level, arm, tip, true));
+		}
 	}
 
 	static void sync(HumanoidArm arm, Effect effect, Vec3 position) {
@@ -77,16 +101,29 @@ public class FirstPersonParticleManager {
 		long now = owner.level().getGameTime();
 		HANDS.values().removeIf(e -> now - e.lastTouched > 2);
 		PARTICLES.removeIf(HandParticle::advance);
+		INCENSE.removeIf(IncenseParticle::advance);
 	}
 
 	// Detached particles outlive their emitting hand. Draw once after both item poses have been submitted.
 	public static void renderHandParticles(SubmitNodeCollector buffers, float partial) {
 		var client = Minecraft.getInstance();
-		if (PARTICLES.isEmpty() || owner == null || client.player != owner || !HeldEffects.matchesView(client, owner, true)) return;
+		if (owner == null || client.player != owner || !HeldEffects.matchesView(client, owner, true)) return;
+
+		INCENSE.removeIf(p -> p.isFlame() && !TIPS.containsKey(p.arm));
+		if (INCENSE.isEmpty() && PARTICLES.isEmpty()) {
+			TIPS.clear();
+			return;
+		}
 
 		var camera = client.gameRenderer.getMainCamera();
 		var origin = camera.position();
 		var inverse = new Matrix4f(RenderSystem.getModelViewMatrix()).invert();
+		for (var particle : INCENSE) {
+			var offset = particle.location(TIPS.get(particle.arm), partial).subtract(origin).toVector3f();
+			camera.rotation().transformInverse(offset);
+			FirstPersonParticleRenderer.draw(buffers, inverse, offset, particle, partial);
+		}
+		TIPS.clear();
 		for (var particle : PARTICLES) {
 			var offset = particle.location(partial).subtract(origin).toVector3f();
 			camera.rotation().transformInverse(offset);
@@ -97,6 +134,9 @@ public class FirstPersonParticleManager {
 	private static void clearParticles() {
 		HANDS.clear();
 		PARTICLES.clear();
+		INCENSE.clear();
+		TIPS.clear();
+		Arrays.fill(LAST_TIP, -1);
 		LighterHandAnimator.clear();
 	}
 

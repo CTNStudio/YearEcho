@@ -113,7 +113,7 @@ public final class SparklerHand {
 			return;
 		}
 		if (stack.getItem() instanceof IncenseItem && IncenseItem.isLit(stack)) {
-			FirstPersonParticleManager.follow(arm, Effect.INCENSE, tip);
+			FirstPersonParticleManager.incense(arm, tip);
 			return;
 		}
 		if (stack.has(YearEchoDataComponents.FUSE.get())) {
