@@ -25,31 +25,33 @@ public final class PaperDebrisRenderer {
 		float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(true);
 		Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
 		RenderType type = RenderTypes.entityTranslucent(WHITE, false);
-		var visible = new ArrayList<Quad>();
+		var visible = new ArrayList<FoldedScrap>();
 		for (PaperScrap scrap : scraps) {
 			if (PaperDebris.visible(scrap, camera)) {
-				visible.add(new Quad(scrap, camera, partial));
+				visible.add(new FoldedScrap(scrap, camera, partial));
 			}
 		}
 		if (visible.isEmpty()) return;
 		event.getSubmitNodeCollector().submitCustomGeometry(event.getPoseStack(), type, (pose, vertices) -> {
-			for (Quad quad : visible) { quad.draw(pose, vertices); }
+			for (FoldedScrap scrap : visible) { scrap.draw(pose, vertices); }
 		});
 	}
 
-	private static final class Quad {
+	private static class FoldedScrap {
 		private final Vec3 center;
 		private final double yaw, tilt, halfWidth, halfLength;
-		private final int color, alpha, light;
+		private final float bend;
+		private final int color, light;
 
-		Quad(PaperScrap scrap, Vec3 camera, float partial) {
+		FoldedScrap(PaperScrap scrap, Vec3 camera, float partial) {
 			center = scrap.previous.lerp(scrap.position, partial).subtract(camera).add(0, scrap.lift, 0);
 			yaw = scrap.oldYaw + (scrap.yaw - scrap.oldYaw) * partial;
 			tilt = scrap.oldTilt + (scrap.tilt - scrap.oldTilt) * partial;
-			halfWidth = scrap.halfWidth * scrap.drawScale(partial);
-			halfLength = scrap.halfLength * scrap.drawScale(partial);
+			float scale = scrap.drawScale(partial);
+			halfWidth = scrap.halfWidth * scale;
+			halfLength = scrap.halfLength * scale;
+			bend = scrap.bend();
 			color = scrap.color;
-			alpha = 255;
 			light = scrap.light;
 		}
 
@@ -61,6 +63,12 @@ public final class PaperDebrisRenderer {
 			if (normal.y < 0) { normal = normal.scale(-1); }
 			Vec3 end = center.add(length);
 			Vec3 start = center.subtract(length);
+			Vec3 fold = center.add(normal.scale(bend * length.length()));
+			face(pose, vertices, start, fold, width, normal);
+			face(pose, vertices, fold, end, width, normal);
+		}
+
+		private void face(PoseStack.Pose pose, VertexConsumer vertices, Vec3 start, Vec3 end, Vec3 width, Vec3 normal) {
 			vertex(pose, vertices, start.subtract(width), normal);
 			vertex(pose, vertices, end.subtract(width), normal);
 			vertex(pose, vertices, end.add(width), normal);
@@ -69,7 +77,7 @@ public final class PaperDebrisRenderer {
 
 		private void vertex(PoseStack.Pose pose, VertexConsumer vertices, Vec3 point, Vec3 normal) {
 			vertices.addVertex(pose, (float) point.x, (float) point.y, (float) point.z)
-					.setColor(color >> 16, color >> 8 & 255, color & 255, alpha)
+					.setColor(color >> 16, color >> 8 & 255, color & 255, 255)
 					.setUv(0.5F, 0.5F)
 					.setOverlay(OverlayTexture.NO_OVERLAY)
 					.setLight(light)
