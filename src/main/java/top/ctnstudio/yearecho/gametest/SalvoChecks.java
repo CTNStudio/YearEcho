@@ -382,6 +382,18 @@ final class SalvoChecks {
 		}
 	}
 
+	private static void checkStarRevision(GameTestHelper helper, ItemStack rocket, CompoundTag star) {
+		var revision = ShowEditing.revision(rocket);
+		var copy = rocket.copy();
+		var other = star.copy();
+		other.putString("ExternalNote", "unchanged effect");
+		YearEchoDataComponents.FIREWORKS.set(copy, new Fireworks(3, List.of(star, other)));
+		helper.assertTrue(ShowEditing.revision(copy) == revision, "Unrelated data invalidated the editor");
+		other.putBoolean("Flicker", !star.getBoolean("Flicker"));
+		YearEchoDataComponents.FIREWORKS.set(copy, new Fireworks(3, List.of(star, other)));
+		helper.assertTrue(ShowEditing.revision(copy) != revision, "Second star edit went undetected");
+	}
+
 	private static void checkWorkbenchAndRack(GameTestHelper helper, Player player, BlockPos pos) {
 		var level = helper.getLevel();
 		level.setBlockAndUpdate(pos, YearEchoBlocks.FIREWORK_WORKBENCH.get().defaultBlockState());
@@ -389,6 +401,7 @@ final class SalvoChecks {
 		var firstStar = ShowItems.effects(Shot.festival()).explosions().get(0);
 		var stars = new Fireworks(3, List.of(firstStar, firstStar));
 		YearEchoDataComponents.FIREWORKS.set(rocket, stars);
+		checkStarRevision(helper, rocket, firstStar);
 		player.setItemInHand(InteractionHand.MAIN_HAND, rocket);
 		String data = new FireworkProgram(3, 5, List.of(Shot.festival())).encode();
 		ShowEditing.save(player, pos, ShowEditing.revision(rocket) + 1, data);
