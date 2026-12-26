@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -128,8 +129,9 @@ final class GrainEnvironment {
 		}
 
 		private void sampleEnvironment(Level level) {
-			rain = level.isRainingAt(start.offset(2,3,2)) ? 1 : 0;
-			heat = level.dimension() == Level.NETHER ? 1 : level.getBiome(start).value().coldEnoughToSnow(start, level.getSeaLevel()) ? -.15f : 0;
+			rain = level.isRainingAt(start.offset(2, 0, 2)) ? 1 : 0;
+			heat = level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, start) ? 1
+					: level.getBiome(start).value().coldEnoughToSnow(start, level.getSeaLevel()) ? -.15f : 0;
 			int index = 0;
 			for (var pos : BlockPos.betweenClosed(start, start.offset(4,4,4))) {
 				int blockLight = level.getBrightness(LightLayer.BLOCK, pos);

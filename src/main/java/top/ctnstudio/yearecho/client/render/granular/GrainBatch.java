@@ -489,19 +489,26 @@ public final class GrainBatch implements AutoCloseable {
 	private void simulate(float seconds) {
 		glMemoryBarrier(GL_BUFFER_UPDATE_BARRIER_BIT);
 		allocate();
-		for (Track track : transfers) { transfer(track); }
+		for (Track track : transfers) {
+			transfer(track);
+		}
 		glBindBuffer(GL_SHADER_STORAGE_BUFFER, buffers[0]);
 		glBufferData(GL_SHADER_STORAGE_BUFFER, groups.flip(), GL_STREAM_DRAW);
-		glBindBuffer(GL_SHADER_STORAGE_BUFFER, buffers[1]);
-		glBufferData(GL_SHADER_STORAGE_BUFFER, work.flip(), GL_STREAM_DRAW);
+		boolean samePages = reusable && previousWorld && previousGroups == groupCount;
+		if (!samePages) {
+			glBindBuffer(GL_SHADER_STORAGE_BUFFER, buffers[1]);
+			glBufferData(GL_SHADER_STORAGE_BUFFER, work.flip(), GL_STREAM_DRAW);
+		}
 		glBindBuffer(GL_SHADER_STORAGE_BUFFER, buffers[6]);
-		if (scene.position() == 0) { scene.put(0); }
+		if (scene.position() == 0) {
+			scene.put(0);
+		}
 		glBufferData(GL_SHADER_STORAGE_BUFFER, scene.flip(), GL_STREAM_DRAW);
 		for (int slot = 0; slot < 7; slot++) {
 			glBindBufferBase(GL_SHADER_STORAGE_BUFFER, slot, buffers[slot < 4 ? slot : slot + 1]);
 		}
-		// A zero-step frame with identical world groups can reuse the previous instance buffer.
-		boolean cached = reusable && previousWorld && previousGroups == groupCount && scene.get(5) == 0;
+		// 本帧没有推进模拟且世界分组未变时，可以复用上一帧的实例缓冲区。
+		boolean cached = samePages && scene.get(5) == 0;
 		previousWorld = hasWorld;
 		previousGroups = groupCount;
 		remainder += Math.min(0.075, Math.max(0, seconds));
@@ -509,24 +516,26 @@ public final class GrainBatch implements AutoCloseable {
 		advanced = steps > 0;
 		remainder -= steps * STEP;
 		if (steps == 0 && cached) {
-			for (int i = 0; i < groupCount; i++) { visible[i] = null; }
+			for (int i = 0; i < groupCount; i++) {
+				visible[i] = null;
+			}
 			return;
 		}
 		glUseProgram(compute);
 		glUniform1i(gridUniform, hashSize - 1);
 		glUniform1f(deltaUniform, steps > 0 ? (float) STEP : 0);
-		glUseProgram(contacts);
-		glUniform1i(contactGridUniform, hashSize - 1);
-		glUniform1i(activeCountUniform, count);
+		glProgramUniform1i(contacts, contactGridUniform, hashSize - 1);
+		glProgramUniform1i(contacts, activeCountUniform, count);
 		for (int step = 0; step < Math.max(steps, 1); step++) {
-			glUseProgram(compute);
 			glUniform1i(substepUniform, step);
 			if (steps > 0) {
 				glMemoryBarrier(GL_BUFFER_UPDATE_BARRIER_BIT);
 				glClearBufferData(GL_SHADER_STORAGE_BUFFER, GL_R32I, GL_RED_INTEGER, GL_INT, (IntBuffer) null);
 			}
 			dispatch(0);
-			if (steps == 0) break;
+			if (steps == 0) {
+				break;
+			}
 			glUseProgram(contacts);
 			for (int pass = 1; pass >= 0; pass--) {
 				glUniform1i(countOnlyUniform, pass);
@@ -540,7 +549,9 @@ public final class GrainBatch implements AutoCloseable {
 		for (int index = 0; index < groupCount; index++) {
 			Track track = visible[index];
 			track.commit();
-			while (track.used > (track.units + PAGE - 1) / PAGE) { free.add(track.slots[--track.used]); }
+			while (track.used > (track.units + PAGE - 1) / PAGE) {
+				free.add(track.slots[--track.used]);
+			}
 			visible[index] = null;
 		}
 	}
