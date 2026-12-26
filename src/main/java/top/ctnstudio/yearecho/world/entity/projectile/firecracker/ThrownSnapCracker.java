@@ -124,17 +124,22 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 			}
 			return;
 		}
-		// 26.1 在命中检测前应用重力和阻力。保留本步速度，碰撞后再计算下一步。
-		stepVelocity = getDeltaMovement();
 		super.tick();
 		if (!isRemoved()) {
 			setDeltaMovement(getDeltaMovement().scale(isInWater() ? 0.8F : 0.99F));
-			applyGravity();
+			super.applyGravity();
 		}
 		if (!isRemoved() && level() instanceof ServerLevel server && FuseIgnitionUtil.isInLavaHazard(server, this)) {
 			detonate(server, position());
 			discard();
 		}
+	}
+
+	@Override
+	protected void applyGravity() {
+		// 26.1 先处理初始气泡柱，再应用重力和阻力。命中检测用气泡柱修正后的速度。
+		stepVelocity = getDeltaMovement();
+		super.applyGravity();
 	}
 
 	/** 在原版射线检测前还原这一刻的移动向量。 */

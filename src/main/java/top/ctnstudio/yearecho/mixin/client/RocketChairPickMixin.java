@@ -17,6 +17,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import top.ctnstudio.yearecho.client.firework.RocketChairClient;
+import top.ctnstudio.yearecho.util.collision.BasinRayBounds;
 import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
 
 @Mixin(LocalPlayer.class)
@@ -61,6 +62,7 @@ public abstract class RocketChairPickMixin {
 	@ModifyExpressionValue(method = YEAR_ECHO_PICK, at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/world/entity/Entity;getBoundingBox()Lnet/minecraft/world/phys/AABB;"))
 	private static AABB yearEcho$pickBounds(AABB original, @Share("eye") LocalRef<Vec3> eye) {
-		return eye.get() == null ? original : original.minmax(new AABB(eye.get(), eye.get()));
+		var bounds = eye.get() == null ? original : original.minmax(new AABB(eye.get(), eye.get()));
+		return BasinRayBounds.pickBounds(Minecraft.getInstance().player, bounds);
 	}
 }
