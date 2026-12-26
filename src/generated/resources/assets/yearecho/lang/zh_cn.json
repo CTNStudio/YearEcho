@@ -173,7 +173,6 @@
   "gui.yearecho.guzheng.range": "C%s 调区 · 按住小键盘 − / + 切换低音或高音",
   "gui.yearecho.guzheng.ready": "古筝 · 已奏 %s 音",
   "gui.yearecho.guzheng.recording": "正在录谱 · %s / 512",
-  "hud.yearecho.rocket_chair": "燃料 %s%%   温度 %s%%",
   "item.yearecho.bamboo_rocket_chair": "竹制火箭椅",
   "item.yearecho.baoding_braised_chicken": "保定家常扒鸡",
   "item.yearecho.beijing_sauce_pork": "京酱肉丝",

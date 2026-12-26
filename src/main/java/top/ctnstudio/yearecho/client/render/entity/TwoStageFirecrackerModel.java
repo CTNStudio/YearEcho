@@ -4,6 +4,7 @@ import software.bernie.geckolib.core.animation.AnimationState;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 import top.ctnstudio.yearecho.YearEcho;
+import top.ctnstudio.yearecho.client.decoration.PyroMotion;
 import top.ctnstudio.yearecho.world.entity.firework.TwoStageFirecrackerEntity;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
 
@@ -29,6 +30,7 @@ public final class TwoStageFirecrackerModel extends GeoModel<TwoStageFirecracker
 
 	@Override
 	public void setCustomAnimations(TwoStageFirecrackerEntity entity, long instanceId, AnimationState<TwoStageFirecrackerEntity> state) {
+		PyroGlowLayer.applyBurn(getBone("root").orElseThrow(), PyroMotion.sample(entity, state.getPartialTick()));
 		getBone("fuse").orElseThrow().setHidden(entity.shouldHideFuse());
 	}
 }

@@ -3,8 +3,6 @@ package top.ctnstudio.yearecho.client.decoration;
 import com.mojang.blaze3d.systems.RenderSystem;
 import org.joml.Matrix4fc;
 import top.ctnstudio.yearecho.client.decoration.FirstPersonParticleEmitter.Effect;
-import top.ctnstudio.yearecho.common.resource.ModParticleEffects;
-import top.ctnstudio.yearecho.client.effect.FestivalParticles;
 import com.mojang.math.Axis;
 import top.ctnstudio.yearecho.world.item.firework.LongFireworkTubeItem;
 import org.joml.Quaternionf;
@@ -13,6 +11,7 @@ import net.minecraft.client.CameraType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -187,14 +186,24 @@ public final class HeldEffects {
 		if (last[arm.ordinal()] == now) return;
 		last[arm.ordinal()] = now;
 		if (incense) {
-			FestivalParticles.emit(player.level(), position, ModParticleEffects.INCENSE_FLAME);
-			if (now % 4 == 0) {
-				FestivalParticles.emit(player.level(), position, ModParticleEffects.INCENSE_SMOKE);
-			}
+			emitIncense(minecraft, position, now);
 		} else {
 			if (now % 2 == 0) {
 				if (stack.getItem() instanceof SparklerItem) { IgnitionSparks.emitSparkler(player.level(), position); }
 				else { IgnitionSparks.emit(player.level(), position); }
+			}
+		}
+	}
+
+	private static void emitIncense(Minecraft minecraft, Vec3 position, long now) {
+		var flame = minecraft.particleEngine.createParticle(ParticleTypes.FLAME, position.x, position.y, position.z, 0, 0, 0);
+		if (flame != null) {
+			flame.scale(0.75F);
+		}
+		if (now % 4 == 0) {
+			var smoke = minecraft.particleEngine.createParticle(ParticleTypes.SMOKE, position.x, position.y, position.z, 0, 0.01, 0);
+			if (smoke != null) {
+				smoke.scale(0.5F);
 			}
 		}
 	}

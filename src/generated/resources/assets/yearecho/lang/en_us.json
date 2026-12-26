@@ -173,7 +173,6 @@
   "gui.yearecho.guzheng.range": "C%s · Hold numpad − / + for low / high",
   "gui.yearecho.guzheng.ready": "Guzheng · %s notes",
   "gui.yearecho.guzheng.recording": "Recording · %s / 512",
-  "hud.yearecho.rocket_chair": "Fuel %s%%   Heat %s%%",
   "item.yearecho.bamboo_rocket_chair": "Bamboo Rocket Chair",
   "item.yearecho.baoding_braised_chicken": "Baoding Braised Chicken",
   "item.yearecho.beijing_sauce_pork": "Beijing-Style Shredded Pork",

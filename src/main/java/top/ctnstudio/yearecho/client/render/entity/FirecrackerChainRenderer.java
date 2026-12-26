@@ -14,6 +14,7 @@ public class FirecrackerChainRenderer extends EntityRenderer<FirecrackerChainEnt
 
 	public FirecrackerChainRenderer(EntityRendererProvider.Context context) {
 		super(context);
+		shadowRadius = 0.22F;
 	}
 
 	@Override

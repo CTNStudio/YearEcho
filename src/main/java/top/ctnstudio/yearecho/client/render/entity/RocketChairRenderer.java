@@ -22,6 +22,7 @@ public class RocketChairRenderer extends FestivalGeoRenderer<RocketChairEntity> 
 			}
 		});
 		addRenderLayer(new PyroGlowLayer<>(this));
+		shadowRadius = 0.55F;
 	}
 
 	@Override

@@ -351,7 +351,14 @@ public class TwoStageFirecrackerEntity extends FireworkCarrierEntity implements 
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<>(this, "stage", 0, this::animationPredicate));
+		controllers.add(new AnimationController<>(this, "stage", 0, this::animationPredicate) {
+			@Override
+			protected double adjustTick(double tick) {
+				double elapsed = super.adjustTick(tick);
+				// GeckoLib 的实体时钟为 tickCount + partialTick，读档或中途进入视距时也从当前引线帧开始。
+				return isIgnited() && getFuseTicks() > 0 ? fuseAnimationTick((float) (tick - tickCount)) : elapsed;
+			}
+		});
 	}
 
 	private PlayState animationPredicate(AnimationState<TwoStageFirecrackerEntity> state) {
