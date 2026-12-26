@@ -1,6 +1,6 @@
 package top.ctnstudio.yearecho.client.render.granular;
 
-import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.data.AtlasIds;
 import com.mojang.blaze3d.opengl.GlTexture;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import com.mojang.logging.LogUtils;
@@ -214,7 +214,7 @@ public final class GranularPass {
 		if (batch.size() > 0) {
 			var scene = client.getMainRenderTarget();
 			if (!(scene.getColorTexture() instanceof GlTexture color) || !(scene.getDepthTexture() instanceof GlTexture depth)
-					|| !(client.getAtlasManager().getAtlasOrThrow(TextureAtlas.LOCATION_BLOCKS).getTexture() instanceof GlTexture atlas)) {
+					|| !(client.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getTexture() instanceof GlTexture atlas)) {
 				throw new IllegalStateException("OpenGL grain targets unavailable");
 			}
 			view.get(MATRIX);
