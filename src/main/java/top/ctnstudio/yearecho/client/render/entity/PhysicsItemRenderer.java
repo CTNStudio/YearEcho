@@ -19,6 +19,8 @@ public final class PhysicsItemRenderer extends EntityRenderer<PhysicsItemEntity,
 	public PhysicsItemRenderer(EntityRendererProvider.Context context) {
 		super(context);
 		models = context.getItemModelResolver();
+		shadowRadius = 0.15F;
+		shadowStrength = 0.75F;
 	}
 
 	@Override
