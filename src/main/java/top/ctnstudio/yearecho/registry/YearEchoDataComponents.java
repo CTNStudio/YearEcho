@@ -13,9 +13,9 @@ public class YearEchoDataComponents {
 	public static final StackTag<Boolean> TUBE_LAUNCH = new StackTag<>("yearecho:tube_launch", Codec.BOOL);
 	public static final StackTag<String> SHOW = new StackTag<>("yearecho:show", Codec.STRING);
 	public static final StackTag<Float> ROCKET_CHAIR_FUEL = new StackTag<>("yearecho:rocket_chair_fuel", Codec.floatRange(0, 100));
-	public static final StackTag<Integer> FIRECRACKER_CHAIN_REMAINING = new StackTag<>("yearecho:firecracker_chain_remaining", Codec.intRange(1, 24));
-	public static final StackTag<Integer> BIG_RED_FIRECRACKER_REMAINING = new StackTag<>("yearecho:big_red_firecracker_remaining", Codec.intRange(1, 200));
-	public static final StackTag<Integer> SALVO_INDEX = new StackTag<>("yearecho:salvo_index", Codec.INT);
+	public static final StackTag<Integer> FIRECRACKER_CHAIN_REMAINING = new StackTag<>("yearecho:firecracker_chain_remaining", Codec.INT);
+	public static final StackTag<Integer> BIG_RED_FIRECRACKER_REMAINING = new StackTag<>("yearecho:big_red_firecracker_remaining", Codec.INT);
+	public static final StackTag<Integer> SALVO_INDEX = new StackTag<>("yearecho:salvo_index", Codec.intRange(0, 8));
 	public static final StackTag<FuseState> FUSE = new StackTag<>("yearecho:fuse", FuseState.CODEC);
 	public static final StackTag<Integer> SPARKLER_REMAINING = new StackTag<>("yearecho:sparkler_remaining", Codec.INT);
 
