@@ -13,7 +13,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import top.ctnstudio.yearecho.client.firework.RocketChairClient;
-import top.ctnstudio.yearecho.util.collision.BasinRayBounds;
 import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
 
 @Mixin(GameRenderer.class)
@@ -67,6 +66,6 @@ public abstract class RocketChairPickMixin {
 			var eye = chair.eyeAnchor(partial);
 			bounds = bounds.minmax(new AABB(eye, eye));
 		}
-		return BasinRayBounds.pickBounds(Minecraft.getInstance().player, bounds);
+		return bounds;
 	}
 }

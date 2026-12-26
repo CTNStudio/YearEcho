@@ -870,6 +870,12 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 		sync();
 	}
 
+	@Override
+	protected boolean repositionEntityAfterLoad() {
+		// 多节长串已按所有炮节恢复范围，原版重新定位会把它缩回中心一节。
+		return size() <= 1 && super.repositionEntityAfterLoad();
+	}
+
 	private static Vec3 readPoint(ListTag list) {
 		return new Vec3(list.getDouble(0), list.getDouble(1), list.getDouble(2));
 	}

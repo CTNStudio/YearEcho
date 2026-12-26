@@ -5,12 +5,14 @@ import java.util.UUID;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import org.joml.Quaternionf;
 import top.ctnstudio.yearecho.api.physics.PhysicsTags;
 import top.ctnstudio.yearecho.common.collision.OrientedBox;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
+import top.ctnstudio.yearecho.util.collision.ProjectilePropHits;
 import top.ctnstudio.yearecho.world.entity.firecracker.BigRedPhysics;
 import top.ctnstudio.yearecho.world.entity.firecracker.BigRedPhysics.Section;
 import top.ctnstudio.yearecho.world.entity.firework.ChainBodyPhysics;
@@ -24,6 +26,7 @@ public class PhysicsChecks {
 		checkWallAndFloor();
 		checkShell();
 		checkRayOrigin();
+		checkHitDistance();
 		checkRope();
 		checkRest();
 		checkAnchor();
@@ -98,6 +101,19 @@ public class PhysicsChecks {
 		var start = new Vec3(0.21, 0.15, 0.13);
 		check(EntityContactBoxes.clip(box, start, start).orElseThrow().position().equals(start), "Inside point");
 		check(EntityContactBoxes.clip(box, start, new Vec3(1, 0, 0)).orElseThrow().position().equals(start), "Inside ray");
+	}
+
+	private static void checkHitDistance() {
+		// 离线只比较命中位置，无需构造世界和实体。
+		var start = new Vec3(7, 3, -8);
+		var near = new EntityHitResult(null, start.add(0, 0, 1));
+		var far = new EntityHitResult(null, start.add(0, 0, 2));
+		var tie = new EntityHitResult(null, near.getLocation());
+		check(ProjectilePropHits.nearest(start, 4, near, List.of(far)) == near, "Closer ordinary target");
+		check(ProjectilePropHits.nearest(start, 4, far, List.of(near)) == near, "Closer section");
+		check(ProjectilePropHits.nearest(start, 4, near, List.of(tie)) == tie, "Equal contact distance");
+		check(ProjectilePropHits.nearest(start, 1, null, List.of(far, near)) == near, "Exact pick limit");
+		check(ProjectilePropHits.nearest(start, 3, null, List.of(far)) == null, "Squared pick limit");
 	}
 
 	private static void checkRope() {
