@@ -538,7 +538,7 @@ public final class PaperScreen extends Screen {
 
 	@Override
 	public boolean charTyped(CharacterEvent event) {
-		return event.isAllowedChatCharacter() && insert(event.codepointAsString());
+		return !Character.isISOControl(event.codepoint()) && insert(event.codepointAsString());
 	}
 
 	@Override

@@ -10,6 +10,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -34,9 +35,21 @@ public class RedEnvelopeItem extends Item {
 	}
 
 	public static boolean accepts(ItemStack gift) {
+		return validGift(gift) && !isContainer(gift);
+	}
+
+	private static boolean validGift(ItemStack gift) {
 		return !gift.isEmpty() && gift.getCount() <= gift.getMaxStackSize()
 				&& !(gift.getItem() instanceof RedEnvelopeItem) && gift.canFitInsideContainerItems()
-				&& !gift.has(DataComponents.CONTAINER) && !gift.has(DataComponents.BUNDLE_CONTENTS);
+				&& !gift.has(DataComponents.BUNDLE_CONTENTS);
+	}
+
+	private static boolean isContainer(ItemStack gift) {
+		// In 26.1 the default container moved from the ender chest to the decorated pot.
+		if (gift.is(Items.ENDER_CHEST)) return true;
+
+		var contents = gift.get(DataComponents.CONTAINER);
+		return contents != null && !(gift.is(Items.DECORATED_POT) && ItemContainerContents.EMPTY.equals(contents));
 	}
 
 	public static boolean sealed(ItemStack stack) {
@@ -44,11 +57,15 @@ public class RedEnvelopeItem extends Item {
 	}
 
 	public static ItemStack gift(ItemStack stack) {
+		var gift = contents(stack);
+		return accepts(gift) ? gift : ItemStack.EMPTY;
+	}
+
+	private static ItemStack contents(ItemStack stack) {
 		if (!stack.is(YearEchoItems.RED_ENVELOPE.get())) return ItemStack.EMPTY;
 		var contents = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
 		if (contents.getSlots() != 1) return ItemStack.EMPTY;
-		ItemStack gift = contents.getStackInSlot(0);
-		return accepts(gift) ? gift.copy() : ItemStack.EMPTY;
+		return contents.getStackInSlot(0).copy();
 	}
 
 	public static ItemStack seal(ItemStack blank, ItemStack gift, String wish) {
@@ -96,13 +113,15 @@ public class RedEnvelopeItem extends Item {
 	}
 
 	private static List<ItemStack> unseal(ServerPlayer player, ItemStack stack) {
-		var contents = gift(stack);
-		if (contents.isEmpty()) return List.of();
+		// Earlier saves can hold containers. Let players recover them only by opening the envelope.
+		var gift = contents(stack);
+		if (!validGift(gift)) return List.of();
+		if (isContainer(gift) && !(gift.is(Items.ENDER_CHEST) && !gift.has(DataComponents.CONTAINER))) return List.of();
 
 		String wish = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getStringOr(WISH, "");
 		if (!wish.isBlank()) {
 			player.sendSystemMessage(Component.translatable("message.yearecho.envelope.wish", wish));
 		}
-		return List.of(contents);
+		return List.of(gift);
 	}
 }

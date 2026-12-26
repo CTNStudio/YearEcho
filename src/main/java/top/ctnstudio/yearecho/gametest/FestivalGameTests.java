@@ -22,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.item.component.FireworkExplosion;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.TooltipDisplay;
 import it.unimi.dsi.fastutil.ints.IntList;
 import top.ctnstudio.yearecho.world.block.decoration.ClusterLantern;
@@ -196,6 +197,7 @@ public final class FestivalGameTests {
 		var level = helper.getLevel();
 		var pos = helper.absolutePos(new BlockPos(0, 28, 0));
 		helper.assertTrue(YearEchoItems.IRON_BASIN.get().getDefaultInstance().getMaxStackSize() == 64, "Iron basin stack size");
+		checkEnvelopeContainers(helper);
 		var blank = new ItemStack(YearEchoItems.RED_ENVELOPE.get(), 2);
 		var gift = new ItemStack(YearEchoItems.COPPER_COIN.get(), 6);
 		var sealed = RedEnvelopeItem.seal(blank, gift, "新春快乐");
@@ -236,6 +238,18 @@ public final class FestivalGameTests {
 			level.removeBlock(pos.below(), false);
 			helper.succeed();
 		});
+	}
+
+	private static void checkEnvelopeContainers(GameTestHelper helper) {
+		for (var item : List.of(Items.BUNDLE, Items.SHULKER_BOX, Items.CHEST, Items.ENDER_CHEST, Items.HOPPER,
+				Items.CAMPFIRE, Items.BREWING_STAND, Items.CHISELED_BOOKSHELF, Items.BARREL, Items.FURNACE)) {
+			helper.assertTrue(!RedEnvelopeItem.accepts(new ItemStack(item)), "Envelope accepted a container: " + item);
+		}
+		var pot = new ItemStack(Items.DECORATED_POT);
+		helper.assertTrue(RedEnvelopeItem.accepts(pot), "Empty decorative gift refused");
+		var coin = new ItemStack(YearEchoItems.COPPER_COIN.get());
+		pot.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(coin)));
+		helper.assertTrue(!RedEnvelopeItem.accepts(pot), "Envelope accepted a loaded pot");
 	}
 
 	public static void festivalProgression(GameTestHelper helper) {
