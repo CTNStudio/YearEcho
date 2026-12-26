@@ -51,7 +51,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.server.level.ServerPlayer;
 
 public class BigRedFirecracker extends Entity implements ISegmentedBody {
@@ -708,7 +707,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 		if (hit == null) return true;
 		if (size() == 1) {
 			if (!isBurning()) {
-				PropInteractionUtil.breakByPlayer(this, player, recoveryStack(), Blocks.RED_WOOL.defaultBlockState(), SoundEvents.WOOL_BREAK, .7F, 1);
+				PropInteractionUtil.breakByPlayer(this, player, recoveryStack(), SoundEvents.WOOL_BREAK, .7F, 1);
 			}
 			return true;
 		}

@@ -69,6 +69,7 @@ public final class FestivalGameTests {
 	public static void festivalSettlement(GameTestHelper helper) {
 		var level = helper.getLevel();
 		var pos = helper.absolutePos(new BlockPos(0, 28, 0));
+		helper.assertTrue(YearEchoItems.IRON_BASIN.get().getDefaultInstance().getMaxStackSize() == 64, "Iron basin stack size");
 		var blank = new ItemStack(YearEchoItems.RED_ENVELOPE.get(), 2);
 		var gift = new ItemStack(YearEchoItems.COPPER_COIN.get(), 6);
 		var sealed = RedEnvelopeItem.seal(blank, gift, "新春快乐");
@@ -121,13 +122,29 @@ public final class FestivalGameTests {
 		helper.assertTrue(!FestivalProgress.hasCompleted(player, feast), "Missing platter condition");
 		var pos = helper.absolutePos(new BlockPos(0, 30, 0));
 		level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+		player.getAbilities().invulnerable = false;
+		player.getFoodData().setFoodLevel(10);
 		var platter = YearEchoBlocks.RICE_CAKE.get().defaultBlockState();
 		level.setBlockAndUpdate(pos, platter);
 		player.setPos(pos.east().getCenter());
 		var hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
 		platter.use(level, player, InteractionHand.MAIN_HAND, hit);
 		platter.use(level, player, InteractionHand.MAIN_HAND, hit);
 		helper.assertTrue(level.getBlockState(pos).getValue(FeastBlock.SERVINGS) == 3, "A stale interaction consumed a second portion");
+		level.getBlockState(pos).use(level, player, InteractionHand.MAIN_HAND, hit);
+		helper.assertTrue(level.getBlockState(pos).getValue(FeastBlock.SERVINGS) == 2, "A fresh serving was on cooldown");
+		var fish = YearEchoBlocks.WHOLE_FISH.get().defaultBlockState().setValue(FeastBlock.SERVINGS, 1);
+		level.setBlockAndUpdate(pos, fish);
+		player.getFoodData().setFoodLevel(20);
+		fish.use(level, player, InteractionHand.MAIN_HAND, hit);
+		helper.assertTrue(level.getBlockState(pos) == fish, "Full player consumed the last fish serving");
+		player.getFoodData().setFoodLevel(16);
+		fish.use(level, player, InteractionHand.MAIN_HAND, hit);
+		var plate = level.getBlockState(pos);
+		helper.assertTrue(plate.is(YearEchoBlocks.PORCELAIN_PLATE.get()) && Block.getDrops(plate, level, pos, null)
+				.stream().anyMatch(stack -> stack.is(YearEchoItems.PORCELAIN_PLATE.get())), "Missing porcelain plate");
+		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		level.removeBlock(pos, false);
 		level.removeBlock(pos.below(), false);
 		helper.assertTrue(FestivalProgress.hasCompleted(player, feast), "Reunion conditions did not combine");

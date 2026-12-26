@@ -1,23 +1,10 @@
 package top.ctnstudio.yearecho.world.entity.projectile.firecracker;
 
-import top.ctnstudio.yearecho.server.firecracker.PotTransfer;
 import net.minecraft.core.Direction;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.level.block.Blocks;
-import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
-import net.minecraft.world.phys.EntityHitResult;
-import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
-import top.ctnstudio.yearecho.server.firecracker.FragileBlocks;
-import top.ctnstudio.yearecho.api.physics.BlastField;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -25,26 +12,30 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Quaternionf;
 import top.ctnstudio.yearecho.api.firecracker.IChainIgnitable;
+import top.ctnstudio.yearecho.api.physics.BlastField;
+import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
-import top.ctnstudio.yearecho.events.FirecrackerPayloadEvents;
-import top.ctnstudio.yearecho.server.physics.SnapCrackerTicks;
-import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload;
+import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Style;
 import top.ctnstudio.yearecho.registry.YearEchoCriteriaTriggers;
+import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
-import top.ctnstudio.yearecho.util.collision.SnapCrackerHitSelection.SurfaceHit;
+import top.ctnstudio.yearecho.server.firecracker.FragileBlocks;
+import top.ctnstudio.yearecho.server.firecracker.PotTransfer;
+import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 
 import java.util.List;
@@ -52,61 +43,38 @@ import java.util.UUID;
 
 public class ThrownSnapCracker extends ThrowableItemProjectile implements BowProjectile, IChainIgnitable {
 	private static final float BLAST_RADIUS = 2.5F;
-	private static final int TICKS_PER_ROLL = 10;
-	private static final long UNSET_ROLL_START = Long.MIN_VALUE;
-	private static final String ROLL_START_TAG = "RollStartGameTime";
 	private static final long UNSET_CHAIN_DETONATE_TICK = Long.MIN_VALUE;
 	private static final String CHAIN_DETONATE_TICK_TAG = "ChainDetonateTick";
-	private static final EntityDataAccessor<Long> ROLL_START = SynchedEntityData.defineId(
-			ThrownSnapCracker.class, EntityDataSerializers.LONG);
-	private Vec3 launchPoint;
+	private @Nullable Vec3 launchPoint;
 	private long chainDetonateTick = UNSET_CHAIN_DETONATE_TICK;
 
 	public ThrownSnapCracker(EntityType<? extends ThrownSnapCracker> type, Level level) {
 		super(type, level);
 	}
 
-	private static float rollDegrees(long gameTime, long start, float partialTick) {
-		if (start == UNSET_ROLL_START || gameTime <= start) {
-			return 0.0F;
-		}
-		long previousPhase = (gameTime - start - 1) % TICKS_PER_ROLL;
-		return (previousPhase + partialTick) * (360.0F / TICKS_PER_ROLL);
+	public ThrownSnapCracker(Level level, LivingEntity shooter) {
+		super(YearEchoEntityTypes.FIRECRACKER_SNAP.get(), shooter, level);
 	}
 
-	@Override
-	protected void defineSynchedData() {
-		super.defineSynchedData();
-		entityData.define(ROLL_START, UNSET_ROLL_START);
+	public ThrownSnapCracker(Level level, double x, double y, double z) {
+		super(YearEchoEntityTypes.FIRECRACKER_SNAP.get(), x, y, z, level);
 	}
 
 	@Override
 	public void onAddedToWorld() {
 		super.onAddedToWorld();
-		if (!level().isClientSide() && entityData.get(ROLL_START) == UNSET_ROLL_START) {
-			entityData.set(ROLL_START, level().getGameTime());
+		if (!level().isClientSide() && launchPoint == null) {
 			launchPoint = position();
 		}
-		SnapCrackerTicks.entityJoined(level(), this);
-	}
-
-	@Override
-	public void onRemovedFromWorld() {
-		SnapCrackerTicks.entityLeft(level(), this);
-		super.onRemovedFromWorld();
 	}
 
 	@Override
 	public void addAdditionalSaveData(@NotNull CompoundTag tag) {
 		super.addAdditionalSaveData(tag);
-		long start = entityData.get(ROLL_START);
-		if (start != UNSET_ROLL_START) {
-			tag.putLong(ROLL_START_TAG, start);
-			if (launchPoint != null) {
-				tag.putDouble("LaunchX", launchPoint.x);
-				tag.putDouble("LaunchY", launchPoint.y);
-				tag.putDouble("LaunchZ", launchPoint.z);
-			}
+		if (launchPoint != null) {
+			tag.putDouble("LaunchX", launchPoint.x);
+			tag.putDouble("LaunchY", launchPoint.y);
+			tag.putDouble("LaunchZ", launchPoint.z);
 		}
 		if (chainDetonateTick != UNSET_CHAIN_DETONATE_TICK) {
 			tag.putLong(CHAIN_DETONATE_TICK_TAG, chainDetonateTick);
@@ -116,12 +84,9 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 	@Override
 	public void readAdditionalSaveData(@NotNull CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-		if (tag.contains("LaunchX")) {
-			launchPoint = new Vec3(tag.getDouble("LaunchX"), tag.getDouble("LaunchY"), tag.getDouble("LaunchZ"));
-		}
-		if (tag.contains(ROLL_START_TAG, Tag.TAG_LONG)) {
-			entityData.set(ROLL_START, tag.getLong(ROLL_START_TAG));
-		}
+		launchPoint = tag.contains("LaunchX", Tag.TAG_ANY_NUMERIC) && tag.contains("LaunchY", Tag.TAG_ANY_NUMERIC)
+				&& tag.contains("LaunchZ", Tag.TAG_ANY_NUMERIC)
+				? new Vec3(tag.getDouble("LaunchX"), tag.getDouble("LaunchY"), tag.getDouble("LaunchZ")) : null;
 		chainDetonateTick = tag.contains(CHAIN_DETONATE_TICK_TAG, Tag.TAG_LONG)
 				? tag.getLong(CHAIN_DETONATE_TICK_TAG) : UNSET_CHAIN_DETONATE_TICK;
 	}
@@ -145,22 +110,17 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 
 	@Override
 	public void tick() {
-		if (level() instanceof ServerLevel server && !isPassenger() && SnapCrackerTicks.defer(server, this)) {
-			return;
-		}
 		if (!isRemoved() && level() instanceof ServerLevel server && chainDetonateTick != UNSET_CHAIN_DETONATE_TICK) {
 			if (FuseState.now(server) >= chainDetonateTick) {
 				chainDetonateTick = UNSET_CHAIN_DETONATE_TICK;
-				Vec3 impact = position();
-				detonate(server, impact, impact);
+				detonate(server, position());
 				discard();
 			}
 			return;
 		}
 		super.tick();
 		if (!isRemoved() && level() instanceof ServerLevel server && FuseIgnitionUtil.isInLavaHazard(server, this)) {
-			Vec3 impact = position();
-			detonate(server, impact, impact);
+			detonate(server, position());
 			discard();
 		}
 	}
@@ -174,13 +134,6 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 	@Override
 	protected @NotNull Item getDefaultItem() {
 		return YearEchoItems.FIRECRACKER_SNAP.get();
-	}
-
-	public Quaternionf getFlightRotation(float partialTick) {
-		float yaw = -Mth.rotLerp(partialTick, yRotO, getYRot());
-		float pitch = Mth.rotLerp(partialTick, xRotO, getXRot());
-		float roll = rollDegrees(level().getGameTime(), entityData.get(ROLL_START), partialTick);
-		return new Quaternionf().rotationYXZ(yaw * Mth.DEG_TO_RAD, pitch * Mth.DEG_TO_RAD, roll * Mth.DEG_TO_RAD);
 	}
 
 	@Override
@@ -204,12 +157,11 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 				&& getOwner() instanceof ServerPlayer player) {
 			YearEchoCriteriaTriggers.SHATTER_FRAGILE.trigger(player);
 		}
-		Vec3 impact = hit.getLocation();
-		detonate(server, impact, hit instanceof SurfaceHit surfaceHit ? surfaceHit.surfacePosition() : impact);
+		detonate(server, hit.getLocation());
 		discard();
 	}
 
-	private void detonate(ServerLevel server, Vec3 impact, Vec3 particlePosition) {
+	private void detonate(ServerLevel server, Vec3 impact) {
 		Entity owner = getOwner();
 		DamageSource damageSource = server.damageSources().explosion(this, owner);
 		Explosion explosion = new Explosion(server, this, damageSource,
@@ -233,32 +185,39 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 		BlastField field = new BlastField(server, impact, FirecrackerExplosion.SNAP_POWER, 1.0F);
 		for (Entity entity : affected) {
 			if (entity instanceof LivingEntity living && living.isAlive() && !living.isSpectator()) {
-				Vec3 push = living.position().subtract(impact);
-				double distance = Math.max(push.length(), 0.25);
-				double falloff = 1.0 - Math.min(distance / BLAST_RADIUS, 1.0);
-				if (falloff > 0.0) {
-					float damage = (float) (FirecrackerExplosion.DAMAGE_SNAP * falloff);
-					if (damage > 0.0F && living.hurt(damageSource, damage)) {
-						PyroProgress.harmed(server, explosion, living);
-					}
-					if (living.isAlive()) {
-						Vec3 impulse = push.normalize().scale(FirecrackerExplosion.SNAP_KNOCKBACK * falloff);
-						Vec3 focused = field.focus(living.getBoundingBox(), new Vec3(impulse.x,
-								Math.max(impulse.y, FirecrackerExplosion.SNAP_LIFT * falloff), impulse.z));
-						living.push(focused.x, focused.y, focused.z);
-						living.hurtMarked = true;
-					}
-				}
+				applyBlast(server, explosion, damageSource, field, impact, living);
 			}
 		}
-
-		FirecrackerPayloadEvents.send(server, new ChunkPos(BlockPos.containing(particlePosition)),
-				new FirecrackerBurstPayload(particlePosition, FirecrackerBurstPayload.Style.SNAP));
+		FirecrackerExplosion.sendEffect(server, impact, Style.SNAP);
 		PyroProgress.afterDamage(server, explosion);
 		FirecrackerExplosion.scareNearby(server, impact, owner == null ? null : owner.getUUID());
 		if (owner instanceof ServerPlayer serverPlayer) {
-			if (shattered) { YearEchoCriteriaTriggers.SHATTER_FRAGILE.trigger(serverPlayer); }
+			if (shattered) {
+				YearEchoCriteriaTriggers.SHATTER_FRAGILE.trigger(serverPlayer);
+			}
 			YearEchoCriteriaTriggers.SNAP_POP.trigger(serverPlayer);
 		}
+	}
+
+	private void applyBlast(ServerLevel server, Explosion explosion, DamageSource damageSource,
+			BlastField field, Vec3 impact, LivingEntity living) {
+		Vec3 push = living.position().subtract(impact);
+		double distance = Math.max(push.length(), 0.25);
+		double falloff = 1.0 - Math.min(distance / BLAST_RADIUS, 1.0);
+		if (falloff <= 0.0) return;
+
+		float damage = (float) (FirecrackerExplosion.DAMAGE_SNAP * falloff);
+		if (damage > 0.0F && living.hurt(damageSource, damage)) {
+			PyroProgress.harmed(server, explosion, living);
+		}
+		if (!living.isAlive()) return;
+
+		// 原版实体命中点与目标重合时，沿摔炮飞行方向击退。
+		Vec3 direction = push.lengthSqr() == 0.0 ? getDeltaMovement() : push;
+		Vec3 impulse = direction.normalize().scale(FirecrackerExplosion.SNAP_KNOCKBACK * falloff);
+		Vec3 focused = field.focus(living.getBoundingBox(), new Vec3(impulse.x,
+				Math.max(impulse.y, FirecrackerExplosion.SNAP_LIFT * falloff), impulse.z));
+		living.push(focused.x, focused.y, focused.z);
+		living.hurtMarked = true;
 	}
 }

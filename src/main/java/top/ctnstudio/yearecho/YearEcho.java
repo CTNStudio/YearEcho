@@ -1,6 +1,12 @@
 package top.ctnstudio.yearecho;
 
+import net.minecraft.core.Position;
+import net.minecraft.core.dispenser.AbstractProjectileDispenseBehavior;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.api.distmarker.Dist;
@@ -38,10 +44,23 @@ public final class YearEcho {
 		EnvelopeMenus.MENUS.register(modBus);
 		modBus.addListener(FestivalChildAttributes::register);
 		SealEnvelopePayload.register();
-		modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(YearEchoCriteriaTriggers::register));
+		modBus.addListener(YearEcho::commonSetup);
 		FirecrackerPayloadEvents.register();
 		YearEchoRecipeSerializers.SERIALIZERS.register(modBus);
 		YearEchoCreativeModeTabs.register(modBus);
+	}
+
+	private static void commonSetup(FMLCommonSetupEvent event) {
+		event.enqueueWork(() -> {
+			YearEchoCriteriaTriggers.register();
+			var item = YearEchoItems.FIRECRACKER_SNAP.get();
+			DispenserBlock.registerBehavior(item, new AbstractProjectileDispenseBehavior() {
+				@Override
+				protected Projectile getProjectile(Level level, Position position, ItemStack stack) {
+					return item.asProjectile(level, position, stack);
+				}
+			});
+		});
 	}
 
 	public static ResourceLocation id(String path) {

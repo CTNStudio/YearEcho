@@ -57,7 +57,7 @@ public class YearEchoItems {
 	public static final RegistryObject<BigRedFirecrackerItem> BIG_RED_FIRECRACKER =
 			ITEMS.register("big_red_firecracker", () -> new BigRedFirecrackerItem(new Item.Properties()));
 	public static final RegistryObject<IronBasinItem> IRON_BASIN = ITEMS.register(
-			"iron_basin", () -> new IronBasinItem(new Item.Properties().stacksTo(1)));
+			"iron_basin", () -> new IronBasinItem(new Item.Properties().stacksTo(64)));
 	public static final RegistryObject<LighterItem> LIGHTER = ITEMS.register(
 			"lighter",
 			() -> new LighterItem(new Item.Properties()));

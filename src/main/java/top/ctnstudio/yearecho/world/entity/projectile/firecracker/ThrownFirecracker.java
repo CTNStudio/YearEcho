@@ -2,7 +2,6 @@ package top.ctnstudio.yearecho.world.entity.projectile.firecracker;
 
 import top.ctnstudio.yearecho.server.firecracker.PotTransfer;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.level.block.Blocks;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerAdhesion;
@@ -39,7 +38,6 @@ import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Style;
-import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
@@ -83,7 +81,8 @@ public class ThrownFirecracker extends PhysicsPropEntity implements BowProjectil
 	public void setItem(ItemStack stack) {
 		var fuse = YearEchoDataComponents.FUSE.get(stack);
 		if (fuse != null && !isLit() && isAddedToWorld() && level() instanceof ServerLevel server
-				&& stack.is(YearEchoItems.FIRECRACKER_NORMAL.get()) && fuse.remaining(FuseState.now(server)) == fuse.duration()) {
+				&& stack.is(YearEchoItems.FIRECRACKER_NORMAL.get()) && fuse.duration() > 1
+				&& fuse.remaining(FuseState.now(server)) == fuse.duration()) {
 			FirecrackerExplosion.sendEffect(server, getBoundingBox().getCenter(), Style.PRIME);
 		}
 		entityData.set(DATA_ITEM_STACK, stack.isEmpty() ? new ItemStack(YearEchoItems.FIRECRACKER_NORMAL.get()) : stack.copyWithCount(1));
@@ -345,7 +344,6 @@ public class ThrownFirecracker extends PhysicsPropEntity implements BowProjectil
 		if (!isAirborne()) {
 			ItemStack item = getItem().copyWithCount(1);
 			PropInteractionUtil.breakByPlayer(this, player, item,
-					Blocks.BAMBOO.defaultBlockState(),
 					SoundEvents.BAMBOO_BREAK, 0.6F, 1.1F);
 		}
 		return true;

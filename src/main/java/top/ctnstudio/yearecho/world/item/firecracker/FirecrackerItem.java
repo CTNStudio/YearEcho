@@ -10,6 +10,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -82,8 +83,9 @@ public class FirecrackerItem extends FirecrackerPropItem {
 		return true;
 	}
 
-	static boolean igniteStackInGui(ItemStack stack, ItemStack source, Slot slot, Player player) {
-		if (!slot.allowModification(player) || !FuseIgnitionUtil.canIgnite(stack, source) || !igniteStack(stack, player)) {
+	static boolean igniteStackInGui(ItemStack stack, ItemStack source, Slot slot, ClickAction action, Player player) {
+		if (action != ClickAction.SECONDARY || !FuseIgnitionUtil.canIgnite(stack, source)
+				|| !slot.allowModification(player) || !igniteStack(stack, player)) {
 			return false;
 		}
 		if (player.level().isClientSide() && player.getAbilities().instabuild) {
@@ -94,8 +96,10 @@ public class FirecrackerItem extends FirecrackerPropItem {
 			if (slot.getItem() == stack && (slot.container instanceof BlockEntity || slot.container instanceof CompoundContainer)) {
 				PyroProgress.containerRoute(server, stack);
 			}
-			if (IncenseItem.isLit(source)) { IncenseItem.litCracker(player); }
-		consumeGuiIgniter(player, source);
+			if (IncenseItem.isLit(source)) {
+				IncenseItem.litCracker(player);
+			}
+			consumeGuiIgniter(player, source);
 			notifyGuiContainer(server, slot.container, player);
 			player.containerMenu.broadcastChanges();
 		}
@@ -203,7 +207,7 @@ public class FirecrackerItem extends FirecrackerPropItem {
 		}
 
 		InteractionHand hand = player.getUsedItemHand();
-		if (player.getItemInHand(hand) != stack || stack.isEmpty()) {
+		if (player.getItemInHand(hand) != stack || !isThrowable(stack)) {
 			return;
 		}
 

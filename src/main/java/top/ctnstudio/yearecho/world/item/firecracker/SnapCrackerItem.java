@@ -1,18 +1,19 @@
 package top.ctnstudio.yearecho.world.item.firecracker;
 
+import net.minecraft.core.Position;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
-import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownSnapCracker;
-import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownSnapCracker;
 
 public class SnapCrackerItem extends Item {
 	private static final float THROW_SPEED = 1.5F;
@@ -29,11 +30,9 @@ public class SnapCrackerItem extends Item {
 				SoundEvents.SNOWBALL_THROW, SoundSource.NEUTRAL,
 				0.5F, 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
 
-		if (!level.isClientSide) {
-			ThrownSnapCracker projectile = new ThrownSnapCracker(YearEchoEntityTypes.FIRECRACKER_SNAP.get(), level);
-			projectile.setOwner(player);
-			projectile.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
-			projectile.setItem(stack.copyWithCount(1));
+		if (!level.isClientSide()) {
+			ThrownSnapCracker projectile = new ThrownSnapCracker(level, player);
+			projectile.setItem(stack);
 			projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F,
 					THROW_SPEED, THROW_INACCURACY);
 			if (!level.addFreshEntity(projectile)) {
@@ -41,8 +40,14 @@ public class SnapCrackerItem extends Item {
 			}
 			FuseIgnitionUtil.consumeLaunched(player, stack);
 		}
-
 		player.awardStat(Stats.ITEM_USED.get(this));
 		return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+	}
+
+	/** 从发射器生成一枚摔炮，弹药由发射行为扣除。 */
+	public @NotNull Projectile asProjectile(Level level, Position pos, ItemStack stack) {
+		ThrownSnapCracker projectile = new ThrownSnapCracker(level, pos.x(), pos.y(), pos.z());
+		projectile.setItem(stack);
+		return projectile;
 	}
 }

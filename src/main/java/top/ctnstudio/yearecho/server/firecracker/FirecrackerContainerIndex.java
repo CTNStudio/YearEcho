@@ -72,16 +72,16 @@ public class FirecrackerContainerIndex {
 	}
 
 	public static boolean isExplosiveStack(ItemStack stack) {
-		if (ShowItems.isSpentTube(stack)) return false;
-		return stack.getItem() instanceof FirecrackerItem
-				|| stack.is(YearEchoItems.FIRECRACKER_LARGE.get())
+		if (ShowItems.isSpentTube(stack)) {
+			return false;
+		}
+		return FirecrackerItem.canLight(stack)
 				|| stack.getItem() instanceof SnapCrackerItem
 				|| stack.is(YearEchoItems.FIREWORK_TUBE_LONG.get())
 				|| stack.is(YearEchoItems.FIREWORK_TUBE_NORMAL.get())
 				|| stack.is(YearEchoItems.FIREWORK_TUBE_LARGE.get())
 				|| stack.is(YearEchoItems.FIRECRACKER_TWO_STAGE.get())
-				|| stack.is(YearEchoItems.BIG_RED_FIRECRACKER.get())
-				|| stack.is(YearEchoItems.FIRECRACKER_CHAIN.get());
+				|| stack.is(YearEchoItems.BIG_RED_FIRECRACKER.get());
 	}
 
 	public static void detonateStackBurst(
@@ -256,23 +256,13 @@ public class FirecrackerContainerIndex {
 			Set<UUID> consumed,
 			List<Runnable> bursts) {
 		BlockPos pos = block.getBlockPos();
-		Vec3 center = Vec3.atCenterOf(pos);
 		long next = Long.MAX_VALUE;
-		boolean[] scrambled = {false};
-		StackTicker ticker = FirecrackerScheduler.fuseTicker(now, consumed, (stack, triggered) -> {
-			ItemStack snapshot = stack.copy();
-			bursts.add(() -> {
-				settleStack(level, center, snapshot, triggered, pos);
-				if (!scrambled[0] && block instanceof RandomizableContainerBlockEntity chest) {
-					scrambled[0] = true;
-					scrambleAndEject(level, chest, pos, triggered.owner());
-				}
-			});
-		});
+		StackTicker ticker = null;
+		var component = YearEchoDataComponents.FUSE;
 
 		for (int slot = 0; slot < container.getContainerSize(); slot++) {
 			ItemStack stack = container.getItem(slot);
-			if (stack.isEmpty() || !YearEchoDataComponents.FUSE.has(stack)) {
+			if (stack.isEmpty() || !component.has(stack)) {
 				continue;
 			}
 			FuseState storedFuse = FuseStackUtil.fuse(stack);
@@ -289,12 +279,30 @@ public class FirecrackerContainerIndex {
 				next = Math.min(next, fuse.deadline());
 				continue;
 			}
-
+			if (ticker == null) {
+				ticker = containerTicker(level, block, now, consumed, bursts);
+			}
 			ticker.tickSlot(container, slot);
 		}
-
 		if (next != Long.MAX_VALUE) {
 			deadlines.schedule(pos, next);
 		}
+	}
+
+	private static StackTicker containerTicker(ServerLevel level, BlockEntity block, long now,
+			Set<UUID> consumed, List<Runnable> bursts) {
+		BlockPos pos = block.getBlockPos();
+		Vec3 center = Vec3.atCenterOf(pos);
+		boolean[] scrambled = {false};
+		return FirecrackerScheduler.fuseTicker(now, consumed, (stack, triggered) -> {
+			ItemStack snapshot = stack.copy();
+			bursts.add(() -> {
+				settleStack(level, center, snapshot, triggered, pos);
+				if (!scrambled[0] && block instanceof RandomizableContainerBlockEntity storage) {
+					scrambled[0] = true;
+					scrambleAndEject(level, storage, pos, triggered.owner());
+				}
+			});
+		});
 	}
 }

@@ -1,7 +1,6 @@
 package top.ctnstudio.yearecho.util.entity;
 
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -12,11 +11,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.pattern.BlockInWorld;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.common.gameplay.placement.PropPlacement;
 import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
@@ -94,7 +88,6 @@ public final class PropInteractionUtil {
 			Entity prop,
 			Player player,
 			ItemStack item,
-			BlockState equivalent,
 			SoundEvent sound,
 			float volume, float pitch) {
 		if (!(prop.level() instanceof ServerLevel server)
@@ -103,22 +96,9 @@ public final class PropInteractionUtil {
 				|| prop.isInvulnerableTo(server.damageSources().playerAttack(player))) {
 			return;
 		}
-
-		if (!player.mayBuild() && !player.getMainHandItem().hasAdventureModeBreakTagForBlock(server.registryAccess().registryOrThrow(Registries.BLOCK),
-				new BlockInWorld(server, prop.blockPosition(), false) {
-					@Override
-					public @NotNull BlockState getState() {
-						return equivalent;
-					}
-
-					@Override
-					public @Nullable BlockEntity getEntity() {
-						return null;
-					}
-				})) {
+		if (!player.mayBuild()) {
 			return;
 		}
-
 		if (!player.getAbilities().instabuild) {
 			prop.spawnAtLocation(item);
 		}

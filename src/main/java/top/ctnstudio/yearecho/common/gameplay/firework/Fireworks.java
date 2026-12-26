@@ -8,10 +8,13 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.world.item.FireworkRocketItem;
 
 import java.util.List;
+import java.util.Optional;
 
 public record Fireworks(int flightDuration, List<CompoundTag> explosions) {
 	public static final Codec<Fireworks> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			Codec.BYTE.optionalFieldOf("Flight", (byte) 1).forGetter(value -> (byte) value.flightDuration()),
+			// 旧存档缺省为一级。原版按键是否存在读取时长，写入时必须保留一级。
+			Codec.BYTE.optionalFieldOf("Flight").xmap(value -> value.orElse((byte) 1), Optional::of)
+					.forGetter(value -> (byte) value.flightDuration()),
 			CompoundTag.CODEC.listOf().optionalFieldOf("Explosions", List.of()).forGetter(Fireworks::explosions)
 	).apply(instance, (flight, effects) -> new Fireworks(Byte.toUnsignedInt(flight), effects)));
 

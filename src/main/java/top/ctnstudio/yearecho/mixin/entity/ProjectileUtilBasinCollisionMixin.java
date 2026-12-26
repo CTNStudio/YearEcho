@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import top.ctnstudio.yearecho.util.collision.BasinRayBounds;
-import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
+import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
 import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
 
 @Mixin(ProjectileUtil.class)
@@ -20,6 +20,7 @@ public abstract class ProjectileUtilBasinCollisionMixin {
 			target = "Lnet/minecraft/world/entity/Entity;getBoundingBox()Lnet/minecraft/world/phys/AABB;"))
 	private static AABB yearEcho$rayBounds(Entity target) {
 		AABB bounds = target.getBoundingBox();
-		return target instanceof FlyingBasinEntity ? new BasinRayBounds(bounds, EntityContactBoxes.at(target)) : bounds;
+		return target instanceof FlyingBasinEntity || target instanceof BigRedFirecracker
+				? new BasinRayBounds(bounds, target) : bounds;
 	}
 }

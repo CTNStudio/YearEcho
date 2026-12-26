@@ -214,7 +214,7 @@ public final class FuseExposure {
 		ItemStack updated = stack.copy();
 		if (!splashStack(level, updated, point)) return false;
 		replace.accept(updated);
-		return updated.getItem() instanceof FirecrackerItem;
+		return FirecrackerItem.canLight(updated);
 	}
 
 	private static boolean splashStack(ServerLevel level, ItemStack stack, Vec3 point) {

@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.IItemDecorator;
@@ -48,6 +49,7 @@ import top.ctnstudio.yearecho.client.effect.firecracker.PaperDebrisRenderer;
 import top.ctnstudio.yearecho.client.effect.firework.FireworkEffects;
 import top.ctnstudio.yearecho.client.festival.FestivalBook;
 import top.ctnstudio.yearecho.client.firecracker.BigRedFirecrackerControls;
+import top.ctnstudio.yearecho.client.firework.BloomEffects;
 import top.ctnstudio.yearecho.client.firework.RocketChairClient;
 import top.ctnstudio.yearecho.client.gui.hud.BasinOverlay;
 import top.ctnstudio.yearecho.client.gui.hud.RocketChairHud;
@@ -62,7 +64,7 @@ import top.ctnstudio.yearecho.client.render.entity.NianBeastRenderer;
 import top.ctnstudio.yearecho.client.render.entity.PhysicsItemRenderer;
 import top.ctnstudio.yearecho.client.render.entity.RocketChairRenderer;
 import top.ctnstudio.yearecho.client.render.entity.ThrownFirecrackerRenderer;
-import top.ctnstudio.yearecho.client.render.entity.ThrownSnapCrackerRenderer;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import top.ctnstudio.yearecho.client.render.entity.TwoStageFirecrackerRenderer;
 import top.ctnstudio.yearecho.client.render.geo.CaishenRenderer;
 import top.ctnstudio.yearecho.client.render.granular.GranularPass;
@@ -89,6 +91,7 @@ import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
 import top.ctnstudio.yearecho.world.item.firecracker.BigRedFirecrackerItem;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerWaterproof;
 import top.ctnstudio.yearecho.world.block.firecracker.FuseWireBlock;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
 import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
 import top.ctnstudio.yearecho.world.entity.physics.PhysicsItemEntity;
 import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
@@ -222,7 +225,9 @@ public class FirecrackerClientEvents {
 		if (stack.is(YearEchoItemTags.FIREWORK_TUBES)) {
 			Fireworks fireworks = YearEchoDataComponents.FIREWORKS.get(stack);
 			if (fireworks != null) {
-				Items.FIREWORK_ROCKET.appendHoverText(stack, Minecraft.getInstance().level, event.getToolTip(), event.getFlags());
+				var preview = new ItemStack(Items.FIREWORK_ROCKET);
+				YearEchoDataComponents.FIREWORKS.set(preview, fireworks);
+				Items.FIREWORK_ROCKET.appendHoverText(preview, Minecraft.getInstance().level, event.getToolTip(), event.getFlags());
 			}
 		}
 	}
@@ -272,6 +277,9 @@ public class FirecrackerClientEvents {
 			};
 			event.register(YearEchoItems.FIRECRACKER_NORMAL.get(), fuseBar);
 			event.register(YearEchoItems.FIRECRACKER_MATCH.get(), fuseBar);
+			event.register(YearEchoItems.FIRECRACKER_LARGE.get(), fuseBar);
+			event.register(YearEchoItems.FIRECRACKER_CHAIN.get(), fuseBar);
+			event.register(YearEchoItems.FIREWORK_TUBE_LONG.get(), fuseBar);
 			event.register(YearEchoItems.FIREWORK_SPARKLER.get(), fuseBar);
 		}
 
@@ -297,6 +305,7 @@ public class FirecrackerClientEvents {
 
 		@SubscribeEvent
 		public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+		FireworkTubeEntity.setRocketBloom(BloomEffects::physical);
 		FuseWireBlock.registerClientTicker(FuseSound::tickWire);
 			PlayerInteractionEvents.setPaperEditor(PaperRenderer::open);
 			event.registerEntityRenderer(YearEchoEntityTypes.ROCKET_CHAIR.get(), RocketChairRenderer::new);
@@ -305,7 +314,7 @@ public class FirecrackerClientEvents {
 			FestivalGiftClient.renderers(event);
 			event.registerEntityRenderer(YearEchoEntityTypes.FIRECRACKER_NORMAL.get(), ThrownFirecrackerRenderer::new);
 			event.registerEntityRenderer(YearEchoEntityTypes.FIRECRACKER_LARGE.get(), context -> new ThrownFirecrackerRenderer(context, true));
-			event.registerEntityRenderer(YearEchoEntityTypes.FIRECRACKER_SNAP.get(), ThrownSnapCrackerRenderer::new);
+			event.registerEntityRenderer(YearEchoEntityTypes.FIRECRACKER_SNAP.get(), ThrownItemRenderer::new);
 			event.registerEntityRenderer(YearEchoEntityTypes.FIREWORK_TUBE_NORMAL.get(), FireworkTubeRenderer::new);
 			event.registerEntityRenderer(YearEchoEntityTypes.FIREWORK_TUBE_LONG.get(), context -> new FireworkTubeRenderer(context, "firework_tube_long"));
 			event.registerEntityRenderer(YearEchoEntityTypes.FIREWORK_ROCKET.get(), context -> new FireworkTubeRenderer(context, "firework_rocket"));

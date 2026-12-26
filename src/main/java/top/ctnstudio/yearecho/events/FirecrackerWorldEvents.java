@@ -1,6 +1,10 @@
 package top.ctnstudio.yearecho.events;
 
+import top.ctnstudio.yearecho.api.firework.FireworkProgram;
+import top.ctnstudio.yearecho.common.firework.ShowItems;
 import top.ctnstudio.yearecho.server.firecracker.PotTransfer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.level.block.Blocks;
 import top.ctnstudio.yearecho.registry.YearEchoItemTags;
 import top.ctnstudio.yearecho.server.firecracker.ChainIgnition;
@@ -29,7 +33,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraftforge.event.PlayLevelSoundEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.TickEvent.ServerTickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
@@ -48,6 +54,7 @@ import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.common.decoration.HomeDecoration;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
 import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
 import top.ctnstudio.yearecho.world.item.decoration.PaperItem;
 import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
@@ -77,7 +84,6 @@ import top.ctnstudio.yearecho.server.physics.BasinProgress;
 import top.ctnstudio.yearecho.server.physics.BlastPhysics;
 import top.ctnstudio.yearecho.server.physics.EntityMotion;
 import top.ctnstudio.yearecho.server.physics.PropTicks;
-import top.ctnstudio.yearecho.server.physics.SnapCrackerTicks;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
 
@@ -217,6 +223,24 @@ public class FirecrackerWorldEvents {
 		}
 	}
 
+	/** 只替换刚出膛的编程烟花和礼花筒弹药，普通火箭仍使用原声。 */
+	@SubscribeEvent
+	public static void launchSound(PlayLevelSoundEvent.AtPosition event) {
+		if (!(event.getLevel() instanceof ServerLevel server) || event.getSound() == null
+				|| event.getSound().value() != SoundEvents.FIREWORK_ROCKET_LAUNCH) return;
+
+		var origin = event.getPosition();
+		var area = new AABB(origin, origin).inflate(0.01);
+		for (var rocket : server.getEntitiesOfClass(FireworkRocketEntity.class, area)) {
+			if (rocket.tickCount > 1 || rocket.isSilent() || !rocket.position().equals(origin)) continue;
+			var stack = rocket.getItem();
+			if (YearEchoDataComponents.TUBE_LAUNCH.has(stack) || FireworkProgram.decode(ShowItems.data(stack)) != null) {
+				event.setSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(YearEchoSounds.FIREWORK_LAUNCH.get()));
+				return;
+			}
+		}
+	}
+
 	@SubscribeEvent
 	public static void onExplosionDetonate(ExplosionEvent.Detonate event) {
 		if (!(event.getLevel() instanceof ServerLevel server)) {
@@ -228,7 +252,12 @@ public class FirecrackerWorldEvents {
 		ServerPlayer launcher = BlastPhysics.apply(server, explosion, event.getAffectedEntities());
 		PyroProgress.chain(server, explosion, launcher == null ? null : launcher.getUUID(),
 				owner -> ChainIgnition.detonate(server, explosion.getPosition(), ((ExplosionAccess) explosion).yearEcho$radius(),
-						explosion.getDirectSourceEntity(), owner, event.getAffectedBlocks(), event.getAffectedEntities(), false));
+						explosion.getDirectSourceEntity(), owner, event.getAffectedBlocks(), event.getAffectedEntities(), true));
+		// Forge 47 没有独立的爆炸击退事件。已接收物理冲量的烟花不再叠加原版 TNT 推力。
+		if (explosion.getDirectSourceEntity() instanceof PrimedTnt tnt) {
+			event.getAffectedEntities().removeIf(target -> target instanceof FireworkCarrierEntity firework
+					&& firework.hasTntImpulse(tnt));
+		}
 		BasinProgress.afterBlast(server, explosion);
 	}
 
@@ -299,7 +328,6 @@ public class FirecrackerWorldEvents {
 			PropTicks.levelUnloaded(level);
 			FirecrackerScheduler.levelUnloaded(level);
 			EntityMotion.levelUnloaded(level);
-			SnapCrackerTicks.levelUnloaded(level);
 		}
 	}
 

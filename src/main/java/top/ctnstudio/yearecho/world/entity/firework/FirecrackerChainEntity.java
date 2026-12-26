@@ -1,6 +1,5 @@
 package top.ctnstudio.yearecho.world.entity.firework;
 
-import net.minecraft.world.level.block.Blocks;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerScheduler;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
@@ -30,7 +29,6 @@ import top.ctnstudio.yearecho.api.firecracker.IChainIgnitable;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
 import top.ctnstudio.yearecho.common.resource.FireworkLocators;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Style;
-import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
@@ -129,10 +127,6 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 
 	public static void trigger(ServerLevel server, Vec3 origin, UUID owner, int popped) {
 		YearEchoSounds.igniteChain(server, origin);
-		triggerFirecrackerString(server, origin, owner, popped);
-	}
-
-	private static void triggerFirecrackerString(ServerLevel server, Vec3 origin, UUID owner, int popped) {
 		if (popped == 0) {
 			PyroProgress.stringPop(server, null, owner);
 		}
@@ -214,7 +208,6 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		EntityType<FirecrackerChainEntity> type = YearEchoEntityTypes.FIRECRACKER_CHAIN.get();
 		FirecrackerChainEntity entity = new FirecrackerChainEntity(type, level);
 		entity.setItem(stack);
-		entity.entityData.set(POPPED_COUNT, FirecrackerChainItem.popped(stack));
 		return entity;
 	}
 
@@ -274,6 +267,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		ItemStack item = stack.copyWithCount(1);
 		YearEchoDataComponents.FUSE.remove(item);
 		entityData.set(ITEM, item);
+		entityData.set(POPPED_COUNT, FirecrackerChainItem.popped(item));
 	}
 
 	public ItemStack recoveryStack() {
@@ -287,9 +281,10 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		if (isRemoved() || isBurning()) {
 			return;
 		}
+
+		environmentExposed = false;
 		this.burnOwner = owner;
 		YearEchoSounds.ignite(server, this);
-		environmentExposed = false;
 		entityData.set(BURNING, true);
 		PyroProgress.entityLit(this, burnOwner);
 		schedulePop(STRING_POP_INTERVAL_TICKS);
@@ -318,10 +313,10 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		environmentExposed = false;
 		entityData.set(BURNING, true);
 		PyroProgress.entityLit(this, burnOwner);
-		schedulePop(STRING_POP_INTERVAL_TICKS);
 		if (chainTriggerTick == UNSET_CHAIN_TRIGGER_TICK || targetTick < chainTriggerTick) {
 			chainTriggerTick = targetTick;
 		}
+		schedulePop(STRING_POP_INTERVAL_TICKS);
 	}
 
 	public void detonateNow(ServerLevel server, @Nullable UUID owner) {
@@ -459,8 +454,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 			return super.skipAttackInteraction(attacker);
 		}
 		if (!isAirborne() && !isBurning()) {
-			PropInteractionUtil.breakByPlayer(this, player, recoveryStack(), Blocks.BAMBOO.defaultBlockState(),
-					SoundEvents.BAMBOO_BREAK, 0.7F, 1.0F);
+			PropInteractionUtil.breakByPlayer(this, player, recoveryStack(), SoundEvents.BAMBOO_BREAK, 0.7F, 1.0F);
 		}
 		return true;
 	}
@@ -506,7 +500,6 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		entityData.set(BURNING, tag.getBoolean(BURNING_TAG));
 		environmentExposed = tag.getBoolean("EnvironmentExposed");
 		entityData.set(POPPED_COUNT, Math.max(0, Math.min(STRING_CRACKER_COUNT, tag.getInt(POPPED_COUNT_TAG))));
-		schedulePop(tag.getInt(NEXT_POP_DELAY_TAG));
 		burnOwner = tag.hasUUID(OWNER_TAG) ? tag.getUUID(OWNER_TAG) : null;
 		slimePlacer = tag.hasUUID("SlimePlacer") ? tag.getUUID("SlimePlacer") : null;
 		links.receive(tag);
@@ -514,6 +507,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		refreshContactBoundingBox();
 		chainTriggerTick = tag.contains(CHAIN_TRIGGER_TICK_TAG, Tag.TAG_LONG)
 				? tag.getLong(CHAIN_TRIGGER_TICK_TAG) : UNSET_CHAIN_TRIGGER_TICK;
+		schedulePop(tag.getInt(NEXT_POP_DELAY_TAG));
 	}
 
 	@Override

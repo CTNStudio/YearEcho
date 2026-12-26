@@ -1,6 +1,5 @@
 package top.ctnstudio.yearecho.world.entity.firework;
 
-import net.minecraft.world.level.block.Blocks;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.registry.YearEchoSounds;
 import net.minecraft.nbt.CompoundTag;
@@ -24,7 +23,6 @@ import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
-import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.util.entity.PropInteractionUtil;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 
@@ -189,7 +187,7 @@ public class LargeFireworkTubeEntity extends FireworkCarrierEntity implements Ge
 		}
 		if (!isIgnited() && !isAirborne() && getPassengers().isEmpty()) {
 			PropInteractionUtil.breakByPlayer(this, player, recoveryStack(),
-					Blocks.BAMBOO.defaultBlockState(), SoundEvents.BAMBOO_BREAK, 0.8F, 0.9F);
+					SoundEvents.BAMBOO_BREAK, 0.8F, 0.9F);
 		}
 		return true;
 	}
