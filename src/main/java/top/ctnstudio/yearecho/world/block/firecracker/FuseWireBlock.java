@@ -38,7 +38,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.RedstoneSide;
-import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -283,20 +282,6 @@ public class FuseWireBlock extends BaseEntityBlock {
 	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
 		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
 		if (!movedByPiston) { updateDiagonalNeighbors(level, pos); }
-	}
-
-	@Override
-	protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
-	                               @Nullable Orientation orientation, boolean movedByPiston) {
-		super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
-		if (!(level instanceof ServerLevel server) || state.getValue(LIT)) return;
-		for (Direction direction : Direction.values()) {
-			BlockState neighbor = server.getBlockState(pos.relative(direction));
-			if (neighbor.is(Blocks.FIRE) || neighbor.is(Blocks.SOUL_FIRE) || neighbor.is(Blocks.LAVA)) {
-				ignite(server, pos, direction.getAxis().isHorizontal() ? direction : null, null);
-				return;
-			}
-		}
 	}
 
 	@Override

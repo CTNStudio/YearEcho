@@ -1,9 +1,13 @@
 package top.ctnstudio.yearecho.events;
 
+import top.ctnstudio.yearecho.api.firework.FireworkProgram;
+import top.ctnstudio.yearecho.common.firework.ShowItems;
 import top.ctnstudio.yearecho.server.firecracker.ChainIgnition;
 import top.ctnstudio.yearecho.api.physics.BlastField;
 import java.util.UUID;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +22,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -30,6 +35,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -37,11 +43,13 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.ExplosionKnockbackEvent;
@@ -52,6 +60,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.common.decoration.HomeDecoration;
+import top.ctnstudio.yearecho.world.block.firecracker.FuseWireBlock;
 import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
 import top.ctnstudio.yearecho.world.item.decoration.PaperItem;
 import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
@@ -82,7 +91,6 @@ import top.ctnstudio.yearecho.server.physics.BasinProgress;
 import top.ctnstudio.yearecho.server.physics.BlastPhysics;
 import top.ctnstudio.yearecho.server.physics.EntityMotion;
 import top.ctnstudio.yearecho.server.physics.PropTicks;
-import top.ctnstudio.yearecho.server.physics.SnapCrackerTicks;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
 
@@ -226,6 +234,40 @@ public class FirecrackerWorldEvents {
 		}
 	}
 
+	/** 26.1 的 neighborChanged 不再传来源坐标，直接使用火源通知的相邻面。 */
+	@SubscribeEvent(priority = EventPriority.LOWEST)
+	public static void onIgnitionSourceChanged(BlockEvent.NeighborNotifyEvent event) {
+		var source = event.getState();
+		if (!(source.is(Blocks.FIRE) || source.is(Blocks.SOUL_FIRE) || source.is(Blocks.LAVA))
+				|| !(event.getLevel() instanceof ServerLevel server)) return;
+		for (Direction side : event.getNotifiedSides()) {
+			var pos = event.getPos().relative(side);
+			if (!server.hasChunkAt(pos)) continue;
+			var state = server.getBlockState(pos);
+			if (state.getBlock() instanceof FuseWireBlock && !state.getValue(FuseWireBlock.LIT)) {
+				FuseWireBlock.ignite(server, pos, side.getAxis().isHorizontal() ? side.getOpposite() : null, null);
+			}
+		}
+	}
+
+	/** 只替换刚出膛的编程烟花和礼花筒弹药，普通火箭仍使用原声。 */
+	@SubscribeEvent
+	public static void launchSound(PlayLevelSoundEvent.AtPosition event) {
+		if (!(event.getLevel() instanceof ServerLevel server) || event.getSound() == null
+				|| event.getSound().value() != SoundEvents.FIREWORK_ROCKET_LAUNCH) return;
+
+		var origin = event.getPosition();
+		var area = new AABB(origin, origin).inflate(0.01);
+		for (var rocket : server.getEntitiesOfClass(FireworkRocketEntity.class, area)) {
+			if (rocket.tickCount > 1 || rocket.isSilent() || !rocket.position().equals(origin)) continue;
+			var stack = rocket.getItem();
+			if (stack.has(YearEchoDataComponents.TUBE_LAUNCH.get()) || FireworkProgram.decode(ShowItems.data(stack)) != null) {
+				event.setSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(YearEchoSounds.FIREWORK_LAUNCH.get()));
+				return;
+			}
+		}
+	}
+
 	@SubscribeEvent
 	public static void onExplosionDetonate(ExplosionEvent.Detonate event) {
 		if (!(event.getLevel() instanceof ServerLevel server)) {
@@ -237,7 +279,7 @@ public class FirecrackerWorldEvents {
 		ServerPlayer launcher = BlastPhysics.apply(server, explosion, event.getAffectedEntities());
 		PyroProgress.chain(server, explosion, launcher == null ? null : launcher.getUUID(),
 				owner -> ChainIgnition.detonate(server, explosion.center(), explosion.radius(),
-						explosion.getDirectSourceEntity(), owner, event.getAffectedBlocks(), event.getAffectedEntities(), false));
+						explosion.getDirectSourceEntity(), owner, event.getAffectedBlocks(), event.getAffectedEntities(), true));
 		BasinProgress.afterBlast(server, explosion);
 	}
 
@@ -314,7 +356,6 @@ public class FirecrackerWorldEvents {
 			PropTicks.levelUnloaded(level);
 			FirecrackerScheduler.levelUnloaded(level);
 			EntityMotion.levelUnloaded(level);
-			SnapCrackerTicks.levelUnloaded(level);
 		}
 	}
 

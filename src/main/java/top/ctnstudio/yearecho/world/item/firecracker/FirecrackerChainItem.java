@@ -46,4 +46,11 @@ public class FirecrackerChainItem extends FirecrackerPropItem {
 		return Mth.hsvToRgb(remaining(stack) / (3F * capacity()), 1, 1);
 	}
 
+	@Override
+	public boolean shouldCauseReequipAnimation(ItemStack previous, ItemStack current, boolean changedSlot) {
+		if (!changedSlot && previous.is(this) && current.is(this) && remaining(previous) != remaining(current)) {
+			return false;
+		}
+		return super.shouldCauseReequipAnimation(previous, current, changedSlot);
+	}
 }

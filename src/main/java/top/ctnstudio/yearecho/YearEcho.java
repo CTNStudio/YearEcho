@@ -19,6 +19,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -37,6 +39,7 @@ public final class YearEcho {
 		YearEchoEntityTypes.ENTITIES.register(modBus);
 		EnvelopeMenus.MENUS.register(modBus);
 		modBus.addListener(YearEcho::equipBucket);
+		modBus.addListener(YearEcho::commonSetup);
 		modBus.addListener(FestivalChildAttributes::register);
 		modBus.addListener(SealEnvelopePayload::register);
 		GuzhengMenus.MENUS.register(modBus);
@@ -44,6 +47,10 @@ public final class YearEcho {
 		YearEchoRecipeSerializers.SERIALIZERS.register(modBus);
 		YearEchoCreativeModeTabs.register(modBus);
 		PropPhysicsGameTests.register(modBus);
+	}
+
+	private static void commonSetup(FMLCommonSetupEvent event) {
+		event.enqueueWork(() -> DispenserBlock.registerProjectileBehavior(YearEchoItems.FIRECRACKER_SNAP.get()));
 	}
 
 	private static void equipBucket(ModifyDefaultComponentsEvent event) {

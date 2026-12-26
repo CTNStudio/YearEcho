@@ -180,7 +180,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 
 	private void consume(Player player, ItemStack stack, int count) {
 		int left = player.getAbilities().instabuild ? CAPACITY - size() : BigRedFirecrackerItem.remaining(stack) - count;
-		player.sendSystemMessage(Component.translatable("message.yearecho.big_red_firecracker_length",
+		player.sendOverlayMessage(Component.translatable("message.yearecho.big_red_firecracker_length",
 				stack.getHoverName(), left, CAPACITY));
 		if (!player.getAbilities().instabuild) {
 			if (left == 0) {
@@ -227,7 +227,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 	private void finishPull() {
 		Player player = holder();
 		if (player != null) {
-			player.sendSystemMessage(Component.literal("✔ ").append(YearEchoItems.BIG_RED_FIRECRACKER.get().getDefaultInstance().getHoverName())
+			player.sendOverlayMessage(Component.literal("✔ ").append(YearEchoItems.BIG_RED_FIRECRACKER.get().getDefaultInstance().getHoverName())
 					.append("  ").append(Component.translatable("tooltip.yearecho.big_red", size(), CAPACITY)));
 		}
 		entityData.set(HOLDER, Optional.empty());
@@ -277,6 +277,12 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 	public boolean shouldRenderAtSqrDistance(double distance) {
 		double range = 64 + size() * SECTION_STEP;
 		return distance < range * range;
+	}
+
+	@Override
+	protected boolean updateFluidInteraction() {
+		// 整串包围盒包含大片空地。水和熔岩仅在各节接触处判定。
+		return false;
 	}
 
 	@Override
@@ -702,12 +708,11 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 		if (hit == null) return true;
 		if (size() == 1) {
 			if (!isBurning()) {
-				if (!player.mayBuild()) return true;
-
-				if (!player.isCreative()) {
+				if (isInvulnerableToBase(server.damageSources().playerAttack(player))) return true;
+				if (!player.getAbilities().instabuild) {
 					spawnAtLocation(server, recoveryStack());
 				}
-				server.playSound(null, blockPosition(), SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, .7F, 1);
+				server.playSound(null, getX(), getY(), getZ(), SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, .7F, 1);
 				discard();
 			}
 			return true;

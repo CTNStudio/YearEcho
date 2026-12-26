@@ -1,6 +1,5 @@
 package top.ctnstudio.yearecho.util.firecracker;
 
-import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
@@ -29,6 +28,7 @@ import top.ctnstudio.yearecho.world.item.firecracker.SnapCrackerItem;
 import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.registry.YearEchoItemTags;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.registry.YearEchoSounds;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
@@ -150,7 +150,7 @@ public final class FuseIgnitionUtil {
 				: FuseState.ignite(server, player.getUUID(), duration);
 		lit.set(YearEchoDataComponents.FUSE.get(), fuse);
 		if (stack.getCount() > 1 && !canReturnRemainder(player.getInventory(), stack)) {
-			if (lit.getItem() instanceof FirecrackerChainItem) {
+			if (lit.is(YearEchoItems.FIRECRACKER_CHAIN.get())) {
 				FirecrackerChainEntity.burnSingle(server, player, hand, lit);
 			} else {
 				ItemEntity drop = new ItemEntity(server, player.getX(), player.getY(), player.getZ(), lit);
@@ -163,9 +163,7 @@ public final class FuseIgnitionUtil {
 		} else {
 			stack.shrink(1);
 			player.setItemInHand(hand, lit);
-			if (lit.getItem() instanceof FirecrackerChainItem) {
-				FirecrackerChainEntity.startHeld(server, player, lit);
-			}
+			FirecrackerChainEntity.startHeld(server, player, lit);
 			returnUnlitRemainder(player.getInventory(), stack);
 		}
 		if (FirecrackerItem.canLight(lit)) { PyroProgress.lit(server, player.getUUID()); }

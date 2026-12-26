@@ -12,6 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import top.ctnstudio.yearecho.common.gameplay.festival.EnvelopeRewards;
 import top.ctnstudio.yearecho.world.menu.RedEnvelopeMenu;
@@ -23,7 +24,8 @@ public class RedEnvelopeItem extends Item {
 	private static final String WISH = "yearecho_wish";
 
 	public RedEnvelopeItem(Properties properties) {
-		super(properties);
+		super(properties.component(DataComponents.TOOLTIP_DISPLAY,
+				TooltipDisplay.DEFAULT.withHidden(DataComponents.CONTAINER, true)));
 	}
 
 	@Override

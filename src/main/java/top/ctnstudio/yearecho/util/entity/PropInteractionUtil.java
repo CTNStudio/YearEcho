@@ -16,11 +16,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.pattern.BlockInWorld;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
 
@@ -92,7 +87,6 @@ public final class PropInteractionUtil {
 			PhysicsPropEntity prop,
 			Player player,
 			ItemStack item,
-			BlockState equivalent,
 			SoundEvent sound,
 			float volume, float pitch) {
 		if (!(prop.level() instanceof ServerLevel server)
@@ -101,22 +95,9 @@ public final class PropInteractionUtil {
 				|| prop.isInvulnerableToPropDamage(server.damageSources().playerAttack(player))) {
 			return;
 		}
-
-		if (!player.mayBuild() && !player.getMainHandItem().canBreakBlockInAdventureMode(
-				new BlockInWorld(server, prop.blockPosition(), false) {
-					@Override
-					public @NotNull BlockState getState() {
-						return equivalent;
-					}
-
-					@Override
-					public @Nullable BlockEntity getEntity() {
-						return null;
-					}
-				})) {
+		if (!player.mayBuild()) {
 			return;
 		}
-
 		if (!player.getAbilities().instabuild) {
 			prop.spawnAtLocation(server, item);
 		}

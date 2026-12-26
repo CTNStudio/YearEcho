@@ -38,8 +38,7 @@ public final class ShowRocketFlight {
 	private static void compensateAcceleration(FireworkRocketEntity rocket) {
 		if (!rocket.isShotAtAngle()) {
 			Vec3 movement = rocket.getDeltaMovement();
-			double factor = rocket.horizontalCollision ? 1.0 : 1.15;
-			rocket.setDeltaMovement(movement.x / factor, movement.y - 0.04, movement.z / factor);
+			rocket.setDeltaMovement(movement.x / 1.15, movement.y - 0.04, movement.z / 1.15);
 		}
 	}
 }

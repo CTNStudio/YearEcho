@@ -18,8 +18,8 @@ public abstract class ThrowableProjectileCollisionMixin {
 			target = "Lnet/minecraft/world/entity/projectile/ProjectileUtil;getHitResultOnMoveVector(Lnet/minecraft/world/entity/Entity;Ljava/util/function/Predicate;)Lnet/minecraft/world/phys/HitResult;"))
 	private HitResult yearEcho$selectSnapCrackerHit(Entity projectile, Predicate<Entity> filter,
 	                                                         Operation<HitResult> original) {
-		if (projectile instanceof ThrownSnapCracker) {
-			return SnapCrackerHitSelection.find(projectile, filter);
+		if (projectile instanceof ThrownSnapCracker snap) {
+			return SnapCrackerHitSelection.find(snap, filter);
 		}
 		return original.call(projectile, filter);
 	}

@@ -59,7 +59,7 @@ public class YearEchoItems {
 	public static final DeferredItem<BigRedFirecrackerItem> BIG_RED_FIRECRACKER =
 			ITEMS.register("big_red_firecracker", id -> new BigRedFirecrackerItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
 	public static final DeferredItem<IronBasinItem> IRON_BASIN = ITEMS.register(
-			"iron_basin", id -> new IronBasinItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(Registries.ITEM, id))));
+			"iron_basin", id -> new IronBasinItem(new Item.Properties().stacksTo(64).setId(ResourceKey.create(Registries.ITEM, id))));
 	public static final DeferredItem<LighterItem> LIGHTER = ITEMS.register(
 			"lighter",
 			id -> new LighterItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));

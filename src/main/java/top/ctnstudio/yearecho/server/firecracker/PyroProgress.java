@@ -53,7 +53,6 @@ public final class PyroProgress extends SavedData {
 	private final Map<UUID, Set<String>> unclaimed = new HashMap<>();
 	private final Map<BlockPos, Ignition> wires = new HashMap<>();
 	private final Map<UUID, Ignition> devices = new HashMap<>();
-	private final Map<BlockPos, Ignition> redStrings = new HashMap<>();
 	private final Map<UUID, Counts> players = new HashMap<>();
 	private final Map<Explosion, Ignition> blasts = new WeakHashMap<>();
 	private long nextCleanup;
@@ -105,8 +104,6 @@ public final class PyroProgress extends SavedData {
 		if (now >= state.nextCleanup) {
 			state.nextCleanup = now + 200;
 			boolean changed = state.devices.values().removeIf(entry -> now - entry.started > 2400);
-			changed |= state.redStrings.entrySet().removeIf(entry -> now - entry.getValue().started > 2400
-					&& level.hasChunkAt(entry.getKey()));
 			changed |= state.wires.keySet().removeIf(pos -> level.hasChunkAt(pos)
 					&& (!(level.getBlockEntity(pos) instanceof FuseWireBlockEntity wire) || !wire.isBurning()));
 			changed |= state.players.values().removeIf(entry -> now - entry.tick > 60);
@@ -260,18 +257,6 @@ public final class PyroProgress extends SavedData {
 		}
 	}
 
-	public static void redLit(ServerLevel level, BlockPos pos, UUID owner) {
-		edit(level).redStrings.put(pos.immutable(), ignite(level, owner));
-	}
-
-	public static UUID redPop(ServerLevel level, BlockPos pos, boolean last) {
-		Map<BlockPos, Ignition> strings = edit(level).redStrings;
-		Ignition device = last ? strings.remove(pos) : strings.get(pos);
-		if (device == null) return null;
-		count(level, device, false);
-		return device.owner;
-	}
-
 	public static void stringPop(ServerLevel level, Entity entity, UUID owner) {
 		count(level, device(level, entity, owner), false);
 	}
@@ -403,7 +388,6 @@ public final class PyroProgress extends SavedData {
 		ListTag links = new ListTag();
 		devices.forEach((id, device) -> link(links, entries, device).putString("Device", id.toString()));
 		wires.forEach((pos, wire) -> link(links, entries, wire).putLong("Wire", pos.asLong()));
-		redStrings.forEach((pos, device) -> link(links, entries, device).putLong("Red", pos.asLong()));
 		entries.forEach((entry, index) -> {
 			CompoundTag tag = new CompoundTag();
 			tag.putInt("Id", index);
@@ -526,7 +510,6 @@ public final class PyroProgress extends SavedData {
 			UUID device = id(tag, "Device");
 			if (device != null) { devices.put(device, entry); }
 			if (tag.contains("Wire")) { wires.put(BlockPos.of(tag.getLongOr("Wire", 0L)), entry); }
-			if (tag.contains("Red")) { redStrings.put(BlockPos.of(tag.getLongOr("Red", 0L)), entry); }
 		}
 	}
 

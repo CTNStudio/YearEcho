@@ -13,63 +13,39 @@ import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-@SuppressWarnings("deprecation")
 public class LargeFirecrackerItem extends Item {
 	public LargeFirecrackerItem(Properties properties) {
 		super(properties);
 	}
 
 	@Override
-	public @NotNull InteractionResult use(
-			@NotNull Level level,
-			Player player,
-			@NotNull InteractionHand hand) {
+	public @NotNull InteractionResult use(Level level, Player player, InteractionHand hand) {
 		return FirecrackerItem.useInHand(level, player, hand);
 	}
 
 	@Override
-	public boolean releaseUsing(
-			@NotNull ItemStack stack,
-			@NotNull Level level,
-			@NotNull LivingEntity user,
-			int timeLeft) {
-		return FirecrackerItem.releaseThrow(stack, level, user, timeLeft);
+	public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack other, Slot slot, ClickAction action,
+	                                        Player player, SlotAccess access) {
+		return FirecrackerItem.igniteStackInGui(stack, other, slot, action, player);
 	}
 
 	@Override
-	public boolean overrideOtherStackedOnMe(
-			@NotNull ItemStack stack,
-			@NotNull ItemStack other,
-			@NotNull Slot slot,
-			@NotNull ClickAction action,
-			@NotNull Player player,
-			@NotNull SlotAccess access) {
-		if (action != ClickAction.SECONDARY || stack.isEmpty()) {
-			return false;
-		}
-		return FirecrackerItem.igniteStackInGui(stack, other, slot, player);
+	public boolean overrideStackedOnOther(ItemStack stack, Slot slot, ClickAction action, Player player) {
+		return FirecrackerItem.igniteStackInGui(stack, slot.getItem(), slot, action, player);
 	}
 
 	@Override
-	public boolean overrideStackedOnOther(
-			@NotNull ItemStack stack,
-			Slot slot,
-			@NotNull ClickAction action,
-			@NotNull Player player) {
-		ItemStack target = slot.getItem();
-		if (action != ClickAction.SECONDARY || stack.isEmpty()) {
-			return false;
-		}
-		return FirecrackerItem.igniteStackInGui(stack, target, slot, player);
-	}
-
-	@Override
-	public int getUseDuration(@NotNull ItemStack stack, @NotNull LivingEntity user) {
+	public int getUseDuration(ItemStack stack, LivingEntity user) {
 		return FirecrackerItem.USE_TICKS;
 	}
 
 	@Override
-	public @NotNull ItemUseAnimation getUseAnimation(@NotNull ItemStack stack) {
+	public @NotNull ItemUseAnimation getUseAnimation(ItemStack stack) {
 		return ItemUseAnimation.SPEAR;
+	}
+
+	@Override
+	public boolean releaseUsing(ItemStack stack, Level level, LivingEntity user, int timeLeft) {
+		return FirecrackerItem.releaseThrow(stack, level, user, timeLeft);
 	}
 }

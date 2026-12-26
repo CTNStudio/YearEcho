@@ -23,7 +23,6 @@ import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.server.firecracker.FuseExposure;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.common.collision.OrientedBox;
-import top.ctnstudio.yearecho.util.entity.BasinHeadLandingUtil;
 import top.ctnstudio.yearecho.util.entity.PropInteractionUtil;
 import top.ctnstudio.yearecho.util.firecracker.FireworkFlightUtil;
 import net.minecraft.core.BlockPos;
@@ -47,7 +46,6 @@ import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -62,6 +60,8 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 	private static final EntityDataAccessor<Boolean> RACKED = SynchedEntityData.defineId(FireworkCarrierEntity.class, EntityDataSerializers.BOOLEAN);
 	private BlockPos rack;
 	private long lastShot = Long.MIN_VALUE;
+	private @Nullable UUID launchOrderId;
+	private List<Vec3> launchPorts = List.of();
 	private static final EntityDataAccessor<ItemStack> LOAD = SynchedEntityData.defineId(FireworkCarrierEntity.class, EntityDataSerializers.ITEM_STACK);
 	private static final EntityDataAccessor<Integer> FUSE_TOTAL_TICKS = SynchedEntityData.defineId(FireworkCarrierEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> FIRED = SynchedEntityData.defineId(FireworkCarrierEntity.class, EntityDataSerializers.INT);
@@ -178,24 +178,45 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 		return true;
 	}
 
+	private String tubeModel() {
+		int capacity = salvoCapacity();
+		return capacity == 8 ? "firework_tube_large"
+				: capacity == 6 ? "firework_tube_long" : "firework_tube_normal";
+	}
+
+	public Vec3 mouthPosition() {
+		return barrelPoint(FireworkLocators.mouthHeight(tubeModel()));
+	}
+
+	public Vec3 launchPosition(float partialTick) {
+		if (!getUUID().equals(launchOrderId)) {
+			launchPorts = FireworkLocators.launchOrder(tubeModel(), getUUID());
+			launchOrderId = getUUID();
+		}
+		Vec3 local = FireworkLocators.launch(launchPorts, entityData.get(FIRED));
+		return EntityContactBoxes.localToWorldPosition(this, local, partialTick);
+	}
+
 	protected void advanceSalvo(ServerLevel server, UUID owner) {
-		if (waitTicks > 0 && --waitTicks > 0) return;
+		if (waitTicks > 0 && --waitTicks > 0) {
+			return;
+		}
 		int capacity = salvoCapacity();
 		int fired = entityData.get(FIRED);
-		if (fired >= capacity) return;
+		if (fired >= capacity) {
+			return;
+		}
 		Entity source = owner == null ? null : server.getEntity(owner);
-		String model = capacity == 8 ? "firework_tube_large"
-				: capacity == 6 ? "firework_tube_long" : "firework_tube_normal";
-		Vec3 local = FireworkLocators.launch(model, getUUID(), fired);
-		Vec3 origin = EntityContactBoxes.localToWorldPosition(this, local, 1.0F);
-		if (!ShowItems.launch(server, source, origin, flightDirection(), inheritedFireworks, program, fired,
+		if (!ShowItems.launch(server, source, launchPosition(1.0F), flightDirection(), inheritedFireworks, program, fired,
 				null, this, fired + 1 == capacity)) {
 			waitTicks = salvoInterval();
 			return;
 		}
 		entityData.set(FIRED, ++fired);
 		if (fired == capacity) {
-			if (capacity == 8 && source instanceof ServerPlayer player) { YearEchoCriteriaTriggers.SKY_RIDER.get().trigger(player); }
+			if (capacity == 8 && source instanceof ServerPlayer player) {
+				YearEchoCriteriaTriggers.SKY_RIDER.get().trigger(player);
+			}
 			waitTicks = 0;
 			clearChainDetonation();
 			clearBurningFuse();
@@ -514,38 +535,15 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 				new FireworkBurstPayload(position, large, inheritedExplosions()));
 	}
 
-	public boolean replaceBlockAndClaimBasin(ServerLevel server, BlockPos pos, BlockState original) {
-		if (!server.addFreshEntity(this)) {
-			return false;
-		}
-		if (!isRemoved() && server.getBlockState(pos) == original) {
-			claimBasin(pos.above());
-		}
-		if (isRemoved() || server.getBlockState(pos) != original || !server.removeBlock(pos, false)) {
-			discard();
-			return false;
-		}
-		return true;
-	}
-
 	protected void claimBasin() {
-		claimBasin(null);
-	}
-
-	private void claimBasin(@Nullable BlockPos blockTop) {
-		if (isSalvo()) return;
+		if (isSalvo()) {
+			return;
+		}
 		if (!(level() instanceof ServerLevel server) || !isAddedToLevel() || isRemoved() || carriedBasin() != null) {
 			return;
 		}
-		OrientedBox carrierBox = EntityContactBoxes.at(this);
-		OrientedBox top = mouthZone(carrierBox);
-		if (blockTop != null) {
-			double difference = blockTop.getY() - mouthCenter(carrierBox).y;
-			OrientedBox originalTop = BasinHeadLandingUtil.shifted(top, new Vec3(0.0, difference, 0.0));
-			if (BasinCapture.catchBasin(this, server, originalTop, originalTop)) {
-				return;
-			}
-		}
+
+		OrientedBox top = mouthZone(EntityContactBoxes.at(this));
 		BasinCapture.catchBasin(this, server, top, top);
 	}
 

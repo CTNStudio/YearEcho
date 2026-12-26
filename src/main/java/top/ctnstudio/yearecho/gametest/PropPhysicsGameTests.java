@@ -67,6 +67,7 @@ public final class PropPhysicsGameTests {
 		FUNCTIONS.register("festival_settlement", () -> FestivalGameTests::festivalSettlement);
 		FUNCTIONS.register("festival_progression", () -> FestivalGameTests::festivalProgression);
 		FUNCTIONS.register("lantern_and_incense", () -> FestivalGameTests::lanternAndIncense);
+		FUNCTIONS.register("vanilla_projectile_impact", () -> SnapCrackerGameTests::vanillaProjectileImpact);
 		FUNCTIONS.register("new_physical_forms", () -> FestivalGameTests::newPhysicalForms);
 		FUNCTIONS.register("physics_item_ejection", () -> PhysicsItemGameTests::physicsItemEjection);
 		FUNCTIONS.register("granular_basins", () -> GranularChecks::granularBasins);

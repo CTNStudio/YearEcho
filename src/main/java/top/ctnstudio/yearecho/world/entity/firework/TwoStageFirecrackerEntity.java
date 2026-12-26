@@ -1,6 +1,5 @@
 package top.ctnstudio.yearecho.world.entity.firework;
 
-import net.minecraft.world.level.block.Blocks;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
 import top.ctnstudio.yearecho.common.resource.FireworkLocators;
@@ -15,7 +14,6 @@ import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.util.GeckoLibUtil;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Style;
 import top.ctnstudio.yearecho.network.clientbound.TwoStageBurstPayload;
-import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.util.entity.PropInteractionUtil;
@@ -239,7 +237,6 @@ public class TwoStageFirecrackerEntity extends FireworkCarrierEntity implements 
 		if (!isIgnited() && !isAirborne()) {
 			PropInteractionUtil.breakByPlayer(this, player,
 					recoveryStack(),
-					Blocks.BAMBOO.defaultBlockState(),
 					SoundEvents.BAMBOO_BREAK, 0.7F, 1.0F);
 		}
 		return true;
