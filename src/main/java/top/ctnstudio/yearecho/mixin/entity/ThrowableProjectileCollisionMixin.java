@@ -20,6 +20,8 @@ public abstract class ThrowableProjectileCollisionMixin {
 		if (projectile instanceof ThrownSnapCracker) {
 			return SnapCrackerHitSelection.find(projectile, filter);
 		}
-		return ProjectileUtil.getHitResultOnMoveVector(projectile, filter);
+
+		var hit = ProjectileUtil.getHitResultOnMoveVector(projectile, filter.and(SnapCrackerHitSelection::ordinary));
+		return SnapCrackerHitSelection.includeProps(projectile, filter, hit);
 	}
 }

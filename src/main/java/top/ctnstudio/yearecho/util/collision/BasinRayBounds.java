@@ -1,6 +1,7 @@
 package top.ctnstudio.yearecho.util.collision;
 
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
@@ -14,6 +15,18 @@ public final class BasinRayBounds extends AABB {
 	public BasinRayBounds(AABB bounds, Entity entity) {
 		super(bounds.minX, bounds.minY, bounds.minZ, bounds.maxX, bounds.maxY, bounds.maxZ);
 		this.entity = entity;
+	}
+
+	/** Include the section holding a long chain's centre without extending the actual pick ray. */
+	public static AABB pickBounds(Player player, AABB bounds) {
+		if (player == null) return bounds;
+
+		var area = bounds.inflate(player.getEntityReach() + 1);
+		for (var red : BigRedFirecracker.near(player.level(), area)) {
+			var centre = red.position();
+			bounds = bounds.minmax(new AABB(centre, centre));
+		}
+		return bounds;
 	}
 
 	@Override

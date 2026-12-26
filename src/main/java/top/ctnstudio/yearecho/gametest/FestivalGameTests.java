@@ -13,6 +13,7 @@ import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.api.physics.BlastField;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
+import top.ctnstudio.yearecho.util.collision.BasinRayBounds;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.world.entity.festival.FestivalChild;
 import top.ctnstudio.yearecho.world.entity.festival.Caishen;
@@ -21,6 +22,7 @@ import top.ctnstudio.yearecho.world.blockentity.firecracker.FuseWireBlockEntity;
 import top.ctnstudio.yearecho.world.block.festival.GuzhengStandBlock;
 import top.ctnstudio.yearecho.world.block.festival.FeastBlock;
 import top.ctnstudio.yearecho.world.item.festival.RedEnvelopeItem;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -102,6 +104,7 @@ public final class FestivalGameTests {
 		helper.assertTrue(red != null && !red.section(0).pinned(), "Free end was anchored");
 		red.tick();
 		helper.assertTrue(red.size() == 6 && BigRedFirecrackerItem.remaining(spool) == 194, "Incorrect hand feed");
+		checkEndPick(helper, player, red);
 		red.interact(player, hand);
 		helper.assertTrue(red.holder() == null, "Right click failed to release");
 		red.igniteNear(level, player.getUUID(), red.point(0, 1), 15);
@@ -164,6 +167,19 @@ public final class FestivalGameTests {
 			halves.forEach(BigRedFirecracker::discard);
 			helper.succeed();
 		});
+	}
+
+	private static void checkEndPick(GameTestHelper helper, Player player, BigRedFirecracker red) {
+		var end = red.point(0, 1);
+		var from = end.add(0, 0.5, 0);
+		var to = end.add(0, -0.5, 0);
+		var narrow = new AABB(from, to).inflate(0.01);
+		var search = BasinRayBounds.pickBounds(player, narrow);
+		helper.assertTrue(search.inflate(1E-5).contains(red.position()), "Pick omitted the chain centre");
+		var hit = ProjectileUtil.getEntityHitResult(player, from, to, search, target -> target == red, 1.0);
+		var section = red.hitSectionIndex(from, to);
+		helper.assertTrue(hit != null && section != null && hit.getEntity() == red
+				&& hit.getLocation().distanceToSqr(section.point()) < 1E-8, "Pick missed the end section");
 	}
 
 	@GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty", batch = "fuse_weather")

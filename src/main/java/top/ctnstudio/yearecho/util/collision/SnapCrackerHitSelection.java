@@ -3,6 +3,7 @@ package top.ctnstudio.yearecho.util.collision;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -26,8 +27,31 @@ public class SnapCrackerHitSelection {
 		}
 		var search = projectile.getBoundingBox().expandTowards(delta).inflate(1);
 		var hit = ProjectileUtil.getEntityHitResult(level, projectile, start, end, search,
-				filter.and(entity -> !(entity instanceof FlyingBasinEntity) && !(entity instanceof BigRedFirecracker)), HIT_MARGIN);
-		double nearest = start.distanceToSqr(hit == null ? end : hit.getLocation());
+				filter.and(SnapCrackerHitSelection::ordinary), HIT_MARGIN);
+		return nearest(projectile, filter, search, end, hit == null ? block : hit);
+	}
+
+	public static boolean ordinary(Entity target) {
+		return !(target instanceof FlyingBasinEntity) && !(target instanceof BigRedFirecracker);
+	}
+
+	public static HitResult includeProps(Entity projectile, Predicate<Entity> filter, HitResult hit) {
+		var delta = projectile.getDeltaMovement();
+		var search = projectile.getBoundingBox().expandTowards(delta).inflate(1);
+		var end = hit.getLocation();
+		if (hit instanceof EntityHitResult) {
+			// The entity location can be off the ray. Clip at the first block before testing the individual parts.
+			var start = projectile.position();
+			end = projectile.level().clip(new ClipContext(start, start.add(delta),
+					ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, projectile)).getLocation();
+		}
+		return nearest(projectile, filter, search, end, hit);
+	}
+
+	private static HitResult nearest(Entity projectile, Predicate<Entity> filter, AABB search, Vec3 end, HitResult hit) {
+		var start = projectile.position();
+		var level = projectile.level();
+		double nearest = start.distanceToSqr(hit.getLocation());
 		for (var basin : level.getEntitiesOfClass(FlyingBasinEntity.class, search, filter::test)) {
 			var contact = EntityContactBoxes.clip(basin, start, end).orElse(null);
 			if (contact != null && start.distanceToSqr(contact.position()) <= nearest) {
@@ -37,13 +61,13 @@ public class SnapCrackerHitSelection {
 		}
 		// 大地红末端可能越过实体中心所在区段，用炮节索引补全候选。
 		for (var red : BigRedFirecracker.near(level, search)) {
-			if (!filter.test(red)) continue;
+			if (red == projectile || !filter.test(red)) continue;
 			var section = red.hitSectionIndex(start, end);
 			if (section != null && start.distanceToSqr(section.point()) <= nearest) {
 				hit = new EntityHitResult(red, section.point());
 				nearest = start.distanceToSqr(section.point());
 			}
 		}
-		return hit == null ? block : hit;
+		return hit;
 	}
 }
