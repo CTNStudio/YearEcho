@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.data.server.loot;
 
+import net.minecraft.world.item.Items;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -49,6 +50,15 @@ public class ModBlockLoot extends BlockLootSubProvider {
 		add(YearEchoBlocks.WHOLE_FISH.get(), this::intactDish);
 		add(YearEchoBlocks.POON_CHOI.get(), this::intactDish);
 		add(YearEchoBlocks.RICE_CAKE.get(), this::intactDish);
+		dropSelf(YearEchoBlocks.PICKLING_JAR.get());
+		dropSelf(YearEchoBlocks.GRILL.get());
+		dropSelf(YearEchoBlocks.DEEP_FRYER.get());
+		dropSelf(YearEchoBlocks.WOK.get());
+		dropSelf(YearEchoBlocks.CLAY_POT.get());
+		dropSelf(YearEchoBlocks.PORCELAIN_BOWL.get());
+		dropSelf(YearEchoBlocks.RURAL_HEARTH.get());
+		dropOther(YearEchoBlocks.WOODEN_BOWL.get(), Items.BOWL);
+		dropOther(YearEchoBlocks.LABA_PORRIDGE.get(), YearEchoItems.LABA_PORRIDGE.get());
 		dropSelf(YearEchoBlocks.PORCELAIN_PLATE.get());
 		dropSelf(YearEchoBlocks.KITCHEN_GOD_ALTAR.get());
 		dropSelf(YearEchoBlocks.CAISHEN_STATUE.get());

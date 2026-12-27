@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.registry;
 
+import top.ctnstudio.yearecho.world.blockentity.festival.RuralHearthEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -35,6 +36,10 @@ public class YearEchoBlockEntityTypes {
 							YearEchoBlocks.ZHONG_KUI_PRINT.get(), YearEchoBlocks.CAISHEN_PRINT.get(),
 							YearEchoBlocks.VERTICAL_COUPLET.get(),
 							YearEchoBlocks.COUPLET_BANNER.get()).build(null));
+
+	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RuralHearthEntity>> RURAL_HEARTH =
+			BLOCK_ENTITIES.register("rural_hearth", () -> BlockEntityType.Builder.of(
+					RuralHearthEntity::new, YearEchoBlocks.RURAL_HEARTH.get()).build(null));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PorcelainPlateBlockEntity>> PORCELAIN_PLATE =
 			BLOCK_ENTITIES.register("porcelain_plate", () -> BlockEntityType.Builder.of(

@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.data.client.model;
 
+import top.ctnstudio.yearecho.world.block.festival.RuralHearthBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.core.Direction;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -59,7 +62,28 @@ public class ModModelProvider extends BlockStateProvider {
 		registerFuseWireBlocks();
 
 		registerItemModels();
+		registerKitchen();
 		registerFestivalBlocks();
+	}
+
+	private void registerKitchen() {
+		for (var block : List.of(YearEchoBlocks.PICKLING_JAR, YearEchoBlocks.GRILL, YearEchoBlocks.DEEP_FRYER,
+				YearEchoBlocks.WOK, YearEchoBlocks.CLAY_POT, YearEchoBlocks.PORCELAIN_BOWL,
+				YearEchoBlocks.WOODEN_BOWL, YearEchoBlocks.LABA_PORRIDGE)) {
+			simpleBlock(block.get(), blockModel("food/" + block.getId().getPath()));
+		}
+
+		var hearth = getMultipartBuilder(YearEchoBlocks.RURAL_HEARTH.get());
+		for (Direction facing : Direction.Plane.HORIZONTAL) {
+			int rotation = ((int) facing.toYRot() + 180) % 360;
+			for (boolean lit : List.of(false, true)) {
+				String model = lit ? "rural_hearth_lit" : "rural_hearth";
+				hearth.part().modelFile(blockModel("food/" + model)).rotationY(rotation).addModel()
+						.condition(BlockStateProperties.HORIZONTAL_FACING, facing).condition(BlockStateProperties.LIT, lit).end();
+			}
+			hearth.part().modelFile(blockModel("food/rural_hearth_lid")).rotationY(rotation).addModel()
+					.condition(BlockStateProperties.HORIZONTAL_FACING, facing).condition(RuralHearthBlock.LID, true).end();
+		}
 	}
 
 	private void registerFestivalBlocks() {
@@ -144,6 +168,14 @@ public class ModModelProvider extends BlockStateProvider {
 
 	private void registerItemModel(String path) {
 		switch (path) {
+			case "glutinous_rice", "garlic_scapes", "garlic", "corn", "ginger", "pine_nuts", "salt",
+					"soy_sauce", "vinegar", "cooking_oil", "fermented_tofu", "sauce" -> itemModels()
+					.withExistingParent(path, mcLoc("item/generated")).texture("layer0", modLoc("item/food/" + path));
+			case "rolling_pin", "cleaver" -> itemModels().withExistingParent(path, mcLoc("item/handheld"))
+					.texture("layer0", modLoc("item/food/" + path));
+			case "pickling_jar", "grill", "deep_fryer", "wok", "clay_pot", "porcelain_bowl" ->
+					itemModels().withExistingParent(path, modLoc("block/food/" + path));
+			case "rural_hearth" -> itemModels().withExistingParent(path, modLoc("block/food/rural_hearth_covered"));
 			case "incense", "firework_sparkler" -> {
 				var lit = heldModel(path + "_lit");
 				heldModel(path).override().predicate(modLoc("lit"), 1.0F).model(lit).end();
