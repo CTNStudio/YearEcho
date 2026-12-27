@@ -134,6 +134,10 @@ def check_translations():
         java = load(SOURCE, provider(name)).decode()
         values = re.findall(r'^\s*add\(.*?, (".*")\);', java, re.M)
         direct = re.findall(r'^\s*add\(("[^"]+"), (".*")\);', java, re.M)
+        keys = Counter(json.loads(key) for key, _ in direct)
+        duplicates = sorted(key for key, count in keys.items() if count > 1)
+        if duplicates:
+            raise ValueError(f"Duplicate translation keys in {provider(name)}: {', '.join(duplicates)}")
         if (Counter(map(json.loads, values)) != Counter(entries.values())
                 or any(entries.get(json.loads(k)) != json.loads(v) for k, v in direct)):
             raise ValueError(f"Regenerate {locale} after editing {provider(name)}")

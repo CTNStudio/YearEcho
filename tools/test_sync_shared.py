@@ -80,6 +80,18 @@ class PortChecks(unittest.TestCase):
                 self.assertTrue((sync.SOURCE / origin).is_file())
         sync.check_translations()
 
+    def test_duplicate_translation_key(self):
+        for name in sync.PROVIDERS.values():
+            def load(root, path):
+                raw = (root / path).read_bytes()
+                if path == sync.provider(name):
+                    return raw + b'\n\t\tadd("key.categories.yearecho", "Year Echo");\n'
+                return raw
+
+            with self.subTest(provider=name), patch.object(sync, "load", side_effect=load):
+                with self.assertRaisesRegex(ValueError, rf"{name}LanguageProvider.*key\.categories\.yearecho"):
+                    sync.check_translations()
+
     def test_methods(self):
         source = b'class A {\n\tvoid work() {\n\t\tprint("}"); /* { */\n\t}\n\tint hook() { return 1; }\n}'
         current = source.replace(b'print("}")', b'old()').replace(b'return 1', b'return 2')

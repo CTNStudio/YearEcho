@@ -470,7 +470,6 @@ public class EnUsLanguageProvider extends LanguageProvider {
 		add(YearEchoItems.BAMBOO_ROCKET_CHAIR.get(), "Bamboo Rocket Chair");
 		add(YearEchoEntityTypes.ROCKET_CHAIR.get(), "Rocket Chair");
 		add("tooltip.yearecho.rocket_chair.fuel", "Fuel: %s/%s s");
-		add("key.categories.yearecho", "Year Echo");
 		add(ModAdvancementProvider.titleKey("wan_hu_firework"), "Wan Hu's Firework");
 		add(ModAdvancementProvider.descriptionKey("wan_hu_firework"), "Let yourself bloom in brilliance");
 		add(YearEchoItems.FIREWORK_TUBE_LONG.get(), "Roman Candle");

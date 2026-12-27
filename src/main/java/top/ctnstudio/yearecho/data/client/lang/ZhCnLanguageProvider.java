@@ -470,7 +470,6 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 		add(YearEchoItems.BAMBOO_ROCKET_CHAIR.get(), "竹制火箭椅");
 		add(YearEchoEntityTypes.ROCKET_CHAIR.get(), "火箭椅");
 		add("tooltip.yearecho.rocket_chair.fuel", "燃料剩余 %s/%s 秒");
-		add("key.categories.yearecho", "年声送福");
 		add(ModAdvancementProvider.titleKey("wan_hu_firework"), "万户烟花");
 		add(ModAdvancementProvider.descriptionKey("wan_hu_firework"), "让自己绽放光芒吧");
 		add(YearEchoItems.FIREWORK_TUBE_LONG.get(), "长筒礼花");
