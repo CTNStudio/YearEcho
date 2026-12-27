@@ -2,9 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:bamboo",
     "minecraft:paper",
-    "yearecho:firework_tube_normal"
+    "minecraft:paper",
+    "minecraft:paper",
+    "#c:dyes/red",
+    "#c:dyes/yellow",
+    "#c:gunpowders"
   ],
   "result": {
     "id": "yearecho:firework_tube_long"

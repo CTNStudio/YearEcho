@@ -2,10 +2,11 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
+    "minecraft:paper",
     "yearecho:firecracker_normal",
     "yearecho:firecracker_normal",
     "yearecho:firecracker_normal",
-    "#c:strings"
+    "yearecho:firecracker_normal"
   ],
   "result": {
     "id": "yearecho:firecracker_chain"

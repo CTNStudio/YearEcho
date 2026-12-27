@@ -2,9 +2,14 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "yearecho:firecracker_normal",
-    "yearecho:firecracker_normal",
-    "minecraft:paper"
+    "minecraft:paper",
+    "minecraft:paper",
+    "#c:dyes/red",
+    "#c:dyes/red",
+    "#c:dyes/yellow",
+    "#c:dyes/yellow",
+    "#c:gunpowders",
+    "#c:gunpowders"
   ],
   "result": {
     "id": "yearecho:firecracker_large"

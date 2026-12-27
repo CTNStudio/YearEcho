@@ -5,9 +5,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import top.ctnstudio.yearecho.YearEcho;
+import top.ctnstudio.yearecho.common.recipe.FixedOrientationRecipe;
 import top.ctnstudio.yearecho.common.recipe.StickyFirecrackerRecipe;
 import top.ctnstudio.yearecho.common.recipe.UnwaxingRecipe;
 import top.ctnstudio.yearecho.common.recipe.WaxingRecipe;
@@ -15,6 +17,9 @@ import top.ctnstudio.yearecho.common.recipe.WaxingRecipe;
 public class YearEchoRecipeSerializers {
 	public static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS =
 			DeferredRegister.create(Registries.RECIPE_SERIALIZER, YearEcho.MOD_ID);
+
+	public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ShapedRecipe>> FIXED_ORIENTATION =
+			SERIALIZERS.register("fixed_orientation", FixedOrientationRecipe::createSerializer);
 
 	public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<StickyFirecrackerRecipe>> STICKY_FIRECRACKER =
 			SERIALIZERS.register("sticky_firecracker", () -> stateless(new StickyFirecrackerRecipe()));

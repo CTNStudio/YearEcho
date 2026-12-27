@@ -2,16 +2,24 @@ package top.ctnstudio.yearecho.data.server.recipe;
 
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.SpecialRecipeBuilder;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.conditions.ICondition;
+import net.neoforged.neoforge.common.crafting.ConditionalRecipeOutput;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.YearEcho;
+import top.ctnstudio.yearecho.common.recipe.FixedOrientationRecipe;
 import top.ctnstudio.yearecho.common.recipe.StickyFirecrackerRecipe;
 import top.ctnstudio.yearecho.common.recipe.UnwaxingRecipe;
 import top.ctnstudio.yearecho.common.recipe.WaxingRecipe;
@@ -42,41 +50,19 @@ public final class ModRecipeProvider extends RecipeProvider {
 				.unlockedBy("has_material", has(Items.FIREWORK_ROCKET))
 				.save(output);
 
-		shapeless(RecipeCategory.MISC, YearEchoItems.FIREWORK_TUBE_LONG.get())
-				.requires(Items.BAMBOO)
-				.requires(Items.PAPER)
-				.requires(YearEchoItems.FIREWORK_TUBE_NORMAL.get())
-				.unlockedBy("has_material", has(YearEchoItems.FIREWORK_TUBE_NORMAL.get()))
-				.save(output);
-
-		shapeless(RecipeCategory.MISC, YearEchoItems.FIRECRACKER_NORMAL.get())
-				.requires(Items.PAPER)
-				.requires(Tags.Items.DYES_RED)
-				.requires(Items.BAMBOO)
-				.requires(Tags.Items.GUNPOWDERS)
-				.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS))
-				.save(output);
+		buildFirecrackerRecipes();
+		buildDirectionalRecipes();
+		buildFuseRecipes();
+		fireworkTube(YearEchoItems.FIREWORK_TUBE_NORMAL.get(), 2, 1);
+		fireworkTube(YearEchoItems.FIREWORK_TUBE_LONG.get(), 3, 1);
+		fireworkTube(YearEchoItems.FIREWORK_TUBE_LARGE.get(), 4, 2);
+		rocketChair(YearEchoItems.OAK_ROCKET_CHAIR.get(), Items.OAK_PLANKS);
+		rocketChair(YearEchoItems.BAMBOO_ROCKET_CHAIR.get(), Items.BAMBOO);
 
 		shapeless(RecipeCategory.MISC, YearEchoItems.FIRECRACKER_MATCH.get(), 2)
 				.requires(Items.PAPER)
 				.requires(Tags.Items.DYES_RED)
 				.requires(Tags.Items.RODS_WOODEN)
-				.requires(Tags.Items.GUNPOWDERS)
-				.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS))
-				.save(output);
-
-		shapeless(RecipeCategory.MISC, YearEchoItems.FIRECRACKER_TWO_STAGE.get())
-				.requires(Items.PAPER)
-				.requires(Tags.Items.DYES_RED)
-				.requires(Items.BAMBOO)
-				.requires(Tags.Items.GUNPOWDERS)
-				.requires(Tags.Items.GUNPOWDERS)
-				.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS))
-				.save(output);
-
-		shapeless(RecipeCategory.MISC, YearEchoItems.FIRECRACKER_SNAP.get(), 4)
-				.requires(Items.PAPER)
-				.requires(Tags.Items.SANDS_COLORLESS)
 				.requires(Tags.Items.GUNPOWDERS)
 				.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS))
 				.save(output);
@@ -89,29 +75,6 @@ public final class ModRecipeProvider extends RecipeProvider {
 				.define('N', Tags.Items.NUGGETS_GOLD)
 				.define('S', Tags.Items.RODS_WOODEN)
 				.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS))
-				.save(output);
-
-		shaped(RecipeCategory.MISC, YearEchoItems.FIREWORK_TUBE_NORMAL.get())
-				.pattern("PRP")
-				.pattern("PGP")
-				.pattern("BGB")
-				.define('P', Items.PAPER)
-				.define('R', Tags.Items.DYES_RED)
-				.define('G', Tags.Items.GUNPOWDERS)
-				.define('B', Items.BAMBOO)
-				.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS))
-				.save(output);
-
-		shaped(RecipeCategory.MISC, YearEchoItems.FIREWORK_TUBE_LARGE.get())
-				.pattern("GRG")
-				.pattern("PFP")
-				.pattern("BGB")
-				.define('G', Tags.Items.GUNPOWDERS)
-				.define('R', Tags.Items.DYES_RED)
-				.define('P', Items.PAPER)
-				.define('F', YearEchoItems.FIREWORK_TUBE_NORMAL.get())
-				.define('B', Items.BAMBOO)
-				.unlockedBy("has_festival_firework", has(YearEchoItems.FIREWORK_TUBE_NORMAL.get()))
 				.save(output);
 
 		shaped(RecipeCategory.MISC, YearEchoItems.IRON_BASIN.get())
@@ -141,50 +104,6 @@ public final class ModRecipeProvider extends RecipeProvider {
 				.unlockedBy("has_wheat", has(Items.WHEAT))
 				.save(output);
 
-		shaped(RecipeCategory.TOOLS, YearEchoItems.LIGHTER.get())
-				.pattern("IF")
-				.pattern("IR")
-				.define('I', Tags.Items.INGOTS_IRON)
-				.define('F', Items.FLINT)
-				.define('R', Tags.Items.DYES_RED)
-				.unlockedBy("has_iron_ingot", has(Tags.Items.INGOTS_IRON))
-				.save(output);
-
-		shapeless(RecipeCategory.MISC, YearEchoItems.FIRECRACKER_CHAIN.get())
-				.requires(YearEchoItems.FIRECRACKER_NORMAL.get(), 3)
-				.requires(Tags.Items.STRINGS)
-				.unlockedBy("has_firecracker", has(YearEchoItems.FIRECRACKER_NORMAL.get()))
-				.save(output);
-
-
-		shapeless(RecipeCategory.MISC, YearEchoItems.GREEN_FUSE.get(), 8)
-				.requires(Tags.Items.STRINGS)
-				.requires(Tags.Items.GUNPOWDERS)
-				.requires(Items.PAPER)
-				.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS))
-				.save(output);
-
-		shapeless(RecipeCategory.MISC, YearEchoItems.YELLOW_FUSE.get(), 4)
-				.requires(YearEchoItems.GREEN_FUSE.get(), 4)
-				.requires(Tags.Items.DUSTS_REDSTONE)
-				.requires(Tags.Items.GUNPOWDERS)
-				.unlockedBy("has_green_fuse", has(YearEchoItems.GREEN_FUSE.get()))
-				.save(output);
-
-		shapeless(RecipeCategory.MISC, YearEchoItems.RED_FUSE.get(), 4)
-				.requires(YearEchoItems.YELLOW_FUSE.get(), 4)
-				.requires(Items.BLAZE_POWDER)
-				.requires(Tags.Items.GUNPOWDERS)
-				.unlockedBy("has_yellow_fuse", has(YearEchoItems.YELLOW_FUSE.get()))
-				.save(output);
-
-		shapeless(RecipeCategory.MISC, YearEchoItems.WHITE_FUSE.get(), 4)
-				.requires(YearEchoItems.RED_FUSE.get(), 4)
-				.requires(Items.SUGAR)
-				.requires(Tags.Items.GUNPOWDERS)
-				.unlockedBy("has_red_fuse", has(YearEchoItems.RED_FUSE.get()))
-				.save(output);
-
 		SpecialRecipeBuilder.special(StickyFirecrackerRecipe::new)
 				.save(output, YearEcho.id("sticky_firecracker").toString());
 		SpecialRecipeBuilder.special(WaxingRecipe::new)
@@ -193,6 +112,123 @@ public final class ModRecipeProvider extends RecipeProvider {
 				.save(output, YearEcho.id("unwaxing").toString());
 	}
 
+
+	private void buildFirecrackerRecipes() {
+		shapeless(RecipeCategory.MISC, YearEchoItems.FIRECRACKER_NORMAL.get())
+				.requires(Items.PAPER)
+				.requires(Tags.Items.DYES_RED)
+				.requires(Tags.Items.DYES_YELLOW)
+				.requires(Tags.Items.GUNPOWDERS)
+				.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS))
+				.save(output);
+
+		shapeless(RecipeCategory.MISC, YearEchoItems.FIRECRACKER_SNAP.get(), 4)
+				.requires(Items.PAPER, 2)
+				.requires(Tags.Items.GUNPOWDERS)
+				.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS))
+				.save(output);
+
+		shapeless(RecipeCategory.MISC, YearEchoItems.FIRECRACKER_LARGE.get())
+				.requires(Items.PAPER, 2)
+				.requires(Tags.Items.DYES_RED)
+				.requires(Tags.Items.DYES_RED)
+				.requires(Tags.Items.DYES_YELLOW)
+				.requires(Tags.Items.DYES_YELLOW)
+				.requires(Tags.Items.GUNPOWDERS)
+				.requires(Tags.Items.GUNPOWDERS)
+				.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS))
+				.save(output);
+
+		var firecracker = YearEchoItems.FIRECRACKER_NORMAL.get();
+		shapeless(RecipeCategory.MISC, YearEchoItems.FIRECRACKER_LARGE.get())
+				.requires(firecracker, 2)
+				.unlockedBy("has_firecracker", has(firecracker))
+				.save(output, YearEcho.id("firecracker_large_from_crackers").toString());
+
+		shapeless(RecipeCategory.MISC, YearEchoItems.FIRECRACKER_CHAIN.get())
+				.requires(Items.PAPER)
+				.requires(firecracker, 4)
+				.unlockedBy("has_firecracker", has(firecracker))
+				.save(output);
+
+		shapeless(RecipeCategory.MISC, YearEchoItems.BIG_RED_FIRECRACKER.get())
+				.requires(Items.PAPER)
+				.requires(firecracker, 8)
+				.unlockedBy("has_firecracker", has(firecracker))
+				.save(output);
+	}
+
+	private void buildDirectionalRecipes() {
+		RecipeOutput fixed = new ConditionalRecipeOutput(output, new ICondition[0]) {
+			@Override
+			public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
+				super.accept(id, new FixedOrientationRecipe((ShapedRecipe) recipe), advancement, conditions);
+			}
+		};
+
+		shaped(RecipeCategory.MISC, YearEchoItems.FIRECRACKER_TWO_STAGE.get())
+				.pattern("PG")
+				.pattern("PG")
+				.define('P', Items.PAPER)
+				.define('G', Tags.Items.GUNPOWDERS)
+				.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS))
+				.save(fixed);
+
+		shaped(RecipeCategory.TOOLS, YearEchoItems.LIGHTER.get())
+				.pattern("IF")
+				.pattern("II")
+				.define('I', Tags.Items.INGOTS_IRON)
+				.define('F', Items.FLINT)
+				.unlockedBy("has_iron_ingot", has(Tags.Items.INGOTS_IRON))
+				.save(fixed);
+	}
+
+	private void buildFuseRecipes() {
+		shaped(RecipeCategory.MISC, YearEchoItems.WHITE_FUSE.get(), 16)
+				.pattern("PP")
+				.pattern("GG")
+				.define('P', Items.PAPER)
+				.define('G', Tags.Items.GUNPOWDERS)
+				.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS))
+				.save(output);
+
+		shapeless(RecipeCategory.MISC, YearEchoItems.RED_FUSE.get())
+				.requires(YearEchoItems.WHITE_FUSE.get(), 2)
+				.unlockedBy("has_white_fuse", has(YearEchoItems.WHITE_FUSE.get()))
+				.save(output);
+
+		shapeless(RecipeCategory.MISC, YearEchoItems.YELLOW_FUSE.get())
+				.requires(YearEchoItems.RED_FUSE.get(), 2)
+				.unlockedBy("has_red_fuse", has(YearEchoItems.RED_FUSE.get()))
+				.save(output);
+
+		shapeless(RecipeCategory.MISC, YearEchoItems.GREEN_FUSE.get())
+				.requires(YearEchoItems.YELLOW_FUSE.get(), 2)
+				.unlockedBy("has_yellow_fuse", has(YearEchoItems.YELLOW_FUSE.get()))
+				.save(output);
+	}
+
+	private void fireworkTube(ItemLike tube, int paper, int gunpowder) {
+		var recipe = shapeless(RecipeCategory.MISC, tube)
+				.requires(Items.PAPER, paper)
+				.requires(Tags.Items.DYES_RED)
+				.requires(Tags.Items.DYES_YELLOW);
+		for (int i = 0; i < gunpowder; i++) {
+			recipe.requires(Tags.Items.GUNPOWDERS);
+		}
+		recipe.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS)).save(output);
+	}
+
+	private void rocketChair(ItemLike chair, ItemLike material) {
+		shaped(RecipeCategory.MISC, chair)
+				.pattern("W  ")
+				.pattern("WWW")
+				.pattern("R R")
+				.define('W', material)
+				.define('R', Items.FIREWORK_ROCKET)
+				.unlockedBy("has_firework_rocket", has(Items.FIREWORK_ROCKET))
+				.save(output);
+	}
 
 	private void festivalRecipe(ItemLike result, int count, ItemLike... ingredients) {
 		ShapelessRecipeBuilder recipe = shapeless(RecipeCategory.MISC, result, count);
@@ -227,8 +263,6 @@ public final class ModRecipeProvider extends RecipeProvider {
 				.unlockedBy("has_book", has(Items.BOOK))
 				.save(output);
 
-		festivalRecipe(YearEchoItems.FIRECRACKER_LARGE.get(), 1, YearEchoItems.FIRECRACKER_NORMAL.get(), YearEchoItems.FIRECRACKER_NORMAL.get(), Items.PAPER);
-		festivalRecipe(YearEchoItems.BIG_RED_FIRECRACKER.get(), 1, YearEchoItems.FIRECRACKER_CHAIN.get(), YearEchoItems.FIRECRACKER_CHAIN.get(), YearEchoItems.RED_PAPER.get());
 		festivalRecipe(YearEchoItems.SKY_MONKEY.get(), 1, YearEchoItems.FIRECRACKER_NORMAL.get(), Items.STICK, Items.FEATHER);
 		festivalRecipe(YearEchoItems.RED_PAPER.get(), 1, Items.PAPER, Items.RED_DYE);
 		festivalRecipe(YearEchoItems.WRITING_BRUSH.get(), 1, Items.BAMBOO, Items.FEATHER, Items.INK_SAC);

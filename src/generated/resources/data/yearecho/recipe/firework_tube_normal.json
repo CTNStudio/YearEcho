@@ -1,16 +1,12 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "key": {
-    "B": "minecraft:bamboo",
-    "G": "#c:gunpowders",
-    "P": "minecraft:paper",
-    "R": "#c:dyes/red"
-  },
-  "pattern": [
-    "PRP",
-    "PGP",
-    "BGB"
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:paper",
+    "#c:dyes/red",
+    "#c:dyes/yellow",
+    "#c:gunpowders"
   ],
   "result": {
     "id": "yearecho:firework_tube_normal"

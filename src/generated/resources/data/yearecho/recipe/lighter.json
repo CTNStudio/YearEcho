@@ -1,14 +1,13 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "yearecho:fixed_orientation",
   "category": "equipment",
   "key": {
     "F": "minecraft:flint",
-    "I": "#c:ingots/iron",
-    "R": "#c:dyes/red"
+    "I": "#c:ingots/iron"
   },
   "pattern": [
     "IF",
-    "IR"
+    "II"
   ],
   "result": {
     "id": "yearecho:lighter"

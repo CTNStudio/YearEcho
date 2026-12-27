@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_festival_firework": {
+    "has_gunpowder": {
       "conditions": {
         "items": [
           {
-            "items": "yearecho:firework_tube_normal"
+            "items": "#c:gunpowders"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_festival_firework"
+      "has_gunpowder"
     ]
   ],
   "rewards": {

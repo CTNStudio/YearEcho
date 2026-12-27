@@ -1,12 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "yearecho:fixed_orientation",
   "category": "misc",
-  "ingredients": [
-    "minecraft:paper",
-    "#c:dyes/red",
-    "minecraft:bamboo",
-    "#c:gunpowders",
-    "#c:gunpowders"
+  "key": {
+    "G": "#c:gunpowders",
+    "P": "minecraft:paper"
+  },
+  "pattern": [
+    "PG",
+    "PG"
   ],
   "result": {
     "id": "yearecho:firecracker_two_stage"

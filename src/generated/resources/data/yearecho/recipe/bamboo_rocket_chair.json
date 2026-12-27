@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "minecraft:firework_rocket",
+    "W": "minecraft:bamboo"
+  },
+  "pattern": [
+    "W  ",
+    "WWW",
+    "R R"
+  ],
+  "result": {
+    "id": "yearecho:bamboo_rocket_chair"
+  }
+}
