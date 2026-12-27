@@ -5,6 +5,9 @@ import top.ctnstudio.yearecho.YearEcho;
 
 public class ModParticleEffects {
 	public static final ResourceLocation COMMON_FLASH = YearEcho.id("common/flash");
+	public static final ResourceLocation CHAIN_IGNITION = YearEcho.id("firecracker/chain_ignition");
+	public static final ResourceLocation CHAIN_SPARK = YearEcho.id("firecracker/chain_spark");
+	public static final ResourceLocation CHAIN_FLASH = YearEcho.id("firecracker/chain_flash");
 	public static final ResourceLocation FIRECRACKER_BURST = YearEcho.id("firecracker/burst");
 	public static final ResourceLocation FIRECRACKER_CHAIN_BURST = YearEcho.id("firecracker/chain_burst");
 	public static final ResourceLocation WATER_FIRECRACKER_BURST = YearEcho.id("firecracker/water_burst");

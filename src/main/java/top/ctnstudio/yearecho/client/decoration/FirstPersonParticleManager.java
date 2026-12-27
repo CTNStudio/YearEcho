@@ -35,6 +35,7 @@ public class FirstPersonParticleManager {
 	private static final List<FirstPersonParticleEmitter> ACTIVE = new ArrayList<>();
 	private static final long[] LAST_TIP = {-1, -1};
 	private static final List<IncenseParticle> INCENSE = new ArrayList<>();
+	private static final List<Particle> LAUNCH_SPARKS = new ArrayList<>();
 	private static final Vec3[] INCENSE_TIPS = new Vec3[2];
 	private static LocalPlayer owner;
 
@@ -92,6 +93,25 @@ public class FirstPersonParticleManager {
 		}
 	}
 
+	static void launchSparks(LocalPlayer player, Vec3 mouth) {
+		// 只补筒口到瞄准线的近段，飞行尾迹仍由原版火箭绘制。
+		var factory = (ParticleEngineAccessor) Minecraft.getInstance().particleEngine;
+		Vec3 aim = player.getEyePosition().add(player.getLookAngle().scale(5));
+		var random = player.getRandom();
+		for (int i = 1; i < 36; i++) {
+			// 筒口深度约一格，以投影间距取样，避免近端断开、远端堆在准星上。
+			double progress = i / 36.0;
+			Vec3 point = mouth.lerp(aim, progress / (5 - 4 * progress)).offsetRandom(random, 0.025F);
+			// 抵消原版火星在短暂出膛阶段的大部分下坠。
+			var spark = factory.yearecho$makeParticle(ParticleTypes.FIREWORK, point.x, point.y, point.z, 0, 0.014, 0);
+			if (spark == null) continue;
+
+			((ParticleAccessor) spark).yearecho$setPhysics(false);
+			spark.setLifetime(7 + random.nextInt(3));
+			LAUNCH_SPARKS.add(spark.scale(0.42F));
+		}
+	}
+
 	static void stopHand(HumanoidArm arm) {
 		for (var emitter : ACTIVE) {
 			if (emitter.arm == arm) {
@@ -128,6 +148,10 @@ public class FirstPersonParticleManager {
 			return emitter.isRemoved();
 		});
 		MANAGER.tick(minecraft, player);
+		LAUNCH_SPARKS.removeIf(spark -> {
+			spark.tick();
+			return !spark.isAlive();
+		});
 		INCENSE.removeIf(entry -> {
 			entry.particle.tick();
 			return !entry.particle.isAlive();
@@ -140,11 +164,11 @@ public class FirstPersonParticleManager {
 			return;
 		}
 		INCENSE.removeIf(entry -> entry.followPosition && INCENSE_TIPS[entry.arm.ordinal()] == null);
-		if (INCENSE.isEmpty() && MANAGER.totalParticleCount() == 0) {
+		if (INCENSE.isEmpty() && LAUNCH_SPARKS.isEmpty() && MANAGER.totalParticleCount() == 0) {
 			Arrays.fill(INCENSE_TIPS, null);
 			return;
 		}
-		// 两种粒子都自行减去相机位置。此处只应用逆旋转，沿用手部投影和已绘制模型的深度。
+		// 粒子自行减去相机位置。此处只应用逆旋转，沿用手部投影和已绘制模型的深度。
 		Camera mainCamera = minecraft.gameRenderer.getMainCamera();
 		Vec3 camPos = mainCamera.getPosition();
 		var viewRotation = new Matrix4f().rotation(mainCamera.rotation().conjugate(new Quaternionf()));
@@ -167,6 +191,15 @@ public class FirstPersonParticleManager {
 				}
 				BufferUploader.drawWithShader(builder.buildOrThrow());
 			}
+			if (!LAUNCH_SPARKS.isEmpty()) {
+				light.turnOnLightLayer();
+				var builder = ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT.begin(Tesselator.getInstance(), textures);
+				RenderSystem.setShader(GameRenderer::getParticleShader);
+				for (var spark : LAUNCH_SPARKS) {
+					spark.render(builder, mainCamera, partialTick);
+				}
+				BufferUploader.drawWithShader(builder.buildOrThrow());
+			}
 			MANAGER.renderParticles(light, textures, mainCamera, partialTick, handFrustum, type -> true);
 		} finally {
 			Arrays.fill(INCENSE_TIPS, null);
@@ -181,6 +214,7 @@ public class FirstPersonParticleManager {
 		MANAGER.removeAll();
 		ACTIVE.clear();
 		INCENSE.clear();
+		LAUNCH_SPARKS.clear();
 		Arrays.fill(INCENSE_TIPS, null);
 		Arrays.fill(LAST_TIP, -1);
 		owner = null;

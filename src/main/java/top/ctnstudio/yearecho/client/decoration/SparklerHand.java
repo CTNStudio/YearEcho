@@ -59,7 +59,7 @@ public class SparklerHand {
 			poses.scale(0.4F, 0.4F, 0.4F);
 			var tip = SparklerModel.chain.render(player, arm, true, poses, event.getMultiBufferSource(), event.getPackedLight());
 			if (stack.has(YearEchoDataComponents.FUSE)) {
-				FirstPersonParticleManager.syncEmitter(player, arm, ModParticleEffects.FIRECRACKER_SPARK,
+				FirstPersonParticleManager.syncEmitter(player, arm, ModParticleEffects.CHAIN_SPARK,
 						HeldEffects.worldPoint(tip), 0.4F, poses, false);
 			}
 			poses.popPose();
@@ -67,10 +67,7 @@ public class SparklerHand {
 		}
 		if (tube) {
 			float recoil = HeldEffects.recoil(player, arm, event.getPartialTick());
-			poses.translate(side * 0.54, -0.04 - event.getEquipProgress() * 0.45, -0.14 + 0.08 * recoil);
-			poses.mulPose(Axis.YP.rotationDegrees(side * 2));
-			poses.mulPose(Axis.XP.rotationDegrees(-61 + recoil * 3.5F));
-			poses.mulPose(Axis.ZP.rotationDegrees(side * -10));
+			tubePose(poses, side, event.getEquipProgress(), recoil);
 			renderArm(event, player, side, 0.035, 0.30, -0.135, 12, 24, 0.72F);
 			poses.translate(0, -0.14, 0);
 			poses.scale(0.66F, 0.92F, 0.66F);
@@ -93,6 +90,13 @@ public class SparklerHand {
 			FirstPersonParticleManager.emitTip(player, arm, HeldEffects.worldPoint(tip), sparkler, poses);
 		}
 		poses.popPose();
+	}
+
+	static void tubePose(PoseStack poses, int side, float equip, float recoil) {
+		// 筒轴平行视线，透视投影后收束到准星。后坐沿同一屏幕斜线抬升。
+		poses.translate(side * 0.69, 0.35 - equip * 0.45, -0.14 + 0.08 * recoil);
+		poses.mulPose(Axis.XP.rotationDegrees(-90 + recoil * 3.5F));
+		poses.mulPose(Axis.ZP.rotationDegrees(-side * recoil * 7));
 	}
 
 	static void renderArm(RenderHandEvent event, LocalPlayer player, int side, double x, double y, double z,

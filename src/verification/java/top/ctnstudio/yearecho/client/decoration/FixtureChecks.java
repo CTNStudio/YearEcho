@@ -198,6 +198,9 @@ public class FixtureChecks {
 				|| mouth.distance(FireworkLocators.spark("firework_tube_long").toVector3f()) > 1.0E-5F) {
 			throw new AssertionError("Held long tube spark must share its launch point");
 		}
+
+		checkTubeAim(mouth);
+
 		var large = read("models/item/firecracker_large");
 		if (!large.get("parent").getAsString().equals("minecraft:item/generated")
 				|| !large.getAsJsonObject("textures").get("layer0").getAsString().equals(YearEcho.MOD_ID + ":item/firecracker/large")) {
@@ -231,6 +234,28 @@ public class FixtureChecks {
 			}
 		}
 	}
+	private static void checkTubeAim(Vector3f mouth) {
+		for (int side : new int[]{-1, 1}) {
+			for (float recoil : new float[]{0, 1}) {
+				var poses = new PoseStack();
+				SparklerHand.tubePose(poses, side, 0, recoil);
+				poses.translate(0, -0.14, 0);
+				poses.scale(0.66F, 0.92F, 0.66F);
+				var matrix = poses.last().pose();
+				var tip = matrix.transformPosition(new Vector3f(mouth));
+				var body = matrix.transformPosition(new Vector3f(mouth).mul(0.75F));
+				// 透视除法后，筒身与筒口应位于准星同侧且斜率相同。
+				tip.div(-tip.z);
+				body.div(-body.z);
+				boolean upperSide = side * tip.x > 0 && tip.y > 0;
+				boolean inward = side * body.x > side * tip.x && body.y > tip.y;
+				if (!upperSide || !inward || Math.abs(body.y / body.x - tip.y / tip.x) > 0.005F) {
+					throw new AssertionError("Long tube must point at crosshair from upper hand side");
+				}
+			}
+		}
+	}
+
 	private static void checkFuse(String name) throws IOException {
 		var geometry = read("geo/entity/" + ModGeoResources.path(name) + ".geo")
 				.getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();

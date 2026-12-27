@@ -49,6 +49,11 @@ public class SimulationChecks {
 		check(FireworkProgram.decode("v1;0;1;" + shot.encode()) == null, "Invalid fuse accepted");
 		check(Style.STRING_POP.blast() == BlastProfile.STRING, "String burst profile");
 		check(Style.STRING_FINALE.blast() == Style.STRING_POP.blast(), "Inconsistent string blast");
+		check(Style.fromId(4) == Style.STRING_POP && Style.fromId(5) == Style.STRING_FINALE, "Legacy string burst IDs");
+		check(!Style.STRING_POP.isChainBurst() && !Style.STRING_FINALE.isChainBurst(), "Big red uses chain particles");
+		check(Style.CHAIN_POP.isChainBurst() && Style.CHAIN_FINALE.isChainBurst(), "Missing chain particles");
+		check(Style.CHAIN_POP.blast() == BlastProfile.STRING && Style.CHAIN_FINALE.blast() == BlastProfile.STRING,
+				"Chain debris profile");
 		check(Style.LARGE.blast().grainSpeed > Style.STANDARD.blast().grainSpeed, "Large blast speed");
 		for (Style style : Style.values()) {
 			check(Style.fromId(style.ordinal()) == style, "Burst style ID");

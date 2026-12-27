@@ -1,6 +1,7 @@
 package top.ctnstudio.yearecho.client.effect.firecracker;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
@@ -19,6 +20,7 @@ import org.mesdag.particlestorm.particle.ParticleEmitter;
 import top.ctnstudio.yearecho.client.effect.FuseSound;
 import top.ctnstudio.yearecho.client.effect.IgnitionSparks;
 import top.ctnstudio.yearecho.client.effect.firework.FireworkEffects;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
 import top.ctnstudio.yearecho.common.resource.ModParticleEffects;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Style;
@@ -45,8 +47,8 @@ public class FirecrackerEffects {
 			int scraps = switch (resolved) {
 				case STANDARD, WATER, INSTANT, LARGE, FIREWORK -> 20;
 				case MATCH -> 6;
-				case STRING_POP -> 10;
-				case STRING_FINALE -> 24;
+				case STRING_POP, CHAIN_POP -> 10;
+				case STRING_FINALE, CHAIN_FINALE -> 24;
 				default -> 0;
 			};
 			PaperDebris.burst(level, pos, scraps, resolved.blast());
@@ -54,8 +56,7 @@ public class FirecrackerEffects {
 		switch (resolved) {
 			case MATCH -> burstMatch(level, pos);
 			case SNAP -> burstSnap(level, pos);
-			case STRING_POP -> burstString(level, pos, false);
-			case STRING_FINALE -> burstString(level, pos, true);
+			case STRING_POP, STRING_FINALE, CHAIN_POP, CHAIN_FINALE -> burstString(level, pos, resolved);
 			case TUBE_LAUNCH ->
 					MolangParticleEngine.INSTANCE.addEmitter(new ParticleEmitter(level, pos, ModParticleEffects.FIREWORK_LAUNCH_SPARK));
 			case LAUNCH -> FireworkEffects.launchSmoke(level, pos);
@@ -132,22 +133,22 @@ public class FirecrackerEffects {
 		scatter(level, pos, ParticleTypes.WHITE_SMOKE, 4, 0.08, 0.03, 0.03);
 	}
 
-	private static void burstString(Level level, Vec3 pos, boolean finale) {
+	private static void burstString(Level level, Vec3 pos, Style style) {
+		boolean finale = style == Style.STRING_FINALE || style == Style.CHAIN_FINALE;
+		boolean chain = style.isChainBurst();
 		RandomSource random = level.getRandom();
 		level.playLocalSound(pos.x, pos.y, pos.z, YearEchoSounds.FIRECRACKER_STRING_POP.get(),
 				SoundSource.BLOCKS, 1.0F, 1.0F, false);
-		if (finale) {
-			flash(level, pos.add(0.0, 0.12, 0.0));
-		} else {
-			if (random.nextFloat() < 0.65F) {
-				flash(level, pos.add(0.0, 0.08, 0.0));
-			}
+		if (finale || random.nextFloat() < 0.65F) {
+			var flash = chain ? ModParticleEffects.CHAIN_FLASH : ModParticleEffects.COMMON_FLASH;
+			emit(level, pos.add(0.0, finale ? 0.12 : 0.08, 0.0), flash, false);
 		}
-		MolangParticleEngine.INSTANCE.addEmitter(new ParticleEmitter(level, pos, ModParticleEffects.FIRECRACKER_SPARK));
+		var spark = chain ? ModParticleEffects.CHAIN_SPARK : ModParticleEffects.FIRECRACKER_SPARK;
+		emit(level, pos, spark, false);
 		MolangParticleEngine.INSTANCE.addEmitter(new ParticleEmitter(level, pos, ModParticleEffects.FIRECRACKER_CHAIN_BURST));
-		scatter(level, pos, ParticleTypes.SMOKE, finale ? 12 : 6, 0.18, 0.06, 0.06);
+		scatter(level, pos, ParticleTypes.SMOKE, finale ? 12 : 6, 0.18, 0.06, 0.06, chain);
 		if (finale) {
-			scatter(level, pos.add(0.0, 0.15, 0.0), ParticleTypes.CAMPFIRE_COSY_SMOKE, 4, 0.15, 0.02, 0.05);
+			scatter(level, pos.add(0.0, 0.15, 0.0), ParticleTypes.CAMPFIRE_COSY_SMOKE, 4, 0.15, 0.02, 0.05, chain);
 		}
 	}
 
@@ -157,14 +158,28 @@ public class FirecrackerEffects {
 
 	private static void scatter(Level level, Vec3 pos, ParticleOptions particle, int count,
 	                            double spread, double speed, double upward) {
+		scatter(level, pos, particle, count, spread, speed, upward, false);
+	}
+
+	private static void scatter(Level level, Vec3 pos, ParticleOptions particle, int count,
+	                            double spread, double speed, double upward, boolean chain) {
 		RandomSource random = level.getRandom();
 		for (int index = 0; index < count; index++) {
 			double dx = (random.nextDouble() - 0.5) * 2.0;
 			double dy = random.nextDouble();
 			double dz = (random.nextDouble() - 0.5) * 2.0;
-			level.addParticle(particle,
-					pos.x + dx * spread, pos.y + dy * spread, pos.z + dz * spread,
-					dx * speed, upward + dy * speed, dz * speed);
+			if (chain) {
+				var puff = Minecraft.getInstance().particleEngine.createParticle(particle,
+						pos.x + dx * spread, pos.y + dy * spread, pos.z + dz * spread,
+						dx * speed, upward + dy * speed, dz * speed);
+				if (puff != null) {
+					puff.scale(1.0F / 3.0F);
+				}
+			} else {
+				level.addParticle(particle,
+						pos.x + dx * spread, pos.y + dy * spread, pos.z + dz * spread,
+						dx * speed, upward + dy * speed, dz * speed);
+			}
 		}
 	}
 
@@ -198,7 +213,7 @@ public class FirecrackerEffects {
 		if (sparkler) {
 			IgnitionSparks.emitSparkler(drop.level(), tip);
 		} else {
-			IgnitionSparks.emit(drop.level(), tip);
+			IgnitionSparks.emit(drop.level(), tip, stack.getItem() instanceof FirecrackerChainItem);
 		}
 	}
 

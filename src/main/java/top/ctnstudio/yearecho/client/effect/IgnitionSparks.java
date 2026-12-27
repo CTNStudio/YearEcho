@@ -20,10 +20,14 @@ import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 
 public class IgnitionSparks {
 	public static void emit(Level level, Vec3 position) {
-		if (!level.isClientSide()) {
-			return;
-		}
-		MolangParticleEngine.INSTANCE.addEmitter(new ParticleEmitter(level, position, ModParticleEffects.IGNITION_SPARK));
+		emit(level, position, false);
+	}
+
+	public static void emit(Level level, Vec3 position, boolean chain) {
+		if (!level.isClientSide()) return;
+
+		var effect = chain ? ModParticleEffects.CHAIN_IGNITION : ModParticleEffects.IGNITION_SPARK;
+		MolangParticleEngine.INSTANCE.addEmitter(new ParticleEmitter(level, position, effect));
 	}
 
 	public static void emitSparkler(Level level, Vec3 position) {
@@ -56,7 +60,7 @@ public class IgnitionSparks {
 
 		FuseSound.sustain(entity, tip, false);
 		if (particles) {
-			emit(entity.level(), tip);
+			emit(entity.level(), tip, entity instanceof FirecrackerChainEntity);
 		}
 	}
 

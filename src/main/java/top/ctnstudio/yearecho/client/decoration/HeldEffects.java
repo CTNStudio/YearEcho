@@ -70,7 +70,7 @@ public class HeldEffects {
 			poses.translate(0.0, -0.1875, 0.09375);
 			var tip = SparklerModel.chain.render(player, arm, false, poses, buffers, light);
 			if (stack.has(YearEchoDataComponents.FUSE)) {
-				emit(player, arm, tip, Effect.CRACKER);
+				emit(player, arm, tip, Effect.CHAIN);
 			}
 			return true;
 		}
@@ -141,6 +141,7 @@ public class HeldEffects {
 			FirstPersonParticleManager.stopEffect(arm, ModParticleEffects.FIREWORK_LAUNCH_SPARK);
 			FirstPersonParticleManager.syncEmitter(local, arm, ModParticleEffects.FIREWORK_LAUNCH_SPARK,
 					mouth.position(), 0.35F, null, false);
+			FirstPersonParticleManager.launchSparks(local, mouth.position());
 			return;
 		}
 		FirecrackerEffects.burst(client.level, mouth.position(), Style.TUBE_LAUNCH);
@@ -207,14 +208,14 @@ public class HeldEffects {
 					smoke.scale(0.5F);
 				}
 			}
+			return;
+		}
+		if (now % 2 != 0) return;
+
+		if (effect == Effect.FIREWORK_SPARKLER) {
+			IgnitionSparks.emitSparkler(player.level(), position);
 		} else {
-			if (now % 2 == 0) {
-				if (effect == Effect.FIREWORK_SPARKLER) {
-					IgnitionSparks.emitSparkler(player.level(), position);
-				} else {
-					IgnitionSparks.emit(player.level(), position);
-				}
-			}
+			IgnitionSparks.emit(player.level(), position, effect == Effect.CHAIN);
 		}
 	}
 
@@ -224,7 +225,7 @@ public class HeldEffects {
 		LAST_EMISSION.clear();
 	}
 
-	private enum Effect {INCENSE, FIREWORK_SPARKLER, CRACKER, TUBE}
+	private enum Effect {INCENSE, FIREWORK_SPARKLER, CRACKER, CHAIN, TUBE}
 
 	private record TubeMouth(Vec3 position, long tick, boolean firstPerson) {
 	}
