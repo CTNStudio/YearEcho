@@ -138,7 +138,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 			Vec3 pos = base.add(FireworkLocators.BURSTS.get(index));
 			boolean finale = index == FireworkLocators.BURSTS.size() - 1;
 			scheduleDelayed(server, delay, () -> FirecrackerExplosion.burstLight(server, pos, null, owner,
-					finale ? Style.STRING_FINALE : Style.STRING_POP));
+					finale ? Style.CHAIN_FINALE : Style.CHAIN_POP));
 		}
 	}
 
@@ -194,7 +194,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		}
 		boolean finale = index + 1 == STRING_CRACKER_COUNT;
 		// 手持时只发送声音和粒子效果。
-		FirecrackerExplosion.sendEffect(server, point, finale ? Style.STRING_FINALE : Style.STRING_POP);
+		FirecrackerExplosion.sendEffect(server, point, finale ? Style.CHAIN_FINALE : Style.CHAIN_POP);
 		if (finale) {
 			stack.setCount(0);
 		} else {
@@ -433,7 +433,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 			PyroProgress.stringPop(server, this, burnOwner);
 			if (isGlued()) { PyroProgress.award(server, slimePlacer, "slime_glue_wall_ceiling"); }
 		}
-		FirecrackerExplosion.burstLight(server, popPos, this, burnOwner, finale ? Style.STRING_FINALE : Style.STRING_POP);
+		FirecrackerExplosion.burstLight(server, popPos, this, burnOwner, finale ? Style.CHAIN_FINALE : Style.CHAIN_POP);
 		if (finale) {
 			passFire(server);
 			discard();

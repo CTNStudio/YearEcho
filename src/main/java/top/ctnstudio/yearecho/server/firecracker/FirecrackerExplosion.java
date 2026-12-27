@@ -98,7 +98,7 @@ public class FirecrackerExplosion {
 	}
 
 	public static void burstLight(ServerLevel level, Vec3 pos, @Nullable Entity source, @Nullable UUID owner, Style style) {
-		if (style == Style.STRING_POP || style == Style.STRING_FINALE) {
+		if (style == Style.STRING_POP || style == Style.STRING_FINALE || style.isChainBurst()) {
 			scareNearby(level, pos, owner);
 			var field = new BlastField(level, pos, SNAP_POWER, 1.0F);
 			if (source instanceof BigRedFirecracker red) {

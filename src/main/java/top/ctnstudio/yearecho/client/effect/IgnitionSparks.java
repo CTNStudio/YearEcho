@@ -17,8 +17,13 @@ import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 public final class IgnitionSparks {
 
 	public static void emit(Level level, Vec3 position) {
+		emit(level, position, false);
+	}
+
+	public static void emit(Level level, Vec3 position, boolean chain) {
 		if (!level.isClientSide()) return;
-		FestivalParticles.emit(level, position, ModParticleEffects.TWO_STAGE_SPARK);
+
+		FestivalParticles.emit(level, position, chain ? ModParticleEffects.CHAIN_IGNITION : ModParticleEffects.TWO_STAGE_SPARK);
 	}
 
 	public static void emitSparkler(Level level, Vec3 position) {
@@ -38,7 +43,7 @@ public final class IgnitionSparks {
 
 		FuseSound.sustain(entity, tip, false);
 		if (particles) {
-			emit(entity.level(), tip);
+			emit(entity.level(), tip, entity instanceof FirecrackerChainEntity);
 		}
 	}
 

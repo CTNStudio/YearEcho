@@ -75,7 +75,10 @@ public record FirecrackerBurstPayload(Vec3 position, Style style) implements Cus
 		TWO_STAGE_PRIME,
 		INSTANT,
 		LARGE,
-		FIREWORK;
+		FIREWORK,
+		// 按序号传输，新增挂鞭样式只在末尾追加。大地红沿用 STRING_*。
+		CHAIN_POP,
+		CHAIN_FINALE;
 
 		public BlastProfile blast() {
 			return BlastProfile.forStyle(this);
@@ -83,6 +86,10 @@ public record FirecrackerBurstPayload(Vec3 position, Style style) implements Cus
 
 		public boolean isPriming() {
 			return this == PRIME || this == TWO_STAGE_PRIME;
+		}
+
+		public boolean isChainBurst() {
+			return this == CHAIN_POP || this == CHAIN_FINALE;
 		}
 
 		public static Style fromId(int id) {

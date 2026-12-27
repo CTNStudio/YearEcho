@@ -7,6 +7,9 @@ public final class ModParticleEffects {
 	public static final Identifier INCENSE_FLAME = YearEcho.id("incense_flame");
 	public static final Identifier INCENSE_SMOKE = YearEcho.id("incense_smoke");
 	public static final Identifier COMMON_FLASH = YearEcho.id("common_flash");
+	public static final Identifier CHAIN_IGNITION = YearEcho.id("chain_ignition");
+	public static final Identifier CHAIN_SPARK = YearEcho.id("chain_spark");
+	public static final Identifier CHAIN_FLASH = YearEcho.id("chain_flash");
 	public static final Identifier FIRECRACKER_BURST = YearEcho.id("firecracker_burst");
 	public static final Identifier FIRECRACKER_CHAIN_BURST = YearEcho.id("firecracker_chain_burst");
 	public static final Identifier WATER_FIRECRACKER_BURST = YearEcho.id("water_firecracker_burst");

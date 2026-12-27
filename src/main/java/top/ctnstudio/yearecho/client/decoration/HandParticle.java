@@ -15,7 +15,7 @@ class HandParticle {
 	private Vec3 position;
 	private int age;
 
-	HandParticle(FirstPersonParticleEmitter source, Vec3 velocity, float lifetime, float gravity,
+	HandParticle(FirstPersonParticleEmitter source, Vec3 origin, Vec3 velocity, float lifetime, float gravity,
 			float retention, float variation) {
 		this.source = source;
 		this.velocity = velocity;
@@ -23,7 +23,7 @@ class HandParticle {
 		this.gravity = gravity;
 		this.retention = retention;
 		this.variation = variation;
-		previous = position = source.pos;
+		previous = position = origin;
 	}
 
 	Effect effect() {
@@ -53,6 +53,7 @@ class HandParticle {
 			case SPARKLER -> (0.22F - progress * (0.14F + variation * 0.06F)) * effect().scale;
 			case LIGHTER -> 0.4F * (1 - progress) * effect().scale;
 			case LAUNCH -> 0.08F * effect().scale;
+			case CHAIN -> 0.03F * effect().scale;
 			case FUSE -> 0.09F * effect().scale;
 		};
 	}

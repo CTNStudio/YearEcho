@@ -69,6 +69,17 @@ public class FirstPersonParticleManager {
 	static void launch(HumanoidArm arm, Vec3 mouth) {
 		stop(arm);
 		sync(arm, Effect.LAUNCH, mouth);
+		var source = HANDS.get(arm);
+		if (source == null) return;
+
+		// 筒口深度约一格，以投影间距衔接瞄准线。飞行尾迹仍由原版火箭绘制。
+		Vec3 aim = owner.getEyePosition().add(owner.getLookAngle().scale(5));
+		var random = owner.getRandom();
+		for (int i = 1; i < 36; i++) {
+			double progress = i / 36.0;
+			Vec3 point = mouth.lerp(aim, progress / (5 - 4 * progress)).offsetRandom(random, 0.025F);
+			PARTICLES.add(new HandParticle(source, point, Vec3.ZERO, 7 + random.nextInt(3), 0, 1, 0));
+		}
 	}
 
 	static void stop(HumanoidArm arm) {

@@ -23,7 +23,7 @@ final class FirstPersonParticleRenderer {
 		var texture = switch (particle.effect()) {
 			case SPARKLER -> IGNITION;
 			case LIGHTER -> LIGHTER;
-			case LAUNCH, FUSE -> SPARK;
+			case LAUNCH, CHAIN, FUSE -> SPARK;
 		};
 		float progress = particle.progress(partial);
 		float half = particle.size(progress) * 0.5F;
