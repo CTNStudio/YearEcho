@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.data.server.loot;
 
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.LootPool;
@@ -54,6 +55,15 @@ public final class ModBlockLoot extends BlockLootSubProvider {
 		add(YearEchoBlocks.YUCHI_GONG_PRINT.get(), this::createDoorTable);
 		add(YearEchoBlocks.ZHONG_KUI_PRINT.get(), this::createDoorTable);
 		add(YearEchoBlocks.CAISHEN_PRINT.get(), this::createDoorTable);
+		dropSelf(YearEchoBlocks.PICKLING_JAR.get());
+		dropSelf(YearEchoBlocks.GRILL.get());
+		dropSelf(YearEchoBlocks.DEEP_FRYER.get());
+		dropSelf(YearEchoBlocks.WOK.get());
+		dropSelf(YearEchoBlocks.CLAY_POT.get());
+		dropSelf(YearEchoBlocks.PORCELAIN_BOWL.get());
+		dropSelf(YearEchoBlocks.RURAL_HEARTH.get());
+		dropOther(YearEchoBlocks.WOODEN_BOWL.get(), Items.BOWL);
+		dropOther(YearEchoBlocks.LABA_PORRIDGE.get(), YearEchoItems.LABA_PORRIDGE.get());
 		dropSelf(YearEchoBlocks.PORCELAIN_PLATE.get());
 		add(YearEchoBlocks.WHOLE_FISH.get(), this::intactDish);
 		add(YearEchoBlocks.POON_CHOI.get(), this::intactDish);

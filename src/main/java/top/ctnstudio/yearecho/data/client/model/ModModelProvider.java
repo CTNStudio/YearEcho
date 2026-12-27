@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.data.client.model;
 
+import top.ctnstudio.yearecho.world.block.festival.RuralHearthBlock;
 import com.geckolib.renderer.internal.GeckolibItemSpecialRenderer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Direction;
@@ -62,6 +63,7 @@ public final class ModModelProvider extends ModelProvider {
 		for (var block : List.of(YearEchoBlocks.FIREWORK_RACK, YearEchoBlocks.FIREWORK_WORKBENCH)) {
 			simpleBlock(blockModels, block.get(), blockModel(block));
 		}
+		registerKitchen(blockModels);
 		registerFestivalBlocks(blockModels);
 		registerFuseWireBlocks(blockModels);
 		registerFlatItems(blockModels, itemModels);
@@ -70,6 +72,34 @@ public final class ModModelProvider extends ModelProvider {
 
 	private static Identifier festival(String name) {
 		return YearEcho.id("block/festival/" + name);
+	}
+
+	private void registerKitchen(BlockModelGenerators blockModels) {
+		for (var block : List.of(YearEchoBlocks.PICKLING_JAR, YearEchoBlocks.GRILL, YearEchoBlocks.DEEP_FRYER,
+				YearEchoBlocks.WOK, YearEchoBlocks.CLAY_POT, YearEchoBlocks.PORCELAIN_BOWL,
+				YearEchoBlocks.WOODEN_BOWL, YearEchoBlocks.LABA_PORRIDGE)) {
+			simpleBlock(blockModels, block.get(), YearEcho.id("block/food/" + block.getId().getPath()));
+		}
+
+		var hearth = MultiPartGenerator.multiPart(YearEchoBlocks.RURAL_HEARTH.get());
+		for (Direction facing : Direction.Plane.HORIZONTAL) {
+			Quadrant rotation = switch (facing) {
+				case EAST -> Quadrant.R90;
+				case SOUTH -> Quadrant.R180;
+				case WEST -> Quadrant.R270;
+				default -> Quadrant.R0;
+			};
+			for (boolean lit : List.of(false, true)) {
+				String model = lit ? "rural_hearth_lit" : "rural_hearth";
+				hearth.with(new ConditionBuilder().term(BlockStateProperties.HORIZONTAL_FACING, facing)
+						.term(BlockStateProperties.LIT, lit).build(),
+						BlockModelGenerators.plainVariant(YearEcho.id("block/food/" + model)).with(VariantMutator.Y_ROT.withValue(rotation)));
+			}
+			hearth.with(new ConditionBuilder().term(BlockStateProperties.HORIZONTAL_FACING, facing)
+					.term(RuralHearthBlock.LID, true).build(),
+					BlockModelGenerators.plainVariant(YearEcho.id("block/food/rural_hearth_lid")).with(VariantMutator.Y_ROT.withValue(rotation)));
+		}
+		blockModels.blockStateOutput.accept(hearth);
 	}
 
 	private void registerFestivalBlocks(BlockModelGenerators blockModels) {
@@ -213,6 +243,21 @@ public final class ModModelProvider extends ModelProvider {
 	}
 
 	private static ModelInstance flatModel(Item item, Identifier model, String path) {
+		switch (path) {
+			case "glutinous_rice", "garlic_scapes", "garlic", "corn", "ginger", "pine_nuts", "salt",
+					"soy_sauce", "vinegar", "cooking_oil", "fermented_tofu", "sauce" -> {
+				return flatIcon(YearEcho.id("item/food/" + path));
+			}
+			case "rolling_pin", "cleaver" -> {
+				return texturedModel("minecraft:item/handheld", "layer0", YearEcho.id("item/food/" + path));
+			}
+			case "pickling_jar", "grill", "deep_fryer", "wok", "clay_pot", "porcelain_bowl" -> {
+				return parentModel(YearEcho.id("block/food/" + path));
+			}
+			case "rural_hearth" -> {
+				return parentModel(YearEcho.id("block/food/rural_hearth_covered"));
+			}
+		}
 		if (item instanceof top.ctnstudio.yearecho.common.item.instrument.InstrumentItem) {
 			return parentModel(YearEcho.id("festival/instrument/" + path));
 		}

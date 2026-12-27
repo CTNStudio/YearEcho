@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.registry;
 
+import top.ctnstudio.yearecho.world.blockentity.festival.RuralHearthEntity;
 import top.ctnstudio.yearecho.world.blockentity.festival.PorcelainPlateBlockEntity;
 import top.ctnstudio.yearecho.world.blockentity.granular.GrainCell;
 import top.ctnstudio.yearecho.world.block.decoration.FestivalFixture;
@@ -18,6 +19,10 @@ public class YearEchoBlockEntityTypes {
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GrainCell>> GRAIN_CELL =
 			BLOCK_ENTITIES.register("grain_cell", () -> new BlockEntityType<>(GrainCell::new, YearEchoBlocks.DUSTPAN.get()));
+	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RuralHearthEntity>> RURAL_HEARTH =
+			BLOCK_ENTITIES.register("rural_hearth", () -> new BlockEntityType<>(RuralHearthEntity::new,
+					YearEchoBlocks.RURAL_HEARTH.get()));
+
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PorcelainPlateBlockEntity>> PORCELAIN_PLATE =
 			BLOCK_ENTITIES.register("porcelain_plate", () -> new BlockEntityType<>(PorcelainPlateBlockEntity::new,
 					YearEchoBlocks.PORCELAIN_PLATE.get()));

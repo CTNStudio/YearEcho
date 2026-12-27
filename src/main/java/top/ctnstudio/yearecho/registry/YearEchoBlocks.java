@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.registry;
 
+import top.ctnstudio.yearecho.world.block.festival.KitchenBlock;
+import top.ctnstudio.yearecho.world.block.festival.RuralHearthBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import top.ctnstudio.yearecho.world.block.festival.PorcelainPlateBlock;
 import top.ctnstudio.yearecho.world.block.granular.TrashBinBlock;
 import top.ctnstudio.yearecho.world.block.granular.GrainBlock;
@@ -86,6 +89,34 @@ public class YearEchoBlocks {
 			"zhong_kui_print", id -> new DoorPrintBlock(fuseProperties().dynamicShape().setId(ResourceKey.create(Registries.BLOCK, id))));
 	public static final DeferredBlock<DoorPrintBlock> CAISHEN_PRINT = BLOCKS.register(
 			"caishen_print", id -> new DoorPrintBlock.Caishen(fuseProperties().dynamicShape().setId(ResourceKey.create(Registries.BLOCK, id))));
+	public static final DeferredBlock<Block> PICKLING_JAR = BLOCKS.register("pickling_jar",
+			id -> new KitchenBlock(blockProperties(0.5F, SoundType.GLASS).setId(ResourceKey.create(Registries.BLOCK, id))
+					.pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> GRILL = BLOCKS.register("grill",
+			id -> new KitchenBlock(blockProperties(0.5F, SoundType.METAL).setId(ResourceKey.create(Registries.BLOCK, id))
+					.pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> DEEP_FRYER = BLOCKS.register("deep_fryer",
+			id -> new KitchenBlock(blockProperties(0.5F, SoundType.METAL).setId(ResourceKey.create(Registries.BLOCK, id))
+					.pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> WOK = BLOCKS.register("wok",
+			id -> new KitchenBlock(blockProperties(0.5F, SoundType.METAL).setId(ResourceKey.create(Registries.BLOCK, id))
+					.pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> CLAY_POT = BLOCKS.register("clay_pot",
+			id -> new KitchenBlock(blockProperties(0.5F, SoundType.GLASS).setId(ResourceKey.create(Registries.BLOCK, id))
+					.pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> PORCELAIN_BOWL = BLOCKS.register("porcelain_bowl",
+			id -> new KitchenBlock(blockProperties(0.5F, SoundType.GLASS).setId(ResourceKey.create(Registries.BLOCK, id))
+					.pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> RURAL_HEARTH = BLOCKS.register("rural_hearth",
+			id -> new RuralHearthBlock(blockProperties(2.5F, SoundType.STONE).setId(ResourceKey.create(Registries.BLOCK, id))
+					.lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0)));
+	public static final DeferredBlock<Block> WOODEN_BOWL = BLOCKS.register("wooden_bowl",
+			id -> new KitchenBlock(blockProperties(0.5F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id))
+					.pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> LABA_PORRIDGE = BLOCKS.register("laba_porridge",
+			id -> new KitchenBlock(blockProperties(0.5F, SoundType.GLASS).setId(ResourceKey.create(Registries.BLOCK, id))
+					.pushReaction(PushReaction.DESTROY)));
+
 	public static final DeferredBlock<Block> PORCELAIN_PLATE = BLOCKS.register("porcelain_plate",
 			id -> new PorcelainPlateBlock(blockProperties(0.2F, SoundType.GLASS)
 					.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));

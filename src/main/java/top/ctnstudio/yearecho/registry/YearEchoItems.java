@@ -77,9 +77,31 @@ public class YearEchoItems {
 
 	public static final DeferredItem<FestivalGuideItem> FESTIVAL_GUIDE =
 			ITEMS.register("festival_guide", id -> new FestivalGuideItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	public static final DeferredItem<Item> GLUTINOUS_RICE = ITEMS.registerSimpleItem("glutinous_rice");
+	public static final DeferredItem<Item> GARLIC_SCAPES = ITEMS.registerSimpleItem("garlic_scapes");
+	public static final DeferredItem<Item> GARLIC = ITEMS.registerSimpleItem("garlic");
+	public static final DeferredItem<Item> CORN = ITEMS.registerSimpleItem("corn");
+	public static final DeferredItem<Item> GINGER = ITEMS.registerSimpleItem("ginger");
+	public static final DeferredItem<Item> PINE_NUTS = ITEMS.registerSimpleItem("pine_nuts");
+	public static final DeferredItem<Item> SALT = ITEMS.registerSimpleItem("salt");
+	public static final DeferredItem<Item> SOY_SAUCE = ITEMS.registerSimpleItem("soy_sauce");
+	public static final DeferredItem<Item> VINEGAR = ITEMS.registerSimpleItem("vinegar");
+	public static final DeferredItem<Item> COOKING_OIL = ITEMS.registerSimpleItem("cooking_oil");
+	public static final DeferredItem<Item> FERMENTED_TOFU = ITEMS.registerSimpleItem("fermented_tofu");
+	public static final DeferredItem<Item> SAUCE = ITEMS.registerSimpleItem("sauce");
+	public static final DeferredItem<Item> ROLLING_PIN = ITEMS.registerSimpleItem("rolling_pin");
+	public static final DeferredItem<Item> CLEAVER = ITEMS.registerSimpleItem("cleaver");
+	public static final DeferredItem<BlockItem> PICKLING_JAR = ITEMS.registerSimpleBlockItem(YearEchoBlocks.PICKLING_JAR);
+	public static final DeferredItem<BlockItem> GRILL = ITEMS.registerSimpleBlockItem(YearEchoBlocks.GRILL);
+	public static final DeferredItem<BlockItem> DEEP_FRYER = ITEMS.registerSimpleBlockItem(YearEchoBlocks.DEEP_FRYER);
+	public static final DeferredItem<BlockItem> WOK = ITEMS.registerSimpleBlockItem(YearEchoBlocks.WOK);
+	public static final DeferredItem<BlockItem> CLAY_POT = ITEMS.registerSimpleBlockItem(YearEchoBlocks.CLAY_POT);
+	public static final DeferredItem<BlockItem> PORCELAIN_BOWL = ITEMS.registerSimpleBlockItem(YearEchoBlocks.PORCELAIN_BOWL);
+	public static final DeferredItem<BlockItem> RURAL_HEARTH = ITEMS.registerSimpleBlockItem(YearEchoBlocks.RURAL_HEARTH);
+
 	public static final DeferredItem<Item> LABA_PORRIDGE = ITEMS.register("laba_porridge", id -> new Item(
 			new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(16).food(new FoodProperties.Builder()
-					.nutrition(6).saturationModifier(0.6F).alwaysEdible().build()).usingConvertsTo(Items.BOWL)));
+					.nutrition(6).saturationModifier(0.6F).alwaysEdible().build()).usingConvertsTo(PORCELAIN_BOWL.get())));
 	public static final DeferredItem<Item> LABA_GARLIC = ITEMS.register("laba_garlic", id -> new Item(
 			new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(16).food(new FoodProperties.Builder()
 					.nutrition(3).saturationModifier(0.3F).alwaysEdible().build()).usingConvertsTo(Items.GLASS_BOTTLE)));
