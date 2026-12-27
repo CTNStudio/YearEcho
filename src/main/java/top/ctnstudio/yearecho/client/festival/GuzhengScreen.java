@@ -70,4 +70,12 @@ public final class GuzhengScreen extends AbstractContainerScreen<GuzhengMenu> {
 		graphics.drawCenteredString(font, Component.translatable(PREFIX + "range", octave() + 3), center, 66, 0xFFFFEAC3);
 		graphics.drawCenteredString(font, Component.translatable(PREFIX + "controls"), center, 86, 0xFFFFEAC3);
 	}
+
+	@Override
+	public boolean mouseClicked(double x, double y, int button) {
+		if (button != GLFW.GLFW_MOUSE_BUTTON_RIGHT) return super.mouseClicked(x, y, button);
+		onClose();
+		return true;
+	}
+
 }

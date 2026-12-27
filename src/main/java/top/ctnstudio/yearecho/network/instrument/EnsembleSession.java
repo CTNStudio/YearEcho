@@ -1,0 +1,428 @@
+package top.ctnstudio.yearecho.network.instrument;
+
+import top.ctnstudio.yearecho.common.item.instrument.InstrumentItem;
+import top.ctnstudio.yearecho.common.item.instrument.EnsembleScoreItem;
+import top.ctnstudio.yearecho.world.block.festival.GuzhengStandBlock;
+import top.ctnstudio.yearecho.common.music.InstrumentType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
+import top.ctnstudio.yearecho.common.music.EnsembleScore;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.event.TickEvent.ServerTickEvent;
+import top.ctnstudio.yearecho.network.instrument.ModNetwork;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+public final class EnsembleSession {
+	private record Seat(UUID player, boolean ready) {}
+
+	private static final List<EnsembleSession> SESSIONS = new ArrayList<>();
+	private static final int LOBBY_TIMEOUT = 30 * 20;
+	private static final int RANGE = 32;
+	private static final int VILLAGER_RANGE = 12;
+	private static final UUID VILLAGER_FREEZE = UUID.fromString("c634c523-179c-49a1-b758-e52f0d786018");
+	private final Map<Integer, Villager> villagers = new HashMap<>();
+	private boolean quick;
+	private BlockPos stand;
+	private final ServerLevel world;
+	private final UUID host;
+	private final EnsembleScore score;
+	private final Map<Integer, Seat> seats = new HashMap<>();
+	private final java.util.Set<UUID> listeners = new java.util.HashSet<>();
+	private boolean fillMissing;
+	private long duration;
+	private long startTick = -1;
+	private long expires;
+	private int lastCountdown = 4;
+
+	private EnsembleSession(ServerPlayer host, EnsembleScore score) {
+		world = host.serverLevel();
+		this.host = host.getUUID();
+		this.score = score;
+		expires = world.getGameTime() + LOBBY_TIMEOUT;
+	}
+
+	public static void host(ServerPlayer player, EnsembleScore score) {
+		if (score.tracks().isEmpty() || findSession(player) != null) {
+			player.displayClientMessage(text("cannot_host"), true);
+			return;
+		}
+		EnsembleSession session = new EnsembleSession(player, score);
+		SESSIONS.add(session);
+		session.show(player);
+		for (ServerPlayer nearby : player.serverLevel().players()) {
+			if (nearby != player && findSession(nearby) == session) {
+				nearby.displayClientMessage(text("invitation", player.getDisplayName()), false);
+			}
+		}
+	}
+
+	public static void quickStart(ServerPlayer player, BlockPos stand) {
+		var level = player.serverLevel();
+		if (!(player.getOffhandItem().getItem() instanceof EnsembleScoreItem)) { quickEnded(player); return; }
+		InstrumentType instrument = stand != null && GuzhengStandBlock.playable(level, stand, player)
+				? InstrumentType.GUZHENG
+				: stand == null && player.getMainHandItem().getItem() instanceof InstrumentItem held
+						&& held.canPlayInHand() ? held.getType() : null;
+		if (instrument == null) { quickEnded(player); return; }
+		EnsembleScore score = EnsembleScoreItem.read(player.getOffhandItem());
+		if (score.tracks().isEmpty() || findSession(player) != null) {
+			player.displayClientMessage(text("cannot_host"), true);
+			quickEnded(player);
+			return;
+		}
+		EnsembleSession session = new EnsembleSession(player, score);
+		session.quick = true;
+		session.stand = stand;
+		for (int i = 0; i < score.tracks().size(); i++) {
+			if (score.tracks().get(i).instrument() == instrument) {
+				session.seats.put(i, new Seat(player.getUUID(), true));
+				break;
+			}
+		}
+		session.assignVillagers(player);
+		if (session.seats.isEmpty() && session.villagers.isEmpty()) {
+			player.displayClientMessage(text("no_matching_parts"), true);
+			quickEnded(player);
+			return;
+		}
+		SESSIONS.add(session);
+		session.begin(player);
+	}
+
+	private void assignVillagers(ServerPlayer host) {
+		List<Villager> nearby = host.serverLevel().getEntitiesOfClass(Villager.class,
+				host.getBoundingBox().inflate(VILLAGER_RANGE),
+				villager -> villager.isAlive() && !villager.isSleeping() && !performing(villager)
+						&& villager.distanceToSqr(host) <= VILLAGER_RANGE * VILLAGER_RANGE);
+		nearby.sort(java.util.Comparator.<Villager>comparingDouble(villager -> villager.distanceToSqr(host))
+				.thenComparingInt(Villager::getId));
+		for (int i = 0; i < score.tracks().size(); i++) {
+			if (seats.containsKey(i)) continue;
+			var part = score.tracks().get(i);
+			for (var candidate = nearby.iterator(); candidate.hasNext();) {
+				Villager villager = candidate.next();
+				if (!(villager.getMainHandItem().getItem() instanceof InstrumentItem item)
+						|| item.getType() != part.instrument()) continue;
+				candidate.remove();
+				villagers.put(i, villager);
+				villager.getNavigation().stop();
+				villager.setDeltaMovement(0, villager.getDeltaMovement().y, 0);
+				villager.getAttribute(Attributes.MOVEMENT_SPEED).addTransientModifier(
+						new AttributeModifier(VILLAGER_FREEZE, "yearecho.performing_villager", -1.0, AttributeModifier.Operation.MULTIPLY_TOTAL));
+				break;
+			}
+		}
+	}
+
+	private static void releaseVillager(Villager villager) {
+		villager.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(VILLAGER_FREEZE);
+	}
+
+	static boolean performing(Villager villager) {
+		return SESSIONS.stream().anyMatch(session -> session.villagers.containsValue(villager));
+	}
+
+	private static EnsembleSession findSession(ServerPlayer player) {
+		EnsembleSession closest = null;
+		double distance = Double.MAX_VALUE;
+		for (var session : SESSIONS) {
+			if (session.world != player.serverLevel()) continue;
+			var leader = session.world.getPlayerByUUID(session.host);
+			if (leader == null) continue;
+			double current = leader.distanceToSqr(player);
+			if (current > RANGE * RANGE) continue;
+			if (session.host.equals(player.getUUID()) || session.seats.values().stream()
+					.anyMatch(seat -> seat.player().equals(player.getUUID()))) return session;
+
+			if (current < distance) {
+				closest = session;
+				distance = current;
+			}
+		}
+		return closest;
+	}
+
+	public static void action(ServerPlayer player, String action, int argument) {
+		var session = findSession(player);
+		if (session != null) {
+			session.apply(player, action, argument);
+		} else {
+			if (action.equals("status")) {
+				ModNetwork.sendToPlayer(player, new EnsembleNetwork.Status(new CompoundTag()));
+			}
+		}
+	}
+
+	private boolean nearby(ServerPlayer player) {
+		if (world != player.serverLevel()) return false;
+		var leader = world.getPlayerByUUID(host);
+		return leader != null && leader.distanceToSqr(player) <= RANGE * RANGE;
+	}
+
+	private boolean holdsTrack(ServerPlayer player, int track) {
+		return player.getMainHandItem().getItem() instanceof InstrumentItem item
+				&& item.canPlayInHand() && item.getType() == score.tracks().get(track).instrument();
+	}
+
+	private void apply(ServerPlayer player, String action, int track) {
+		UUID id = player.getUUID();
+		if (id.equals(host) && (action.equals("cancel") || quick && action.equals("quick_stop"))) {
+			finish(player.serverLevel());
+			SESSIONS.remove(this);
+			return;
+		}
+		if (startTick < 0) {
+			if (id.equals(host)) {
+				expires = world.getGameTime() + LOBBY_TIMEOUT;
+			}
+			switch (action) {
+				case "claim" -> {
+					if (track >= 0 && track < score.tracks().size() && !seats.containsKey(track) && holdsTrack(player, track)) {
+						seats.values().removeIf(seat -> seat.player().equals(id));
+						seats.put(track, new Seat(id, false));
+					} else {
+						player.displayClientMessage(text("wrong_part"), true);
+					}
+				}
+				case "ready" -> seats.replaceAll((index, seat) -> seat.player().equals(id) && holdsTrack(player,index)
+						? new Seat(id, !seat.ready()) : seat);
+				case "leave" -> seats.values().removeIf(seat -> seat.player().equals(id));
+				case "fill" -> { if (id.equals(host)) {
+					fillMissing = !fillMissing;
+				} }
+				case "start" -> {
+					if (id.equals(host)) {
+						start(player);
+					}
+				}
+				default -> {}
+			}
+		} else {
+			if (action.equals("leave") && seats.values().stream().anyMatch(seat -> seat.player().equals(id))) {
+				seats.values().removeIf(seat -> seat.player().equals(id));
+				removeVoice(player.serverLevel(), id);
+			}
+		}
+		show(player);
+	}
+
+	private void start(ServerPlayer player) {
+		if (seats.size() < 2 || seats.values().stream().anyMatch(seat -> !seat.ready())) {
+			player.displayClientMessage(text("need_ready"), true);
+			return;
+		}
+		begin(player);
+	}
+
+	private void begin(ServerPlayer player) {
+		var level = player.serverLevel();
+		startTick = level.getGameTime() + Math.round(4 * 1200.0 / score.bpm());
+		CompoundTag schedule = new CompoundTag();
+		schedule.putLong("start", startTick);
+		schedule.putBoolean("g_major", score.gMajor());
+		ListTag parts = new ListTag();
+		for (int index = 0; index < score.tracks().size(); index++) {
+			Seat seat = seats.get(index);
+			Villager villager = villagers.get(index);
+			if (seat == null && villager == null && !fillMissing) continue;
+			var track = score.tracks().get(index);
+			CompoundTag part = new CompoundTag();
+			part.putInt("instrument", track.instrument().performanceId());
+			boolean mounted = seat != null && seat.player().equals(host) && stand != null;
+			UUID voice = seat != null ? seat.player() : villager != null ? villager.getUUID() : UUID.randomUUID();
+			Vec3 position = mounted ? stand.getCenter() : villager != null ? villager.position() : player.position();
+			part.putUUID("voice", voice);
+			part.putBoolean("fixed", seat == null || mounted);
+			part.putDouble("x", position.x);
+			part.putDouble("y", position.y);
+			part.putDouble("z", position.z);
+			List<Integer> events = new ArrayList<>();
+			for (var event : track.sequence().getEvents()) {
+				if (event.getKey() == 0) continue;
+				events.add((int) score.time(track, event.getTimestamp()));
+				events.add(event.getOctave());
+				events.add(event.getKey() - 1);
+				events.add((event.isStart() ? 1 : 0) | (event.isShortBow() ? 2 : 0));
+			}
+			part.putIntArray("events", events);
+			parts.add(part);
+			duration = Math.max(duration, score.time(track, track.sequence().getTotalDurationMillis()));
+		}
+		schedule.put("parts", parts);
+		for (ServerPlayer nearby : level.players()) {
+			if (findSession(nearby) == this) {
+				for (var session : SESSIONS) {
+					session.listeners.remove(nearby.getUUID());
+				}
+				listeners.add(nearby.getUUID());
+				ModNetwork.sendToPlayer(nearby, new EnsembleNetwork.Playback(schedule));
+				nearby.displayClientMessage(text("countdown"), true);
+			}
+		}
+	}
+
+	private void show(ServerPlayer player) {
+		CompoundTag tag = new CompoundTag();
+		tag.putBoolean("host", host.equals(player.getUUID()));
+		tag.putBoolean("playing", startTick >= 0);
+		tag.putBoolean("fill", fillMissing);
+		ListTag tracks = new ListTag();
+		for (int i = 0; i < score.tracks().size(); i++) {
+			var track = score.tracks().get(i);
+			CompoundTag part = new CompoundTag();
+			part.putInt("instrument", track.instrument().performanceId());
+			part.putString("title", track.title());
+			Seat seat = seats.get(i);
+			if (seat != null) {
+				part.putBoolean("own", seat.player().equals(player.getUUID()));
+				part.putBoolean("ready", seat.ready());
+				ServerPlayer member = player.serverLevel().getServer().getPlayerList().getPlayer(seat.player());
+				if (member != null) {
+					part.putString("player", member.getGameProfile().getName());
+				}
+			}
+			tracks.add(part);
+		}
+		tag.put("tracks", tracks);
+		ModNetwork.sendToPlayer(player, new EnsembleNetwork.Status(tag));
+	}
+
+	public static void tick(ServerTickEvent event) {
+		if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+
+		var iterator = SESSIONS.iterator();
+		while (iterator.hasNext()) {
+			var session = iterator.next();
+			if (session.world.getServer() == event.getServer() && !session.advance(session.world)) {
+				iterator.remove();
+			}
+		}
+	}
+
+	public static void clear(net.minecraft.server.MinecraftServer server) {
+		SESSIONS.removeIf(session -> {
+			if (session.world.getServer() != server) return false;
+			session.releaseVillagers();
+			return true;
+		});
+	}
+
+	private boolean advance(ServerLevel level) {
+		long now = level.getGameTime();
+		var leader = level.getServer().getPlayerList().getPlayer(host);
+		if (leader == null || !leader.isAlive() || leader.serverLevel() != level || (startTick < 0 && now >= expires)) {
+			finish(level);
+			return false;
+		}
+		if (quick && (!(leader.getOffhandItem().getItem() instanceof EnsembleScoreItem)
+				|| stand != null && !GuzhengStandBlock.playable(level, stand, leader))) {
+			finish(level);
+			return false;
+		}
+		var villageIterator = villagers.entrySet().iterator();
+		while (villageIterator.hasNext()) {
+			var entry = villageIterator.next();
+			Villager villager = entry.getValue();
+			if (villager.isAlive() && villager.level() == level
+					&& villager.distanceToSqr(leader) <= VILLAGER_RANGE * VILLAGER_RANGE
+					&& villager.getMainHandItem().getItem() instanceof InstrumentItem item
+					&& item.getType() == score.tracks().get(entry.getKey()).instrument()) {
+				villager.getNavigation().stop();
+				villager.setDeltaMovement(0, villager.getDeltaMovement().y, 0);
+				continue;
+			}
+			releaseVillager(villager);
+			removeVoice(level, villager.getUUID());
+			villageIterator.remove();
+		}
+		var iterator = seats.entrySet().iterator();
+		while (iterator.hasNext()) {
+			var entry = iterator.next();
+			var player = level.getServer().getPlayerList().getPlayer(entry.getValue().player());
+			if (player != null && player.isAlive() && nearby(player) && (stand != null && player.getUUID().equals(host) || holdsTrack(player, entry.getKey()))) continue;
+			if (quick && entry.getValue().player().equals(host)) {
+				finish(level);
+				return false;
+			}
+			if (startTick >= 0) {
+				removeVoice(level, entry.getValue().player());
+			}
+			iterator.remove();
+		}
+		if (startTick < 0) return true;
+		if (now < startTick) {
+			int beats = (int) Math.ceil((startTick - now) * score.bpm() / 1200.0);
+			if (beats < lastCountdown) {
+				lastCountdown = beats;
+				for (ServerPlayer player : level.players()) {
+					if (listeners.contains(player.getUUID()) && nearby(player)) {
+						player.displayClientMessage(text("beat", beats), true);
+					}
+				}
+			}
+			return true;
+		}
+		if ((!seats.isEmpty() || !villagers.isEmpty()) && (now - startTick) * 50 < duration + 50) return true;
+		finish(level);
+		return false;
+	}
+
+	private void releaseVillagers() {
+		villagers.values().forEach(EnsembleSession::releaseVillager);
+		villagers.clear();
+	}
+
+	private static void quickEnded(ServerPlayer player) {
+		CompoundTag message = new CompoundTag();
+		message.putBoolean("quick_ended", true);
+		ModNetwork.sendToPlayer(player, new EnsembleNetwork.Playback(message));
+	}
+
+	private void finish(ServerLevel level) {
+		if (quick) {
+			ServerPlayer player = level.getServer().getPlayerList().getPlayer(host);
+			if (player != null) {
+				quickEnded(player);
+			}
+		}
+		releaseVillagers();
+		CompoundTag stop = new CompoundTag();
+		stop.putBoolean("stop", true);
+		broadcast(level, stop);
+		for (ServerPlayer player : level.players()) {
+			if (findSession(player) != this) continue;
+			ModNetwork.sendToPlayer(player, new EnsembleNetwork.Status(new CompoundTag()));
+		}
+	}
+
+	private void removeVoice(ServerLevel level, UUID voice) {
+		CompoundTag stop = new CompoundTag();
+		stop.putUUID("remove", voice);
+		broadcast(level, stop);
+	}
+
+	private void broadcast(ServerLevel level, CompoundTag data) {
+		for (ServerPlayer player : level.players()) {
+			if (listeners.contains(player.getUUID())) {
+				ModNetwork.sendToPlayer(player, new EnsembleNetwork.Playback(data));
+			}
+		}
+	}
+
+	private static Component text(String id, Object... args) {
+		return Component.translatable("ensemble.yearecho." + id, args);
+	}
+}

@@ -1,5 +1,10 @@
 package top.ctnstudio.yearecho;
 
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import top.ctnstudio.yearecho.network.instrument.ModNetwork;
+import top.ctnstudio.yearecho.network.instrument.VillagerInstruments;
+import top.ctnstudio.yearecho.network.instrument.EnsembleSession;
 import net.minecraft.core.Position;
 import net.minecraft.core.dispenser.AbstractProjectileDispenseBehavior;
 import net.minecraft.resources.ResourceLocation;
@@ -45,6 +50,11 @@ public final class YearEcho {
 		EnvelopeMenus.MENUS.register(modBus);
 		modBus.addListener(FestivalChildAttributes::register);
 		SealEnvelopePayload.register();
+		ModNetwork.register();
+		MinecraftForge.EVENT_BUS.addListener(VillagerInstruments::interactAt);
+		MinecraftForge.EVENT_BUS.addListener(VillagerInstruments::interact);
+		MinecraftForge.EVENT_BUS.addListener(EnsembleSession::tick);
+		MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> EnsembleSession.clear(event.getServer()));
 		modBus.addListener(YearEcho::commonSetup);
 		FirecrackerPayloadEvents.register();
 		YearEchoRecipeSerializers.SERIALIZERS.register(modBus);

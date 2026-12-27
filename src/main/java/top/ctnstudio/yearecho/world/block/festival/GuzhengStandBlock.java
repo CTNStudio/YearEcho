@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.world.block.festival;
 
+import net.minecraft.network.chat.Component;
+import java.util.function.Consumer;
+import top.ctnstudio.yearecho.common.item.instrument.EnsembleScoreItem;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,6 +26,12 @@ import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 public class GuzhengStandBlock extends HorizontalDirectionalBlock {
 	public static final BooleanProperty HAS_GUZHENG = BooleanProperty.create("has_guzheng");
+
+	private static Consumer<BlockPos> play = pos -> {};
+
+	public static void setPerformanceHandler(Consumer<BlockPos> handler) {
+		play = handler;
+	}
 
 	public GuzhengStandBlock(Properties properties) {
 		super(properties);
@@ -49,30 +58,61 @@ public class GuzhengStandBlock extends HorizontalDirectionalBlock {
 				: box(3.5, 0, edge, 12.5, height, 16 - edge);
 	}
 
+	public static boolean playable(Level level, BlockPos pos, Player player) {
+		if (!player.isAlive() || player.isSpectator() || player.level() != level
+				|| !pos.closerToCenterThan(player.position(), 6) || !level.hasChunkAt(pos)) return false;
+		BlockState state = level.getBlockState(pos);
+		return state.getBlock() instanceof GuzhengStandBlock && state.getValue(HAS_GUZHENG);
+	}
+
 	@Override
 	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
 		if (hand != InteractionHand.MAIN_HAND || player.isSpectator()) return InteractionResult.PASS;
+
 		ItemStack held = player.getMainHandItem();
-		if (!state.getValue(HAS_GUZHENG)) {
-			if (!held.is(YearEchoItems.GUZHENG.get()) || !player.mayBuild()) return InteractionResult.PASS;
-			if (!level.isClientSide()) {
-				if (!level.setBlockAndUpdate(pos, state.setValue(HAS_GUZHENG, true))) return InteractionResult.FAIL;
-				if (!player.isCreative()) { held.shrink(1); }
+		if (!state.getValue(HAS_GUZHENG)) return placeInstrument(state, level, pos, player, held);
+		if (!held.isEmpty() && !held.is(YearEchoItems.SHEET_MUSIC.get())) return InteractionResult.PASS;
+		if (held.isEmpty() && player.isShiftKeyDown()) return removeInstrument(state, level, pos, player);
+
+		ItemStack offhand = player.getOffhandItem();
+		if (held.isEmpty() && (offhand.getItem() instanceof EnsembleScoreItem || offhand.is(YearEchoItems.SHEET_MUSIC.get()))) {
+			if (level.isClientSide()) {
+				play.accept(pos);
 			}
-		} else {
-			if (player.isShiftKeyDown() && held.isEmpty() && player.mayBuild()) {
-				if (!level.isClientSide()) {
-					if (!level.setBlockAndUpdate(pos, state.setValue(HAS_GUZHENG, false))) return InteractionResult.FAIL;
-					ItemStack instrument = new ItemStack(YearEchoItems.GUZHENG.get());
-					if (!player.addItem(instrument)) { player.drop(instrument, false); }
-				}
-			} else {
-				if (held.isEmpty() || held.is(YearEchoItems.SHEET_MUSIC.get())) {
-					if (player instanceof ServerPlayer server) { GuzhengMenu.open(server, pos, held); }
-				} else {
-					return InteractionResult.PASS;
-				}
+			return InteractionResult.SUCCESS;
+		}
+		if (player instanceof ServerPlayer server) {
+			GuzhengMenu.open(server, pos, held);
+		}
+		return InteractionResult.SUCCESS;
+	}
+
+	private static InteractionResult placeInstrument(BlockState state, Level level, BlockPos pos, Player player, ItemStack held) {
+		if (!held.is(YearEchoItems.GUZHENG.get()) || !player.mayBuild()) return InteractionResult.PASS;
+		if (held.hasTag()) {
+			if (level.isClientSide()) {
+				player.displayClientMessage(Component.translatable("gui.yearecho.guzheng.modified"), true);
 			}
+			return InteractionResult.FAIL;
+		}
+		if (level.isClientSide()) return InteractionResult.SUCCESS;
+		if (!level.setBlockAndUpdate(pos, state.setValue(HAS_GUZHENG, true))) return InteractionResult.FAIL;
+
+		if (!player.isCreative()) {
+			held.shrink(1);
+		}
+		return InteractionResult.SUCCESS;
+	}
+
+	private static InteractionResult removeInstrument(BlockState state, Level level, BlockPos pos, Player player) {
+		if (!player.mayBuild()) return InteractionResult.PASS;
+		if (level.isClientSide()) return InteractionResult.SUCCESS;
+		if (!level.setBlockAndUpdate(pos, state.setValue(HAS_GUZHENG, false))) return InteractionResult.FAIL;
+		if (player.isCreative()) return InteractionResult.SUCCESS;
+
+		ItemStack instrument = new ItemStack(YearEchoItems.GUZHENG.get());
+		if (!player.addItem(instrument)) {
+			player.drop(instrument, false);
 		}
 		return InteractionResult.SUCCESS;
 	}

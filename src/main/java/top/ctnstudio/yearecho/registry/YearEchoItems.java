@@ -1,5 +1,10 @@
 package top.ctnstudio.yearecho.registry;
 
+import top.ctnstudio.yearecho.common.item.instrument.InstrumentItem;
+import top.ctnstudio.yearecho.common.item.instrument.SheetMusicItem;
+import top.ctnstudio.yearecho.common.item.instrument.EnsembleScoreItem;
+import top.ctnstudio.yearecho.common.music.GoldenSnakeScore;
+import top.ctnstudio.yearecho.common.music.InstrumentType;
 import top.ctnstudio.yearecho.world.item.firecracker.LargeFirecrackerItem;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 import net.minecraft.core.registries.Registries;
@@ -88,8 +93,17 @@ public class YearEchoItems {
 	public static final RegistryObject<BlockItem> TRASH_BIN = ITEMS.register("trash_bin", () -> new BlockItem(YearEchoBlocks.TRASH_BIN.get(), new Item.Properties()));
 	public static final RegistryObject<Item> RED_PAPER = ITEMS.register("red_paper", () -> new Item(new Item.Properties()));
 	public static final RegistryObject<Item> WRITING_BRUSH = ITEMS.register("writing_brush", () -> new Item(new Item.Properties()));
-	public static final RegistryObject<Item> GUZHENG = ITEMS.register("guzheng", () -> new Item(new Item.Properties()));
-	public static final RegistryObject<Item> SHEET_MUSIC = ITEMS.register("sheet_music", () -> new Item(new Item.Properties()));
+	public static final RegistryObject<InstrumentItem> GUZHENG = instrument(InstrumentType.GUZHENG);
+	public static final RegistryObject<InstrumentItem> ERHU = instrument(InstrumentType.ERHU);
+	public static final RegistryObject<InstrumentItem> XIAOLUO = instrument(InstrumentType.XIAOLUO);
+	public static final RegistryObject<InstrumentItem> DIZI = instrument(InstrumentType.DIZI);
+	public static final RegistryObject<InstrumentItem> SUONA = instrument(InstrumentType.SUONA);
+	public static final RegistryObject<InstrumentItem> DALUO = instrument(InstrumentType.DALUO);
+	public static final RegistryObject<InstrumentItem> NAOBO = instrument(InstrumentType.NAOBO);
+	public static final RegistryObject<SheetMusicItem> SHEET_MUSIC = ITEMS.register("sheet_music", () -> new SheetMusicItem(new Item.Properties().stacksTo(1)));
+	public static final RegistryObject<EnsembleScoreItem> GOLDEN_SNAKE_SCORE = ITEMS.register("golden_snake_score",
+			() -> new EnsembleScoreItem(new Item.Properties().stacksTo(1), GoldenSnakeScore.create()));
+	public static final RegistryObject<EnsembleScoreItem> ENSEMBLE_SCORE = ITEMS.register("ensemble_score", () -> new EnsembleScoreItem(new Item.Properties().stacksTo(1)));
 	public static final RegistryObject<Item> DUMPLING = dish("dumpling", 5, 0.6F);
 	public static final RegistryObject<Item> CANDY = dish("candy", 1, 0.1F);
 	public static final RegistryObject<Item> RED_DATE = dish("red_date", 2, 0.3F);
@@ -175,4 +189,7 @@ public class YearEchoItems {
 		return ITEMS.register(block.getId().getPath(), () -> new PaperItem(block.get(), new Item.Properties()));
 	}
 
+	private static RegistryObject<InstrumentItem> instrument(InstrumentType type) {
+		return ITEMS.register(type.id(), () -> new InstrumentItem(type, new Item.Properties().stacksTo(1)));
+	}
 }

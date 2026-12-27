@@ -24,6 +24,8 @@ public class YearEchoDataComponents {
 	public static final StackTag<Boolean> STICKY = new StackTag<>("yearecho:sticky", Codec.BOOL);
 	public static final StackTag<Boolean> HONEYCOMB_WATERPROOF = new StackTag<>("yearecho:honeycomb_waterproof", Codec.BOOL);
 	public static final StackTag<Fireworks> FIREWORKS = new StackTag<>("Fireworks", Fireworks.CODEC);
+	public static final StackTag<CompoundTag> SCORE = new StackTag<>("InstrumentScore", CompoundTag.CODEC);
+	public static final StackTag<CompoundTag> ENSEMBLE_DATA = new StackTag<>("EnsembleData", CompoundTag.CODEC);
 	public static final StackTag<CompoundTag> EXPLOSION = new StackTag<>("Explosion", CompoundTag.CODEC);
 
 	public static class StackTag<Value> {

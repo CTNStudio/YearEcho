@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.events.client;
 
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import top.ctnstudio.yearecho.client.instrument.ModKeyBindings;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
@@ -15,4 +17,9 @@ public final class GuzhengClient {
 	public static void register(FMLClientSetupEvent event) {
 		event.enqueueWork(() -> MenuScreens.register(GuzhengMenus.GUZHENG.get(), GuzhengScreen::new));
 	}
+	@SubscribeEvent
+	public static void keys(RegisterKeyMappingsEvent event) {
+		ModKeyBindings.registerKeyMappings(event);
+	}
+
 }

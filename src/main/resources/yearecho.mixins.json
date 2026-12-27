@@ -5,6 +5,8 @@
   "refmap": "yearecho.refmap.json",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "entity.VillagerTradeDisplayMixin",
+    "entity.VillagerBonemealMixin",
     "container.DecoratedPotMixin",
     "container.FirecrackerContainerMixin",
     "container.FirecrackerHopperMixin",
@@ -22,6 +24,7 @@
     "item.BucketEquipmentMixin"
   ],
   "client": [
+    "client.MinecraftMixin",
     "client.ClientEntityTickMixin",
     "client.creative.CreativeInventoryScreenMixin",
     "client.PaperPickMixin",
