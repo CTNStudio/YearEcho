@@ -20,13 +20,11 @@ CTNStudio 的 Minecraft 春节模组。本分支 `neo/1.21.1_dev` 面向 Minecra
 
 ## 开发
 
-- Java 根包和 Gradle 发布组均为 `top.ctnstudio.yearecho`。游戏注册和资源使用 `yearecho` 命名空间。
-- 运行 `.\gradlew.bat check` 会执行 `verifySimulation`，对比引信到期索引与全量扫描，检查组合碰撞盒的间隙、位移和扫掠接触，并核对编译类路径中的 Mixin 目标方法和调用点。可选模组不在类路径时会单独提示。该检查不启动游戏，不能替代 Mixin 实际加载、物理 GameTest 和客户端画面验收。
-- 更新 DataGen 产物后运行 `.\gradlew.bat preparePortResources`，在 `build/port-resources/1.20.1` 和 `build/port-resources/26.1.2` 生成适配后的 JSON。1.20.1 核对后同步至目标分支；26.1.2 使用本分支的 `generateData` 生成，转换结果仅用于对照。该任务不会修改其他分支，也不复制手工模型、贴图和动画。
-- 在仓库根目录运行 `.\gradlew.bat compileJava` 检查编译，运行 `.\gradlew.bat runData` 更新配方、模型、粒子定义及语言文件。使用 macOS 或 Linux 时将命令前缀换成 `./gradlew`。
-- IDEA 中优先运行 Gradle 任务 `runData`。若 Application 配置 `Data` 启动时报 `fml_loader` 重名，参见[数据生成与 FML 模块冲突](.ai-workflow/docs/standards/README.md#数据生成与-fml-模块冲突)。
-- 客户端使用 Particle Storm 播放闪光、火星等特效，独立模拟碎红纸。开发环境还配置了 GeckoLib、Curios API、JEI、Jade 和森罗物语：厨房；具体版本以 [Gradle 配置](build.gradle) 为准。
-- 协作入口见 [AGENTS.md](AGENTS.md)。
+- Java 根包和 Gradle 发布组均为 `top.ctnstudio.yearecho`，注册和资源命名空间为 `yearecho`。客户端使用 ParticleStorm 播放闪光、火星等特效，并独立模拟碎红纸。开发和可选依赖见[构建脚本](build.gradle)。
+- 在仓库根运行 `.\gradlew.bat compileJava` 检查编译，`processResources` 处理资源。macOS 或 Linux 用 `./gradlew`。`check` 会运行 `verifySimulation`，覆盖引信到期索引、组合碰撞、声源资源、手持投影与类路径上的 Mixin 目标等。可选目标缺失会单独提示。实机加载、GameTest、画面和听感需要相应证据，见[工程与验证](.ai-workflow/docs/standards/README.md)。
+- `runData` 生成配方、模型、语言、图集等资源。ParticleStorm 粒子定义在 `src/main/resources/assets/yearecho/particle_definitions/` 手写维护。IDEA 遇到 `fml_loader` 重名时见[数据生成与 FML 模块冲突](.ai-workflow/docs/standards/README.md#数据生成与-fml-模块冲突)。
+- 需要移植生成资源时，用 `preparePortResources` 将当前生成结果转换至 `build/port-resources/1.20.1` 和 `build/port-resources/26.1.2`，只在输出目录清理过期 JSON。Forge 核对后按需同步，26.1.2 使用目标仓的 `generateData`，转换结果仅供对照。转换任务不写其他仓库，也不复制手工模型、贴图或动画。
+- [项目协作和发布](AGENTS.md) · [三版工作流](.agents/skills/minecraft-mod-development/workflow.md) · [烟花与鞭炮音效](SOUNDS.md)
 
 ### 三个 Java 版本共用的代码
 
@@ -34,27 +32,27 @@ CTNStudio 的 Minecraft 春节模组。本分支 `neo/1.21.1_dev` 面向 Minecra
 
 火箭椅控制与引擎、铁盆倒扣与道具回正、簸箕清除、物品操作提示、引信计时与调度、连锁点燃、爆炸伤害与击退及相关模拟检查，以本分支为维护入口。各分支保留完整源码，可独立构建。按键读取、网络发送、相机事件、碰撞 API、物品数据读写、手持物天气采样、爆炸事件与伤害提交等版本差异留在各自的调用方。
 
-在 1.21.1 仓库根目录运行以下命令。两个目标参数可替换为对应仓库目录，也可以只传一个。默认只检查，有差异时退出码为 1。
+在 1.21.1 仓库根目录运行以下只读比较，可只传一个目标目录。默认模式报告待同步差异时返回 1。若报注册不一致、方法缺失或重载，比较可能提前终止，不能据此判断其余文件已对齐。具体限制见[移植排查记录](.ai-workflow/docs/records/README.md)。
 
 ```powershell
 py -B -X utf8 tools/sync_shared.py ../YearEcho_1.20.1_Forge ../YearEcho_26.1.2_NeoForge
 ```
 
-确认其他分支与当前提交一致后，用 `$base = git rev-parse HEAD` 记下共同基线，再修改本分支。改动共用文案时同时更新中英文语言生成器和生成资源。运行以下命令分发改动。
+先确认各目标对应的共用内容与主版基线一致，用 `$base = git rev-parse HEAD` 记录修改前的主版提交。改动共用文案时同时更新中英文语言生成器和生成资源。`--apply-from` 读取当前工作树，可能涉及清单中的所有差异。只在确认写入范围和授权后执行。
 
 ```powershell
 py -B -X utf8 tools/sync_shared.py --apply-from $base ../YearEcho_1.20.1_Forge ../YearEcho_26.1.2_NeoForge
 ```
 
-`tools/shared_assets.json` 以 1.21.1 为键，两个目标路径依次对应 1.20.1、26.1.2。只映射经过核对的同内容资源，不按文件名猜测。中英文按键合并，保留目标独有翻译。26.1.2 的额外条目由 `PortZhCnLanguageProvider` 和 `PortEnUsLanguageProvider` 提供。配方、战利品、进度等格式不同的资源仍经 `preparePortResources` 和目标端 DataGen 处理。
+[tools/shared_assets.json](tools/shared_assets.json) 以 1.21.1 为键，两个目标路径依次对应 1.20.1、26.1.2。新增映射前核对实际内容，已有映射也可能因版本分化而失效，例如[民乐合入后的音效定义](.ai-workflow/docs/records/decisions.md#民乐音效与共用资源清单的版本差异)。中英文按键合并，保留目标独有翻译。26.1.2 的额外条目由 `PortZhCnLanguageProvider` 和 `PortEnUsLanguageProvider` 提供。配方、战利品、进度等格式不同的资源仍经 `preparePortResources` 和目标端 DataGen 处理。
 
 默认只读检查还会比较方块、物品、实体、方块实体、音效和配方序列化器的注册字段与路径，并核对创造栏对物品字段的引用。随方块注册的物品使用对应的方块路径。各端保留自己的注册调用，新增内容后请同步修改这些调用，再运行只读检查。
 
-仅 1.20.1 与 26.1.2 共有的六个文件和下述 `pair` 方法以 1.20.1 为维护入口。传入两个目标即可一起检查。单独分发这组文件时，将 `--apply-from` 换为 `--pair-from`，基线使用 1.20.1 的修改前提交。这不会改动 1.21.1 或其他文件。
+`tools/sync_shared.py` 中的 `PAIR` 文件和方法清单中的 `pair` 组只在 1.20.1 与 26.1.2 之间共用，以 1.20.1 为维护入口。传入两个目标即可一起检查。单独分发这组文件时，将 `--apply-from` 换为 `--pair-from`，基线使用 1.20.1 的修改前提交。这不会改动 1.21.1 或其他文件。
 
-`tools/shared_methods.json` 只登记保留平台差异的类中已核对相同的方法。`all` 使用 1.21.1 向两端分发，`1.20.1`、`26.1.2` 只分发给指定版本，`pair` 仅在 1.20.1 和 26.1.2 之间分发。修改名称、重载、注解或导入时，需逐端检查并更新清单。工具按类的第一层、单个制表符缩进和唯一方法名定位声明及方法体，不复制上方的注解、字段或其他平台方法。不要将有版本分歧的方法加入清单。使用 `py -B -X utf8 tools/test_sync_shared.py` 验证同步工具。
+[tools/shared_methods.json](tools/shared_methods.json) 用于登记保留平台差异的类中已核对相同的方法。`all` 使用 1.21.1 向两端分发，`1.20.1`、`26.1.2` 只分发给指定版本，`pair` 仅在 1.20.1 和 26.1.2 之间分发。修改名称、重载、注解或导入时，需逐端检查并更新清单。工具按类的第一层、单个制表符缩进和唯一方法名定位声明及方法体，不复制上方的注解、字段或其他平台方法。使用 `py -B -X utf8 tools/test_sync_shared.py` 验证同步工具。
 
-若目标内容已偏离基线，或待写文件有未提交改动，先核对差异。同步后复查各分支的 Git 差异，分别运行 `verifySimulation` 和提交检查。工具不会暂存、提交或推送。
+若目标内容已偏离基线，或待写文件有未提交改动，先核对差异。同步共用逻辑后复查各目标的 Git 差异，分别运行 `verifySimulation` 和提交检查。工具不会暂存、提交或推送。
 
 ## 许可
 

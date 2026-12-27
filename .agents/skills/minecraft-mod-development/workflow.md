@@ -1,54 +1,67 @@
-# 三版 Java 开发短路径
+# 三版 Java 开发与验证
 
-在 1.21.1 仓库根执行，使用 Python 3.10+ 标准库。每次选一个合适入口，不把下列示例串成固定流水线。三个工程为同级独立仓库，不含基岩版。脚本不提交、推送、安装、启动客户端或生成交付包。
+在 1.21.1 仓库根目录执行以下示例。`$tools` 指向 `.agents/skills/minecraft-mod-development/scripts`。脚本用 Python 3.10+ 标准库，按同级目录名和 `gradle.properties` 定位三个独立仓库。它们不处理基岩版。
 
-| 版本 | Gradle 启动 / Java 编译 | 数据与 API 差异 |
+| 工程 | 启动 Gradle / 编译目标 | 适配依据 |
 |---|---|---|
-| 1.21.1 NeoForge | 21 / 21 | 主实现，YearEcho 注册类，ResourceLocation，数据组件，单数数据目录 |
-| 1.20.1 Forge | 21 / 17 | Mod 注册类，Forge 事件和 NBT，复数数据目录，由主版转换后选择性同步 |
-| 26.1.2 NeoForge | 25 / 25 | Mod 注册类，Identifier，ValueInput/Output，渲染状态提取，独立 generateData |
+| 1.21.1 NeoForge | 21 / 21 | 共用行为基准，`ResourceLocation`、数据组件、单数数据目录 |
+| 1.20.1 Forge | 21 / 17 | Forge 事件、SimpleChannel、NBT、`ResourceLocation`、复数数据目录 |
+| 26.1.2 NeoForge | 25 / 25 | `Identifier`、`ValueInput` / `ValueOutput`、渲染状态提取、独立 `generateData` |
 
-## 选最小证据
+## 按影响选验证
 
 ```powershell
 $tools = '.agents/skills/minecraft-mod-development/scripts'
-python -BX utf8 "$tools/yearecho.py" status
-python -BX utf8 "$tools/yearecho.py" advancement --id mischief --any-of shatter_fragile chest_prank
-python -BX utf8 "$tools/yearecho.py" compile
-python -BX utf8 "$tools/yearecho.py" compile --versions 1.20.1
-python -BX utf8 "$tools/yearecho.py" data --dry-run
-python -BX utf8 "$tools/yearecho.py" test --case new_physical_forms
-python -BX utf8 "$tools/yearecho.py" test --versions 1.21.1
-python -BX utf8 "$tools/yearecho.py" check --versions 1.21.1
+py -BX utf8 "$tools/yearecho.py" status
+py -BX utf8 "$tools/yearecho.py" advancement --versions 1.21.1 --id mischief --any-of shatter_fragile chest_prank
+py -BX utf8 "$tools/yearecho.py" compile --versions 1.20.1 --dry-run
+py -BX utf8 "$tools/yearecho.py" data --dry-run
+py -BX utf8 "$tools/yearecho.py" check --versions 1.21.1 --dry-run
+py -BX utf8 "$tools/yearecho.py" test --case new_physical_forms --dry-run
 ```
 
-- 默认只看工作树摘要和相对 HEAD 的空白检查，最多展示每版前 10 个变更。选定范围时可直接用 Git 查看具体路径。进度静态检查只针对有中英文翻译的模组进度，核对条件组、触发器注册名、图标字段与翻译键；不证明游戏内解锁。
-- 构建模式支持 --dry-run 预览命令，默认 Gradle 离线、并行不同工程；可用 YEARECHO_JAVA_21、YEARECHO_JAVA_25 指定本机 JDK 根目录。缓存或工具链缺失先报告，不自动安装或切换联网；--online 仅用于已获授权的依赖解析。首次运行 Gradle Wrapper 前确认已有对应缓存。每版日志在各自 build/yearecho-flow 下。摘要显示单版耗时和总墙钟时间。重连先查对应日志和进程，不能仅凭日志文件存在判定成功。失败只重跑受影响版本。
-- test 仅单独运行隔离的 runGameTestServer，不隐含 check。26.1.2 支持单个注册 ID（不带命名空间），必须匹配且只通过一项。旧版使用 --versions 显式选择该版注册的整套测试，不支持 --case，不自动扩大范围。check 按项目已有依赖执行，可能涉及模型或构建产物；不等于 GameTest。禁止测试时两者均不调用。
-- data 实际执行时会写各自主工程生成目录。先确认无并行生成和待保留的手改。1.21.1 在同一次 Gradle 调用中依次 runData、preparePortResources，26.1.2 并行 generateData；不向 Forge 源目录自动复制。无需新数据时跳过。
+- 默认 `status` 每版最多显示 10 项变更，只在指定源码和文档范围检查相对 HEAD 的空白。交付前另核对各仓实际暂存差异。
+- `advancement` 静态核对条件组、触发器和双语标题及描述。`--any-of` 要求唯一一组“或”条件与参数完全一致。当前两个移植版的脚本仍找 `ModCriteriaTriggers.java`，实际三版均用 `registry/YearEchoCriteriaTriggers.java`。移植版直接核对该类、对应 `advancement` 或 `advancements` JSON 和两份语言文件。静态通过不证明游戏内解锁。
+- `compile` 只执行 `compileJava`，默认三版并行。验证资源处理或模拟可在目标仓直接选 `processResources`、`verifySimulation`。`check` 需显式指定版本，包含模拟检查，范围见[验证依据](../../../.ai-workflow/docs/standards/README.md)。
+- `data` 默认并行运行两版 NeoForge。1.21.1 先 `runData` 再 `preparePortResources`，后者重建 `build/port-resources/` 下两版转换结果。26.1.2 的 `generateData` 分别取 `runData` 的 `assets/` 与 `runServerData` 的 `data/`。生成会写入各自的 `src/generated/resources/`，先核对并行任务与未提交内容。脚本不向 Forge 源目录自动复制。
+- `test` 调用 `runGameTestServer`，与 `check` 分开。26.1.2 可用 `--case` 指定单个不带命名空间的注册 ID。其余版本只能用 `--versions` 选整套，不能把单例请求自动扩大。脚本会分配测试目录，Forge 任务还会生成新测试世界。授权不含建世界时只查看命令。验收时核对隔离目录、实际命中的测试、非零通过数和最终结果。
 
-## 源码与资源移植
+构建类命令的 `--dry-run` 只预览参数。执行时默认 Gradle 离线，可用 `YEARECHO_JAVA_21`、`YEARECHO_JAVA_25` 指定 JDK。先核对 Wrapper、缓存和工具链。若 Forge 的 Mavenizer 在 `downloadLauncherManifest` 报离线限制，按本版记录核对缓存，只有获准解析依赖时才对受影响版本用 `--online`。日志在各自 `build/yearecho-flow/`。复查本次任务和进程结果，不能仅凭日志存在判定通过。
+
+## 选择移植入口
+
+先区分维护范围和实际写入目标。授权限定单个文件或单端时，不运行会覆盖其他内容的批量写入。
+
+- **已登记的共用文件、方法及资源**按[同步工具与基线](../../../README.md#三个-java-版本共用的代码)核对。只在 1.20.1 与 26.1.2 之间共用的 `pair` 从 Forge 维护。方法重载、旧名称和跨端目录差异见[验证记录](../../../.ai-workflow/docs/records/README.md)。
+- **未登记的同构片段**可用 [ports.py](scripts/ports.py)。修改主版前对 Java 根包下的相对路径做 `capture`，修改后用同一路径做 `source`。快照存于主版 `build/yearecho-flow/`，重复采集会更新基线。无快照、目标已变、删除或上下文歧义时按版本人工核对。`adapt` 仍把部分 `YearEcho*` 改成 `Mod*`、把 `YearEcho.id` 改成 `YearEcho.identifier`，可能选错文件或生成错误调用。三版都使用 `YearEchoItems`、`YearEchoCriteriaTriggers` 和 `YearEcho.id`。先核对目标路径、包、签名和调用点。
+- **Forge 转换资源**用 `resource` 选单个已有的转换路径，先确认对应主版输入与本次生成结果。转换文件时间早于源文件时会拒绝输出。语言文件需指定精确键。`source` 和 `resource` 仅输出补丁，审查完整差异后在三仓公共父目录按授权应用，不直接把输出交给命令解释器。
 
 ```powershell
-python -BX utf8 "$tools/ports.py" capture registry/YearEchoCriteriaTriggers.java
-python -BX utf8 "$tools/ports.py" source registry/YearEchoCriteriaTriggers.java --versions 26.1.2
-python -BX utf8 "$tools/ports.py" resource data/yearecho/advancements/mischief.json
-python -BX utf8 "$tools/ports.py" resource assets/yearecho/lang/zh_cn.json --keys advancements.yearecho.mischief.title advancements.yearecho.mischief.description
+py -BX utf8 "$tools/ports.py" capture client/decoration/SparklerHand.java
+# 修改主版后再用 source 检查增量。平台专有渲染调用须单独处理。
+py -BX utf8 "$tools/ports.py" source client/decoration/SparklerHand.java --versions 26.1.2
+py -BX utf8 "$tools/ports.py" resource data/yearecho/advancements/mischief.json
+# 语言转换结果须与生成源同步。仅选择本次变更的键。
+py -BX utf8 "$tools/ports.py" resource assets/yearecho/lang/zh_cn.json --keys advancements.yearecho.mischief.title advancements.yearecho.mischief.description
 ```
 
-- capture 在修改主版**之前**记录此文件三版当前内容，保留已有未提交差异。快照仅存于主版 build/yearecho-flow，同一路径再次 capture 会更新基线。先前没有快照就手工移植，不以 HEAD 冒充本次基线。source 在修改**之后**比较增量，按公共包下相对路径及少量已知命名差异生成补丁。仅做文本映射，不能自动处理加载器、组件、事件签名或复杂移植。目标已变化、上下文冲突、删除源文件时停止，按版本人工处理。
-- resource 仅接收单个已转换的 Forge 相对路径，须有主版对应输入，语言文件必须传精确键。仅用本次成功生成或已确认仍有效的转换结果，旧目录不整包覆盖。模型沿用 [Sync-Models.ps1](scripts/Sync-Models.ps1) 的 -WhatIf。
-- source 和 resource 不写源码。先审核输出的完整补丁和目标工作树，在三仓公共父目录交正式 apply_patch 应用。不要把未经审查的输出交给命令解释器。补丁过大时分开修改，确认无无关格式变化。
+## 手写模型和定位器
 
-## 腾讯文档：同表批处理
+[Sync-Models.ps1](scripts/Sync-Models.ps1)按当前工作树同时处理两个目标仓。先以 `-WhatIf` 核对源文件和目标路径，再决定哪些变化可以同步。生成模型走数据生成流程，自定义加载器按目标格式处理。
 
-先按[项目协作约定](../../../AGENTS.md)核对项目和授权，优先使用会话已有腾讯文档 MCP。需要批量调整已存在的记录时，[sheet_batch.py](scripts/sheet_batch.py) 可接收同一会话已验证的同步调用函数 call（接收 smartsheet.list_records 等方法名和关键字参数，返回结构化字典）。工具本身不连接账号、读取凭据或启用服务。没有适配器就直接使用原生 MCP，不另建连接器。
-
-```python
-from sheet_batch import SheetBatch
-batch = SheetBatch(call)
-changes = {record_id: (expected_identity, {'1.21.1': (old_text, new_text)})}
-preview = batch.update('bSDLMk', changes)
+```powershell
+& "$tools/Sync-Models.ps1" -Model firework_tube_long -WhatIf
+py -BX utf8 "$tools/firework_locators.py" --check
 ```
 
-仅在授权且预览符合范围时用同一实例传 apply=True。只允许现有行的 Java 平台和指定规则文本；核对记录 ID、名称或注册 ID、当前原文和字段类型。受保护列只读。按表一次提交变化，分页回读并核对负责人、勾选及目标值。相同请求无写入；冲突或写后异常先核对现状，不自动覆盖、重试或回滚。新增记录、富文本和其他字段按团队流程单独处理。
+- 手写模型路径相对于 `models/`。脚本跟随引用的本模组贴图、`.png.mcmeta` 和手写父模型。GeckoLib 可用 `geo/entity/firework/tube/long` 等路径或脚本列出的别名。`-Texture` 和 `-Animation` 使用各自目录下不带扩展名的路径。`-All` 会枚举全部手写模型。
+- 先对照 `ModGeoResources`、实际加载者与 [shared_assets.json](../../../tools/shared_assets.json)。脚本沿用部分旧路径，普通鞭炮仍查 `textures/geo/entity/firecracker/match.png`，主版现为 `textures/entity/firecracker/match.png`。礼花架主版的 `models/block/firework/` 在移植版是 `models/block/`。预览成功也要核实是否遗漏贴图、动画或指向无人加载的新路径，避免整目录覆盖。
+- 26.1.2 的 GeckoLib 模型和动画分别进 `geckolib/models/`、`geckolib/animations/`，后缀为 `.json`。转换器仅对带定位点的顶层骨骼加无位移父根，保留原名与绑定，以适配当前 GeckoLib。手工读取的几何文件按实际消费者定位。
+- 烟花模型使用 `root` 根骨骼和唯一 `spark`，礼花筒发射口从 `launch_01` 连续编号。挂鞭自下而上按 `layer_01` 分层，`cracker_01` 对应同号 `burst_01`，编号按燃放次序排列。鞭炮与擦炮共用 `firecracker/normal` 几何，贴图独立。保留局部坐标、父级和旋转。
+- 修改定位器时，[firework_locators.py](scripts/firework_locators.py)按模型和父级变换生成主版 `firework_locators.json`。`--check` 只比对。模型脚本处理烟花路径时会调用它，实际写入前核对三版目标和本次授权。炮节数量、主体尺寸、朝向或挂点变化时，连同碰撞、渲染、粒子与验证用例复核。
+
+## 腾讯文档同表批处理
+
+遵守[策划表前置约定](../../../AGENTS.md#强制协作约定)。[sheet_batch.py](scripts/sheet_batch.py) 需传入当前会话已核实的腾讯文档同步调用函数，自身不建立连接。没有适配器时直接使用原生 MCP。
+
+`SheetBatch(call).update(sheet, changes)` 默认预览。`changes` 按记录 ID 提供预期身份和字段的新旧文本。仅支持已有行的 Java 平台列和指定规则文本，每批最多 100 个待写记录。核对表、身份、字段类型和旧值后，在授权内用同一实例传 `apply=True`。相同内容不写，更新后分页回读并核对身份、负责人、勾选项及目标值。冲突或异常先复核现状，避免盲目重试或回滚。新增记录、富文本和其他字段另按团队流程处理。

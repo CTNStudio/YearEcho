@@ -1,23 +1,19 @@
-# 年声送福（YearEcho）模组开发规范
+# 年声送福 · 1.21.1 NeoForge
 
-## 跨版本第一人称粒子规则
-
-本分支的第一人称粒子必须在手部渲染阶段提交，第一人称路径不得重复调用世界粒子发射。新增带第一人称粒子的物品须同步交付 1.20.1、1.21.1、26.1.2 和网易基岩版。逐端核对，按授权实施。未覆盖的端说明缺口，不以单端通过代替四端验收。
+开发、维护或排查本版模组和资源时，读[项目技能](.agents/skills/minecraft-mod-development/SKILL.md)。三版 Java 共用行为以本版为基准，版本问题在对应工程核实。过程材料按日期分类，历史交接不继承授权。[项目经验](.ai-workflow/docs/records/README.md)供定位和复核，当前实现或新证据可以推翻旧结论。
 
 ## 强制协作约定
 
-- **腾讯文档必须优先更新**：新增或调整玩法机制、物品、方块、实体、配方或进度成就时，实施前按授权更新腾讯文档项目策划表及对应副表并回读核对。授权不足时说明待同步项，先确认再实施相关变更。
+新增或调整玩法机制、物品、方块、实体、配方或进度成就时，实施前按授权更新腾讯文档项目策划表和对应副表并回读。移植时只更新有变化的授权字段，一致记录不重复写入。授权不足先说明待同步项，确认后再实施相关变更。
 
-## 按需阅读
+## 跨版本第一人称粒子规则
 
-- 过程材料统一按日期分类，历史交接不继承授权。
+第一人称粒子只在物品和手臂渲染阶段提交，禁止在世界路径重复发射同一效果。第三人称及飞行、爆炸等世界效果保留各自入口。
 
-- 开发、维护或排查本分支模组与资源时，读取[本分支 Minecraft 开发技能](.agents/skills/minecraft-mod-development/SKILL.md)。
+新增带第一人称粒子的物品须同步交付 1.20.1、1.21.1、26.1.2 与网易基岩版。按授权逐端实施，交付时说明物品、粒子资源、渲染入口、去重和各端验证结果。未覆盖的端单列缺口。
 
 ## Java 1.21.1 发布打包约定
 
-- Minecraft Java 1.21.1 的 NeoForge 发布包先运行 `.\gradlew.bat build releaseMod --no-daemon`，同一任务输出同名 JAR 和 ZIP 到 `build/release`。发布前可单独跑 `verifyReleaseDependencies` 核对运行依赖，不生成发布包。
-- 发布 ZIP 采用前置 JAR 加主模组 JAR 的格式。ZIP 根目录只放 `mods/` 目录，不加入 README、许可证、源码、构建缓存或其他说明文件。
-- `mods/` 内固定包含主模组 JAR、`ParticleStorm-neoforge-1.21.1-版本.jar` 和 `geckolib-neoforge-1.21.1-4.9.6.jar`，共 3 个 JAR。
-- ZIP 使用 `1.21.1-NeoForge-<mod_version>-<yyyyMMdd-HHmmss>.zip` 命名，主模组 JAR 使用同一时间戳。Minecraft 本体和 NeoForge 加载器不放入 ZIP。
-- Curios、JEI、Jade、森罗物语、Sodium、Iris 作为开发或可选运行依赖处理，不纳入这个发布 ZIP，除非用户另行指定。
+获准发布后运行 `.\gradlew.bat build releaseMod --no-daemon`。`build/release/` 下 JAR 与 ZIP 同名同时间戳，文件名主体为 `1.21.1-NeoForge-<mod_version>-<yyyyMMdd-HHmmss>`。单独运行 `verifyReleaseDependencies` 只核对前置依赖。
+
+ZIP 根目录只含 `mods/`，其中恰有主模组 JAR、`ParticleStorm-neoforge-1.21.1-<版本>.jar` 和 `geckolib-neoforge-1.21.1-4.9.6.jar`。版本按 [gradle.properties](gradle.properties) 和实际依赖核对。Minecraft 本体、加载器、说明文件、许可证、源码及缓存均不入包。Curios、JEI、Jade、森罗物语、Sodium、Iris 等开发或可选依赖仅在用户另行指定时纳入。
