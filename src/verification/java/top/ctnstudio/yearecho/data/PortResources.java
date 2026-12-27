@@ -67,7 +67,7 @@ public class PortResources {
 	}
 	private void writeForgeCommonTags(Path output) throws IOException {
 		for (String path : new String[]{"gunpowders", "slime_balls", "strings", "sands/colorless", "tools/igniter",
-				"rods/wooden", "dyes/red", "dusts/redstone", "ingots/iron", "nuggets/gold", "crops/wheat", "crops/beetroot"}) {
+				"rods/wooden", "dyes/red", "dyes/yellow", "dusts/redstone", "ingots/iron", "nuggets/gold", "crops/wheat", "crops/beetroot"}) {
 			String source = switch (path) {
 				case "gunpowders" -> "#forge:gunpowder";
 				case "slime_balls" -> "#forge:slimeballs";

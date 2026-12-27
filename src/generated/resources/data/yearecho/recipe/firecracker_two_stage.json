@@ -1,22 +1,17 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "yearecho:fixed_orientation",
   "category": "misc",
-  "ingredients": [
-    {
+  "key": {
+    "G": {
+      "tag": "c:gunpowders"
+    },
+    "P": {
       "item": "minecraft:paper"
-    },
-    {
-      "tag": "c:dyes/red"
-    },
-    {
-      "item": "minecraft:bamboo"
-    },
-    {
-      "tag": "c:gunpowders"
-    },
-    {
-      "tag": "c:gunpowders"
     }
+  },
+  "pattern": [
+    "PG",
+    "PG"
   ],
   "result": {
     "count": 1,

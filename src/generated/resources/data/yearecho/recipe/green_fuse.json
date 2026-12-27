@@ -3,17 +3,14 @@
   "category": "misc",
   "ingredients": [
     {
-      "tag": "c:strings"
+      "item": "yearecho:yellow_fuse"
     },
     {
-      "tag": "c:gunpowders"
-    },
-    {
-      "item": "minecraft:paper"
+      "item": "yearecho:yellow_fuse"
     }
   ],
   "result": {
-    "count": 8,
+    "count": 1,
     "id": "yearecho:green_fuse"
   }
 }

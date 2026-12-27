@@ -1,24 +1,22 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "misc",
-  "key": {
-    "B": {
-      "item": "minecraft:bamboo"
-    },
-    "G": {
-      "tag": "c:gunpowders"
-    },
-    "P": {
+  "ingredients": [
+    {
       "item": "minecraft:paper"
     },
-    "R": {
+    {
+      "item": "minecraft:paper"
+    },
+    {
       "tag": "c:dyes/red"
+    },
+    {
+      "tag": "c:dyes/yellow"
+    },
+    {
+      "tag": "c:gunpowders"
     }
-  },
-  "pattern": [
-    "PRP",
-    "PGP",
-    "BGB"
   ],
   "result": {
     "count": 1,
