@@ -150,17 +150,48 @@ def check_translations():
 REGISTRIES = ("Blocks", "Items", "EntityTypes", "BlockEntityTypes", "Sounds", "RecipeSerializers")
 FIELD = re.compile(r"public static final (?:RegistryObject|DeferredItem|DeferredBlock|DeferredHolder|Supplier)"
                    r"<[^;=]+?>\s+(\w+)\s*=\s*([^;]+);")
+INSTRUMENT = re.compile(r"instrument\s*\(\s*InstrumentType\s*\.\s*([A-Z][A-Z0-9_]*)\s*\)")
+SOUND_LIST = re.compile(r"public static final List<Supplier<SoundEvent>>\s+(\w+)\s*=\s*([^;]+);")
+SCALE = re.compile(r'registerScale\(\s*"([a-z0-9_./-]+)"\s*,\s*(\d+)\s*,\s*(\d+)\s*\)')
+SOUND = re.compile(r'register\(\s*"([a-z0-9_./-]+)"\s*\)')
+
+
+def registration_name(expression, blocks):
+    # YearEchoItems.instrument registers InstrumentType.id(), independent of the field name.
+    if instrument := INSTRUMENT.fullmatch(expression.strip()):
+        return instrument[1].lower()
+    if literal := re.search(r'"([a-z0-9_./-]+)"', expression):
+        return literal[1]
+    if block := re.search(r"YearEchoBlocks\.(\w+)", expression):
+        return blocks.get(block[1])
+
+
+def sound_list_names(field, expression):
+    # Preserve YearEchoSounds.registerScale order, since the sample index selects the sound.
+    if scale := SCALE.fullmatch(expression):
+        first, count = int(scale[2]), int(scale[3])
+        if count:
+            return [f"{scale[1]}.{note}{octave}" for octave in range(first, first + count) for note in "cdefgab"]
+    if group := re.fullmatch(r"List\.of\((.*)\)", expression, re.S):
+        calls = [SOUND.fullmatch(value.strip()) for value in group[1].split(",")]
+        if all(calls):
+            return [call[1] for call in calls]
+    raise ValueError(f"Unrecognized sound registration: {field} ({expression})")
 
 
 def registry_ids(text, blocks):
     entries = {}
-    for field, expression in FIELD.findall(text):
-        literal = re.search(r'"([a-z0-9_./-]+)"', expression)
-        block = re.search(r"YearEchoBlocks\.(\w+)", expression)
-        name = literal[1] if literal else blocks.get(block[1]) if block else None
+
+    def add(field, name):
         if not name or field in entries or name in entries.values():
             raise ValueError(f"Missing or duplicate registration: {field} ({name})")
         entries[field] = name
+
+    for field, expression in FIELD.findall(text):
+        add(field, registration_name(expression, blocks))
+    for field, expression in SOUND_LIST.findall(text):
+        for index, name in enumerate(sound_list_names(field, expression.strip())):
+            add(f"{field}[{index}]", name)
     if not entries:
         raise ValueError("No public registry entries found")
     return entries

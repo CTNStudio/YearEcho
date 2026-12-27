@@ -30,6 +30,30 @@ class PortChecks(unittest.TestCase):
         with patch.object(sync, "load", side_effect=load), self.assertRaisesRegex(ValueError, "renamed"):
             sync.check_registries([Path("peer")])
 
+    def test_instrument_registration(self):
+        for holder in ("RegistryObject", "DeferredItem"):
+            item = f"public static final {holder}<InstrumentItem> ZITHER = instrument(InstrumentType.GUZHENG);"
+            with self.subTest(holder=holder):
+                self.assertEqual(sync.registry_ids(item, {}), {"ZITHER": "guzheng"})
+                with self.assertRaisesRegex(ValueError, "duplicate"):
+                    sync.registry_ids(item + item.replace("ZITHER", "OTHER"), {})
+                with self.assertRaisesRegex(ValueError, "Missing"):
+                    sync.registry_ids(item.replace("InstrumentType.", "Other."), {})
+
+    def test_instrument_sound_lists(self):
+        field = "public static final List<Supplier<SoundEvent>> "
+        scale = field + 'GUZHENG = registerScale("guzheng", 2, 3);'
+        gong = field + 'XIAOLUO = List.of(register("xiaoluo.low"), register("xiaoluo.high"));'
+        names = sync.registry_ids(scale + gong, {})
+        self.assertEqual(len(names), 23)
+        self.assertEqual(names["GUZHENG[0]"], "guzheng.c2")
+        self.assertEqual(names["GUZHENG[20]"], "guzheng.b4")
+        self.assertEqual(names["XIAOLUO[1]"], "xiaoluo.high")
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            sync.registry_ids(scale + gong.replace("xiaoluo.high", "guzheng.b4"), {})
+        with self.assertRaisesRegex(ValueError, "Unrecognized"):
+            sync.registry_ids(gong.replace('register("xiaoluo.high")', 'other()'), {})
+
     def test_method_plan(self):
         path = Path("src/A.java")
         old = b"class A {\n\tint work() { return 1; }\n\tint hook() { return 2; }\n}"

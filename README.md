@@ -48,6 +48,8 @@ py -B -X utf8 tools/sync_shared.py --apply-from $base ../YearEcho_1.20.1_Forge .
 
 默认只读检查还会比较方块、物品、实体、方块实体、音效和配方序列化器的注册字段与路径，并核对创造栏对物品字段的引用。随方块注册的物品使用对应的方块路径。各端保留自己的注册调用，新增内容后请同步修改这些调用，再运行只读检查。
 
+乐器物品按枚举参数取小写 ID，例如 `instrument(InstrumentType.GUZHENG)` 注册为 `guzheng`。公开的音效列表按 `registerScale` 的音区和音符顺序或 `List.of` 中的注册顺序逐项比较。改动 `InstrumentType.id()` 或音阶生成方式时，同时检查 `tools/sync_shared.py` 和 `tools/test_sync_shared.py`。礼花的私有连发音效列表仍需单独核对。中英文生成器直接声明的翻译键重复时，脚本会报告文件和键名。
+
 `tools/sync_shared.py` 中的 `PAIR` 文件和方法清单中的 `pair` 组只在 1.20.1 与 26.1.2 之间共用，以 1.20.1 为维护入口。传入两个目标即可一起检查。单独分发这组文件时，将 `--apply-from` 换为 `--pair-from`，基线使用 1.20.1 的修改前提交。这不会改动 1.21.1 或其他文件。
 
 [tools/shared_methods.json](tools/shared_methods.json) 用于登记保留平台差异的类中已核对相同的方法。`all` 使用 1.21.1 向两端分发，`1.20.1`、`26.1.2` 只分发给指定版本，`pair` 仅在 1.20.1 和 26.1.2 之间分发。修改名称、重载、注解或导入时，需逐端检查并更新清单。工具按类的第一层、单个制表符缩进和唯一方法名定位声明及方法体，不复制上方的注解、字段或其他平台方法。使用 `py -B -X utf8 tools/test_sync_shared.py` 验证同步工具。
