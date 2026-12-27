@@ -10,23 +10,41 @@
 
 ## 按影响选验证
 
+选择或追加命令时，结合已有结果和失败后果，判断它能排除的疑点是否值得连带运行、写入或等待。当前产物足以回答的问题无须重跑生成器。若同一输入还可能被别的模块处理，或产物与运行结果矛盾，就追到实际消费者。按需选用下列入口，指定验收、同步共用逻辑后的各端模拟、提交门禁和发布约定仍按原要求执行。
+
 ```powershell
 $tools = '.agents/skills/minecraft-mod-development/scripts'
 py -BX utf8 "$tools/yearecho.py" status
 py -BX utf8 "$tools/yearecho.py" advancement --versions 1.21.1 --id mischief --any-of shatter_fragile chest_prank
 py -BX utf8 "$tools/yearecho.py" compile --versions 1.20.1 --dry-run
-py -BX utf8 "$tools/yearecho.py" data --dry-run
+py -BX utf8 "$tools/yearecho.py" data --versions 26.1.2 --dry-run
 py -BX utf8 "$tools/yearecho.py" check --versions 1.21.1 --dry-run
-py -BX utf8 "$tools/yearecho.py" test --case new_physical_forms --dry-run
+py -BX utf8 "$tools/yearecho.py" test --case recipe_sync --dry-run
 ```
 
 - 默认 `status` 每版最多显示 10 项变更，只在指定源码和文档范围检查相对 HEAD 的空白。交付前另核对各仓实际暂存差异。
-- `advancement` 静态核对条件组、触发器和双语标题及描述。`--any-of` 要求唯一一组“或”条件与参数完全一致。当前两个移植版的脚本仍找 `ModCriteriaTriggers.java`，实际三版均用 `registry/YearEchoCriteriaTriggers.java`。移植版直接核对该类、对应 `advancement` 或 `advancements` JSON 和两份语言文件。静态通过不证明游戏内解锁。
-- `compile` 只执行 `compileJava`，默认三版并行。验证资源处理或模拟可在目标仓直接选 `processResources`、`verifySimulation`。`check` 需显式指定版本，包含模拟检查，范围见[验证依据](../../../.ai-workflow/docs/standards/README.md)。
-- `data` 默认并行运行两版 NeoForge。1.21.1 先 `runData` 再 `preparePortResources`，后者重建 `build/port-resources/` 下两版转换结果。26.1.2 的 `generateData` 分别取 `runData` 的 `assets/` 与 `runServerData` 的 `data/`。生成会写入各自的 `src/generated/resources/`，先核对并行任务与未提交内容。脚本不向 Forge 源目录自动复制。
+- `advancement` 适用于有展示字段的进度，静态核对条件组、`YearEchoCriteriaTriggers` 源码和双语标题及描述。`--any-of` 要求唯一一组“或”条件与参数完全一致。游戏内解锁另需触发证据。
+- `compile` 请求 `compileJava`，默认三版并行，单端可指定 `--versions`。资源处理可在目标仓用 `processResources`，它不验证合成行为。
+- `data` 默认并行运行两版 NeoForge，写各自的 `src/generated/resources/`。先核对并行任务与未提交内容。1.21.1 的 `runData` 用 `--all`，包括配方、标签、语言和模型。脚本随后运行 `preparePortResources`。已有可信的主版产物时可单独运行后者，重建 `build/port-resources/` 下两版转换结果，不写移植仓。26.1.2 单跑 `runServerData` 可在 `build/generated/server_data/data/` 查看服务端结果，`generateData` 还会运行客户端 `runData`，将两边的 `data/` 和 `assets/` 复制到生成资源目录。
+- `check` 需指定版本。`build` 经 `check` 自动运行 `verifySimulation`，同一条件下可复用该结果。直接选模拟仍运行整套 `SimulationChecks`，涵盖物理、音效、Mixin 等，Forge 还使用 `renameJar`。没有逐条合成或网络往返断言，见[验证依据](../../../.ai-workflow/docs/standards/README.md#验证能说明什么)。
 - `test` 调用 `runGameTestServer`，与 `check` 分开。26.1.2 可用 `--case` 指定单个不带命名空间的注册 ID。其余版本只能用 `--versions` 选整套，不能把单例请求自动扩大。脚本会分配测试目录，Forge 任务还会生成新测试世界。授权不含建世界时只查看命令。验收时核对隔离目录、实际命中的测试、非零通过数和最终结果。
 
-构建类命令的 `--dry-run` 只预览参数。执行时默认 Gradle 离线，可用 `YEARECHO_JAVA_21`、`YEARECHO_JAVA_25` 指定 JDK。先核对 Wrapper、缓存和工具链。若 Forge 的 Mavenizer 在 `downloadLauncherManifest` 报离线限制，按本版记录核对缓存，只有获准解析依赖时才对受影响版本用 `--online`。日志在各自 `build/yearecho-flow/`。复查本次任务和进程结果，不能仅凭日志存在判定通过。
+脚本的 `--dry-run` 预览参数和已知联动，不解析 Gradle 任务图。执行时默认 Gradle 离线，可用 `YEARECHO_JAVA_21`、`YEARECHO_JAVA_25` 指定 JDK。先核对 Wrapper、缓存和工具链。若 Forge 的 Mavenizer 在 `downloadLauncherManifest` 报离线限制，按本版记录核对缓存，只有获准解析依赖时才对受影响版本用 `--online`。日志在各自 `build/yearecho-flow/`。复查本次任务和进程结果，不能仅凭日志存在判定通过。
+
+## 配方与相邻模块
+
+只需核对已生成的配方时，可读指定版本和 ID，不触发 Gradle、跨仓同步或文件写入。
+
+```powershell
+py -BX utf8 "$tools/yearecho.py" recipe --versions 1.21.1 --id lighter
+py -BX utf8 "$tools/yearecho.py" recipe --versions 1.21.1 1.20.1 26.1.2 --id firecracker_two_stage --id white_fuse
+```
+
+`recipe` 读取各仓 `src/generated/resources/`，显示类型、有序布局或保留重复项的无序用料、产物 ID 与数量，核对解锁进度的配方条件和奖励指向。多版时比较这些配方字段。仅支持普通有序、无序及 `fixed_orientation`。三端一致仍可能同错或过期，须对照需求和生成源。标签不展开，解锁时机、实际匹配和网络传输未验证。26.1.2 的 `recipe_sync` GameTest 只检查黏附鞭炮、上蜡和除蜡的数据包，未覆盖定向配方。
+
+只核实某配方的产量是否对齐时，生成源差异和对应产物通常就够了。若改了纸和火药的布局，二踢脚、白色引线和原版火箭可能争用同一组输入，值得用真实匹配器验证背包、工作台中的偏移和镜像。若改了共享序列化路径，追到使用它的配方和网络往返。[当时从 19 条扩到 83 条](../../../.ai-workflow/docs/records/decisions.md#定向配方的镜像与原版烟花火箭冲突)增加了参与匹配与编解码的配方，摆放样本未变。是否扩大取决于哪些配方可能互相影响。
+
+主版 `runData` 曾因语言生成器重复键中断，[共用内容比较](../../../README.md#三个-java-版本共用的代码)曾因工具未识别古筝注册而报错。两处已修正。`sync_shared.py` 即使只传一个目标也涉及多个注册表、共用代码、资源和翻译，不比较配方 JSON。遇到类似报错，区分生成受阻、共享注册不一致和工具误判。能独立核实的部分继续验证，注明受阻的验收项，不顺带改动无关模块。
 
 ## 选择移植入口
 

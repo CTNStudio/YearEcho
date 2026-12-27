@@ -22,7 +22,7 @@ CTNStudio 的 Minecraft 春节模组。本分支 `neo/1.21.1_dev` 面向 Minecra
 
 - Java 根包和 Gradle 发布组均为 `top.ctnstudio.yearecho`，注册和资源命名空间为 `yearecho`。客户端使用 ParticleStorm 播放闪光、火星等特效，并独立模拟碎红纸。开发和可选依赖见[构建脚本](build.gradle)。
 - 在仓库根运行 `.\gradlew.bat compileJava` 检查编译，`processResources` 处理资源。macOS 或 Linux 用 `./gradlew`。`check` 会运行 `verifySimulation`，覆盖引信到期索引、组合碰撞、声源资源、手持投影与类路径上的 Mixin 目标等。可选目标缺失会单独提示。实机加载、GameTest、画面和听感需要相应证据，见[工程与验证](.ai-workflow/docs/standards/README.md)。
-- `runData` 生成配方、模型、语言、图集等资源。ParticleStorm 粒子定义在 `src/main/resources/assets/yearecho/particle_definitions/` 手写维护。IDEA 遇到 `fml_loader` 重名时见[数据生成与 FML 模块冲突](.ai-workflow/docs/standards/README.md#数据生成与-fml-模块冲突)。
+- `runData` 会同时生成配方、模型、语言、图集等资源。核对现有配方和解锁引用可用[按 ID 只读比较](.agents/skills/minecraft-mod-development/workflow.md#配方与相邻模块)。修改匹配规则或序列化器时，单看 JSON 或运行 `check` 无法验证实际摆放和网络往返。ParticleStorm 粒子定义在 `src/main/resources/assets/yearecho/particle_definitions/` 手写维护。IDEA 遇到 `fml_loader` 重名时见[数据生成与 FML 模块冲突](.ai-workflow/docs/standards/README.md#数据生成与-fml-模块冲突)。
 - 需要移植生成资源时，用 `preparePortResources` 将当前生成结果转换至 `build/port-resources/1.20.1` 和 `build/port-resources/26.1.2`，只在输出目录清理过期 JSON。Forge 核对后按需同步，26.1.2 使用目标仓的 `generateData`，转换结果仅供对照。转换任务不写其他仓库，也不复制手工模型、贴图或动画。
 - [项目协作和发布](AGENTS.md) · [三版工作流](.agents/skills/minecraft-mod-development/workflow.md) · [烟花与鞭炮音效](SOUNDS.md)
 
@@ -32,7 +32,7 @@ CTNStudio 的 Minecraft 春节模组。本分支 `neo/1.21.1_dev` 面向 Minecra
 
 火箭椅控制与引擎、铁盆倒扣与道具回正、簸箕清除、物品操作提示、引信计时与调度、连锁点燃、爆炸伤害与击退及相关模拟检查，以本分支为维护入口。各分支保留完整源码，可独立构建。按键读取、网络发送、相机事件、碰撞 API、物品数据读写、手持物天气采样、爆炸事件与伤害提交等版本差异留在各自的调用方。
 
-在 1.21.1 仓库根目录运行以下只读比较，可只传一个目标目录。默认模式报告待同步差异时返回 1。若报注册不一致、方法缺失或重载，比较可能提前终止，不能据此判断其余文件已对齐。具体限制见[移植排查记录](.ai-workflow/docs/records/README.md)。
+在 1.21.1 仓库根目录运行以下只读比较，可只传一个目标目录。选择目标只缩小版本范围，仍会核对古筝等乐器注册、共用方法、资源和翻译。配方序列化器注册在比较范围内，生成的配方和解锁进度另行核对。默认模式报告待同步差异时返回 1。若报注册不一致、方法缺失或重载，比较可能提前终止，不能据此判断其余文件已对齐。具体限制见[移植排查记录](.ai-workflow/docs/records/README.md)。
 
 ```powershell
 py -B -X utf8 tools/sync_shared.py ../YearEcho_1.20.1_Forge ../YearEcho_26.1.2_NeoForge

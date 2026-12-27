@@ -46,12 +46,12 @@
 - 依据：2026-12-27 的 mischief 静态检查仅主版通过。移植版在读取旧类名时失败，直接核对三版的双语键、触发器与条件组均一致。
 - 失效条件：脚本命名映射、方法匹配策略、清单或目标声明改变。
 
-`yearecho.py advancement` 在两个移植版查找 `ModCriteriaTriggers`，实际为 `YearEchoCriteriaTriggers`。`ports.py` 还会改写部分注册类名和 `YearEcho.id`。当工具报目标缺失时，先确认脚本选中了真实文件。`tools/shared_methods.py` 仅索引外层唯一名称，实测三版的 `FirecrackerEffects.scatter` 已有两个重载，`pair` 清单中的 `HeldEffects.projectHand` 也未命中。此类错误不能推断玩法缺失或各端一致，应按实际声明和调用点逐端复核。
+`yearecho.py advancement` 曾在两个移植版查找 `ModCriteriaTriggers`。改为读取三版实际使用的 `YearEchoCriteriaTriggers` 后，`mischief` 的双语文案、触发器和单组“或”条件在三版静态核对通过。`ports.py` 还会改写部分注册类名和 `YearEcho.id`。当工具报目标缺失时，先确认脚本选中了真实文件。`tools/shared_methods.py` 仅索引外层唯一名称，实测三版的 `FirecrackerEffects.scatter` 已有两个重载，`pair` 清单中的 `HeldEffects.projectHand` 也未命中。此类错误不能推断玩法缺失或各端一致，应按实际声明和调用点逐端复核。
 
 ## 定向配方的镜像与原版烟花火箭冲突
 - 来源：工程验证
 - 背景：网易有序配方可以关闭镜像。三版 Java 的普通有序配方允许左右翻转，单靠图案无法限定二踢脚与打火机的方向。
-- 依据：在三版数据生成环境中分别加载 83 条模组配方和两条原版火箭配方，逐版核对 2,438 组摆放和模组配方网络往返。单张纸加一份火药能同时命中原版两条火箭配方，两者均产出 3 枚火箭。
+- 依据：在三版数据生成环境中分别用 2,438 组摆放核对 19 条目标配方，再用原样本扩大到当时的 83 条模组配方，检查其他配方是否也会命中，并将网络往返覆盖到该集合。另有两条原版火箭配方参与匹配，单张纸加一份火药能同时命中两者，均产出 3 枚火箭。该结果不代表逐条穷举了其他配方的摆放。
 - 失效条件：修改工作台输入裁切、配方序列化、原版火箭用料或模组的镜像规则时重新验证。
 
 只有固定左右方向的图案使用 `yearecho:fixed_orientation`。Forge 1.20.1 在完整网格上遍历偏移并检查图案外的空格。两版 NeoForge 的 `CraftingInput` 已裁掉空白边界。26.1.2 数据生成时物品组件尚未绑定，复制有序配方时应保留产物模板，提前调用 `assemble` 会报 `Components not bound yet`。
