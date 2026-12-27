@@ -56,7 +56,7 @@ public final class EnsembleSession {
 	}
 
 	public static void host(ServerPlayer player, EnsembleScore score) {
-		if (score.tracks().isEmpty() || roomOverlaps(player)) {
+		if (score.tracks().isEmpty() || findSession(player) != null) {
 			player.displayClientMessage(text("cannot_host"), true);
 			return;
 		}
@@ -64,7 +64,7 @@ public final class EnsembleSession {
 		SESSIONS.add(session);
 		session.show(player);
 		for (ServerPlayer nearby : player.serverLevel().players()) {
-			if (nearby != player && nearby.distanceToSqr(player) <= RANGE * RANGE) {
+			if (nearby != player && findSession(nearby) == session) {
 				nearby.displayClientMessage(text("invitation", player.getDisplayName()), false);
 			}
 		}
@@ -79,7 +79,7 @@ public final class EnsembleSession {
 						&& held.canPlayInHand() ? held.getType() : null;
 		if (instrument == null) { quickEnded(player); return; }
 		EnsembleScore score = EnsembleScoreItem.read(player.getOffhandItem());
-		if (score.tracks().isEmpty() || roomOverlaps(player)) {
+		if (score.tracks().isEmpty() || findSession(player) != null) {
 			player.displayClientMessage(text("cannot_host"), true);
 			quickEnded(player);
 			return;
@@ -136,24 +136,18 @@ public final class EnsembleSession {
 		return SESSIONS.stream().anyMatch(session -> session.villagers.containsValue(villager));
 	}
 
-	private static boolean roomOverlaps(ServerPlayer player) {
-		for (var session : SESSIONS) {
-			if (session.world != player.serverLevel()) continue;
-			var leader = session.world.getPlayerByUUID(session.host);
-			if (leader != null && leader.distanceToSqr(player) <= 4 * RANGE * RANGE) return true;
-		}
-		return false;
-	}
-
 	private static EnsembleSession findSession(ServerPlayer player) {
 		EnsembleSession closest = null;
 		double distance = Double.MAX_VALUE;
 		for (var session : SESSIONS) {
-			if (!session.nearby(player)) continue;
-			if (session.host.equals(player.getUUID())) return session;
+			if (session.world != player.serverLevel()) continue;
 			var leader = session.world.getPlayerByUUID(session.host);
 			if (leader == null) continue;
 			double current = leader.distanceToSqr(player);
+			if (current > RANGE * RANGE) continue;
+			if (session.host.equals(player.getUUID()) || session.seats.values().stream()
+					.anyMatch(seat -> seat.player().equals(player.getUUID()))) return session;
+
 			if (current < distance) {
 				closest = session;
 				distance = current;
