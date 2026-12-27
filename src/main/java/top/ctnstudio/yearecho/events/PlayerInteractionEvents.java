@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.events;
 
+import top.ctnstudio.yearecho.common.gameplay.festival.KitchenInteraction;
 import net.minecraft.world.InteractionResult;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -48,6 +49,11 @@ public class PlayerInteractionEvents {
 			return;
 		}
 		if (boost(event)) {
+			event.setCanceled(true);
+			event.setCancellationResult(InteractionResult.SUCCESS);
+			return;
+		}
+		if (KitchenInteraction.use(event)) {
 			event.setCanceled(true);
 			event.setCancellationResult(InteractionResult.SUCCESS);
 			return;

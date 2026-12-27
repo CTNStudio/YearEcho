@@ -1,0 +1,6 @@
+{
+  "parent": "yearecho:block/food/rural_hearth",
+  "textures": {
+    "t0": "yearecho:block/food/rural_hearth_front_lit"
+  }
+}

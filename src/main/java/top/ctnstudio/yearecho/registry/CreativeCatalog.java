@@ -29,6 +29,13 @@ class CreativeCatalog {
 				YearEchoItems.YUCHI_GONG_PRINT.get(), YearEchoItems.ZHONG_KUI_PRINT.get(), YearEchoItems.CAISHEN_PRINT.get(),
 				YearEchoItems.KITCHEN_GOD_ALTAR.get(), YearEchoItems.CAISHEN_STATUE.get(), YearEchoItems.GUZHENG_STAND.get());
 		add(Section.FOOD,
+				YearEchoItems.GLUTINOUS_RICE.get(), YearEchoItems.GARLIC_SCAPES.get(), YearEchoItems.GARLIC.get(),
+				YearEchoItems.CORN.get(), YearEchoItems.GINGER.get(), YearEchoItems.PINE_NUTS.get(),
+				YearEchoItems.SALT.get(), YearEchoItems.SOY_SAUCE.get(), YearEchoItems.VINEGAR.get(),
+				YearEchoItems.COOKING_OIL.get(), YearEchoItems.FERMENTED_TOFU.get(), YearEchoItems.SAUCE.get(),
+				YearEchoItems.ROLLING_PIN.get(), YearEchoItems.CLEAVER.get(), YearEchoItems.PICKLING_JAR.get(),
+				YearEchoItems.GRILL.get(), YearEchoItems.DEEP_FRYER.get(), YearEchoItems.WOK.get(),
+				YearEchoItems.CLAY_POT.get(), YearEchoItems.PORCELAIN_BOWL.get(), YearEchoItems.RURAL_HEARTH.get(),
 				YearEchoItems.LABA_PORRIDGE.get(), YearEchoItems.LABA_GARLIC.get(), YearEchoItems.KITCHEN_GOD_CANDY.get(),
 				YearEchoItems.DUMPLING.get(), YearEchoItems.CANDY.get(), YearEchoItems.RED_DATE.get(), YearEchoItems.TANGYUAN.get(),
 				YearEchoItems.YUANXIAO.get(), YearEchoItems.GRANDMAS_PICKLED_GREENS.get(),

@@ -75,7 +75,29 @@ public class YearEchoItems {
 
 	public static final RegistryObject<FestivalGuideItem> FESTIVAL_GUIDE =
 			ITEMS.register("festival_guide", () -> new FestivalGuideItem(new Item.Properties().stacksTo(1)));
-	public static final RegistryObject<Item> LABA_PORRIDGE = ITEMS.register("laba_porridge", () -> new FestivalFoodItem(Items.BOWL,
+	public static final RegistryObject<Item> GLUTINOUS_RICE = ITEMS.register("glutinous_rice", () -> new Item(new Item.Properties()));
+	public static final RegistryObject<Item> GARLIC_SCAPES = ITEMS.register("garlic_scapes", () -> new Item(new Item.Properties()));
+	public static final RegistryObject<Item> GARLIC = ITEMS.register("garlic", () -> new Item(new Item.Properties()));
+	public static final RegistryObject<Item> CORN = ITEMS.register("corn", () -> new Item(new Item.Properties()));
+	public static final RegistryObject<Item> GINGER = ITEMS.register("ginger", () -> new Item(new Item.Properties()));
+	public static final RegistryObject<Item> PINE_NUTS = ITEMS.register("pine_nuts", () -> new Item(new Item.Properties()));
+	public static final RegistryObject<Item> SALT = ITEMS.register("salt", () -> new Item(new Item.Properties()));
+	public static final RegistryObject<Item> SOY_SAUCE = ITEMS.register("soy_sauce", () -> new Item(new Item.Properties()));
+	public static final RegistryObject<Item> VINEGAR = ITEMS.register("vinegar", () -> new Item(new Item.Properties()));
+	public static final RegistryObject<Item> COOKING_OIL = ITEMS.register("cooking_oil", () -> new Item(new Item.Properties()));
+	public static final RegistryObject<Item> FERMENTED_TOFU = ITEMS.register("fermented_tofu", () -> new Item(new Item.Properties()));
+	public static final RegistryObject<Item> SAUCE = ITEMS.register("sauce", () -> new Item(new Item.Properties()));
+	public static final RegistryObject<Item> ROLLING_PIN = ITEMS.register("rolling_pin", () -> new Item(new Item.Properties()));
+	public static final RegistryObject<Item> CLEAVER = ITEMS.register("cleaver", () -> new Item(new Item.Properties()));
+	public static final RegistryObject<BlockItem> PICKLING_JAR = blockItem(YearEchoBlocks.PICKLING_JAR);
+	public static final RegistryObject<BlockItem> GRILL = blockItem(YearEchoBlocks.GRILL);
+	public static final RegistryObject<BlockItem> DEEP_FRYER = blockItem(YearEchoBlocks.DEEP_FRYER);
+	public static final RegistryObject<BlockItem> WOK = blockItem(YearEchoBlocks.WOK);
+	public static final RegistryObject<BlockItem> CLAY_POT = blockItem(YearEchoBlocks.CLAY_POT);
+	public static final RegistryObject<BlockItem> PORCELAIN_BOWL = blockItem(YearEchoBlocks.PORCELAIN_BOWL);
+	public static final RegistryObject<BlockItem> RURAL_HEARTH = blockItem(YearEchoBlocks.RURAL_HEARTH);
+
+	public static final RegistryObject<Item> LABA_PORRIDGE = ITEMS.register("laba_porridge", () -> new FestivalFoodItem(PORCELAIN_BOWL.get(),
 			new Item.Properties().stacksTo(16).food(new FoodProperties.Builder()
 					.nutrition(6).saturationMod(0.6F).alwaysEat().build())));
 	public static final RegistryObject<Item> LABA_GARLIC = ITEMS.register("laba_garlic", () -> new FestivalFoodItem(Items.GLASS_BOTTLE,
