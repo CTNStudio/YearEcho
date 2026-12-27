@@ -154,4 +154,13 @@ public class GuzhengMenu extends AbstractContainerMenu {
 	public ItemStack quickMoveStack(Player player, int slot) {
 		return ItemStack.EMPTY;
 	}
+
+	@Override
+	public void removed(Player player) {
+		if (!level.isClientSide() && recording()) {
+			finish();
+		}
+		super.removed(player);
+	}
+
 }

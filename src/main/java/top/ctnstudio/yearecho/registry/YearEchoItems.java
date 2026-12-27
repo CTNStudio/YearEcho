@@ -1,5 +1,10 @@
 package top.ctnstudio.yearecho.registry;
 
+import top.ctnstudio.yearecho.common.item.instrument.InstrumentItem;
+import top.ctnstudio.yearecho.common.item.instrument.SheetMusicItem;
+import top.ctnstudio.yearecho.common.item.instrument.EnsembleScoreItem;
+import top.ctnstudio.yearecho.common.music.GoldenSnakeScore;
+import top.ctnstudio.yearecho.common.music.InstrumentType;
 import top.ctnstudio.yearecho.world.item.firecracker.LargeFirecrackerItem;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 import net.minecraft.core.registries.Registries;
@@ -90,8 +95,17 @@ public class YearEchoItems {
 	public static final DeferredItem<BlockItem> TRASH_BIN = ITEMS.registerSimpleBlockItem(YearEchoBlocks.TRASH_BIN);
 	public static final DeferredItem<Item> RED_PAPER = ITEMS.registerSimpleItem("red_paper");
 	public static final DeferredItem<Item> WRITING_BRUSH = ITEMS.registerSimpleItem("writing_brush");
-	public static final DeferredItem<Item> GUZHENG = ITEMS.registerSimpleItem("guzheng");
-	public static final DeferredItem<Item> SHEET_MUSIC = ITEMS.registerSimpleItem("sheet_music");
+	public static final DeferredItem<InstrumentItem> GUZHENG = instrument(InstrumentType.GUZHENG);
+	public static final DeferredItem<InstrumentItem> ERHU = instrument(InstrumentType.ERHU);
+	public static final DeferredItem<InstrumentItem> XIAOLUO = instrument(InstrumentType.XIAOLUO);
+	public static final DeferredItem<InstrumentItem> DIZI = instrument(InstrumentType.DIZI);
+	public static final DeferredItem<InstrumentItem> SUONA = instrument(InstrumentType.SUONA);
+	public static final DeferredItem<InstrumentItem> DALUO = instrument(InstrumentType.DALUO);
+	public static final DeferredItem<InstrumentItem> NAOBO = instrument(InstrumentType.NAOBO);
+	public static final DeferredItem<SheetMusicItem> SHEET_MUSIC = ITEMS.register("sheet_music", id -> new SheetMusicItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	public static final DeferredItem<EnsembleScoreItem> GOLDEN_SNAKE_SCORE = ITEMS.register("golden_snake_score",
+			id -> new EnsembleScoreItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1), GoldenSnakeScore.create()));
+	public static final DeferredItem<EnsembleScoreItem> ENSEMBLE_SCORE = ITEMS.register("ensemble_score", id -> new EnsembleScoreItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
 	public static final DeferredItem<Item> DUMPLING = dish("dumpling", 5, 0.6F);
 	public static final DeferredItem<Item> CANDY = dish("candy", 1, 0.1F);
 	public static final DeferredItem<Item> RED_DATE = dish("red_date", 2, 0.3F);
@@ -178,4 +192,7 @@ public class YearEchoItems {
 				new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).useBlockDescriptionPrefix()));
 	}
 
+	private static DeferredItem<InstrumentItem> instrument(InstrumentType type) {
+		return ITEMS.register(type.id(), id -> new InstrumentItem(type, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	}
 }

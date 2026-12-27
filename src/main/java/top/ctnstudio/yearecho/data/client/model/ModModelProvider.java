@@ -213,6 +213,11 @@ public final class ModModelProvider extends ModelProvider {
 	}
 
 	private static ModelInstance flatModel(Item item, Identifier model, String path) {
+		if (item instanceof top.ctnstudio.yearecho.common.item.instrument.InstrumentItem) {
+			return parentModel(YearEcho.id("festival/instrument/" + path));
+		}
+		if (item == YearEchoItems.GOLDEN_SNAKE_SCORE.get()) return flatIcon(YearEcho.id("item/ensemble_score"));
+
 		if (item == YearEchoItems.DUSTPAN.get() || item == YearEchoItems.TRASH_BIN.get() || item == YearEchoItems.GRAIN_SHOVEL.get()) {
 			String folder = item == YearEchoItems.GRAIN_SHOVEL.get() ? "festival/" : "block/";
 			return parentModel(YearEcho.id(folder + path));

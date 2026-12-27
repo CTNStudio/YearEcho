@@ -1,5 +1,13 @@
 package top.ctnstudio.yearecho.events.client;
 
+import top.ctnstudio.yearecho.client.instrument.ClientEventHandler;
+import top.ctnstudio.yearecho.world.block.festival.GuzhengStandBlock;
+import top.ctnstudio.yearecho.client.instrument.EnsembleScreen;
+import top.ctnstudio.yearecho.client.instrument.SheetMusicEditorScreen;
+import top.ctnstudio.yearecho.common.item.instrument.EnsembleScoreItem;
+import top.ctnstudio.yearecho.common.item.instrument.SheetMusicItem;
+import top.ctnstudio.yearecho.client.instrument.ClientEventHandler;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
 import net.minecraft.ChatFormatting;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
@@ -129,7 +137,14 @@ public class FirecrackerClientEvents {
 	}
 
 	@SubscribeEvent
+	public static void scroll(InputEvent.MouseScrollingEvent event) {
+		ClientEventHandler.onScroll(event);
+	}
+
+	@SubscribeEvent
 	public static void interact(InputEvent.InteractionKeyMappingTriggered event) {
+		ClientEventHandler.onInteraction(event);
+		if (event.isCanceled()) return;
 		BigRedFirecrackerControls.use(event);
 	}
 
@@ -168,13 +183,15 @@ public class FirecrackerClientEvents {
 	@SubscribeEvent
 	public static void afterClientTick(ClientTickEvent.Post event) {
 		if (net.minecraft.client.Minecraft.getInstance().level == null) { GranularPass.prepare(); }
-		CrossfadeLoopSound.tick();
+		ClientEventHandler.onTick(event);
+		CrossfadeLoopSound.tick();CrossfadeLoopSound.tick();
 		FirstPersonParticleManager.tick();
 		PaperDebris.tick();
 	}
 
 	@SubscribeEvent
 	public static void clearPlacementPreview(ClientPlayerNetworkEvent.LoggingOut event) {
+		ClientEventHandler.onLogout(event);
 		GranularPass.clear();
 		FirstPersonParticleManager.clear();
 		CrossfadeLoopSound.clear();
@@ -317,7 +334,10 @@ public class FirecrackerClientEvents {
 	public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
 		FireworkTubeEntity.setRocketBloom(BloomEffects::physical);
 		FuseWireBlock.registerClientTicker(FuseSound::tickWire);
-		PlayerInteractionEvents.setPaperEditor(PaperRenderer::open);
+		GuzhengStandBlock.setPerformanceHandler(ClientEventHandler::startStand);
+			SheetMusicItem.setEditor(SheetMusicEditorScreen::open);
+			EnsembleScoreItem.setEditor(EnsembleScreen::open);
+			PlayerInteractionEvents.setPaperEditor(PaperRenderer::open);
 		event.registerEntityRenderer(YearEchoEntityTypes.ROCKET_CHAIR.get(), RocketChairRenderer::new);
 		event.registerEntityRenderer(YearEchoEntityTypes.BIG_RED_FIRECRACKER.get(), BigRedFirecrackerRenderer::new);
 		FestivalGiftClient.renderers(event);

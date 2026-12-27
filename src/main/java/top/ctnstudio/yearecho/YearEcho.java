@@ -1,5 +1,10 @@
 package top.ctnstudio.yearecho;
 
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import top.ctnstudio.yearecho.network.instrument.ModNetwork;
+import top.ctnstudio.yearecho.network.instrument.VillagerInstruments;
+import top.ctnstudio.yearecho.network.instrument.EnsembleSession;
 import top.ctnstudio.yearecho.gametest.PropPhysicsGameTests;
 import top.ctnstudio.yearecho.registry.EnvelopeMenus;
 import top.ctnstudio.yearecho.registry.GuzhengMenus;
@@ -39,6 +44,11 @@ public final class YearEcho {
 		YearEchoEntityTypes.ENTITIES.register(modBus);
 		EnvelopeMenus.MENUS.register(modBus);
 		modBus.addListener(YearEcho::equipBucket);
+		modBus.addListener(ModNetwork::register);
+		NeoForge.EVENT_BUS.addListener(VillagerInstruments::interactAt);
+		NeoForge.EVENT_BUS.addListener(VillagerInstruments::interact);
+		NeoForge.EVENT_BUS.addListener(EnsembleSession::tick);
+		NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> EnsembleSession.clear(event.getServer()));
 		modBus.addListener(YearEcho::commonSetup);
 		modBus.addListener(FestivalChildAttributes::register);
 		modBus.addListener(SealEnvelopePayload::register);

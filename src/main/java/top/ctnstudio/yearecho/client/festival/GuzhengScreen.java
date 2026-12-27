@@ -67,4 +67,12 @@ public final class GuzhengScreen extends AbstractContainerScreen<GuzhengMenu> {
 		graphics.centeredText(font, Component.translatable(PREFIX + "range", octave() + 3), center, 66, 0xFFFFEAC3);
 		graphics.centeredText(font, Component.translatable(PREFIX + "controls"), center, 86, 0xFFFFEAC3);
 	}
+
+	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+		if (event.button() != GLFW.GLFW_MOUSE_BUTTON_RIGHT) return super.mouseClicked(event, doubleClick);
+		onClose();
+		return true;
+	}
+
 }

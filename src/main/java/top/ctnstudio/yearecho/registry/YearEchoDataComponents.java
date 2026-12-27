@@ -35,6 +35,12 @@ public class YearEchoDataComponents {
 	public static final DeferredRegister.DataComponents COMPONENTS =
 			DeferredRegister.createDataComponents(Objects.requireNonNull(Registries.DATA_COMPONENT_TYPE), YearEcho.MOD_ID);
 
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompoundTag>> SCORE =
+			COMPONENTS.registerComponentType("instrument_score", builder -> builder.persistent(CompoundTag.CODEC)
+					.networkSynchronized(ByteBufCodecs.COMPOUND_TAG));
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompoundTag>> ENSEMBLE_DATA =
+			COMPONENTS.registerComponentType("ensemble_data", builder -> builder.persistent(CompoundTag.CODEC)
+					.networkSynchronized(ByteBufCodecs.COMPOUND_TAG));
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> TUBE_LAUNCH =
 			COMPONENTS.registerComponentType("tube_launch", builder -> builder.persistent(Codec.BOOL)
 					.networkSynchronized(ByteBufCodecs.BOOL));

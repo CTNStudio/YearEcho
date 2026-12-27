@@ -4,6 +4,8 @@
   "package": "top.ctnstudio.yearecho.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "entity.VillagerTradeDisplayMixin",
+    "entity.VillagerBonemealMixin",
     "container.FirecrackerContainerMixin",
     "container.FirecrackerHopperMixin",
     "container.HopperHandlerMixin",
@@ -19,6 +21,7 @@
     "entity.ThrowableProjectileCollisionMixin"
   ],
   "client": [
+    "client.MinecraftMixin",
     "client.creative.CreativeInventoryScreenMixin",
     "client.RocketChairTurnMixin",
     "client.RocketChairCameraMixin",
