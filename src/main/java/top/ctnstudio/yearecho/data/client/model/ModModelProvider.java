@@ -25,6 +25,7 @@ import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 import java.util.List;
+import java.util.Set;
 
 public class ModModelProvider extends BlockStateProvider {
 	private static final String PLACEHOLDER = "block/common/unfinished";
@@ -122,63 +123,56 @@ public class ModModelProvider extends BlockStateProvider {
 	}
 
 	private void registerItemModels() {
+		var instruments = Set.of(YearEchoItems.GUZHENG, YearEchoItems.DIZI, YearEchoItems.SUONA,
+				YearEchoItems.DALUO, YearEchoItems.NAOBO, YearEchoItems.XIAOLUO, YearEchoItems.ERHU);
+		var special = Set.of(YearEchoItems.GRAIN_SHOVEL, YearEchoItems.RED_LANTERN,
+				YearEchoItems.FESTIVAL_LANTERN, YearEchoItems.INCENSE_BURNER);
+
 		for (var item : YearEchoItems.ITEMS.getEntries()) {
-			if (item == YearEchoItems.FIREWORK_SPARKLER) {
-				continue;
-			}
 			String path = item.getId().getPath();
-			if (item == YearEchoItems.INCENSE) {
-				var lit = heldModel("incense_lit");
-				heldModel(path).override().predicate(modLoc("lit"), 1.0F).model(lit).end();
+			if (instruments.contains(item)) {
+				itemModels().withExistingParent(path, modLoc("festival/instrument/" + path));
 				continue;
 			}
-			if (item == YearEchoItems.RED_ENVELOPE) {
-				var sealed = itemModels().withExistingParent("red_envelope_sealed", mcLoc("item/generated"))
-						.texture("layer0", modLoc("item/tradition/red_envelope_sealed"));
-				itemModels().withExistingParent(path, mcLoc("item/generated"))
-						.texture("layer0", modLoc("item/tradition/red_envelope_open"))
-						.override().predicate(modLoc("sealed"), 1.0F).model(sealed).end();
-			} else {
-				if (item == YearEchoItems.OAK_ROCKET_CHAIR || item == YearEchoItems.BAMBOO_ROCKET_CHAIR) {
-					itemModels().withExistingParent(path, modLoc("item/firework/rocket_chair"))
-							.texture("particle", mcLoc(item == YearEchoItems.OAK_ROCKET_CHAIR ? "block/oak_planks" : "block/bamboo_planks"));
-				} else {
-				if (item == YearEchoItems.DUSTPAN || item == YearEchoItems.TRASH_BIN) {
-						itemModels().withExistingParent(path, modLoc("block/tool/" + path));
-					} else {
-					if (item == YearEchoItems.WRITING_BRUSH) {
-							itemModels().withExistingParent(path, modLoc("item/tool/writing_brush_handheld")).texture("layer0", modLoc("item/tool/" + path));
-						} else {
-							if (item == YearEchoItems.BROOM) {
-								heldModel(path);
-							} else {
-							if (item == YearEchoItems.MEDIUM_RED_LANTERN || item == YearEchoItems.LARGE_RED_LANTERN) {
-									itemModels().withExistingParent(path, modLoc("item/decoration/red_lantern"));
-								} else {
-								if (item == YearEchoItems.MEDIUM_FESTIVAL_LANTERN || item == YearEchoItems.LARGE_FESTIVAL_LANTERN) {
-										itemModels().withExistingParent(path, modLoc("item/decoration/festival_lantern"));
-									} else {
-									if (item == YearEchoItems.GRAIN_SHOVEL || item == YearEchoItems.RED_LANTERN || item == YearEchoItems.FESTIVAL_LANTERN || item == YearEchoItems.INCENSE_BURNER) {
-											itemModels().withExistingParent(path, modLoc("item/" + ModGeoResources.path(path)));
-										} else {
-											var texture = modLoc("item/" + ModGeoResources.path(path));
-											itemModels().withExistingParent(path, mcLoc("item/generated"))
-													.texture("layer0", itemModels().existingFileHelper.exists(texture, ModelProvider.TEXTURE) ? texture : modLoc(PLACEHOLDER));
-										}
-								}
-							}
-						}
-					}
-				}
+			if (special.contains(item)) {
+				itemModels().withExistingParent(path, modLoc("item/" + ModGeoResources.path(path)));
+				continue;
 			}
+			registerItemModel(path);
+		}
+	}
+
+	private void registerItemModel(String path) {
+		switch (path) {
+			case "incense", "firework_sparkler" -> {
+				var lit = heldModel(path + "_lit");
+				heldModel(path).override().predicate(modLoc("lit"), 1.0F).model(lit).end();
+			}
+			case "golden_snake_score" -> itemModels().withExistingParent(path, mcLoc("item/generated"))
+					.texture("layer0", modLoc("item/ensemble_score"));
+			case "red_envelope" -> registerEnvelope(path);
+			case "oak_rocket_chair", "bamboo_rocket_chair" -> itemModels().withExistingParent(path, modLoc("item/firework/rocket_chair"))
+					.texture("particle", mcLoc(path.equals("oak_rocket_chair") ? "block/oak_planks" : "block/bamboo_planks"));
+			case "dustpan", "trash_bin" -> itemModels().withExistingParent(path, modLoc("block/tool/" + path));
+			case "writing_brush" -> itemModels().withExistingParent(path, modLoc("item/tool/writing_brush_handheld"))
+					.texture("layer0", modLoc("item/tool/" + path));
+			case "broom" -> heldModel(path);
+			case "medium_red_lantern", "large_red_lantern" -> itemModels().withExistingParent(path, modLoc("item/decoration/red_lantern"));
+			case "medium_festival_lantern", "large_festival_lantern" -> itemModels().withExistingParent(path, modLoc("item/decoration/festival_lantern"));
+			default -> {
+				var texture = modLoc("item/" + ModGeoResources.path(path));
+				itemModels().withExistingParent(path, mcLoc("item/generated"))
+						.texture("layer0", itemModels().existingFileHelper.exists(texture, ModelProvider.TEXTURE) ? texture : modLoc(PLACEHOLDER));
 			}
 		}
-		var sparklerLit = heldModel("firework_sparkler_lit");
-		heldModel(YearEchoItems.FIREWORK_SPARKLER.getId().getPath())
-				.override()
-				.predicate(modLoc("lit"), 1.0F)
-				.model(sparklerLit)
-				.end();
+	}
+
+	private void registerEnvelope(String path) {
+		var sealed = itemModels().withExistingParent("red_envelope_sealed", mcLoc("item/generated"))
+				.texture("layer0", modLoc("item/tradition/red_envelope_sealed"));
+		itemModels().withExistingParent(path, mcLoc("item/generated"))
+				.texture("layer0", modLoc("item/tradition/red_envelope_open"))
+				.override().predicate(modLoc("sealed"), 1.0F).model(sealed).end();
 	}
 
 	private ItemModelBuilder heldModel(String name) {

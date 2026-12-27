@@ -19,6 +19,12 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import top.ctnstudio.yearecho.client.instrument.ClientEventHandler;
+import top.ctnstudio.yearecho.world.block.festival.GuzhengStandBlock;
+import top.ctnstudio.yearecho.client.instrument.EnsembleScreen;
+import top.ctnstudio.yearecho.client.instrument.SheetMusicEditorScreen;
+import top.ctnstudio.yearecho.common.item.instrument.EnsembleScoreItem;
+import top.ctnstudio.yearecho.common.item.instrument.SheetMusicItem;
 import net.neoforged.neoforge.client.IItemDecorator;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -117,6 +123,9 @@ public class FirecrackerClientEvents {
 	public static void clientSetup(FMLClientSetupEvent event) {
 		FestivalGiftClient.setup(event);
 		event.enqueueWork(() -> {
+			GuzhengStandBlock.setPerformanceHandler(ClientEventHandler::startStand);
+			SheetMusicItem.setEditor(SheetMusicEditorScreen::open);
+			EnsembleScoreItem.setEditor(EnsembleScreen::open);
 			PlayerInteractionEvents.setPaperEditor(PaperRenderer::open);
 			ShowBlock.setWorkbenchOpener(WorkbenchScreen::open);
 			FireworkTubeEntity.setRocketBloom(BloomEffects::physical);
@@ -150,6 +159,8 @@ public class FirecrackerClientEvents {
 
 	@SubscribeEvent
 	public static void interact(InputEvent.InteractionKeyMappingTriggered event) {
+		ClientEventHandler.onInteraction(event);
+		if (event.isCanceled()) return;
 		if (event.isUseItem()) {
 			BigRedFirecrackerControls.use(event);
 		}
@@ -175,6 +186,8 @@ public class FirecrackerClientEvents {
 
 	@SubscribeEvent
 	public static void resizeGrains(InputEvent.MouseScrollingEvent event) {
+		ClientEventHandler.onScroll(event);
+		if (event.isCanceled()) return;
 		GrainControls.resize(event);
 	}
 
@@ -195,6 +208,7 @@ public class FirecrackerClientEvents {
 
 	@SubscribeEvent
 	public static void afterClientTick(ClientTickEvent.Post event) {
+		ClientEventHandler.onTick(event);
 		BloomEffects.tick(event);
 		CrossfadeLoopSound.tick();
 		PaperDebris.tick();
@@ -202,6 +216,7 @@ public class FirecrackerClientEvents {
 
 	@SubscribeEvent
 	public static void clearPlacementPreview(ClientPlayerNetworkEvent.LoggingOut event) {
+		ClientEventHandler.onLogout(event);
 		CrossfadeLoopSound.clear();
 		FirstPersonParticleManager.clear();
 		GranularPass.clear();

@@ -492,6 +492,15 @@ public class FixtureChecks {
 	private static void checkSounds() throws IOException {
 		var definitions = read("sounds");
 		var expected = soundEvents();
+		var scales = Map.of("guzheng", 2, "erhu_sus", 3, "erhu_stac", 3, "dizi", 4, "dizi_fast", 4, "suona", 4);
+		scales.forEach((instrument, first) -> {
+			for (int octave = first; octave < first + 3; octave++) {
+				for (char note : "cdefgab".toCharArray()) {
+					expected.add(instrument + "." + note + octave);
+				}
+			}
+		});
+		expected.addAll(Set.of("daluo.hit", "xiaoluo.low", "xiaoluo.high", "naobo.low", "naobo.high"));
 		if (!expected.equals(definitions.keySet())) {
 			throw new AssertionError("Unexpected sound events: " + definitions.keySet());
 		}
@@ -503,7 +512,7 @@ public class FixtureChecks {
 			int variants = switch (name) {
 				case "firecracker_string_pop" -> 111;
 				case "firecracker_snap" -> 3;
-				case "firecracker_pop", "rocket_chair_thrust" -> 2;
+				case "firecracker_pop", "rocket_chair_thrust", "daluo.hit" -> 2;
 				default -> 1;
 			};
 			if (sounds.size() != variants) throw new AssertionError("Wrong variant count: " + name);
@@ -514,11 +523,17 @@ public class FixtureChecks {
 					throw new AssertionError("Foreign or duplicate sound: " + sound);
 				}
 				String path = sound.substring(sound.indexOf(':') + 1) + ".ogg";
+				boolean instrument = name.contains(".");
 				boolean chair = name.startsWith("rocket_chair_");
-				String source = chair ? "CC0 1.0" : "Project master";
+				String source = switch (name.split("[.]", 2)[0]) {
+					case "dizi", "dizi_fast" -> "CC BY 4.0";
+					case "daluo", "xiaoluo", "naobo" -> "CC BY 4.0 / CC BY 3.0";
+					default -> instrument || chair ? "CC0 1.0" : "Project master";
+				};
 				if (!source.equals(sources.get(path))) throw new AssertionError("Missing sound source: " + path);
 
-				checkSoundFile(name, path, chair ? 44100 : 48000);
+				boolean standardRate = chair || instrument && !name.startsWith("guzheng.");
+				checkSoundFile(name, path, standardRate ? 44100 : 48000);
 			}
 		}
 		checkCrossfade();
