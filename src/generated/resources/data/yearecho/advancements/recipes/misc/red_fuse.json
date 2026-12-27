@@ -7,12 +7,12 @@
       },
       "trigger": "minecraft:recipe_unlocked"
     },
-    "has_yellow_fuse": {
+    "has_white_fuse": {
       "conditions": {
         "items": [
           {
             "items": [
-              "yearecho:yellow_fuse"
+              "yearecho:white_fuse"
             ]
           }
         ]
@@ -23,7 +23,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_yellow_fuse"
+      "has_white_fuse"
     ]
   ],
   "rewards": {

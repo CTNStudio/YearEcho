@@ -1,28 +1,20 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    {
-      "item": "yearecho:red_fuse"
-    },
-    {
-      "item": "yearecho:red_fuse"
-    },
-    {
-      "item": "yearecho:red_fuse"
-    },
-    {
-      "item": "yearecho:red_fuse"
-    },
-    {
-      "item": "minecraft:sugar"
-    },
-    {
+  "key": {
+    "G": {
       "tag": "c:gunpowders"
+    },
+    "P": {
+      "item": "minecraft:paper"
     }
+  },
+  "pattern": [
+    "PP",
+    "GG"
   ],
   "result": {
-    "count": 4,
+    "count": 16,
     "item": "yearecho:white_fuse"
   }
 }

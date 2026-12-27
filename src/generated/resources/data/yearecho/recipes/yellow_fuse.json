@@ -3,26 +3,14 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "yearecho:green_fuse"
+      "item": "yearecho:red_fuse"
     },
     {
-      "item": "yearecho:green_fuse"
-    },
-    {
-      "item": "yearecho:green_fuse"
-    },
-    {
-      "item": "yearecho:green_fuse"
-    },
-    {
-      "tag": "c:dusts/redstone"
-    },
-    {
-      "tag": "c:gunpowders"
+      "item": "yearecho:red_fuse"
     }
   ],
   "result": {
-    "count": 4,
+    "count": 1,
     "item": "yearecho:yellow_fuse"
   }
 }

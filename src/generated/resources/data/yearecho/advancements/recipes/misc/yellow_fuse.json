@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_green_fuse": {
+    "has_red_fuse": {
       "conditions": {
         "items": [
           {
             "items": [
-              "yearecho:green_fuse"
+              "yearecho:red_fuse"
             ]
           }
         ]
@@ -23,7 +23,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_green_fuse"
+      "has_red_fuse"
     ]
   ],
   "rewards": {

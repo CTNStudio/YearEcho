@@ -1,13 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_red_fuse": {
+    "has_gunpowder": {
       "conditions": {
         "items": [
           {
-            "items": [
-              "yearecho:red_fuse"
-            ]
+            "tag": "c:gunpowders"
           }
         ]
       },
@@ -23,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_red_fuse"
+      "has_gunpowder"
     ]
   ],
   "rewards": {

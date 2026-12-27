@@ -3,13 +3,28 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "yearecho:firecracker_normal"
-    },
-    {
-      "item": "yearecho:firecracker_normal"
+      "item": "minecraft:paper"
     },
     {
       "item": "minecraft:paper"
+    },
+    {
+      "tag": "c:dyes/red"
+    },
+    {
+      "tag": "c:dyes/red"
+    },
+    {
+      "tag": "c:dyes/yellow"
+    },
+    {
+      "tag": "c:dyes/yellow"
+    },
+    {
+      "tag": "c:gunpowders"
+    },
+    {
+      "tag": "c:gunpowders"
     }
   ],
   "result": {

@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_material": {
+    "has_firecracker": {
       "conditions": {
         "items": [
           {
             "items": [
-              "yearecho:firecracker_chain"
+              "yearecho:firecracker_normal"
             ]
           }
         ]
@@ -23,7 +23,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_material"
+      "has_firecracker"
     ]
   ],
   "rewards": {
