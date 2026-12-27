@@ -4,7 +4,7 @@
     "description": {
       "identifier": "yearecho:lighter_flame",
       "basic_render_parameters": {
-        "material": "particles_add",
+        "material": "particles_blend",
         "texture": "yearecho:lighter_flame"
       }
     },

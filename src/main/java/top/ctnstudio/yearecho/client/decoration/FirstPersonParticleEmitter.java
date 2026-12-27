@@ -117,6 +117,7 @@ class FirstPersonParticleEmitter {
 	enum Effect {
 		SPARKLER("hand_ignition_spark", 0.64F),
 		FUSE("firecracker_spark", 0.4F),
+		CHAIN("chain_spark", 0.4F),
 		LAUNCH("firework_launch_spark", 0.35F),
 		LIGHTER("lighter_flame", 0.24F);
 
@@ -171,7 +172,7 @@ class FirstPersonParticleEmitter {
 			float scale = emitter.effect.scale;
 			var direction = new Vec3(x.calculate(context), y.calculate(context), z.calculate(context));
 			var velocity = direction.normalize().scale(speed.calculate(context) * scale / 20);
-			return new HandParticle(emitter, velocity, life.calculate(context) * 20, gravity * scale / 400,
+			return new HandParticle(emitter, emitter.pos, velocity, life.calculate(context) * 20, gravity * scale / 400,
 					1 - drag / 20, random.nextFloat());
 		}
 	}

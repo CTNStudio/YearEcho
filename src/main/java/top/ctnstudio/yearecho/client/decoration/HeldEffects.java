@@ -187,11 +187,14 @@ public final class HeldEffects {
 		last[arm.ordinal()] = now;
 		if (incense) {
 			emitIncense(minecraft, position, now);
+			return;
+		}
+		if (now % 2 != 0) return;
+
+		if (stack.getItem() instanceof SparklerItem) {
+			IgnitionSparks.emitSparkler(player.level(), position);
 		} else {
-			if (now % 2 == 0) {
-				if (stack.getItem() instanceof SparklerItem) { IgnitionSparks.emitSparkler(player.level(), position); }
-				else { IgnitionSparks.emit(player.level(), position); }
-			}
+			IgnitionSparks.emit(player.level(), position, stack.is(YearEchoItems.FIRECRACKER_CHAIN.get()));
 		}
 	}
 

@@ -18,7 +18,7 @@ public enum BlastProfile {
 
 	public static BlastProfile forStyle(FirecrackerBurstPayload.Style style) {
 		return switch (style) {
-			case STRING_POP, STRING_FINALE -> STRING;
+			case STRING_POP, STRING_FINALE, CHAIN_POP, CHAIN_FINALE -> STRING;
 			case SNAP -> SNAP;
 			case MATCH -> MATCH;
 			case STANDARD, INSTANT, WATER, FIREWORK -> STANDARD;

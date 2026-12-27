@@ -121,17 +121,17 @@ public final class SparklerHand {
 			return;
 		}
 		if (YearEchoDataComponents.FUSE.has(stack)) {
-			FirstPersonParticleManager.follow(arm, Effect.FUSE, tip);
+			FirstPersonParticleManager.follow(arm, stack.getItem() instanceof FirecrackerChainItem ? Effect.CHAIN : Effect.FUSE, tip);
 			return;
 		}
 		FirstPersonParticleManager.stop(arm);
 	}
 
 	static void tubePose(PoseStack poses, int side, float equip, float recoil) {
-		poses.translate(side * 0.54, -0.04 - equip * 0.45, -0.14 + 0.08 * recoil);
-		poses.mulPose(Axis.YP.rotationDegrees(side * 2));
-		poses.mulPose(Axis.XP.rotationDegrees(-61 + recoil * 3.5F));
-		poses.mulPose(Axis.ZP.rotationDegrees(side * -10));
+		// 筒轴平行视线，透视投影后收束到准星。后坐沿同一屏幕斜线抬升。
+		poses.translate(side * 0.69, 0.35 - equip * 0.45, -0.14 + 0.08 * recoil);
+		poses.mulPose(Axis.XP.rotationDegrees(-90 + recoil * 3.5F));
+		poses.mulPose(Axis.ZP.rotationDegrees(-side * recoil * 7));
 	}
 
 	static void renderArm(RenderHandEvent event, LocalPlayer player, int side, double x, double y, double z,
