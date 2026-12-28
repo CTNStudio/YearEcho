@@ -41,6 +41,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import top.ctnstudio.yearecho.common.firework.ShowItems;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
@@ -255,9 +256,7 @@ public class ThrownFirecracker extends PhysicsPropEntity implements BowProjectil
 
 	@Override
 	public ItemStack getPickResult() {
-		ItemStack stack = getItem().copyWithCount(1);
-		stack.remove(YearEchoDataComponents.FUSE.get());
-		return stack;
+		return ShowItems.pick(getItem());
 	}
 
 	public void checkFuse(ServerLevel server) {

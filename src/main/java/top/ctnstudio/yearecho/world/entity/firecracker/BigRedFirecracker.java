@@ -667,7 +667,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 
 	@Override
 	public ItemStack getPickResult() {
-		return recoveryStack();
+		return ShowItems.pick(recoveryStack());
 	}
 
 	@Override

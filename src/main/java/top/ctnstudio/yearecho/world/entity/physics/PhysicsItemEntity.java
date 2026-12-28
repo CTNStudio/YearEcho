@@ -11,6 +11,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import top.ctnstudio.yearecho.common.firework.ShowItems;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -127,7 +128,7 @@ public class PhysicsItemEntity extends ItemEntity implements IPhysicsBody {
 
 	@Override
 	public ItemStack getPickResult() {
-		return getItem().copyWithCount(1);
+		return ShowItems.pick(getItem());
 	}
 
 	@Override

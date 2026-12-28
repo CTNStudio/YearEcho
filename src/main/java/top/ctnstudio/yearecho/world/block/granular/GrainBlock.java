@@ -2,6 +2,7 @@ package top.ctnstudio.yearecho.world.block.granular;
 
 import top.ctnstudio.yearecho.world.blockentity.granular.GrainCell;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.world.item.Item;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -33,6 +34,11 @@ public class GrainBlock extends BaseEntityBlock {
 	public GrainBlock(Properties properties) {
 		super(properties);
 		registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
+	}
+
+	@Override
+	public Item asItem() {
+		return YearEchoItems.DUSTPAN.get();
 	}
 
 	@Override protected MapCodec<GrainBlock> codec() { return CODEC; }

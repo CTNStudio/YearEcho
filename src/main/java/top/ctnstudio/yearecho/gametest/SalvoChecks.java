@@ -400,6 +400,11 @@ final class SalvoChecks {
 		helper.assertTrue(order != null && ShowItems.data(order.result()).equals(data), "Invalid output preview");
 		helper.assertTrue(ShowItems.inherited(order.result()).explosions().size() == 2, "Workbench removed second star");
 		helper.assertTrue(ShowItems.data(rocket).isEmpty(), "Preview changed input");
+		for (var entry : YearEchoBlocks.BLOCKS.getEntries()) {
+			helper.assertTrue(entry.get().asItem() != Items.AIR, "No pick source for " + entry.getId());
+		}
+		helper.assertTrue(YearEchoBlocks.WOODEN_BOWL.get().asItem() == Items.BOWL
+				&& YearEchoBlocks.DUSTPAN.get().asItem() == YearEchoItems.DUSTPAN.get(), "Wrong kitchen pick source");
 		for (var item : List.of(Items.FIREWORK_ROCKET, YearEchoItems.FIREWORK_TUBE_NORMAL.get(), YearEchoItems.FIREWORK_TUBE_LARGE.get(), YearEchoItems.FIREWORK_TUBE_LONG.get())) {
 			var stack = new ItemStack(item, 2);
 			stack.set(DataComponents.CUSTOM_NAME, Component.literal("Sample"));
@@ -415,10 +420,10 @@ final class SalvoChecks {
 			var remote = (FireworkCarrierEntity) PropPlacement.create(level, new ItemStack(item), player);
 			remote.getEntityData().assignValues(restored.getEntityData().getNonDefaultValues());
 			var picked = remote.getPickResult();
-			helper.assertTrue(picked != null && picked.getCount() == 1 && ItemStack.isSameItemSameComponents(picked, original.recoveryStack())
-							&& ShowItems.inherited(picked).explosions().size() == 2 && ShowItems.progress(picked) == ShowItems.progress(stack)
+			helper.assertTrue(picked != null && picked.getCount() == 1 && picked.is(item)
+							&& ShowItems.inherited(picked).explosions().size() == 2 && ShowItems.progress(picked) == 0
 							&& picked.getHoverName().getString().equals("Sample") && ShowItems.data(picked).equals(ShowItems.data(stack)),
-					"Synced pick differs from recovered item: " + item);
+					"Pick lost appearance or copied progress: " + item);
 			restored.setWaterproof(false);
 			helper.assertTrue(ItemStack.isSameItemSameComponents(stack, restored.recoveryStack()), "Stale coating in recovered stack");
 		}

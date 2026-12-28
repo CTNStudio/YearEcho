@@ -161,8 +161,13 @@ public class RocketChairEntity extends FestivalGeoEntity {
 		entityData.set(FUEL, (float) engine.fuel());
 	}
 
+	@Override
+	public ItemStack getPickResult() {
+		return new ItemStack(bamboo() ? YearEchoItems.BAMBOO_ROCKET_CHAIR.get() : YearEchoItems.OAK_ROCKET_CHAIR.get());
+	}
+
 	public ItemStack recoveryStack() {
-		var stack = new ItemStack(bamboo() ? YearEchoItems.BAMBOO_ROCKET_CHAIR.get() : YearEchoItems.OAK_ROCKET_CHAIR.get());
+		var stack = getPickResult();
 		stack.set(YearEchoDataComponents.ROCKET_CHAIR_FUEL.get(), fuel());
 		return stack;
 	}

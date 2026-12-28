@@ -33,6 +33,19 @@ import top.ctnstudio.yearecho.registry.YearEchoItems;
 import java.util.List;
 
 public final class ShowItems {
+	public static ItemStack pick(ItemStack source) {
+		if (source.isEmpty()) return ItemStack.EMPTY;
+
+		var result = new ItemStack(source.getItem());
+		result.copyFrom(DataComponents.CUSTOM_NAME, source);
+		result.copyFrom(DataComponents.FIREWORKS, source);
+		result.copyFrom(DataComponents.FIREWORK_EXPLOSION, source);
+		result.copyFrom(DataComponents.DYED_COLOR, source);
+		result.copyFrom(YearEchoDataComponents.SHOW.get(), source);
+		result.copyFrom(YearEchoDataComponents.ARTWORK.get(), source);
+		return result;
+	}
+
 	public static int count(ItemStack stack) {
 		if (stack.is(Items.FIREWORK_ROCKET)) return 1;
 		if (stack.is(YearEchoItems.FIREWORK_TUBE_NORMAL.get())) return 4;

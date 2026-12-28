@@ -13,6 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import top.ctnstudio.yearecho.common.firework.ShowItems;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerExplosion;
@@ -150,8 +151,7 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 
 	@Override
 	public ItemStack getPickResult() {
-		ItemStack stack = getItem();
-		return stack.isEmpty() ? new ItemStack(YearEchoItems.FIRECRACKER_SNAP.get()) : stack.copyWithCount(1);
+		return ShowItems.pick(getItem().isEmpty() ? new ItemStack(YearEchoItems.FIRECRACKER_SNAP.get()) : getItem());
 	}
 
 	@Override
