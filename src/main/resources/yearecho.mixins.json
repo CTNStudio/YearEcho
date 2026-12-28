@@ -20,6 +20,7 @@
 		"item.BucketEquipmentMixin"
 	],
 	"client": [
+		"client.ModListScreenMixin",
 		"client.MinecraftMixin",
 		"client.PaperPickMixin",
 		"client.RocketChairTurnMixin",
