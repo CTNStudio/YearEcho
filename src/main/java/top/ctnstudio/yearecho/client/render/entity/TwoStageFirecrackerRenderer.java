@@ -12,9 +12,9 @@ public final class TwoStageFirecrackerRenderer<State extends EntityRenderState &
 		super(context, new TwoStageFirecrackerModel(), 0.22F);
 	}
 
-
 	@Override
-	public int getRenderColor(TwoStageFirecrackerEntity entity, Void unused, float partialTick) {
-		return CrackerProgram.tint(entity.recoveryStack());
+	public void addRenderData(TwoStageFirecrackerEntity entity, Void unused, State state, float partialTick) {
+		super.addRenderData(entity, unused, state, partialTick);
+		state.addGeckolibData(TwoStageFirecrackerModel.PAPER, CrackerProgram.tint(entity.recoveryStack()));
 	}
 }

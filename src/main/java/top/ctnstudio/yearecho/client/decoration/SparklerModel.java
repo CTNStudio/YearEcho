@@ -28,6 +28,7 @@ public final class SparklerModel {
 	private final Vector3f spark;
 
 	public static void reload(ResourceManager resources) {
+		PaperPalette.reset();
 		shoulderTube = new FixtureMesh(ModGeoResources.texture("firework_tube_long"));
 		var tube = FixtureMesh.geometry(resources, YearEcho.id("geckolib/models/entity/firework/tube/long.json"));
 		shoulderTube.bake(tube, "body", 0);

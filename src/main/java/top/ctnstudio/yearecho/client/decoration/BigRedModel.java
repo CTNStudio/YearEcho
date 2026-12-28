@@ -105,8 +105,12 @@ public class BigRedModel {
 		var a = points[Math.max(0, i - 1)];
 		var b = points[Math.min(state.count - 1, i + 1)];
 		orient(poses, b.x - a.x, b.y - a.y, b.z - a.z, frame);
-		int color = glow ? frame.color() : state.paper;
-		body.draw(poses, buffers, light, color);
+		int color = glow ? frame.color() : -1;
+		if (glow) {
+			body.draw(poses, buffers, light, color);
+		} else {
+			body.drawPaper(poses, buffers, light, state.paper);
+		}
 		float ratio = state.ratios[i];
 		if (ratio > 0) {
 			shorten(poses, ratio);

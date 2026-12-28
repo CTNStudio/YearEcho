@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.render.entity;
 
+import top.ctnstudio.yearecho.client.decoration.PaperPalette;
 import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.base.GeoRenderState;
@@ -26,12 +27,14 @@ public class ThrownFirecrackerRenderer<State extends EntityRenderState & GeoRend
 		super(context, large ? new SimpleGeoModel<>("firecracker_large") : new ThrownFirecrackerGeoModel(), 0.15F);
 	}
 
+	private static final DataTicket<Integer> PAPER = DataTicket.create("yearecho:wrapper", Integer.class);
 	private static final DataTicket<Boolean> MATCH = DataTicket.create("yearecho:match", Boolean.class);
 
 	@Override
 	public void addRenderData(ThrownFirecracker entity, Void unused, State state, float partialTick) {
 		super.addRenderData(entity, unused, state, partialTick);
 		state.addGeckolibData(MATCH, entity.isMatchCracker());
+		state.addGeckolibData(PAPER, CrackerProgram.tint(entity.getItem()));
 		Vec3 center = entity.getBoundingBox().getCenter();
 		int raised = LevelRenderer.getLightCoords(entity.level(),
 				BlockPos.containing(center.x, Math.max(center.y, entity.getY()) + 0.18, center.z));
@@ -47,12 +50,8 @@ public class ThrownFirecrackerRenderer<State extends EntityRenderState & GeoRend
 
 		@Override
 		public Identifier getTextureResource(GeoRenderState state) {
-			return state.getOrDefaultGeckolibData(MATCH, false) ? MATCH_TEXTURE : super.getTextureResource(state);
+			var texture = state.getOrDefaultGeckolibData(MATCH, false) ? MATCH_TEXTURE : super.getTextureResource(state);
+			return PaperPalette.texture(texture, state.getOrDefaultGeckolibData(PAPER, -1));
 		}
-	}
-
-	@Override
-	public int getRenderColor(ThrownFirecracker entity, Void unused, float partialTick) {
-		return CrackerProgram.tint(entity.getItem());
 	}
 }

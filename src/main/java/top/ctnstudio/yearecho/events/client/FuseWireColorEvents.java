@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.events.client;
 
+import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -40,6 +43,25 @@ public final class FuseWireColorEvents {
 	@SubscribeEvent
 	public static void registerPaper(RegisterColorHandlersEvent.ItemTintSources event) {
 		event.register(YearEcho.id("cracker_paper"), PaperTint.CODEC);
+	}
+
+	@SubscribeEvent
+	public static void registerWrapped(RegisterConditionalItemModelPropertyEvent event) {
+		event.register(YearEcho.id("wrapped"), Wrapped.CODEC);
+	}
+
+	public record Wrapped() implements ConditionalItemModelProperty {
+		public static final MapCodec<Wrapped> CODEC = MapCodec.unit(new Wrapped());
+
+		@Override
+		public boolean get(ItemStack stack, ClientLevel level, LivingEntity entity, int seed, ItemDisplayContext context) {
+			return CrackerProgram.tint(stack) != -1;
+		}
+
+		@Override
+		public MapCodec<Wrapped> type() {
+			return CODEC;
+		}
 	}
 
 	public record PaperTint() implements ItemTintSource {

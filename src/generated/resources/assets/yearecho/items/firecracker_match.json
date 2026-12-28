@@ -1,11 +1,23 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "yearecho:item/firecracker_match",
-    "tints": [
-      {
-        "type": "yearecho:cracker_paper"
-      }
-    ]
+    "on_false": {
+      "model": "yearecho:item/firecracker_match",
+      "type": "minecraft:model"
+    },
+    "on_true": {
+      "model": "yearecho:item/wrapper/match",
+      "tints": [
+        {
+          "type": "minecraft:constant",
+          "value": -1
+        },
+        {
+          "type": "yearecho:cracker_paper"
+        }
+      ],
+      "type": "minecraft:model"
+    },
+    "property": "yearecho:wrapped",
+    "type": "minecraft:condition"
   }
 }

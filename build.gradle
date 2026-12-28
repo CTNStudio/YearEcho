@@ -24,6 +24,8 @@ tasks.register('releaseMod', Copy) {
 }
 group = mod_group_id
 
+apply from: 'gradle/wrapper-paper.gradle'
+
 sourceSets.main.resources {
 	srcDir('src/generated/resources')
 
