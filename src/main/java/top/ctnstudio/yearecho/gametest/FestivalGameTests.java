@@ -287,6 +287,9 @@ public class FestivalGameTests {
 
 	@GameTest(template = "bastion/mobs/empty", batch = "festival")
 	public static void blockPicks(GameTestHelper helper) {
+		var caishen = new Caishen(YearEchoEntityTypes.CAISHEN.get(), helper.getLevel());
+		helper.assertTrue(caishen.isPickable() && caishen.getPickedResult(new EntityHitResult(caishen)).is(YearEchoItems.GOLD_INGOT_SYCEE.get()),
+				"Caishen should pick the statue offering");
 		var player = helper.makeMockPlayer(GameType.SURVIVAL);
 		for (var entry : YearEchoBlocks.BLOCKS.getEntries()) {
 			var block = entry.get();
