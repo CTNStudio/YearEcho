@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "yearecho:sanzi_set",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "servings": "8"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "yearecho:sanzi_set"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "yearecho:blocks/sanzi_set"
+}

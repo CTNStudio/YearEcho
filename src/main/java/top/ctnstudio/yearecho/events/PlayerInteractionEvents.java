@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.events;
 
+import top.ctnstudio.yearecho.food.MealEvents;
 import top.ctnstudio.yearecho.common.gameplay.festival.KitchenInteraction;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.bus.api.EventPriority;
@@ -76,6 +77,8 @@ public class PlayerInteractionEvents {
 			event.setCanceled(true);
 			return;
 		}
+		MealEvents.feed(event);
+		if (event.isCanceled()) return;
 		FestivalVisitEvents.visit(event);
 	}
 

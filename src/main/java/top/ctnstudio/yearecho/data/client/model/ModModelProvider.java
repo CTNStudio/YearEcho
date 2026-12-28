@@ -92,6 +92,33 @@ public class ModModelProvider extends BlockStateProvider {
 		simpleBlock(YearEchoBlocks.YUANXIAO_BOWL.get(), blockModel("food/porcelain_bowl"));
 		simpleBlock(YearEchoBlocks.TANGYUAN_BOWL.get(), blockModel("food/porcelain_bowl"));
 		simpleBlock(YearEchoBlocks.DRIED_RED_DATE.get(), blockModel("food/wooden_bowl"));
+		simpleBlock(YearEchoBlocks.DUMPLING_PLATE.get(), blockModel("food/porcelain_plate"));
+		simpleBlock(YearEchoBlocks.CIBA.get(), blockModel("food/ciba"));
+		simpleBlock(YearEchoBlocks.LARGE_TANGYUAN_BOWL.get(), blockModel("food/porcelain_bowl"));
+		simpleBlock(YearEchoBlocks.PULUO.get(), blockModel("food/porcelain_bowl"));
+		simpleBlock(YearEchoBlocks.PITIER_MANGDA_SET.get(), blockModel("food/food_steamer"));
+		simpleBlock(YearEchoBlocks.GEXI.get(), blockModel("food/porcelain_bowl"));
+		simpleBlock(YearEchoBlocks.LANMAN.get(), blockModel("food/porcelain_bowl"));
+		simpleBlock(YearEchoBlocks.QUQU_ER_SET.get(), blockModel("food/food_basket"));
+		simpleBlock(YearEchoBlocks.YOUXIANG_SET.get(), blockModel("food/food_basket"));
+		simpleBlock(YearEchoBlocks.SANZI_SET.get(), blockModel("food/food_basket"));
+		simpleBlock(YearEchoBlocks.BABAO_TEA_SET.get(), blockModel("food/tea_pot"));
+		simpleBlock(YearEchoBlocks.XUEGUAN_SOUP.get(), blockModel("food/porcelain_bowl"));
+		simpleBlock(YearEchoBlocks.CHILI_BONE_SET.get(), blockModel("food/food_crock"));
+		simpleBlock(YearEchoBlocks.GUIFENG_SOUP.get(), blockModel("food/porcelain_bowl"));
+		simpleBlock(YearEchoBlocks.CHONG_TEA_SET.get(), blockModel("food/tea_pot"));
+		simpleBlock(YearEchoBlocks.WANHUA_TEA_SET.get(), blockModel("food/tea_pot"));
+		simpleBlock(YearEchoBlocks.MASHED_FISH.get(), blockModel("food/porcelain_plate"));
+		simpleBlock(YearEchoBlocks.SOUR_FISH.get(), blockModel("food/porcelain_plate"));
+		simpleBlock(YearEchoBlocks.STICKY_BEAN_BUN_SET.get(), blockModel("food/food_steamer"));
+		simpleBlock(YearEchoBlocks.MAN_MEAT_SET.get(), blockModel("food/food_pot"));
+		simpleBlock(YearEchoBlocks.AIJIGE_BO_SET.get(), blockModel("food/porcelain_plate"));
+		simpleBlock(YearEchoBlocks.FOOD_STEAMER.get(), blockModel("food/food_steamer"));
+		simpleBlock(YearEchoBlocks.FOOD_BASKET.get(), blockModel("food/food_basket"));
+		simpleBlock(YearEchoBlocks.TEA_POT.get(), blockModel("food/tea_pot"));
+		simpleBlock(YearEchoBlocks.FOOD_CROCK.get(), blockModel("food/food_crock"));
+		simpleBlock(YearEchoBlocks.FOOD_POT.get(), blockModel("food/food_pot"));
+		simpleBlock(YearEchoBlocks.SPRING_ROLL_PLATE.get(), blockModel("food/porcelain_plate"));
 		simpleBlock(YearEchoBlocks.DUMPLINGS.get(), blockModel("food/porcelain_bowl"));
 		simpleBlock(YearEchoBlocks.SAUCE_DISH.get(), blockModel("food/sauce_dish"));
 		simpleBlock(YearEchoBlocks.SAUCE_DISH_WITH_SAUCE.get(), blockModel("food/sauce_dish"));
@@ -191,7 +218,48 @@ public class ModModelProvider extends BlockStateProvider {
 						.override().predicate(modLoc("wrapped"), 1.0F)
 						.model(new ModelFile.UncheckedModelFile(modLoc("item/wrapper/" + icon))).end();
 			}
-			case "yuanxiao_bowl", "tangyuan_bowl", "dried_red_date", "dumplings", "sauce_dish", "sauce_dish_with_sauce", "sauce_dish_with_vinegar",
+			case "yuanxiao_bowl", "tangyuan_bowl", "dried_red_date", "dumplings",
+					"dumpling_plate",
+					"ciba",
+					"large_tangyuan_bowl",
+					"puluo",
+					"pitier_mangda",
+					"pitier_mangda_set",
+					"gexi",
+					"lanman",
+					"ququ_er",
+					"ququ_er_set",
+					"youxiang",
+					"youxiang_set",
+					"sanzi",
+					"sanzi_set",
+					"babao_tea",
+					"babao_tea_set",
+					"xueguan_soup",
+					"chili_bone",
+					"chili_bone_set",
+					"guifeng_soup",
+					"miancai_ba",
+					"chong_tea",
+					"chong_tea_set",
+					"wanhua_tea",
+					"wanhua_tea_set",
+					"mashed_fish",
+					"sour_fish",
+					"sticky_bean_bun",
+					"sticky_bean_bun_set",
+					"man_meat",
+					"man_meat_set",
+					"aijige_bo",
+					"aijige_bo_set",
+					"food_steamer",
+					"food_basket",
+					"tea_pot",
+					"food_crock",
+					"food_pot",
+					"spring_roll",
+					"spring_roll_plate",
+					 "sauce_dish", "sauce_dish_with_sauce", "sauce_dish_with_vinegar",
 					"glutinous_rice", "garlic_scapes", "garlic", "corn", "ginger", "pine_nuts", "salt",
 					"soy_sauce", "vinegar", "cooking_oil", "fermented_tofu", "sauce" -> itemModels()
 					.withExistingParent(path, mcLoc("item/generated")).texture("layer0", modLoc("item/food/" + path));

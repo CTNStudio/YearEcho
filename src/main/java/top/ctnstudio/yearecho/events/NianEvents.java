@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.events;
 
+import top.ctnstudio.yearecho.food.MealEvents;
 import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
@@ -48,6 +49,7 @@ public class NianEvents {
 
 	@SubscribeEvent(priority = EventPriority.HIGHEST)
 	public static void consume(LivingEntityUseItemEvent.Start event) {
+		MealEvents.speed(event);
 		if (!(event.getEntity() instanceof ServerPlayer player)) {
 			return;
 		}

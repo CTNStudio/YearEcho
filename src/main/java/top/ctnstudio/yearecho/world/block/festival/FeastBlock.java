@@ -2,6 +2,7 @@ package top.ctnstudio.yearecho.world.block.festival;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import top.ctnstudio.yearecho.food.Meal;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -74,7 +75,12 @@ public class FeastBlock extends TablewareBlock {
 		if (!level.setBlockAndUpdate(pos, replacement)) {
 			return InteractionResult.PASS;
 		}
-		player.getFoodData().eat(4, 0.6F);
+		boolean cake = Meal.of(asItem()) == Meal.RICE_CAKE;
+		if (cake) {
+			Meal.RICE_CAKE.serve(player);
+		} else {
+			player.getFoodData().eat(4, 0.6F);
+		}
 		if (level.isClientSide()) {
 			return InteractionResult.SUCCESS;
 		}
@@ -84,7 +90,7 @@ public class FeastBlock extends TablewareBlock {
 		}
 		level.playSound(null, pos, SoundEvents.PLAYER_BURP, SoundSource.PLAYERS, 0.45F, 1.2F);
 		for (Player guest : level.players()) {
-			if (guest.isAlive() && !guest.isSpectator() && pos.closerToCenterThan(guest.position(), 5)) {
+			if (!cake && guest.isAlive() && !guest.isSpectator() && pos.closerToCenterThan(guest.position(), 5)) {
 				guest.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200));
 			}
 		}

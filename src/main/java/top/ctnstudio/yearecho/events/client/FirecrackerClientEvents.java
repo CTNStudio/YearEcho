@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.events.client;
 
+import top.ctnstudio.yearecho.food.MealEvents;
 import top.ctnstudio.yearecho.network.clientbound.WorkbenchRulesPayload;
 import top.ctnstudio.yearecho.common.firework.WorkbenchRules;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
@@ -276,6 +277,7 @@ public class FirecrackerClientEvents {
 
 	@SubscribeEvent
 	public static void itemTooltip(ItemTooltipEvent event) {
+		MealEvents.tooltip(event);
 		appendBurnInfo(event);
 		appendItemState(event);
 		var stack = event.getItemStack();

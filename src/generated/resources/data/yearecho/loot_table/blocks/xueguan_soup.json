@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "yearecho:xueguan_soup",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "servings": "1"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "yearecho:xueguan_soup"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "yearecho:blocks/xueguan_soup"
+}

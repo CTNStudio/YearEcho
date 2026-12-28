@@ -4,6 +4,14 @@
 	"package": "top.ctnstudio.yearecho.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"food.MealConduitMixin",
+		"food.MealHealthMixin",
+		"food.MealTideMixin",
+		"food.MealArmorMixin",
+		"food.MealRegenMixin",
+		"food.MealVillagerMixin",
+		"food.MealPiglinMixin",
+		"food.MealPlayerMixin",
 		"container.FirecrackerContainerMixin",
 		"container.FirecrackerHopperMixin",
 		"entity.EntityMovementCollisionMixin",
@@ -20,6 +28,8 @@
 		"item.BucketEquipmentMixin"
 	],
 	"client": [
+		"food.MealVisionMixin",
+		"food.MealSprintMixin",
 		"client.ModListScreenMixin",
 		"client.MinecraftMixin",
 		"client.PaperPickMixin",

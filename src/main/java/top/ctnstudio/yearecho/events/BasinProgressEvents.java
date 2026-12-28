@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.events;
 
+import top.ctnstudio.yearecho.food.MealEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.monster.Enemy;
@@ -28,6 +29,7 @@ public class BasinProgressEvents {
 		if (event.getEntity() instanceof ServerPlayer player) {
 			BasinProgress.tick(player);
 		}
+		MealEvents.tick(event);
 		LanternViewingEvents.watchLantern(event);
 	}
 }
