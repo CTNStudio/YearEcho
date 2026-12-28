@@ -360,21 +360,10 @@ class SalvoChecks {
 		}
 	}
 
-	private static void checkWorkbenchAndRack(GameTestHelper helper, Player player, BlockPos pos) {
+	static void checkPicks(GameTestHelper helper, Player player) {
 		var level = helper.getLevel();
-		level.setBlockAndUpdate(pos, YearEchoBlocks.FIREWORK_WORKBENCH.get().defaultBlockState());
-		var rocket = new ItemStack(Items.FIREWORK_ROCKET);
-		var firstStar = ShowItems.effects(Shot.festival()).explosions().get(0);
-		var stars = new Fireworks(3, List.of(firstStar, firstStar));
-		rocket.set(DataComponents.FIREWORKS, stars);
-		player.setItemInHand(InteractionHand.MAIN_HAND, rocket);
-		String data = new FireworkProgram(3, 5, List.of(Shot.festival())).encode();
-		ShowEditing.save(player, new ShowPayload(player.containerMenu.containerId, ShowEditing.revision(rocket), false, data));
-		helper.assertTrue(ShowItems.data(rocket).isEmpty(), "Accepted a claim outside the workbench");
-		var order = WorkbenchOrder.quote(rocket, data, WorkbenchRules.DEFAULTS);
-		helper.assertTrue(order != null && ShowItems.data(order.result()).equals(data), "Invalid output preview");
-		helper.assertTrue(ShowItems.inherited(order.result()).explosions().size() == 2, "Workbench removed second star");
-		helper.assertTrue(ShowItems.data(rocket).isEmpty(), "Preview changed input");
+		var star = ShowItems.effects(Shot.festival()).explosions().get(0);
+		var stars = new Fireworks(3, List.of(star, star));
 		for (var item : List.of(Items.FIREWORK_ROCKET, YearEchoItems.FIREWORK_TUBE_NORMAL.get(), YearEchoItems.FIREWORK_TUBE_LARGE.get(), YearEchoItems.FIREWORK_TUBE_LONG.get())) {
 			var stack = new ItemStack(item, 2);
 			stack.set(DataComponents.CUSTOM_NAME, Component.literal("Sample"));
@@ -399,6 +388,23 @@ class SalvoChecks {
 			restored.setWaterproof(false);
 			helper.assertTrue(ItemStack.isSameItemSameComponents(stack, restored.recoveryStack()), "Stale coating in recovered stack");
 		}
+	}
+
+	private static void checkWorkbenchAndRack(GameTestHelper helper, Player player, BlockPos pos) {
+		var level = helper.getLevel();
+		level.setBlockAndUpdate(pos, YearEchoBlocks.FIREWORK_WORKBENCH.get().defaultBlockState());
+		var rocket = new ItemStack(Items.FIREWORK_ROCKET);
+		var firstStar = ShowItems.effects(Shot.festival()).explosions().get(0);
+		var stars = new Fireworks(3, List.of(firstStar, firstStar));
+		rocket.set(DataComponents.FIREWORKS, stars);
+		player.setItemInHand(InteractionHand.MAIN_HAND, rocket);
+		String data = new FireworkProgram(3, 5, List.of(Shot.festival())).encode();
+		ShowEditing.save(player, new ShowPayload(player.containerMenu.containerId, ShowEditing.revision(rocket), false, data));
+		helper.assertTrue(ShowItems.data(rocket).isEmpty(), "Accepted a claim outside the workbench");
+		var order = WorkbenchOrder.quote(rocket, data, WorkbenchRules.DEFAULTS);
+		helper.assertTrue(order != null && ShowItems.data(order.result()).equals(data), "Invalid output preview");
+		helper.assertTrue(ShowItems.inherited(order.result()).explosions().size() == 2, "Workbench removed second star");
+		helper.assertTrue(ShowItems.data(rocket).isEmpty(), "Preview changed input");
 		level.setBlockAndUpdate(pos, YearEchoBlocks.FIREWORK_RACK.get().defaultBlockState());
 		ShowBlock.interact(level, pos, player, InteractionHand.MAIN_HAND);
 		var mounted = level.getEntitiesOfClass(FireworkCarrierEntity.class, new AABB(pos).inflate(2), holder -> holder.onRack(pos));

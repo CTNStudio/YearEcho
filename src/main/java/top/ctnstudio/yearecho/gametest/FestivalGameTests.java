@@ -291,6 +291,7 @@ public class FestivalGameTests {
 		helper.assertTrue(caishen.isPickable() && caishen.getPickedResult(new EntityHitResult(caishen)).is(YearEchoItems.GOLD_INGOT_SYCEE.get()),
 				"Caishen should pick the statue offering");
 		var player = helper.makeMockPlayer(GameType.SURVIVAL);
+		SalvoChecks.checkPicks(helper, player);
 		for (var entry : YearEchoBlocks.BLOCKS.getEntries()) {
 			var block = entry.get();
 			var state = block.defaultBlockState();
