@@ -1,5 +1,10 @@
 package top.ctnstudio.yearecho.client.compat.jei;
 
+import mezz.jei.api.registration.IGuiHandlerRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
+import top.ctnstudio.yearecho.client.firework.WorkbenchScreen;
+import top.ctnstudio.yearecho.common.firework.WorkbenchRules;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerAdhesion;
 import top.ctnstudio.yearecho.registry.ModCommonItemTags;
 import mezz.jei.api.IModPlugin;
@@ -42,6 +47,28 @@ import java.util.stream.Stream;
 
 @JeiPlugin
 public final class YearEchoJeiPlugin implements IModPlugin {
+	private List<WorkbenchCategory.Example> examples = List.of();
+
+	@Override
+	public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+		registration.addRecipeClickArea(WorkbenchScreen.class, 224, 206, 18, 20, WorkbenchCategory.TYPE);
+	}
+
+	@Override
+	public void onRuntimeAvailable(IJeiRuntime runtime) {
+		WorkbenchRules.onRefresh(() -> {
+			var manager = runtime.getRecipeManager();
+			manager.hideRecipes(WorkbenchCategory.TYPE, examples);
+			examples = WorkbenchCategory.examples();
+			manager.addRecipes(WorkbenchCategory.TYPE, examples);
+		});
+	}
+
+	@Override
+	public void onRuntimeUnavailable() {
+		WorkbenchRules.onRefresh(() -> {});
+	}
+
 
 	private static void addDynamicRecipe(
 			List<CraftingRecipe> recipes,
@@ -127,11 +154,14 @@ public final class YearEchoJeiPlugin implements IModPlugin {
 
 	@Override
 	public void registerCategories(IRecipeCategoryRegistration registration) {
+		registration.addRecipeCategories(new WorkbenchCategory(registration.getJeiHelpers().getGuiHelper()));
 		registration.addRecipeCategories(new WorldWaxingCategory(registration.getJeiHelpers().getGuiHelper()));
 	}
 
 	@Override
 	public void registerRecipes(IRecipeRegistration registration) {
+		examples = WorkbenchCategory.examples();
+		registration.addRecipes(WorkbenchCategory.TYPE, examples);
 		List<CraftingRecipe> craftingRecipes = new ArrayList<>();
 		addDynamicRecipe(craftingRecipes, "sticky_firecracker/tag", DynamicTagCraftingRecipe.Mode.STICKY, YearEchoItemTags.STICKY_TARGETS,
 				Ingredient.of(YearEchoItemTags.STICKY_TARGETS), Ingredient.of(ModCommonItemTags.SLIME_BALLS));
@@ -184,6 +214,7 @@ public final class YearEchoJeiPlugin implements IModPlugin {
 
 	@Override
 	public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+		registration.addRecipeCatalysts(WorkbenchCategory.TYPE, YearEchoItems.FIREWORK_WORKBENCH.get());
 		registration.addRecipeCatalysts(WorldWaxingCategory.RECIPE_TYPE, Items.HONEYCOMB);
 	}
 }

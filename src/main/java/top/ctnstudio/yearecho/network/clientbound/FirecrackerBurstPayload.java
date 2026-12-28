@@ -2,14 +2,13 @@ package top.ctnstudio.yearecho.network.clientbound;
 
 import net.minecraft.world.phys.Vec3;
 
-public record FirecrackerBurstPayload(Vec3 position, Style style) {
+public record FirecrackerBurstPayload(Vec3 position, Style style, int appearance) {
 	public FirecrackerBurstPayload(Vec3 position) {
 		this(position, Style.STANDARD);
 	}
 
 	public FirecrackerBurstPayload(Vec3 position, Style style) {
-		this.position = position;
-		this.style = style == null ? Style.STANDARD : style;
+		this(position, style == null ? Style.STANDARD : style, 0);
 	}
 
 	public FirecrackerBurstPayload(double x, double y, double z) {

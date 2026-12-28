@@ -1,5 +1,9 @@
 package top.ctnstudio.yearecho.events;
 
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.event.OnDatapackSyncEvent;
+import top.ctnstudio.yearecho.common.firework.WorkbenchRules;
+import top.ctnstudio.yearecho.network.clientbound.WorkbenchRulesPayload;
 import top.ctnstudio.yearecho.common.firework.ShowRocketFlight;
 import top.ctnstudio.yearecho.server.firecracker.PotTransfer;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -348,4 +352,16 @@ public class FirecrackerWorldEvents {
 		FirecrackerScheduler.serverTick(event.getServer());
 	}
 
+
+	@SubscribeEvent
+	public static void syncWorkbench(OnDatapackSyncEvent event) {
+		var players = event.getPlayerList();
+		var rules = WorkbenchRules.current(players.getServer().getResourceManager());
+		var payload = new WorkbenchRulesPayload(rules.encode());
+		for (var target : players.getPlayers()) {
+			if (event.getPlayer() == null || event.getPlayer() == target) {
+				FirecrackerPayloadEvents.CHANNEL.send(PacketDistributor.PLAYER.with(() -> target), payload);
+			}
+		}
+	}
 }

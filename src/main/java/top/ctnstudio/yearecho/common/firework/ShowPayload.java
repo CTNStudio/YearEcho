@@ -1,6 +1,5 @@
 package top.ctnstudio.yearecho.common.firework;
 
-import net.minecraft.core.BlockPos;
 
-public record ShowPayload(BlockPos pos, int revision, String data) {
+public record ShowPayload(int menuId, int revision, boolean quick, String data) {
 }

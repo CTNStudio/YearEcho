@@ -221,7 +221,7 @@ public class FirecrackerClientEvents {
 			return;
 		}
 		if (effect instanceof FirecrackerBurstPayload packet) {
-			FirecrackerEffects.burst(level, packet.position(), packet.style());
+			FirecrackerEffects.burst(level, packet.position(), packet.style(), packet.appearance());
 			return;
 		}
 		if (effect instanceof FireworkBurstPayload packet) {

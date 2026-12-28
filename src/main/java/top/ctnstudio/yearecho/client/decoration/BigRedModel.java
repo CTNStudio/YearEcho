@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -100,7 +101,7 @@ public class BigRedModel {
 		var a = points[Math.max(0, i - 1)];
 		var b = points[Math.min(red.size() - 1, i + 1)];
 		orient(poses, b.x - a.x, b.y - a.y, b.z - a.z, frame);
-		int color = glow ? frame.color() : -1;
+		int color = glow ? frame.color() : 0xff000000 | CrackerProgram.paper(red.appearance());
 		body.draw(poses.last(), vertices, light, color);
 		float ratio = node.fuseRatio(red.level().getGameTime(), partial);
 		if (ratio > 0) {

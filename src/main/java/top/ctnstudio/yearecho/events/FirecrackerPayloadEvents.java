@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.events;
 
+import top.ctnstudio.yearecho.network.clientbound.WorkbenchRulesPayload;
+import top.ctnstudio.yearecho.common.firework.WorkbenchRules;
 import top.ctnstudio.yearecho.network.serverbound.ServerActions;
 import top.ctnstudio.yearecho.client.firework.RocketChairClient;
 import top.ctnstudio.yearecho.network.clientbound.RocketChairBloomPayload;
@@ -76,14 +78,15 @@ public final class FirecrackerPayloadEvents {
 				}).add();
 		CHANNEL.messageBuilder(ShowPayload.class, 4, NetworkDirection.PLAY_TO_SERVER)
 				.encoder((packet, buffer) -> {
-					buffer.writeBlockPos(packet.pos());
+					buffer.writeInt(packet.menuId());
 					buffer.writeInt(packet.revision());
+					buffer.writeBoolean(packet.quick());
 					buffer.writeUtf(packet.data(), 2048);
 				})
-				.decoder(buffer -> new ShowPayload(buffer.readBlockPos(), buffer.readInt(), buffer.readUtf(2048)))
+				.decoder(buffer -> new ShowPayload(buffer.readInt(), buffer.readInt(), buffer.readBoolean(), buffer.readUtf(2048)))
 				.consumerMainThread((packet, context) -> {
 					var player = context.get().getSender();
-					if (player != null) { ShowEditing.save(player, packet.pos(), packet.revision(), packet.data()); }
+					if (player != null) { ShowEditing.save(player, packet); }
 				}).add();
 		CHANNEL.messageBuilder(PaperPayload.class, 3, NetworkDirection.PLAY_TO_SERVER)
 				.encoder((packet, buffer) -> {
@@ -96,6 +99,10 @@ public final class FirecrackerPayloadEvents {
 					var player = context.get().getSender();
 					if (player != null) { PaperRun.save(player, packet.pos(), packet.revision(), packet.data()); }
 				}).add();
+		CHANNEL.messageBuilder(WorkbenchRulesPayload.class, 14, NetworkDirection.PLAY_TO_CLIENT)
+				.encoder((packet, buffer) -> buffer.writeUtf(packet.data(), 16384))
+				.decoder(buffer -> new WorkbenchRulesPayload(buffer.readUtf(16384)))
+				.consumerMainThread((packet, context) -> WorkbenchRules.receive(packet.data())).add();
 		CHANNEL.messageBuilder(GuidePayload.class, 6, NetworkDirection.PLAY_TO_CLIENT)
 				.encoder((packet, buffer) -> buffer.writeVarInt(packet.page()))
 				.decoder(buffer -> new GuidePayload(buffer.readVarInt()))
@@ -105,8 +112,8 @@ public final class FirecrackerPayloadEvents {
 				.decoder(buffer -> new HeldTubeLaunchPayload(buffer.readVarInt(), buffer.readBoolean()))
 				.consumerMainThread((packet, context) -> FirecrackerClientEvents.playEffect(packet)).add();
 		CHANNEL.messageBuilder(FirecrackerBurstPayload.class, 0, NetworkDirection.PLAY_TO_CLIENT)
-				.encoder((packet, buffer) -> writePosition(buffer, packet.position()).writeEnum(packet.style()))
-				.decoder(buffer -> new FirecrackerBurstPayload(readPosition(buffer), FirecrackerBurstPayload.Style.fromId(buffer.readVarInt())))
+				.encoder((packet, buffer) -> writePosition(buffer, packet.position()).writeEnum(packet.style()).writeVarInt(packet.appearance()))
+				.decoder(buffer -> new FirecrackerBurstPayload(readPosition(buffer), FirecrackerBurstPayload.Style.fromId(buffer.readVarInt()), buffer.readVarInt()))
 				.consumerMainThread((packet, context) -> FirecrackerClientEvents.playEffect(packet)).add();
 		CHANNEL.messageBuilder(FireworkBurstPayload.class, 1, NetworkDirection.PLAY_TO_CLIENT)
 				.encoder((packet, buffer) -> {

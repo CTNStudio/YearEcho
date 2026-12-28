@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.world.entity.firecracker;
 
+import top.ctnstudio.yearecho.common.firework.ShowItems;
+import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -66,6 +68,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 			BigRedFirecracker.class, EntityDataSerializers.OPTIONAL_UUID);
 	private static final EntityDataAccessor<Boolean> OFF_HAND = SynchedEntityData.defineId(
 			BigRedFirecracker.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Integer> PAPER = SynchedEntityData.defineId(BigRedFirecracker.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<CompoundTag> STATE = SynchedEntityData.defineId(
 			BigRedFirecracker.class, EntityDataSerializers.COMPOUND_TAG);
 	private static final EntityDataAccessor<CompoundTag> POSITIONS = SynchedEntityData.defineId(
@@ -86,6 +89,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 	protected void defineSynchedData() {
 		entityData.define(HOLDER, Optional.empty());
 		entityData.define(OFF_HAND, false);
+		entityData.define(PAPER, 0);
 		entityData.define(STATE, new CompoundTag());
 		entityData.define(POSITIONS, new CompoundTag());
 	}
@@ -134,6 +138,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 		ItemStack stack = player.getItemInHand(hand);
 		if (!stack.is(YearEchoItems.BIG_RED_FIRECRACKER.get()) || pulledBy(player) != null) return false;
 		var red = new BigRedFirecracker(YearEchoEntityTypes.BIG_RED_FIRECRACKER.get(), server);
+		red.entityData.set(PAPER, CrackerProgram.appearance(stack, 0));
 		red.setPos(origin);
 		Section start = red.section(0);
 		start.waxed = FirecrackerWaterproof.hasCoating(stack);
@@ -585,6 +590,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 			if (i != cut && i < original.size() && !removed.get(i)) continue;
 			if (i > start) {
 				var run = first ? this : new BigRedFirecracker(YearEchoEntityTypes.BIG_RED_FIRECRACKER.get(), server);
+				run.entityData.set(PAPER, appearance());
 				run.sections.clear();
 				run.sections.addAll(original.subList(start, i));
 				run.firstIndex = offset + start;
@@ -645,9 +651,16 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 		return hitSectionIndex(start, player.pick(player.getEntityReach(), 1, false).getLocation());
 	}
 
+	public int appearance() {
+		return entityData.get(PAPER);
+	}
+
 	private ItemStack recoveryStack() {
 		ItemStack item = new ItemStack(YearEchoItems.BIG_RED_FIRECRACKER.get());
 		BigRedFirecrackerItem.setRemaining(item, size());
+		if (appearance() != 0) {
+			ShowItems.write(item, new CrackerProgram(0, "00").change(0, appearance()).encode());
+		}
 		return section(0).waxed ? FirecrackerWaterproof.applyCoating(item) : item;
 	}
 
@@ -812,6 +825,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 
 	@Override
 	protected void addAdditionalSaveData(CompoundTag tag) {
+		tag.putInt("Wrapper", appearance());
 		ListTag list = new ListTag();
 		for (var node : sections) {
 			CompoundTag data = new CompoundTag();
@@ -841,6 +855,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 
 	@Override
 	protected void readAdditionalSaveData(CompoundTag tag) {
+		entityData.set(PAPER, tag.getInt("Wrapper") & 127);
 		ListTag list = tag.getList("Sections", Tag.TAG_COMPOUND);
 		if (list.isEmpty()) return;
 		sections.clear();

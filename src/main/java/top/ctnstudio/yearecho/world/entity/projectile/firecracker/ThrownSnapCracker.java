@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.projectile.firecracker;
 
+import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -188,7 +189,7 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 				applyBlast(server, explosion, damageSource, field, impact, living);
 			}
 		}
-		FirecrackerExplosion.sendEffect(server, impact, Style.SNAP);
+		FirecrackerExplosion.sendEffect(server, impact, Style.SNAP, CrackerProgram.appearance(getItem(), 0));
 		PyroProgress.afterDamage(server, explosion);
 		FirecrackerExplosion.scareNearby(server, impact, owner == null ? null : owner.getUUID());
 		if (owner instanceof ServerPlayer serverPlayer) {

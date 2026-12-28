@@ -87,6 +87,10 @@ public class WorkbenchCost {
 		return cost;
 	}
 
+	public static int color(int dye) {
+		return COLORS[dye];
+	}
+
 	private void dye(int rgb) {
 		int best = Integer.MAX_VALUE;
 		int dye = 0;

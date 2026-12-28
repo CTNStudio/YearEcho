@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.events;
 
+import top.ctnstudio.yearecho.common.firework.CrackerProgram;
+import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload;
+import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -110,6 +113,10 @@ public final class NianEvents {
 			}
 		} else {
 			if (ball.getItem().is(YearEchoItems.SKY_MONKEY.get()) && ball.getOwner() instanceof ServerPlayer player) {
+				int appearance = CrackerProgram.appearance(ball.getItem(), 0);
+				if (appearance != 0) {
+					FirecrackerExplosion.sendEffect(level, point, FirecrackerBurstPayload.Style.SNAP, appearance);
+				}
 				level.sendParticles(ParticleTypes.FIREWORK, point.x, point.y, point.z, 18, 0.4, 0.4, 0.4, 0.12);
 				for (NianBeast beast : level.getEntitiesOfClass(NianBeast.class, new AABB(point, point).inflate(3))) {
 					beast.interruptLaunch(player);
