@@ -32,7 +32,15 @@ public class FeastBlock extends TablewareBlock {
 
 	public FeastBlock(Properties properties) {
 		super(properties);
-		registerDefaultState(stateDefinition.any().setValue(SERVINGS, 4));
+		registerDefaultState(stateDefinition.any().setValue(portions(), capacity()));
+	}
+
+	public IntegerProperty portions() {
+		return SERVINGS;
+	}
+
+	public int capacity() {
+		return 4;
 	}
 
 	@Override
@@ -42,7 +50,7 @@ public class FeastBlock extends TablewareBlock {
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(SERVINGS);
+		builder.add(portions());
 	}
 
 	@Override
@@ -61,17 +69,8 @@ public class FeastBlock extends TablewareBlock {
 		if (!player.canEat(false)) {
 			return level.isClientSide() && player.getMainHandItem().isEmpty() ? InteractionResult.CONSUME : InteractionResult.PASS;
 		}
-		int remaining = state.getValue(SERVINGS) - 1;
-		BlockState replacement;
-		if (remaining > 0) {
-			replacement = state.setValue(SERVINGS, remaining);
-		} else {
-			if (state.is(YearEchoBlocks.WHOLE_FISH.get())) {
-				replacement = YearEchoBlocks.PORCELAIN_PLATE.get().defaultBlockState();
-			} else {
-				replacement = Blocks.AIR.defaultBlockState();
-			}
-		}
+		int remaining = state.getValue(portions()) - 1;
+		BlockState replacement = afterServing(state, remaining);
 		if (!level.setBlockAndUpdate(pos, replacement)) {
 			return InteractionResult.PASS;
 		}
@@ -93,5 +92,14 @@ public class FeastBlock extends TablewareBlock {
 			FestivalProgress.trigger(diner, "share_feast");
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	private BlockState afterServing(BlockState state, int remaining) {
+		if (remaining > 0) return state.setValue(portions(), remaining);
+		if (state.is(YearEchoBlocks.LABA_PORRIDGE.get()) || state.is(YearEchoBlocks.LABA_GARLIC.get())) {
+			return YearEchoBlocks.PORCELAIN_BOWL.get().defaultBlockState();
+		}
+		return state.getBlock() instanceof ServingBlock || state.is(YearEchoBlocks.WHOLE_FISH.get())
+				? YearEchoBlocks.PORCELAIN_PLATE.get().defaultBlockState() : Blocks.AIR.defaultBlockState();
 	}
 }

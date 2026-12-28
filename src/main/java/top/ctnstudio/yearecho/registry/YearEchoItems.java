@@ -183,6 +183,9 @@ public class YearEchoItems {
 	public static final DeferredItem<BlockItem> WHOLE_FISH = ITEMS.registerSimpleBlockItem(YearEchoBlocks.WHOLE_FISH);
 	public static final DeferredItem<BlockItem> POON_CHOI = ITEMS.registerSimpleBlockItem(YearEchoBlocks.POON_CHOI);
 	public static final DeferredItem<BlockItem> RICE_CAKE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.RICE_CAKE);
+	public static final DeferredItem<BlockItem> FRIED_RICE_CAKE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.FRIED_RICE_CAKE);
+	public static final DeferredItem<BlockItem> RICE_CAKE_WITH_SAUCE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.RICE_CAKE_WITH_SAUCE);
+	public static final DeferredItem<BlockItem> FRIED_RICE_CAKE_WITH_SAUCE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.FRIED_RICE_CAKE_WITH_SAUCE);
 	public static final DeferredItem<BlockItem> KITCHEN_GOD_ALTAR = ITEMS.registerSimpleBlockItem(YearEchoBlocks.KITCHEN_GOD_ALTAR);
 	public static final DeferredItem<BlockItem> CAISHEN_STATUE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.CAISHEN_STATUE);
 	public static final DeferredItem<BlockItem> GUZHENG_STAND = ITEMS.registerSimpleBlockItem(YearEchoBlocks.GUZHENG_STAND);

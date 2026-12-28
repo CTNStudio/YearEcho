@@ -8,7 +8,7 @@
           "block": "yearecho:rice_cake",
           "condition": "minecraft:block_state_property",
           "properties": {
-            "servings": "4"
+            "servings": "5"
           }
         }
       ],

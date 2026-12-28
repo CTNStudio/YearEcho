@@ -63,6 +63,7 @@ import top.ctnstudio.yearecho.client.granular.GrainControls;
 import top.ctnstudio.yearecho.client.render.blockentity.FuseWireBlockEntityRenderer;
 import top.ctnstudio.yearecho.client.render.blockentity.PorcelainPlateBlockEntityRenderer;
 import top.ctnstudio.yearecho.client.render.blockentity.WholeFishBlockEntityRenderer;
+import top.ctnstudio.yearecho.client.render.blockentity.ServingBlockEntityRenderer;
 import top.ctnstudio.yearecho.client.render.entity.BigRedFirecrackerRenderer;
 import top.ctnstudio.yearecho.client.render.entity.FirecrackerChainRenderer;
 import top.ctnstudio.yearecho.client.render.entity.FireworkTubeRenderer;
@@ -347,6 +348,7 @@ public class FirecrackerClientEvents {
 	public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
 		event.registerBlockEntityRenderer(YearEchoBlockEntityTypes.PORCELAIN_PLATE.get(), PorcelainPlateBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(YearEchoBlockEntityTypes.WHOLE_FISH.get(), WholeFishBlockEntityRenderer::new);
+		event.registerBlockEntityRenderer(YearEchoBlockEntityTypes.SERVING.get(), ServingBlockEntityRenderer::new);
 		CaishenRenderer.register(event);
 		FestivalGiftClient.renderers(event);
 		event.registerEntityRenderer(YearEchoEntityTypes.FIRECRACKER_NORMAL.get(), ThrownFirecrackerRenderer::new);

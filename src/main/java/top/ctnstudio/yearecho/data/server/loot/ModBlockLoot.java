@@ -50,6 +50,12 @@ public class ModBlockLoot extends BlockLootSubProvider {
 		add(YearEchoBlocks.WHOLE_FISH.get(), this::intactDish);
 		add(YearEchoBlocks.POON_CHOI.get(), this::intactDish);
 		add(YearEchoBlocks.RICE_CAKE.get(), this::intactDish);
+		add(YearEchoBlocks.FRIED_RICE_CAKE.get(), this::intactDish);
+		add(YearEchoBlocks.RICE_CAKE_WITH_SAUCE.get(), this::intactDish);
+		add(YearEchoBlocks.FRIED_RICE_CAKE_WITH_SAUCE.get(), this::intactDish);
+		add(YearEchoBlocks.KITCHEN_GOD_CANDY.get(), this::intactDish);
+		add(YearEchoBlocks.LABA_GARLIC.get(), this::intactDish);
+		add(YearEchoBlocks.LABA_PORRIDGE.get(), this::intactDish);
 		dropSelf(YearEchoBlocks.PICKLING_JAR.get());
 		dropSelf(YearEchoBlocks.GRILL.get());
 		dropSelf(YearEchoBlocks.DEEP_FRYER.get());
@@ -58,7 +64,6 @@ public class ModBlockLoot extends BlockLootSubProvider {
 		dropSelf(YearEchoBlocks.PORCELAIN_BOWL.get());
 		dropSelf(YearEchoBlocks.RURAL_HEARTH.get());
 		dropOther(YearEchoBlocks.WOODEN_BOWL.get(), Items.BOWL);
-		dropOther(YearEchoBlocks.LABA_PORRIDGE.get(), YearEchoItems.LABA_PORRIDGE.get());
 		dropSelf(YearEchoBlocks.PORCELAIN_PLATE.get());
 		dropSelf(YearEchoBlocks.KITCHEN_GOD_ALTAR.get());
 		dropSelf(YearEchoBlocks.CAISHEN_STATUE.get());
@@ -74,9 +79,10 @@ public class ModBlockLoot extends BlockLootSubProvider {
 	}
 
 	private LootTable.Builder intactDish(Block block) {
-		return LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(block))
+		FeastBlock dish = (FeastBlock) block;
+		return LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(dish.asItem()))
 				.when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-						.setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(FeastBlock.SERVINGS, 4))));
+						.setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(dish.portions(), dish.capacity()))));
 	}
 
 	@Override

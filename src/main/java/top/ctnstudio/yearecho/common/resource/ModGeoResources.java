@@ -41,7 +41,8 @@ public class ModGeoResources {
 					"candied_sweet_potato", "candy", "crispy_pork", "dumpling", "ginger_cola",
 					"grandmas_pickled_greens", "jianfu_pork", "kitchen_god_candy", "laba_garlic", "laba_porridge",
 					"langfang_pork_garlic_scapes", "pine_nut_corn", "poon_choi", "porcelain_plate", "red_date",
-					"rice_cake", "roast_chicken", "tangyuan", "whole_fish", "yuanxiao" -> "food/" + id;
+					"rice_cake", "fried_rice_cake", "rice_cake_with_sauce", "fried_rice_cake_with_sauce",
+					"roast_chicken", "tangyuan", "whole_fish", "yuanxiao" -> "food/" + id;
 			case "copper_coin", "dragon_dance", "festival_guide", "gold_ingot_sycee", "lantern_riddle",
 					"lion_dance", "lion_dance_token", "lucky_money", "red_envelope", "red_envelope_open",
 					"red_envelope_sealed", "red_paper", "sheet_music" -> "tradition/" + id;
