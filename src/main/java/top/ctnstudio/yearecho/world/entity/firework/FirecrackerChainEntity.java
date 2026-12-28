@@ -25,6 +25,7 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 import top.ctnstudio.yearecho.api.firecracker.IChainIgnitable;
+import top.ctnstudio.yearecho.world.entity.PickedItem;
 import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
 import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
@@ -464,7 +465,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 
 	@Override
 	public ItemStack getPickedResult(@NotNull HitResult target) {
-		return recoveryStack();
+		return PickedItem.from(recoveryStack());
 	}
 
 	@Override

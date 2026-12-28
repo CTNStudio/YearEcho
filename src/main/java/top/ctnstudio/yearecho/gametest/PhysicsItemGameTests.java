@@ -17,6 +17,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -146,6 +147,11 @@ public class PhysicsItemGameTests {
 		ServerLevel level = helper.getLevel();
 		Vec3 point = player.position();
 		PhysicsItemEntity drop = PhysicsItemEntity.create(level, new ItemStack(Items.COBBLESTONE, 3), 2);
+		drop.getItem().set(DataComponents.DAMAGE, 4);
+		var picked = drop.getPickedResult(new EntityHitResult(drop));
+		helper.assertTrue(picked.is(Items.COBBLESTONE) && picked.getCount() == 1 && !picked.has(DataComponents.DAMAGE)
+				&& drop.getItem().getCount() == 3, "Physics pick leaked stack data");
+		drop.getItem().remove(DataComponents.DAMAGE);
 		drop.setPos(point);
 		drop.setNoGravity(true);
 		helper.assertTrue(level.addFreshEntity(drop), "Missing physical drop");

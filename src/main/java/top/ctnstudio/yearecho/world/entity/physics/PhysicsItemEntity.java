@@ -21,6 +21,7 @@ import top.ctnstudio.yearecho.api.physics.IPhysicsBody;
 import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 import top.ctnstudio.yearecho.common.collision.OrientedBox;
 import top.ctnstudio.yearecho.util.collision.PropPoseUtil;
+import top.ctnstudio.yearecho.world.entity.PickedItem;
 
 public class PhysicsItemEntity extends ItemEntity implements IPhysicsBody {
 	private static final EntityDataAccessor<Quaternionf> ROTATION = SynchedEntityData.defineId(
@@ -126,7 +127,7 @@ public class PhysicsItemEntity extends ItemEntity implements IPhysicsBody {
 
 	@Override
 	public ItemStack getPickedResult(@NotNull HitResult target) {
-		return getItem().copyWithCount(1);
+		return PickedItem.from(getItem());
 	}
 
 	@Override

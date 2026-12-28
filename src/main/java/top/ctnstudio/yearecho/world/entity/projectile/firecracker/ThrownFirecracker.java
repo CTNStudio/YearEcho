@@ -23,6 +23,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import top.ctnstudio.yearecho.world.entity.PickedItem;
 import top.ctnstudio.yearecho.world.entity.firework.IPyroAnimatable;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -274,9 +275,7 @@ public class ThrownFirecracker extends PhysicsPropEntity implements IPyroAnimata
 
 	@Override
 	public ItemStack getPickedResult(@NotNull HitResult target) {
-		ItemStack stack = getItem().copyWithCount(1);
-		stack.remove(YearEchoDataComponents.FUSE.get());
-		return stack;
+		return PickedItem.from(getItem());
 	}
 
 	public void checkFuse(ServerLevel server) {

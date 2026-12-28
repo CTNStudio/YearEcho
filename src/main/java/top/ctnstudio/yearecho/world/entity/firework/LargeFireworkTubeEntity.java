@@ -27,6 +27,7 @@ import top.ctnstudio.yearecho.util.entity.PropInteractionUtil;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 
 import java.util.UUID;
+import top.ctnstudio.yearecho.world.entity.PickedItem;
 
 public class LargeFireworkTubeEntity extends FireworkCarrierEntity implements GeoEntity {
 	public static final int DEFAULT_FUSE_TICKS = 20;
@@ -138,7 +139,7 @@ public class LargeFireworkTubeEntity extends FireworkCarrierEntity implements Ge
 
 	@Override
 	public ItemStack getPickedResult(@NotNull HitResult target) {
-		return recoveryStack();
+		return PickedItem.from(recoveryStack());
 	}
 
 	@Override

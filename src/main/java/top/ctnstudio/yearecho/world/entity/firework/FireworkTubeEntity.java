@@ -37,6 +37,7 @@ import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import top.ctnstudio.yearecho.world.entity.PickedItem;
 
 public class FireworkTubeEntity extends FireworkCarrierEntity implements GeoEntity {
 	private static BiConsumer<Entity, ItemStack> rocketBloom;
@@ -168,7 +169,7 @@ public class FireworkTubeEntity extends FireworkCarrierEntity implements GeoEnti
 
 	@Override
 	public ItemStack getPickedResult(@NotNull HitResult target) {
-		return recoveryStack();
+		return PickedItem.from(recoveryStack());
 	}
 
 	@Override

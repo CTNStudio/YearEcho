@@ -43,6 +43,7 @@ import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 
 import java.util.List;
 import java.util.UUID;
+import top.ctnstudio.yearecho.world.entity.PickedItem;
 
 public class ThrownSnapCracker extends ThrowableItemProjectile implements IChainIgnitable {
 	private static final float BLAST_RADIUS = 2.5F;
@@ -131,7 +132,7 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements IChain
 	@Override
 	public ItemStack getPickedResult(@NotNull HitResult target) {
 		ItemStack stack = getItem();
-		return stack.isEmpty() ? new ItemStack(YearEchoItems.FIRECRACKER_SNAP.get()) : stack.copyWithCount(1);
+		return stack.isEmpty() ? new ItemStack(YearEchoItems.FIRECRACKER_SNAP.get()) : PickedItem.from(stack);
 	}
 
 	@Override

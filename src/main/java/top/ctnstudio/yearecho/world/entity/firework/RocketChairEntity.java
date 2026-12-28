@@ -25,6 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -160,6 +161,11 @@ public class RocketChairEntity extends Entity implements IPyroAnimatable {
 		entityData.set(VARIANT, bamboo);
 		engine.restore(fuel, 0, 0, false);
 		entityData.set(FUEL, (float) engine.fuel());
+	}
+
+	@Override
+	public ItemStack getPickedResult(HitResult target) {
+		return new ItemStack(bamboo() ? YearEchoItems.BAMBOO_ROCKET_CHAIR.get() : YearEchoItems.OAK_ROCKET_CHAIR.get());
 	}
 
 	public ItemStack recoveryStack() {

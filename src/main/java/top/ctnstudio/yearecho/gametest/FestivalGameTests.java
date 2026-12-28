@@ -17,6 +17,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -41,6 +42,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.api.physics.BlastField;
 import top.ctnstudio.yearecho.world.block.festival.FeastBlock;
+import top.ctnstudio.yearecho.world.block.festival.SauceDishBlock;
 import top.ctnstudio.yearecho.world.block.festival.GuzhengStandBlock;
 import top.ctnstudio.yearecho.world.blockentity.firecracker.FuseWireBlockEntity;
 import top.ctnstudio.yearecho.world.block.decoration.ClusterLantern;
@@ -246,6 +248,51 @@ public class FestivalGameTests {
 	}
 
 	@GameTest(template = "bastion/mobs/empty", batch = "festival")
+	public static void heldMeal(GameTestHelper helper) {
+		var player = helper.makeMockPlayer(GameType.SURVIVAL);
+		var level = helper.getLevel();
+		var pos = helper.absolutePos(new BlockPos(0, 25, 0));
+		level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+		var hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
+		for (var entry : YearEchoBlocks.BLOCKS.getEntries()) {
+			if (!(entry.get() instanceof FeastBlock)) continue;
+			for (var item : List.of(Items.STONE, Items.BOW, Items.AIR)) {
+				player.getFoodData().setFoodLevel(10);
+				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
+				player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.BOW));
+				var dish = entry.get().defaultBlockState();
+				level.setBlockAndUpdate(pos, dish);
+				var result = dish.useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, hit);
+				if (entry.get() instanceof SauceDishBlock) {
+					helper.assertTrue(result != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+							&& level.getBlockState(pos) == dish, "Sauce dish allowed direct eating");
+					continue;
+				}
+				helper.assertTrue(result == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+						&& dish.useWithoutItem(level, player, hit).consumesAction() && level.getBlockState(pos) != dish
+						&& player.getMainHandItem().getItem() == item && player.getOffhandItem().is(Items.BOW), "Serving failed " + entry.getId());
+			}
+		}
+		level.removeBlock(pos, false);
+		level.removeBlock(pos.below(), false);
+		helper.succeed();
+	}
+
+	@GameTest(template = "bastion/mobs/empty", batch = "festival")
+	public static void blockPicks(GameTestHelper helper) {
+		var player = helper.makeMockPlayer(GameType.SURVIVAL);
+		for (var entry : YearEchoBlocks.BLOCKS.getEntries()) {
+			var block = entry.get();
+			var state = block.defaultBlockState();
+			var pos = helper.absolutePos(BlockPos.ZERO);
+			var hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
+			var picked = state.getCloneItemStack(hit, helper.getLevel(), pos, player);
+			helper.assertTrue(!picked.isEmpty() && picked.is(block.asItem()), "Missing pick for " + entry.getId());
+		}
+		helper.succeed();
+	}
+
+	@GameTest(template = "bastion/mobs/empty", batch = "festival")
 	public static void festivalSettlement(GameTestHelper helper) {
 		var level = helper.getLevel();
 		var pos = helper.absolutePos(new BlockPos(0, 28, 0));
@@ -308,15 +355,6 @@ public class FestivalGameTests {
 		var pos = helper.absolutePos(new BlockPos(0, 30, 0));
 		level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
 		player.getAbilities().invulnerable = false;
-		player.getFoodData().setFoodLevel(10);
-		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 3));
-		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.BOW));
-		var dish = YearEchoBlocks.DUMPLING_PLATE.get().defaultBlockState();
-		level.setBlockAndUpdate(pos, dish);
-		var dishHit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
-		helper.assertTrue(dish.useWithoutItem(level, player, dishHit).consumesAction()
-				&& level.getBlockState(pos) != dish && player.getMainHandItem().getCount() == 3
-				&& player.getOffhandItem().is(Items.BOW), "Held items blocked or paid for a serving");
 		player.getFoodData().setFoodLevel(10);
 		var platter = YearEchoBlocks.RICE_CAKE.get().defaultBlockState();
 		var portions = ((FeastBlock) platter.getBlock()).portions();
