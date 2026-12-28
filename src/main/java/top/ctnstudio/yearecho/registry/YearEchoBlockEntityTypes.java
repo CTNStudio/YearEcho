@@ -31,6 +31,8 @@ public class YearEchoBlockEntityTypes {
 	public static final RegistryObject<BlockEntityType<ServingBlockEntity>> SERVING =
 			BLOCK_ENTITIES.register("serving", () -> BlockEntityType.Builder.of(ServingBlockEntity::new,
 					YearEchoBlocks.RICE_CAKE.get(),
+					YearEchoBlocks.YUANXIAO_BOWL.get(),
+					YearEchoBlocks.TANGYUAN_BOWL.get(),
 					YearEchoBlocks.FRIED_RICE_CAKE.get(),
 					YearEchoBlocks.RICE_CAKE_WITH_SAUCE.get(),
 					YearEchoBlocks.FRIED_RICE_CAKE_WITH_SAUCE.get(),

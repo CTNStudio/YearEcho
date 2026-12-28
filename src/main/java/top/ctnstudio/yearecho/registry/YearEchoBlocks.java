@@ -25,6 +25,7 @@ import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.world.block.festival.FeastBlock;
 import top.ctnstudio.yearecho.world.block.festival.WholeFishBlock;
 import top.ctnstudio.yearecho.world.block.festival.ServingBlock;
+import top.ctnstudio.yearecho.world.block.festival.SweetBowlBlock;
 import top.ctnstudio.yearecho.world.block.firecracker.FuseWireBlock;
 
 public class YearEchoBlocks {
@@ -122,6 +123,10 @@ public class YearEchoBlocks {
 				.pushReaction(PushReaction.DESTROY)));
 	public static final RegistryObject<Block> POON_CHOI = feast("poon_choi");
 	public static final RegistryObject<Block> RICE_CAKE = BLOCKS.register("rice_cake", () -> new ServingBlock.Five(blockProperties(0.3F, SoundType.WOOD)
+				.pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> YUANXIAO_BOWL = BLOCKS.register("yuanxiao_bowl", () -> new SweetBowlBlock(blockProperties(0.3F, SoundType.GLASS)
+				.pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> TANGYUAN_BOWL = BLOCKS.register("tangyuan_bowl", () -> new SweetBowlBlock.Tangyuan(blockProperties(0.3F, SoundType.GLASS)
 				.pushReaction(PushReaction.DESTROY)));
 	public static final RegistryObject<Block> FRIED_RICE_CAKE = BLOCKS.register("fried_rice_cake", () -> new ServingBlock.Five(blockProperties(0.3F, SoundType.WOOD)
 				.pushReaction(PushReaction.DESTROY)));
