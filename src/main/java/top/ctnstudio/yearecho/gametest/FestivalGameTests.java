@@ -309,6 +309,15 @@ public class FestivalGameTests {
 		level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
 		player.getAbilities().invulnerable = false;
 		player.getFoodData().setFoodLevel(10);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 3));
+		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.BOW));
+		var dish = YearEchoBlocks.DUMPLING_PLATE.get().defaultBlockState();
+		level.setBlockAndUpdate(pos, dish);
+		var dishHit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
+		helper.assertTrue(dish.useWithoutItem(level, player, dishHit).consumesAction()
+				&& level.getBlockState(pos) != dish && player.getMainHandItem().getCount() == 3
+				&& player.getOffhandItem().is(Items.BOW), "Held items blocked or paid for a serving");
+		player.getFoodData().setFoodLevel(10);
 		var platter = YearEchoBlocks.RICE_CAKE.get().defaultBlockState();
 		var portions = ((FeastBlock) platter.getBlock()).portions();
 		level.setBlockAndUpdate(pos, platter);
