@@ -31,7 +31,6 @@ import top.ctnstudio.yearecho.world.item.festival.FestivalPerformanceItem;
 import top.ctnstudio.yearecho.world.item.festival.LanternRiddleItem;
 import top.ctnstudio.yearecho.world.item.festival.RedEnvelopeItem;
 import top.ctnstudio.yearecho.world.item.festival.ReunionFoodItem;
-import top.ctnstudio.yearecho.world.item.festival.SkyMonkeyItem;
 import top.ctnstudio.yearecho.world.item.firecracker.BigRedFirecrackerItem;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerPropItem;
@@ -109,8 +108,8 @@ public class YearEchoItems {
 			ITEMS.register("kitchen_god_candy", id -> new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
 
 	public static final DeferredItem<Item> FIRECRACKER_LARGE = ITEMS.register("firecracker_large", id -> new LargeFirecrackerItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
-	public static final DeferredItem<SkyMonkeyItem> SKY_MONKEY =
-			ITEMS.register("sky_monkey", id -> new SkyMonkeyItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
+	public static final DeferredItem<Item> SKY_MONKEY =
+			ITEMS.register("sky_monkey", id -> new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
 	public static final DeferredItem<GrainTool> BROOM = ITEMS.registerItem("broom", GrainTool::new, properties -> properties.stacksTo(1));
 	public static final DeferredItem<GrainTool> GRAIN_SHOVEL = ITEMS.registerItem("grain_shovel", GrainTool::new, properties -> properties.stacksTo(1));
 	public static final DeferredItem<GrainTool> DUSTPAN = ITEMS.registerItem("dustpan", GrainTool::new, properties -> properties.stacksTo(1));

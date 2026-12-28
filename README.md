@@ -20,7 +20,7 @@
 
 - 代码和资源分别用 `compileJava`、`processResources` 核对。`build` 经 `check` 运行 `verifySimulation`。`FixtureChecks` 对[音效](SOUNDS.md)的检查覆盖事件、来源和 Ogg 文件头，未做主版的完整解码。模拟验证不能证明实际加载、画面或听感。
 - 验证服务端生成可单跑 `runServerData`，查看 `build/generated/server_data/data/`，不会回写源码目录。更新生成资源用本版 `generateData`。它依赖 `runData` 和 `runServerData`，分别取客户端的 `assets/` 和服务端的 `data/` 写入 `src/generated/resources/`。1.21.1 的转换结果仅供对照。版本专属翻译见 `PortZhCnLanguageProvider` 和 `PortEnUsLanguageProvider`。
-- 在 1.21.1 仓库根用 `py -BX utf8 .agents/skills/minecraft-mod-development/scripts/yearecho.py recipe --versions 26.1.2 --id lighter` 可只读核对本版 `src/generated/resources/` 下的配方与解锁引用。若改动定向配方，关注裁掉空白后的 `CraftingInput` 与网络往返。`check` 不覆盖这些行为，`recipe_sync` GameTest 只检查 `sticky_firecracker`、`waxing`、`unwaxing` 的数据包。
+- 在 1.21.1 仓库根用 `py -BX utf8 .agents/skills/minecraft-mod-development/scripts/yearecho.py recipe --versions 26.1.2 --id lighter` 可只读核对本版 `src/generated/resources/` 下的配方与解锁引用。若改动定向配方，关注裁掉空白后的 `CraftingInput` 与网络往返。`check` 不覆盖这些行为，`recipe_sync` GameTest 检查 `sky_monkey`、`sticky_firecracker`、`waxing`、`unwaxing` 的数据包。
 
 ## 版本适配
 
@@ -31,3 +31,5 @@
 使用 JDK 25 在仓库根目录运行 `.\gradlew.bat releaseMod`（其他平台用 `./gradlew releaseMod`）。[构建脚本](build.gradle)在 `build/release/` 生成同名、同时间戳的独立 JAR 和 ZIP。可用 `-PbuildTimestamp=yyyyMMdd-HHmmss` 指定时间戳。
 
 已有兼容前置时只安装独立 JAR。完整安装请按 [安装注意事项](gradle/安装注意事项.txt) 将 ZIP 中 `mods/` 下的主模组、ParticleStorm 和 GeckoLib 放入游戏模组目录。两个前置来自本版运行依赖，版本见 [gradle.properties](gradle.properties)。
+
+窜天猴由一根木棍和一枚烟花火箭无序合成 4 个，保留飞行时长、烟花星和有效编排。空星使用红黄礼花。模型和贴图作者为小希 Xiris。

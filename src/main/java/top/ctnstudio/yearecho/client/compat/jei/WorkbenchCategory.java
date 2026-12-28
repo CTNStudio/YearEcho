@@ -37,7 +37,7 @@ public class WorkbenchCategory extends AbstractRecipeCategory<WorkbenchCategory.
 
 	public static List<Example> examples() {
 		List<Example> examples = new ArrayList<>();
-		for (Item item : List.of(Items.FIREWORK_ROCKET, YearEchoItems.FIREWORK_TUBE_NORMAL.get(),
+		for (Item item : List.of(Items.FIREWORK_ROCKET, YearEchoItems.SKY_MONKEY.get(), YearEchoItems.FIREWORK_TUBE_NORMAL.get(),
 				YearEchoItems.FIREWORK_TUBE_LONG.get(), YearEchoItems.FIREWORK_TUBE_LARGE.get())) {
 			ItemStack input = new ItemStack(item);
 			var original = WorkbenchOrder.original(input);
@@ -55,7 +55,7 @@ public class WorkbenchCategory extends AbstractRecipeCategory<WorkbenchCategory.
 		addRocketExamples(examples);
 		for (Item item : List.of(YearEchoItems.FIRECRACKER_NORMAL.get(), YearEchoItems.FIRECRACKER_SNAP.get(),
 				YearEchoItems.FIRECRACKER_CHAIN.get(), YearEchoItems.FIRECRACKER_LARGE.get(), YearEchoItems.FIRECRACKER_MATCH.get(),
-				YearEchoItems.FIRECRACKER_TWO_STAGE.get(), YearEchoItems.SKY_MONKEY.get(), YearEchoItems.BIG_RED_FIRECRACKER.get())) {
+				YearEchoItems.FIRECRACKER_TWO_STAGE.get(), YearEchoItems.BIG_RED_FIRECRACKER.get())) {
 			ItemStack input = new ItemStack(item);
 			var base = CrackerProgram.original(input);
 			for (int color = 1; color <= 16; color++) {

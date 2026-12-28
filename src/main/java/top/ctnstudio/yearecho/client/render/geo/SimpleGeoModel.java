@@ -18,7 +18,7 @@ public class SimpleGeoModel<T extends GeoAnimatable> extends GeoModel<T> {
 		this(
 				ModGeoResources.model(modelName),
 				ModGeoResources.texture(modelName),
-				EMPTY_ANIMATION
+				modelName.equals("sky_rocket") ? YearEcho.id(modelName) : EMPTY_ANIMATION
 		);
 	}
 

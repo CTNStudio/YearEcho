@@ -10,6 +10,7 @@ import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.GeoRenderState;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.mojang.blaze3d.vertex.PoseStack;
 import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
@@ -51,7 +52,7 @@ public abstract class PropGeoRenderer<Prop extends PhysicsPropEntity & GeoAnimat
 		}
 		if (entity instanceof FireworkCarrierEntity tube) {
 			state.addGeckolibData(FUSE, new Fuse(false, tube.shouldHideFuse(),
-					tube instanceof TwoStageFirecrackerEntity ? -1 : tube.fuseRemainingRatio(partialTick)));
+					tube instanceof TwoStageFirecrackerEntity ? -1 : tube instanceof FireworkTubeEntity rocket && rocket.isSkyMonkey() ? -2 : tube.fuseRemainingRatio(partialTick)));
 		}
 		double offset = entity instanceof FlyingBasinEntity basin ? EntityContactBoxes.basinOffsetZ(basin) : 0;
 		float scale = entity instanceof FlyingBasinEntity basin ? EntityContactBoxes.basinScale(basin) : 1;
@@ -74,6 +75,7 @@ public abstract class PropGeoRenderer<Prop extends PhysicsPropEntity & GeoAnimat
 				bone.setScaleX(fuse.remaining());
 			}
 		});
+		if (fuse.remaining() == -2) return;
 		var motion = state.getGeckolibData(PyroGlowLayer.MOTION);
 		// The two-stage animation owns the body and fuse. Its burn track acts on the parent.
 		boolean twoStage = fuse.remaining() < 0;

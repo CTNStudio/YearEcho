@@ -40,7 +40,7 @@ class OperationHints {
 			Map.entry(YearEchoItems.FIRECRACKER_CHAIN.get(), List.of("chain", "upright")),
 			Map.entry(YearEchoItems.FIRECRACKER_TWO_STAGE.get(), List.of("stage", "upright")),
 			Map.entry(YearEchoItems.FIRECRACKER_SNAP.get(), List.of("snap")),
-			Map.entry(YearEchoItems.SKY_MONKEY.get(), List.of("sky")),
+			Map.entry(YearEchoItems.SKY_MONKEY.get(), List.of("sky", "upright")),
 			Map.entry(YearEchoItems.FIREWORK_SPARKLER.get(), List.of("ignite")),
 			Map.entry(YearEchoItems.INCENSE_BURNER.get(), List.of("burner")),
 			Map.entry(YearEchoItems.LIGHTER.get(), List.of("lighter")),

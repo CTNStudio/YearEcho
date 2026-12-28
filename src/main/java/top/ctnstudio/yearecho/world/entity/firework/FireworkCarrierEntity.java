@@ -127,7 +127,7 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 	}
 
 	protected void startFuse(int fallback) {
-		beginCountdown(initialFuseTicks(fallback));
+		beginCountdown(this instanceof FireworkTubeEntity tube && tube.isSkyMonkey() ? 10 : initialFuseTicks(fallback));
 	}
 
 	private void beginCountdown(int ticks) {
@@ -347,6 +347,7 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 		ItemStack stored = entityData.get(LOAD);
 		if (!stored.isEmpty()) return stored.copyWithCount(1);
 		if (this instanceof FireworkTubeEntity firework) {
+			if (firework.isSkyMonkey()) return new ItemStack(YearEchoItems.SKY_MONKEY.get());
 			if (firework.isRocket()) return new ItemStack(Items.FIREWORK_ROCKET);
 			return new ItemStack(firework.isLongTube() ? YearEchoItems.FIREWORK_TUBE_LONG.get() : YearEchoItems.FIREWORK_TUBE_NORMAL.get());
 		}

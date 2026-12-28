@@ -37,6 +37,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
@@ -170,6 +174,11 @@ public final class YearEchoJeiPlugin implements IModPlugin {
 		examples = WorkbenchCategory.examples();
 		registration.addRecipes(WorkbenchCategory.TYPE, examples);
 		List<RecipeHolder<CraftingRecipe>> craftingRecipes = new ArrayList<>();
+		var sky = new ShapelessRecipe(new Recipe.CommonInfo(false),
+				new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""),
+				new ItemStackTemplate(YearEchoItems.SKY_MONKEY.get(), 4),
+				List.of(Ingredient.of(Items.STICK), Ingredient.of(Items.FIREWORK_ROCKET)));
+		craftingRecipes.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, YearEcho.id("sky_monkey")), sky));
 		addDynamicRecipe(craftingRecipes, "sticky_firecracker/tag", DynamicTagCraftingRecipe.Mode.STICKY, YearEchoItemTags.STICKY_TARGETS,
 				taggedIngredient(YearEchoItemTags.STICKY_TARGETS), taggedIngredient(Tags.Items.SLIME_BALLS));
 		addDynamicRecipe(craftingRecipes, "waxing/tag", DynamicTagCraftingRecipe.Mode.WAX, YearEchoItemTags.WAXABLE_ITEMS,

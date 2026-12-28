@@ -11,6 +11,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.common.recipe.FixedOrientationRecipe;
 import top.ctnstudio.yearecho.common.recipe.StickyFirecrackerRecipe;
+import top.ctnstudio.yearecho.common.recipe.SkyMonkeyRecipe;
 import top.ctnstudio.yearecho.common.recipe.UnwaxingRecipe;
 import top.ctnstudio.yearecho.common.recipe.WaxingRecipe;
 
@@ -23,6 +24,8 @@ public class YearEchoRecipeSerializers {
 
 	public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<StickyFirecrackerRecipe>> STICKY_FIRECRACKER =
 			SERIALIZERS.register("sticky_firecracker", () -> stateless(new StickyFirecrackerRecipe()));
+	public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<SkyMonkeyRecipe>> SKY_MONKEY =
+			SERIALIZERS.register("sky_monkey", () -> stateless(new SkyMonkeyRecipe()));
 	public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<WaxingRecipe>> WAXING =
 			SERIALIZERS.register("waxing", () -> stateless(new WaxingRecipe()));
 	public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<UnwaxingRecipe>> UNWAXING =

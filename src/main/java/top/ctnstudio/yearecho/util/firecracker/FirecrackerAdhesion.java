@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.util.firecracker;
 
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import net.minecraft.world.item.ItemStack;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 
@@ -9,7 +10,7 @@ public final class FirecrackerAdhesion {
 	private FirecrackerAdhesion() {}
 
 	public static boolean isSticky(ItemStack stack) {
-		return Boolean.TRUE.equals(stack.get(YearEchoDataComponents.STICKY.get()));
+		return stack.is(YearEchoItems.SKY_MONKEY.get()) || Boolean.TRUE.equals(stack.get(YearEchoDataComponents.STICKY.get()));
 	}
 
 	public static ItemStack apply(ItemStack stack) {

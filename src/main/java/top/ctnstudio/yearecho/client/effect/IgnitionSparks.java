@@ -15,6 +15,8 @@ import top.ctnstudio.yearecho.common.resource.ModParticleEffects;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 
 public final class IgnitionSparks {
+	private static final double[] CHARGE = {0, 0.2, -0.3, 0.45, -0.55, 0.7, -0.85, 1, -1.2, 1.4, -1.6};
+
 
 	public static void emit(Level level, Vec3 position) {
 		emit(level, position, false);
@@ -61,6 +63,11 @@ public final class IgnitionSparks {
 
 		String model = "firework_tube_large";
 		if (carrier instanceof FireworkTubeEntity tube) {
+			if (tube.isSkyMonkey()) {
+				int tick = Math.clamp(10 - tube.getFuseTicks(), 0, 10);
+				var local = new Vec3(2.15 / 16, 8.15 / 16, 0).zRot((float) Math.toRadians(CHARGE[tick]));
+				return EntityContactBoxes.localToWorldPosition(tube, local, 1.0F);
+			}
 			model = tube.isRocket() ? "firework_rocket" : tube.isLongTube() ? "firework_tube_long" : "firework_tube_normal";
 		}
 		Vec3 local = FireworkLocators.fuseTip(model, carrier.fuseRemainingRatio(1));

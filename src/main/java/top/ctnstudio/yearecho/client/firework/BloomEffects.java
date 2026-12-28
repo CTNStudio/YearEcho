@@ -4,6 +4,7 @@ import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.FireworkParticles;
 import top.ctnstudio.yearecho.registry.YearEchoSounds;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import java.util.List;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram;
 import net.minecraft.world.item.ItemStack;
@@ -36,6 +37,7 @@ public final class BloomEffects {
 	private final Vec3 forward;
 	private final Shot shot;
 	private int age;
+	private boolean compact;
 
 	private BloomEffects(Level world, Vec3 center, Shot shot) {
 		this.world = world;
@@ -58,7 +60,12 @@ public final class BloomEffects {
 		}
 		var fireworks = ShowItems.inherited(stack);
 		var movement = rocket.getDeltaMovement();
-		stars((ClientLevel) rocket.level(), rocket.position(), movement, fireworks == null ? List.of() : fireworks.explosions());
+		var explosions = fireworks == null ? List.<FireworkExplosion>of() : fireworks.explosions();
+		boolean compact = stack.is(YearEchoItems.SKY_MONKEY.get());
+		if (compact && explosions.isEmpty()) {
+			explosions = ShowItems.effects(Shot.festival()).explosions();
+		}
+		stars((ClientLevel) rocket.level(), rocket.position(), movement, explosions, compact);
 	}
 
 	public static void start(Level level, Vec3 center, Shot shot) {
@@ -73,9 +80,10 @@ public final class BloomEffects {
 		if (inherited != null && inherited.explosions().size() > 1) {
 			var extra = inherited.explosions().subList(1, inherited.explosions().size());
 			var movement = rocket.getDeltaMovement();
-			stars((ClientLevel) rocket.level(), rocket.position(), movement, extra);
+			stars((ClientLevel) rocket.level(), rocket.position(), movement, extra, stack.is(YearEchoItems.SKY_MONKEY.get()));
 		}
 		start(rocket.level(), rocket.position(), shot);
+		ACTIVE.getLast().compact = stack.is(YearEchoItems.SKY_MONKEY.get());
 	}
 
 	@SubscribeEvent
@@ -97,9 +105,11 @@ public final class BloomEffects {
 		for (int index = age % stride; index < shot.density(); index += stride) {
 			if (!BloomPattern.visible(shot, index, time)) continue;
 			Vec3 point = BloomPattern.point(shot, index, time);
+			if (compact) { point = point.scale(1.0 / 3); }
 			Vec3 pos = center.add(right.scale(point.x)).add(0, point.y, 0).add(forward.scale(point.z));
 			int color = BloomPattern.color(shot, index, time);
 			var spark = Minecraft.getInstance().particleEngine.createParticle(ParticleTypes.FIREWORK, pos.x, pos.y, pos.z, 0, 0, 0);
+			if (compact && spark instanceof CompactSpark particle) { particle.yearEcho$compact(); }
 			if (spark instanceof SimpleAnimatedParticle star) {
 				star.setColor(color);
 				star.setLifetime(shot.trail() ? 8 : 3);
@@ -109,18 +119,29 @@ public final class BloomEffects {
 	}
 
 	public static void stars(ClientLevel level, Vec3 center, Vec3 motion, List<FireworkExplosion> stars) {
+		stars(level, center, motion, stars, false);
+	}
+
+	private static void stars(ClientLevel level, Vec3 center, Vec3 motion, List<FireworkExplosion> stars, boolean compact) {
 		if (stars.isEmpty()) {
 			level.createFireworks(center.x, center.y, center.z, motion.x, motion.y, motion.z, stars);
 			return;
 		}
 
-		Minecraft.getInstance().particleEngine.add(new VisualStarter(level, center, motion, stars));
+		Minecraft.getInstance().particleEngine.add(new VisualStarter(level, center, motion, stars, compact));
+	}
+
+	public interface CompactSpark {
+		void yearEcho$compact();
 	}
 
 	public static class VisualStarter extends FireworkParticles.Starter {
-		private VisualStarter(ClientLevel level, Vec3 center, Vec3 motion, List<FireworkExplosion> stars) {
+		public final boolean compact;
+
+		private VisualStarter(ClientLevel level, Vec3 center, Vec3 motion, List<FireworkExplosion> stars, boolean compact) {
 			super(level, center.x, center.y, center.z,
 					motion.x, motion.y, motion.z, Minecraft.getInstance().particleEngine, stars);
+			this.compact = compact;
 		}
 	}
 }

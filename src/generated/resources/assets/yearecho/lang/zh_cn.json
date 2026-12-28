@@ -535,7 +535,7 @@
   "tooltip.yearecho.controls.sample": "副手放雪、沙、沙砾或混凝土粉末",
   "tooltip.yearecho.controls.shots": "剩余 %s/%s 发 · 可装上烟花架",
   "tooltip.yearecho.controls.shovel": "%1$s撒料，%2$s细撒，%3$s抛撒",
-  "tooltip.yearecho.controls.sky": "%1$s发射，自动瞄准附近起飞的年兽",
+  "tooltip.yearecho.controls.sky": "%1$s粘附放置，点燃后自动瞄准附近起飞的年兽",
   "tooltip.yearecho.controls.snap": "%1$s投出，碰撞炸响",
   "tooltip.yearecho.controls.split": "%3$s拆分，空手%1$s收回",
   "tooltip.yearecho.controls.stage": "点燃后先升空，再炸响",

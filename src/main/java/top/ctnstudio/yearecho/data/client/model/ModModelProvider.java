@@ -283,7 +283,7 @@ public final class ModModelProvider extends ModelProvider {
 					ItemModelUtils.plainModel(sealed), ItemModelUtils.plainModel(model));
 		}
 		blocks.modelOutput.accept(model, flatModel(item, model, path));
-		if (path.startsWith("firecracker_") || path.equals("sky_monkey") || path.equals("big_red_firecracker")) {
+		if (path.startsWith("firecracker_") || path.equals("big_red_firecracker")) {
 			String icon = path.equals("big_red_firecracker") ? "big_red" : path.replace("firecracker_", "");
 			return ItemModelUtils.conditional(new Wrapped(), ItemModelUtils.tintedModel(YearEcho.id("item/wrapper/" + icon),
 					ItemModelUtils.constantTint(-1), new PaperTint()), ItemModelUtils.plainModel(model));

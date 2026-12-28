@@ -21,6 +21,7 @@ import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.common.recipe.FixedOrientationRecipe;
 import top.ctnstudio.yearecho.common.recipe.StickyFirecrackerRecipe;
+import top.ctnstudio.yearecho.common.recipe.SkyMonkeyRecipe;
 import top.ctnstudio.yearecho.common.recipe.UnwaxingRecipe;
 import top.ctnstudio.yearecho.common.recipe.WaxingRecipe;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
@@ -106,6 +107,8 @@ public final class ModRecipeProvider extends RecipeProvider {
 
 		SpecialRecipeBuilder.special(StickyFirecrackerRecipe::new)
 				.save(output, YearEcho.id("sticky_firecracker").toString());
+		SpecialRecipeBuilder.special(SkyMonkeyRecipe::new)
+				.save(output, YearEcho.id("sky_monkey").toString());
 		SpecialRecipeBuilder.special(WaxingRecipe::new)
 				.save(output, YearEcho.id("waxing").toString());
 		SpecialRecipeBuilder.special(UnwaxingRecipe::new)
@@ -263,7 +266,6 @@ public final class ModRecipeProvider extends RecipeProvider {
 				.unlockedBy("has_book", has(Items.BOOK))
 				.save(output);
 
-		festivalRecipe(YearEchoItems.SKY_MONKEY.get(), 1, YearEchoItems.FIRECRACKER_NORMAL.get(), Items.STICK, Items.FEATHER);
 		festivalRecipe(YearEchoItems.RED_PAPER.get(), 1, Items.PAPER, Items.RED_DYE);
 		festivalRecipe(YearEchoItems.WRITING_BRUSH.get(), 1, Items.BAMBOO, Items.FEATHER, Items.INK_SAC);
 		festivalRecipe(YearEchoItems.VERTICAL_COUPLET.get(), 2, YearEchoItems.RED_PAPER.get(), YearEchoItems.RED_PAPER.get(), Items.INK_SAC);
