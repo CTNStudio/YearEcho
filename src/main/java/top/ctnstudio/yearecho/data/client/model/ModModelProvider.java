@@ -183,6 +183,14 @@ public class ModModelProvider extends BlockStateProvider {
 
 	private void registerItemModel(String path) {
 		switch (path) {
+			case "firecracker_normal", "firecracker_large", "firecracker_snap", "firecracker_match",
+					"firecracker_two_stage", "firecracker_chain", "big_red_firecracker", "sky_monkey" -> {
+				String icon = path.equals("big_red_firecracker") ? "big_red" : path.replace("firecracker_", "");
+				itemModels().withExistingParent(path, mcLoc("item/generated"))
+						.texture("layer0", modLoc("item/" + ModGeoResources.path(path)))
+						.override().predicate(modLoc("wrapped"), 1.0F)
+						.model(new ModelFile.UncheckedModelFile(modLoc("item/wrapper/" + icon))).end();
+			}
 			case "yuanxiao_bowl", "tangyuan_bowl", "dried_red_date", "dumplings", "sauce_dish", "sauce_dish_with_sauce", "sauce_dish_with_vinegar",
 					"glutinous_rice", "garlic_scapes", "garlic", "corn", "ginger", "pine_nuts", "salt",
 					"soy_sauce", "vinegar", "cooking_oil", "fermented_tofu", "sauce" -> itemModels()

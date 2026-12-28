@@ -139,7 +139,7 @@ class HeldChainModel {
 			poses.pushPose();
 			poses.mulPose(rotation.rotationTo(0, -1, 0, link.x, link.y, link.z));
 			poses.translate(0, i * length - 1, 0);
-			var active = drawSection(poses, vertices, light, i, popped, frame, program);
+			var active = drawSection(poses, vertices, light, i, popped, frame, program, buffers);
 			if (active != null) {
 				glow = active;
 			}
@@ -165,7 +165,7 @@ class HeldChainModel {
 			poses.translate(start.x, start.y, start.z);
 			poses.mulPose(pose.angle(i));
 			poses.translate(0, i * length - 1, 0);
-			var active = drawSection(poses, vertices, light, i, popped, frame, program);
+			var active = drawSection(poses, vertices, light, i, popped, frame, program, buffers);
 			if (active != null) { glow = active; }
 			poses.popPose();
 		}
@@ -173,11 +173,11 @@ class HeldChainModel {
 	}
 
 	private PoseStack.@Nullable Pose drawSection(PoseStack poses, VertexConsumer vertices, int light, int section,
-	                                           int popped, PyroVisuals.Frame frame, CrackerProgram program) {
-		layers.get(section).draw(poses.last(), vertices, light, -1);
+	                                           int popped, PyroVisuals.Frame frame, CrackerProgram program, MultiBufferSource buffers) {
+		drawPart(layers.get(section), poses, buffers, vertices, light, -1);
 		int first = (layers.size() - 1 - section) * perSection;
 		for (int index = Math.max(first, popped + 1); index < first + perSection; index++) {
-			crackers[index].draw(poses.last(), vertices, light, program.tint(index));
+			drawPart(crackers[index], poses, buffers, vertices, light, program.tint(index));
 		}
 		if (popped < first || popped >= first + perSection) return null;
 		if (frame != PyroVisuals.OFF) {
@@ -186,7 +186,13 @@ class HeldChainModel {
 			frame.apply(poses);
 			poses.translate(-cap.x, -cap.y, -cap.z);
 		}
-		crackers[popped].draw(poses.last(), vertices, light, program.tint(popped));
+		drawPart(crackers[popped], poses, buffers, vertices, light, program.tint(popped));
 		return frame == PyroVisuals.OFF ? null : poses.last().copy();
+	}
+
+	private void drawPart(FixtureMesh mesh, PoseStack poses, @Nullable MultiBufferSource buffers,
+	                      VertexConsumer fallback, int light, int paper) {
+		var output = buffers == null ? fallback : buffers.getBuffer(RenderType.entityCutoutNoCull(PaperPalette.texture(mesh.texture, paper)));
+		mesh.draw(poses.last(), output, light, -1);
 	}
 }

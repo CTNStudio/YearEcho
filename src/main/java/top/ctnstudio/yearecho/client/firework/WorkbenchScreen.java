@@ -1,18 +1,18 @@
 package top.ctnstudio.yearecho.client.firework;
 
-import com.mojang.math.Axis;
 import top.ctnstudio.yearecho.common.firework.WorkbenchCost;
- import top.ctnstudio.yearecho.registry.YearEchoItems;
- import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
- import net.minecraft.ChatFormatting;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
+import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
+import top.ctnstudio.yearecho.client.decoration.CrackerPreview;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
- import net.minecraft.world.entity.player.Inventory;
- import top.ctnstudio.yearecho.world.menu.WorkbenchMenu;
- import top.ctnstudio.yearecho.common.firework.CrackerProgram;
- import top.ctnstudio.yearecho.common.firework.WorkbenchOrder;
- import top.ctnstudio.yearecho.common.firework.WorkbenchRules;
+import net.minecraft.world.entity.player.Inventory;
+import top.ctnstudio.yearecho.world.menu.WorkbenchMenu;
+import top.ctnstudio.yearecho.common.firework.CrackerProgram;
+import top.ctnstudio.yearecho.common.firework.WorkbenchOrder;
+import top.ctnstudio.yearecho.common.firework.WorkbenchRules;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -49,6 +49,7 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 	private int copied = -1;
 	private int first;
 	private int angle;
+	private CrackerPreview model;
 	private boolean explosive;
 	private WorkbenchRules prices;
 	private String lastOrder = "";
@@ -102,6 +103,7 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 		revision = menu.revision();
 		quote = null;
 		lastOrder = "";
+		model = null;
 		materialPage = 0;
 		parameterPage = 0;
 		tab = 0;
@@ -599,13 +601,6 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 		sequence(graphics);
 	}
 
-	private ItemStack previewStack() {
-		ItemStack sample = menu.getSlot(0).getItem().copy();
-		CrackerProgram view = cracker.change(first, cracker.value(selected));
-		ShowItems.write(sample, view.encode());
-		return sample;
-	}
-
 	private void crackerPreview(GuiGraphics graphics, int value) {
 		FestivalWidgets.sky(graphics, left() + 7, top() + 17, divider() - 10, 76);
 		int center = left() + divider() / 2;
@@ -613,24 +608,33 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 		if (explosive) {
 			double time = phase();
 			for (int i = 0; i < 28 + cracker.power() * 10; i++) {
-				double radius = time * (14 + i % 27);
+				double radius = time * (10 + i % 19 + cracker.power() * 2);
 				int x = center + (int) (Math.cos(i * 2.4) * radius);
-				int down = y + (int) (Math.sin(i * 2.4) * radius + time * time * 5);
-				graphics.fill(x, down, x + 2, down + 2, 0xff000000 | (i % 3 == 0 ? 0xffce59 : paperColor(value)));
+				int down = y + (int) (Math.sin(i * 2.4) * radius + time * time * 3);
+				graphics.fill(x, down, x + 2, down + 2, 0xff000000 | previewSpark(value, i, time));
 			}
 		} else {
-			graphics.pose().pushPose();
-			graphics.pose().translate(center, y, 0);
-			graphics.pose().mulPose(Axis.ZP.rotationDegrees(angle));
-			graphics.pose().scale(3, 3, 1);
-			graphics.renderItem(previewStack(), -8, -8);
-			graphics.pose().popPose();
+			if (model == null) {
+				model = new CrackerPreview(Minecraft.getInstance().getResourceManager(), menu.getSlot(0).getItem());
+			}
+			model.render(graphics, cracker, angle, center, y);
 		}
 		button(graphics, 7, 96, 35, 17, "↻", false, () -> angle = (angle + 45) % 360);
 		button(graphics, 44, 96, 74, 17, label(explosive ? "model" : "explode"), false, () -> {
 			explosive = !explosive;
 			start = System.nanoTime();
 		});
+	}
+
+	private int previewSpark(int value, int index, double time) {
+		if (index % 3 != 0) return paperColor(value);
+
+		return switch (value >> 5) {
+			case 1 -> ((int) (time * 16) + index) % 2 == 0 ? 0xffffff : 0xaccdff;
+			case 2 -> 0xffd447;
+			case 3 -> WorkbenchCost.color((index + (int) (time * 6)) % 16);
+			default -> cracker.power() == 0 ? 0xffce59 : 0xff8028;
+		};
 	}
 
 	private void wrapperColors(GuiGraphics graphics, int right, int span, int value) {

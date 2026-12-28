@@ -1,0 +1,44 @@
+// 只给改色物品生成灰阶纸皮。原图保留透明轮廓、引线、封边及金色装饰。
+def icons = layout.projectDirectory.dir('src/main/resources/assets/yearecho/textures/item')
+def paperOutput = layout.buildDirectory.dir('generated/wrapper')
+def wrapperSprites = tasks.register('generateWrapperSprites') {
+    inputs.files(fileTree(icons) {
+        include 'firecracker/*.png', 'sky_monkey.png', 'firework/sky_monkey.png'
+    }).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(paperOutput)
+    doLast {
+        def target = paperOutput.get().dir('assets/yearecho').asFile
+        def models = new File(target, 'models/item/wrapper')
+        def textures = new File(target, 'textures/item/wrapper')
+        models.mkdirs()
+        textures.mkdirs()
+        inputs.files.each { file ->
+            def name = file.name.substring(0, file.name.length() - 4)
+            def path = icons.asFile.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+            def original = javax.imageio.ImageIO.read(file)
+            def mask = new java.awt.image.BufferedImage(original.width, original.height, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            for (int y = 0; y < original.height; y++) {
+                for (int x = 0; x < original.width; x++) {
+                    int argb = original.getRGB(x, y)
+                    int r = argb >> 16 & 255
+                    int g = argb >> 8 & 255
+                    int b = argb & 255
+                    boolean wrapper = name == 'snap' ? r > g && r >= 91 :
+                            name == 'two_stage' ? r >= 118 && r > g :
+                            r >= 40 && r * 2 > g * 3 && b + 10 >= g && r > b
+                    if (wrapper && (argb >>> 24) != 0) {
+                        int light = Math.min(255, 64 + r)
+                        mask.setRGB(x, y, (int) ((argb & 0xff000000) | (light * 0x010101)))
+                    }
+                }
+            }
+            javax.imageio.ImageIO.write(mask, 'png', new File(textures, file.name))
+            def model = [parent:'minecraft:item/generated', textures:[
+                layer0:'yearecho:item/' + path.substring(0, path.length() - 4),
+                layer1:'yearecho:item/wrapper/' + name
+            ]]
+            new File(models, name + '.json').setText(groovy.json.JsonOutput.toJson(model), 'UTF-8')
+        }
+    }
+}
+sourceSets.main.resources.srcDir(wrapperSprites)

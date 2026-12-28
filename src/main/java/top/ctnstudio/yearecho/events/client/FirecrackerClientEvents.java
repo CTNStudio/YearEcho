@@ -124,6 +124,7 @@ public class FirecrackerClientEvents {
 	@SubscribeEvent
 	public static void clientSetup(FMLClientSetupEvent event) {
 		FestivalGiftClient.setup(event);
+		FuseWireColorEvents.registerWrapped(event);
 		event.enqueueWork(() -> {
 			GuzhengStandBlock.setPerformanceHandler(ClientEventHandler::startStand);
 			SheetMusicItem.setEditor(SheetMusicEditorScreen::open);

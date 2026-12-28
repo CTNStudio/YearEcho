@@ -48,7 +48,7 @@ public class BigRedModel {
 
 	public static void render(BigRedFirecracker red, float partial, PoseStack poses, MultiBufferSource buffers) {
 		Vec3 origin = red.getPosition(partial);
-		var vertices = buffers.getBuffer(RenderType.entityCutoutNoCull(model.body.texture));
+		var vertices = buffers.getBuffer(RenderType.entityCutoutNoCull(PaperPalette.texture(model.body.texture, CrackerProgram.paper(red.appearance()))));
 		boolean burning = red.isBurning();
 		var points = model.points;
 		for (int i = 0; i < red.size(); i++) {
@@ -101,7 +101,7 @@ public class BigRedModel {
 		var a = points[Math.max(0, i - 1)];
 		var b = points[Math.min(red.size() - 1, i + 1)];
 		orient(poses, b.x - a.x, b.y - a.y, b.z - a.z, frame);
-		int color = glow ? frame.color() : 0xff000000 | CrackerProgram.paper(red.appearance());
+		int color = glow ? frame.color() : -1;
 		body.draw(poses.last(), vertices, light, color);
 		float ratio = node.fuseRatio(red.level().getGameTime(), partial);
 		if (ratio > 0) {

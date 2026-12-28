@@ -51,6 +51,7 @@ public class SparklerModel {
 	}
 
 	public static void reload(ResourceManager resources) {
+		PaperPalette.reset();
 		chain = new HeldChainModel(FixtureMesh.geometry(resources, ModGeoResources.model("firecracker_chain")));
 		shoulderTube = new FixtureMesh(ModGeoResources.texture("firework_tube_long"));
 		var tube = FixtureMesh.geometry(resources, ModGeoResources.model("firework_tube_long"));
