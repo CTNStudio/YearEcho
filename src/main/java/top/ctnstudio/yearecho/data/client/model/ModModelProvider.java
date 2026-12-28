@@ -89,6 +89,11 @@ public class ModModelProvider extends BlockStateProvider {
 	private void registerFestivalBlocks() {
 		simpleBlock(YearEchoBlocks.WHOLE_FISH.get(), blockModel("food/whole_fish_plate"));
 		simpleBlock(YearEchoBlocks.RICE_CAKE.get(), blockModel("food/porcelain_plate"));
+		simpleBlock(YearEchoBlocks.DRIED_RED_DATE.get(), blockModel("food/wooden_bowl"));
+		simpleBlock(YearEchoBlocks.DUMPLINGS.get(), blockModel("food/porcelain_bowl"));
+		simpleBlock(YearEchoBlocks.SAUCE_DISH.get(), blockModel("food/sauce_dish"));
+		simpleBlock(YearEchoBlocks.SAUCE_DISH_WITH_SAUCE.get(), blockModel("food/sauce_dish"));
+		simpleBlock(YearEchoBlocks.SAUCE_DISH_WITH_VINEGAR.get(), blockModel("food/sauce_dish"));
 		simpleBlock(YearEchoBlocks.FRIED_RICE_CAKE.get(), blockModel("food/porcelain_plate"));
 		simpleBlock(YearEchoBlocks.RICE_CAKE_WITH_SAUCE.get(), blockModel("food/porcelain_plate"));
 		simpleBlock(YearEchoBlocks.FRIED_RICE_CAKE_WITH_SAUCE.get(), blockModel("food/porcelain_plate"));
@@ -176,7 +181,8 @@ public class ModModelProvider extends BlockStateProvider {
 
 	private void registerItemModel(String path) {
 		switch (path) {
-			case "glutinous_rice", "garlic_scapes", "garlic", "corn", "ginger", "pine_nuts", "salt",
+			case "dried_red_date", "dumplings", "sauce_dish", "sauce_dish_with_sauce", "sauce_dish_with_vinegar",
+					"glutinous_rice", "garlic_scapes", "garlic", "corn", "ginger", "pine_nuts", "salt",
 					"soy_sauce", "vinegar", "cooking_oil", "fermented_tofu", "sauce" -> itemModels()
 					.withExistingParent(path, mcLoc("item/generated")).texture("layer0", modLoc("item/food/" + path));
 			case "rolling_pin", "cleaver" -> itemModels().withExistingParent(path, mcLoc("item/handheld"))

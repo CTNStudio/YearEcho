@@ -50,6 +50,11 @@ public class ModBlockLoot extends BlockLootSubProvider {
 		add(YearEchoBlocks.WHOLE_FISH.get(), this::intactDish);
 		add(YearEchoBlocks.POON_CHOI.get(), this::intactDish);
 		add(YearEchoBlocks.RICE_CAKE.get(), this::intactDish);
+		add(YearEchoBlocks.DRIED_RED_DATE.get(), this::intactDish);
+		add(YearEchoBlocks.DUMPLINGS.get(), this::intactDish);
+		dropSelf(YearEchoBlocks.SAUCE_DISH.get());
+		add(YearEchoBlocks.SAUCE_DISH_WITH_SAUCE.get(), this::intactDish);
+		add(YearEchoBlocks.SAUCE_DISH_WITH_VINEGAR.get(), this::intactDish);
 		add(YearEchoBlocks.FRIED_RICE_CAKE.get(), this::intactDish);
 		add(YearEchoBlocks.RICE_CAKE_WITH_SAUCE.get(), this::intactDish);
 		add(YearEchoBlocks.FRIED_RICE_CAKE_WITH_SAUCE.get(), this::intactDish);

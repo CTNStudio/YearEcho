@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "yearecho:sauce_dish_with_vinegar",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "servings": "10"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "yearecho:sauce_dish_with_vinegar"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "yearecho:blocks/sauce_dish_with_vinegar"
+}
