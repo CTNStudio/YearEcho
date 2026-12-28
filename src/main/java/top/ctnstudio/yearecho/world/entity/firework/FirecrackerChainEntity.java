@@ -82,6 +82,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 
 	public FirecrackerChainEntity(EntityType<? extends FirecrackerChainEntity> type, Level level) {
 		super(type, level);
+		refreshContactBoundingBox();
 	}
 
 	public static FirecrackerChainEntity create(Level level, ItemStack stack) {

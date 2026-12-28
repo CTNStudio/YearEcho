@@ -44,6 +44,8 @@ public class PropRopeSolver {
 	private static final int ITERATIONS = 5;
 
 	private static final int MAX_POSITION_ITERATIONS = 32;
+	// Eight joined strings have 48 links. Allow two sweeps per link, still exiting on convergence.
+	private static final int MAX_ROPE_PASSES = 96;
 	private static final double ROPE_TOLERANCE = 0.001;
 	private static final int DIRECT_PAIR_LIMIT = 4;
 	private static final double ROPE_LENGTH = 0.06;
@@ -234,7 +236,7 @@ public class PropRopeSolver {
 			}
 		}
 		// 相邻接触点可能拉动已处理的关节，交替投影直到剩余张力足够小。
-		int passes = Math.min(ropes.size() * 2, MAX_POSITION_ITERATIONS);
+		int passes = Math.min(ropes.size() * 2, MAX_ROPE_PASSES);
 		for (int pass = 0; pass < passes; pass++) {
 			if (projectRopes(ropes, pass, progress, dt).error < ROPE_TOLERANCE) {
 				break;
@@ -305,13 +307,15 @@ public class PropRopeSolver {
 			if (body.linkIndex != 0 || body.prop.isPhysicsSleeping() || !body.prop.ropeMovable()) {
 				continue;
 			}
-			boolean grounded = body.grounded && body.velocity.y <= PhysicsPropEntity.GROUND_IMPACT_SPEED_Y;
+			boolean grounded = body.findGroundSupport();
 			if (body.prop instanceof FirecrackerChainEntity chain) {
+				if (grounded) {
+					body.resolveGroundMotion();
+				}
 				Vec3 baseVelocity = body.resolvedVelocity();
 				for (Body link = body.nextLink; link != null; link = link.nextLink) {
 					chain.links().setMotion(link.linkIndex, body.rotation, link.rotation,
 							link.resolvedVelocity().subtract(baseVelocity), limit(link.spin, MAX_SPIN));
-					grounded |= link.grounded && link.velocity.y <= PhysicsPropEntity.GROUND_IMPACT_SPEED_Y;
 				}
 			}
 			body.prop.applyRopeState(body.position(), body.rotation,
@@ -873,6 +877,26 @@ public class PropRopeSolver {
 			center = center.add(travel);
 			turn(rotation, spin.scale(dt));
 			invalidateGeometry();
+		}
+
+		private boolean findGroundSupport() {
+			for (Body link = this; link != null; link = link.nextLink) {
+				if (link.grounded && link.velocity.y <= PhysicsPropEntity.GROUND_IMPACT_SPEED_Y) {
+					supportEntity = link.supportEntity;
+					return true;
+				}
+			}
+			return false;
+		}
+
+		private void resolveGroundMotion() {
+			// A supported string may retain downward solver velocity even when the contact stopped its descent.
+			for (Body link = this; link != null; link = link.nextLink) {
+				double descent = Math.min(0, link.center.y - link.initialCenter.y);
+				if (link.velocity.y < descent) {
+					link.velocity = new Vec3(link.velocity.x, descent, link.velocity.z);
+				}
+			}
 		}
 
 		private Vec3 resolvedVelocity() {
