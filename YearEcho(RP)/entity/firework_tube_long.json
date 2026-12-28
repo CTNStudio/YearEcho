@@ -1,0 +1,18 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "yearecho:firework_tube_long",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/firework_tube_long"
+      },
+      "geometry": {
+        "default": "geometry.firework_tube_long"
+      },
+      "render_controllers": ["controller.render.yearecho.firecracker"]
+    }
+  }
+}

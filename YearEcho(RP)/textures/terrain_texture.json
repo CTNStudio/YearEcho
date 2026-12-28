@@ -31,8 +31,71 @@
     "two_stage_firecracker": {
       "textures": "textures/blocks/two_stage_firecracker"
     },
-    "yearecho:water_firecracker": {
-      "textures": "textures/blocks/water_firecracker"
+    "yearecho:fu": {
+      "textures": "textures/blocks/decoration/fu"
+    },
+    "yearecho:vertical_couplet": {
+      "textures": "textures/blocks/decoration/vertical_couplet"
+    },
+    "yearecho:couplet_banner": {
+      "textures": "textures/blocks/decoration/couplet_banner"
+    },
+    "yearecho:diamond_painting": {
+      "textures": "textures/blocks/decoration/diamond_painting"
+    },
+    "yearecho:paper_cut": {
+      "textures": "textures/blocks/decoration/paper_cut"
+    },
+    "yearecho:lantern_round": {
+      "textures": "textures/blocks/decoration/lantern_round"
+    },
+    "yearecho:festival_lantern": {
+      "textures": "textures/blocks/decoration/festival_lantern"
+    },
+    "yearecho:food_laba_porridge": {
+      "textures": "textures/blocks/food/laba_porridge"
+    },
+    "yearecho:food_porcelain_bowl": {
+      "textures": "textures/blocks/food/porcelain_bowl"
+    },
+    "yearecho:food_porcelain_plate": {
+      "textures": "textures/blocks/food/porcelain_plate"
+    },
+    "yearecho:food_poon_choi_1": {
+      "textures": "textures/blocks/food/poon_choi_1"
+    },
+    "yearecho:food_poon_choi_2": {
+      "textures": "textures/blocks/food/poon_choi_2"
+    },
+    "yearecho:food_poon_choi_3": {
+      "textures": "textures/blocks/food/poon_choi_3"
+    },
+    "yearecho:food_poon_choi_4": {
+      "textures": "textures/blocks/food/poon_choi_4"
+    },
+    "yearecho:food_rice_cake_1": {
+      "textures": "textures/blocks/food/rice_cake_1"
+    },
+    "yearecho:food_rice_cake_2": {
+      "textures": "textures/blocks/food/rice_cake_2"
+    },
+    "yearecho:food_rice_cake_3": {
+      "textures": "textures/blocks/food/rice_cake_3"
+    },
+    "yearecho:food_rice_cake_4": {
+      "textures": "textures/blocks/food/rice_cake_4"
+    },
+    "yearecho:food_whole_fish_1": {
+      "textures": "textures/blocks/food/whole_fish_1"
+    },
+    "yearecho:food_whole_fish_2": {
+      "textures": "textures/blocks/food/whole_fish_2"
+    },
+    "yearecho:food_whole_fish_3": {
+      "textures": "textures/blocks/food/whole_fish_3"
+    },
+    "yearecho:food_whole_fish_4": {
+      "textures": "textures/blocks/food/whole_fish_4"
     }
   }
 }

@@ -1,0 +1,18 @@
+{
+  "format_version": "1.26.20",
+  "minecraft:item": {
+    "description": {
+      "identifier": "yearecho:red_lantern",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "yearecho:red_lantern",
+      "minecraft:block_placer": {
+        "block": "yearecho:red_lantern",
+        "replace_block_item": true
+      }
+    }
+  }
+}

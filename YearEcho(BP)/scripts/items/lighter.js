@@ -5,7 +5,6 @@ import { consumeLighter, LIGHTER } from "../lib/lighter.js";
 const HANDLED_ELSEWHERE = new Set([
   "yearecho:firecracker",
   "yearecho:two_stage_firecracker",
-  "yearecho:water_firecracker",
   "yearecho:fuse",
   "yearecho:fast_fuse",
   "yearecho:strong_fuse",

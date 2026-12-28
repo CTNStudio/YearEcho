@@ -1,0 +1,18 @@
+{
+  "format_version": "1.26.20",
+  "minecraft:item": {
+    "description": {
+      "identifier": "yearecho:paper_cut",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "yearecho:paper_cut",
+      "minecraft:block_placer": {
+        "block": "yearecho:paper_cut",
+        "replace_block_item": true
+      }
+    }
+  }
+}

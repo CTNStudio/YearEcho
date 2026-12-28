@@ -1,0 +1,139 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.food_porcelain_plate",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 1,
+        "visible_bounds_height": 1,
+        "visible_bounds_offset": [
+          0,
+          0.25,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4.01,
+                -0.01,
+                -4.01
+              ],
+              "size": [
+                8.02,
+                1.02,
+                8.02
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    8.0,
+                    20.0
+                  ],
+                  "uv_size": [
+                    8.0,
+                    1.0
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    8.0,
+                    20.0
+                  ],
+                  "uv_size": [
+                    8.0,
+                    1.0
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    8.0,
+                    20.0
+                  ],
+                  "uv_size": [
+                    8.0,
+                    1.0
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    8.0,
+                    20.0
+                  ],
+                  "uv_size": [
+                    8.0,
+                    1.0
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    16.0,
+                    20.0
+                  ],
+                  "uv_size": [
+                    -8.0,
+                    -8.0
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    24.0,
+                    12.0
+                  ],
+                  "uv_size": [
+                    -8.0,
+                    8.0
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -6,
+                0.99,
+                -6
+              ],
+              "size": [
+                12,
+                0.0,
+                12
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    24.0,
+                    12.0
+                  ],
+                  "uv_size": [
+                    -12.0,
+                    -12.0
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    24.0,
+                    0.0
+                  ],
+                  "uv_size": [
+                    -12.0,
+                    12.0
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -5,6 +5,15 @@
     "yearecho:snap_cracker": {
       "textures": "textures/items/snap_cracker"
     },
+    "yearecho:match_cracker": {
+      "textures": "textures/items/match_cracker"
+    },
+    "yearecho:firework_tube_long": {
+      "textures": "textures/items/firework_tube_long"
+    },
+    "yearecho:sky_monkey": {
+      "textures": "textures/items/sky_monkey"
+    },
     "yearecho:sparkler": {
       "textures": "textures/items/sparkler"
     },
@@ -20,9 +29,6 @@
     "yearecho:strong_fuse": {
       "textures": "textures/items/strong_fuse"
     },
-    "yearecho:water_firecracker": {
-      "textures": "textures/items/water_firecracker"
-    },
     "yearecho:lighter": {
       "textures": "textures/items/lighter"
     },
@@ -37,6 +43,60 @@
     },
     "yearecho:iron_basin": {
       "textures": "textures/items/iron_basin"
+    },
+    "yearecho:fu": {
+      "textures": "textures/items/fu"
+    },
+    "yearecho:vertical_couplet": {
+      "textures": "textures/items/vertical_couplet"
+    },
+    "yearecho:couplet_banner": {
+      "textures": "textures/items/couplet_banner"
+    },
+    "yearecho:diamond_painting": {
+      "textures": "textures/items/diamond_painting"
+    },
+    "yearecho:paper_cut": {
+      "textures": "textures/items/paper_cut"
+    },
+    "yearecho:red_lantern": {
+      "textures": "textures/items/red_lantern"
+    },
+    "yearecho:festival_lantern": {
+      "textures": "textures/items/festival_lantern"
+    },
+    "yearecho:porcelain_plate": {
+      "textures": "textures/items/porcelain_plate"
+    },
+    "yearecho:porcelain_bowl": {
+      "textures": "textures/items/porcelain_bowl"
+    },
+    "yearecho:laba_porridge": {
+      "textures": "textures/items/laba_porridge"
+    },
+    "yearecho:poon_choi": {
+      "textures": "textures/items/poon_choi"
+    },
+    "yearecho:rice_cake": {
+      "textures": "textures/items/rice_cake"
+    },
+    "yearecho:whole_fish": {
+      "textures": "textures/items/whole_fish"
+    },
+    "yearecho:dumpling": {
+      "textures": "textures/items/dumpling"
+    },
+    "yearecho:tangyuan": {
+      "textures": "textures/items/tangyuan"
+    },
+    "yearecho:yuanxiao": {
+      "textures": "textures/items/yuanxiao"
+    },
+    "yearecho:laba_garlic": {
+      "textures": "textures/items/laba_garlic"
+    },
+    "yearecho:red_paper": {
+      "textures": "textures/items/red_paper"
     }
   }
 }

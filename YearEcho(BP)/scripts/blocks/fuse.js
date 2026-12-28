@@ -1,8 +1,9 @@
 import { igniteAt } from "./firecracker.js";
-import { igniteAt as igniteWaterFirecracker } from "./water_firecracker.js";
 import { igniteEntity as igniteFestivalFirework } from "../items/festival_firework.js";
 import { igniteEntity as igniteBigFirework } from "../items/big_firework.js";
 import { igniteEntity as igniteFirecrackerString } from "../items/firecracker_string.js";
+import { igniteEntity as igniteMatchCracker } from "../items/match_cracker.js";
+import { igniteEntity as igniteLongFireworkTube } from "../items/firework_tube_long.js";
 import { registerChainTarget } from "./chain.js";
 import { consumeLighter, LIGHTER } from "../lib/lighter.js";
 import { LocationInUnloadedChunkError, LocationOutOfWorldBoundariesError, system, world } from "@minecraft/server";
@@ -13,7 +14,6 @@ const FUSES = new Set([
     "yearecho:strong_fuse",
 ]);
 const FIRECRACKER = "yearecho:firecracker";
-const WATER_FIRECRACKER = "yearecho:water_firecracker";
 const TNT = "minecraft:tnt";
 const IGNITING_FUSE_PROPERTY = "ignitingfuse";
 const BURN_TICKS_BY_TYPE = new Map();
@@ -68,7 +68,7 @@ function neighborAt(block, direction, heightOffset) {
 }
 
 function connectionFor(type) {
-    if (type === FIRECRACKER || type === WATER_FIRECRACKER) return "firecracker";
+    if (type === FIRECRACKER) return "firecracker";
     if (isFuse(type) || type === TNT) return "wire";
     return "none";
 }
@@ -295,11 +295,6 @@ function igniteConnectedNeighbor(dimension, block, direction, heightOffset) {
         return;
     }
 
-    if (neighbor.typeId === WATER_FIRECRACKER) {
-        igniteWaterFirecracker(dimension, { x, y, z });
-        return;
-    }
-
     if (neighbor.typeId === TNT) {
         primeTnt(dimension, { x, y, z });
         return;
@@ -317,6 +312,8 @@ const ENTITY_IGNITERS = new Map([
     ["yearecho:festival_firework", igniteFestivalFirework],
     ["yearecho:big_firework", igniteBigFirework],
     ["yearecho:firecracker_string", igniteFirecrackerString],
+    ["yearecho:match_cracker", igniteMatchCracker],
+    ["yearecho:firework_tube_long", igniteLongFireworkTube],
 ]);
 
 function igniteNearbyEntities(dimension, location) {
