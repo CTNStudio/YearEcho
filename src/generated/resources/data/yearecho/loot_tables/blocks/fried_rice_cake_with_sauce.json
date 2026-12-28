@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "yearecho:fried_rice_cake_with_sauce",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "servings": "5"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "yearecho:fried_rice_cake_with_sauce"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

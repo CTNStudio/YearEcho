@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.common.gameplay.festival;
 
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -28,15 +29,19 @@ public class KitchenInteraction {
 		if (state.is(YearEchoBlocks.RURAL_HEARTH.get()) && level.getBlockEntity(pos) instanceof RuralHearthEntity hearth) {
 			return hearth.interact(player, event.getHand());
 		}
-		if (stack.isEmpty() && state.is(YearEchoBlocks.LABA_PORRIDGE.get())) {
-			return eatPorridge(level, pos, player);
-		}
 		if (event.getFace() != Direction.UP || !player.isShiftKeyDown() || !player.mayBuild()) return false;
 		if (stack.is(Items.BOWL)) {
 			return place(level, pos, player, stack, YearEchoBlocks.WOODEN_BOWL.get().defaultBlockState());
 		}
 		if (stack.is(YearEchoItems.LABA_PORRIDGE.get())) {
 			return place(level, pos, player, stack, YearEchoBlocks.LABA_PORRIDGE.get().defaultBlockState());
+		}
+		if (stack.is(YearEchoItems.LABA_GARLIC.get())) {
+			return place(level, pos, player, stack, YearEchoBlocks.LABA_GARLIC.get().defaultBlockState());
+		}
+		if (!state.is(Blocks.SMOKER) && !state.is(YearEchoBlocks.KITCHEN_GOD_ALTAR.get())
+				&& stack.is(YearEchoItems.KITCHEN_GOD_CANDY.get())) {
+			return place(level, pos, player, stack, YearEchoBlocks.KITCHEN_GOD_CANDY.get().defaultBlockState());
 		}
 		return false;
 	}
@@ -57,15 +62,4 @@ public class KitchenInteraction {
 		return true;
 	}
 
-	private static boolean eatPorridge(Level level, BlockPos pos, Player player) {
-		if (!level.mayInteract(player, pos)) return false;
-		if (level.isClientSide()) return true;
-		if (!level.getBlockState(pos).is(YearEchoBlocks.LABA_PORRIDGE.get())) return false;
-		if (!level.setBlockAndUpdate(pos, YearEchoBlocks.PORCELAIN_BOWL.get().defaultBlockState())) return false;
-
-		new ItemStack(YearEchoItems.LABA_PORRIDGE.get()).finishUsingItem(level, player);
-		level.gameEvent(player, GameEvent.EAT, pos);
-		level.playSound(null, pos, SoundEvents.PLAYER_BURP, SoundSource.PLAYERS, 0.5F, 1.1F);
-		return true;
-	}
 }

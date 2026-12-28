@@ -43,7 +43,10 @@ class CreativeCatalog {
 				YearEchoItems.BRAISED_LIONS_HEAD.get(), YearEchoItems.CANDIED_SWEET_POTATO.get(),
 				YearEchoItems.LANGFANG_PORK_GARLIC_SCAPES.get(), YearEchoItems.BAODING_BRAISED_CHICKEN.get(),
 				YearEchoItems.CRISPY_PORK.get(), YearEchoItems.JIANFU_PORK.get(), YearEchoItems.ROAST_CHICKEN.get(),
-				YearEchoItems.WHOLE_FISH.get(), YearEchoItems.PORCELAIN_PLATE.get(), YearEchoItems.POON_CHOI.get(), YearEchoItems.RICE_CAKE.get());
+				YearEchoItems.WHOLE_FISH.get(), YearEchoItems.PORCELAIN_PLATE.get(), YearEchoItems.POON_CHOI.get(), YearEchoItems.RICE_CAKE.get(),
+				YearEchoItems.FRIED_RICE_CAKE.get(),
+				YearEchoItems.RICE_CAKE_WITH_SAUCE.get(),
+				YearEchoItems.FRIED_RICE_CAKE_WITH_SAUCE.get());
 		add(Section.OTHER,
 				YearEchoItems.GRAIN_SHOVEL.get(), YearEchoItems.DUSTPAN.get(), YearEchoItems.TRASH_BIN.get(),
 				YearEchoItems.BROOM.get(), YearEchoItems.FESTIVAL_GUIDE.get(), YearEchoItems.RED_PAPER.get(),
