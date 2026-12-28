@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "yearecho:block/festival/serving"
+      "model": "yearecho:block/food/sugar_melon_plate"
     }
   }
 }
