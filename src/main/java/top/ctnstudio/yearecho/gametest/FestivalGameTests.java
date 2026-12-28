@@ -675,6 +675,13 @@ public class FestivalGameTests {
 	}
 
 	@GameTest(template = "bastion/mobs/empty", batch = "festival")
+	public static void stringBursts(GameTestHelper helper) {
+		var origin = new BlockPos(0, 40, 0);
+		PropPhysicsGameTests.inTickingArea(helper, origin, 3, 3, () ->
+				SalvoChecks.checkStringBursts(helper, helper.makeMockPlayer(GameType.SURVIVAL), helper.absolutePos(origin)));
+	}
+
+	@GameTest(template = "bastion/mobs/empty", batch = "festival")
 	public static void newPhysicalForms(GameTestHelper helper) {
 		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 		var shooter = new ArmorStand(helper.getLevel(), 0, 0, 0);

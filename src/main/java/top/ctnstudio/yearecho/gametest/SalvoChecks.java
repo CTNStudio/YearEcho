@@ -240,9 +240,8 @@ class SalvoChecks {
 		level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 	}
 
-	private static void checkChainAndRecipes(GameTestHelper helper, Player player, BlockPos pos) {
+	static void checkStringBursts(GameTestHelper helper, Player player, BlockPos pos) {
 		var level = helper.getLevel();
-		checkHeldChain(helper, player);
 		var chain = (FirecrackerChainEntity) PropPlacement.create(level,
 				new ItemStack(YearEchoItems.FIRECRACKER_CHAIN.get()), player);
 		chain.setPos(pos.getCenter());
@@ -257,18 +256,28 @@ class SalvoChecks {
 		target.setNoGravity(true);
 		helper.assertTrue(level.addFreshEntity(target), "Could not add chain knockback target");
 		float health = target.getHealth();
+		helper.assertTrue(level.addFreshEntity(chain), "Could not add chain");
 		chain.ignite(level, player.getUUID());
-		for (int tick = 1; tick <= 48; tick++) {
-			chain.tick();
-			if (tick == 2) {
-				var motion = target.getDeltaMovement();
-				helper.assertTrue(motion.x > 0 && motion.length() < 0.1, "Expected a small outward chain push");
-				helper.assertTrue(target.getHealth() == health, "Chain caused damage");
-				target.discard();
-			}
-			helper.assertTrue(chain.getPoppedCount() == tick / 2 && chain.isRemoved() == (tick == 48),
-					"Unexpected chain progress at tick " + tick);
+		var sequence = helper.startSequence();
+		for (int frame = 1; frame <= 48; frame++) {
+			int tick = frame;
+			sequence.thenExecuteAfter(1, () -> {
+				if (tick == 2) {
+					var motion = target.getDeltaMovement();
+					helper.assertTrue(motion.x > 0 && motion.length() < 0.1, "Expected a small outward chain push");
+					helper.assertTrue(target.getHealth() == health, "Chain caused damage");
+					target.discard();
+				}
+				helper.assertTrue(chain.getPoppedCount() == tick / 2 && chain.isRemoved() == (tick == 48),
+						"Unexpected chain progress at tick " + tick);
+			});
 		}
+		sequence.thenSucceed();
+	}
+
+	private static void checkChainAndRecipes(GameTestHelper helper, Player player, BlockPos pos) {
+		var level = helper.getLevel();
+		checkHeldChain(helper, player);
 		var recipes = level.getServer().getRecipeManager();
 		for (String name : List.of("firework_rocket", "firework_rocket_simple", "firework_star", "firework_star_fade")) {
 			helper.assertTrue(recipes.byKey(ResourceLocation.withDefaultNamespace(name)).isPresent(), "Missing vanilla recipe: " + name);
@@ -405,6 +414,8 @@ class SalvoChecks {
 		helper.assertTrue(order != null && ShowItems.data(order.result()).equals(data), "Invalid output preview");
 		helper.assertTrue(ShowItems.inherited(order.result()).explosions().size() == 2, "Workbench removed second star");
 		helper.assertTrue(ShowItems.data(rocket).isEmpty(), "Preview changed input");
+		rocket = order.result().copy();
+		player.setItemInHand(InteractionHand.MAIN_HAND, rocket);
 		level.setBlockAndUpdate(pos, YearEchoBlocks.FIREWORK_RACK.get().defaultBlockState());
 		ShowBlock.interact(level, pos, player, InteractionHand.MAIN_HAND);
 		var mounted = level.getEntitiesOfClass(FireworkCarrierEntity.class, new AABB(pos).inflate(2), holder -> holder.onRack(pos));
