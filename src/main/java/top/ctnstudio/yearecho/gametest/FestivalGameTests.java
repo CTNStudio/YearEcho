@@ -1,5 +1,14 @@
 package top.ctnstudio.yearecho.gametest;
 
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.neoforged.neoforge.network.connection.ConnectionType;
+import net.neoforged.neoforge.network.registration.NetworkRegistry;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.behavior.ShowTradesToPlayer;
 import net.neoforged.neoforge.common.CommonHooks;
@@ -73,15 +82,30 @@ import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
 
 import java.util.List;
+import java.util.UUID;
 import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
 
 @GameTestHolder()
 @PrefixGameTestTemplate(false)
 public class FestivalGameTests {
+	private static ServerPlayer joinTestPlayer(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var profile = new GameProfile(UUID.randomUUID(), "test-mock-player");
+		var options = ClientInformation.createDefault();
+		var player = new ServerPlayer(level.getServer(), level, profile, options);
+		var connection = new Connection(PacketFlow.SERVERBOUND);
+		new EmbeddedChannel(connection);
+		// Login sends mod payloads during datapack sync, before placeNewPlayer returns.
+		NetworkRegistry.configureMockConnection(connection);
+		var cookie = new CommonListenerCookie(profile, 0, options, false, ConnectionType.NEOFORGE);
+		level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+		return player;
+	}
+
 	@GameTest(template = "bastion/mobs/empty", batch = "big_red")
 	public static void bigRedSections(GameTestHelper helper) {
 		var level = helper.getLevel();
-		var player = helper.makeMockServerPlayerInLevel();
+		var player = joinTestPlayer(helper);
 		player.setGameMode(GameType.SURVIVAL);
 		player.getAbilities().mayBuild = true;
 		player.getAbilities().instabuild = false;
@@ -353,7 +377,7 @@ public class FestivalGameTests {
 
 	@GameTest(template = "bastion/mobs/empty", batch = "festival")
 	public static void festivalProgression(GameTestHelper helper) {
-		var player = helper.makeMockServerPlayerInLevel();
+		var player = joinTestPlayer(helper);
 		ChainProgressChecks.verify(helper, player);
 		var manager = helper.getLevel().getServer().getAdvancements();
 		var finale = manager.get(YearEcho.id("lantern_festival_finale"));
