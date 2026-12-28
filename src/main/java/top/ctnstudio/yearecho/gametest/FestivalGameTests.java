@@ -294,7 +294,9 @@ public final class FestivalGameTests {
 		var fish = YearEchoBlocks.WHOLE_FISH.get().defaultBlockState().setValue(FeastBlock.SERVINGS, 1);
 		level.setBlockAndUpdate(pos, fish);
 		player.getFoodData().setFoodLevel(20);
-		fish.useWithoutItem(level, player, hit);
+		var full = player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+		helper.assertTrue(full.consumesAction() && level.isEmptyBlock(pos.above()) && player.getMainHandItem().is(Items.STONE),
+				"Full player used a held block instead of leaving the feast untouched");
 		helper.assertTrue(level.getBlockState(pos) == fish, "Full player consumed the last fish serving");
 		player.getFoodData().setFoodLevel(16);
 		fish.useWithoutItem(level, player, hit);

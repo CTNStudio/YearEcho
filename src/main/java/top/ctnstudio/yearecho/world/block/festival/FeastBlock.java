@@ -68,7 +68,7 @@ public class FeastBlock extends TablewareBlock {
 		}
 		boolean riceCake = top.ctnstudio.yearecho.food.Meal.of(asItem()) == top.ctnstudio.yearecho.food.Meal.RICE_CAKE;
 		if (!player.canEat(player.hasEffect(top.ctnstudio.yearecho.food.MealBuff.CHILI))) {
-			return level.isClientSide() && player.getMainHandItem().isEmpty() ? InteractionResult.CONSUME : InteractionResult.PASS;
+			return InteractionResult.CONSUME;
 		}
 
 		int remaining = state.getValue(portions()) - 1;
