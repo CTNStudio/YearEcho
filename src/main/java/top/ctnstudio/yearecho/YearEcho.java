@@ -29,6 +29,7 @@ import top.ctnstudio.yearecho.registry.YearEchoCreativeModeTabs;
 import top.ctnstudio.yearecho.registry.YearEchoCriteriaTriggers;
 import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
+import top.ctnstudio.yearecho.registry.HearthRecipes;
 import top.ctnstudio.yearecho.registry.YearEchoRecipeSerializers;
 import top.ctnstudio.yearecho.registry.YearEchoSounds;
 import top.ctnstudio.yearecho.events.FestivalChildAttributes;
@@ -57,6 +58,9 @@ public final class YearEcho {
 		MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> EnsembleSession.clear(event.getServer()));
 		modBus.addListener(YearEcho::commonSetup);
 		FirecrackerPayloadEvents.register();
+		HearthRecipes.TYPES.register(modBus);
+		HearthRecipes.PUBLIC_TYPES.register(modBus);
+		HearthRecipes.PUBLIC_SERIALIZERS.register(modBus);
 		YearEchoRecipeSerializers.SERIALIZERS.register(modBus);
 		NianHarvestModifier.SERIALIZERS.register(modBus);
 		YearEchoCreativeModeTabs.register(modBus);
