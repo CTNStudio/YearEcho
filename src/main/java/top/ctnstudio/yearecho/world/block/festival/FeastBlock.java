@@ -68,7 +68,7 @@ public class FeastBlock extends TablewareBlock {
 			return InteractionResult.PASS;
 		}
 		if (!player.canEat(false)) {
-			return level.isClientSide() && player.getMainHandItem().isEmpty() ? InteractionResult.CONSUME : InteractionResult.PASS;
+			return InteractionResult.CONSUME;
 		}
 		int remaining = state.getValue(portions()) - 1;
 		BlockState replacement = afterServing(state, remaining);

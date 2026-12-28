@@ -262,6 +262,13 @@ public class FestivalGameTests {
 				player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.BOW));
 				var dish = entry.get().defaultBlockState();
 				level.setBlockAndUpdate(pos, dish);
+				if (dish.is(YearEchoBlocks.WHOLE_FISH.get())) {
+					player.getFoodData().setFoodLevel(20);
+					helper.assertTrue(dish.useWithoutItem(level, player, hit).consumesAction()
+							&& level.getBlockState(pos) == dish && player.getMainHandItem().getItem() == item
+							&& player.getOffhandItem().is(Items.BOW), "Full diner passed through to held item");
+					player.getFoodData().setFoodLevel(10);
+				}
 				var result = dish.useItemOn(player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, hit);
 				if (entry.get() instanceof SauceDishBlock) {
 					helper.assertTrue(result != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
