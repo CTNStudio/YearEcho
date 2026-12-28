@@ -1,0 +1,7 @@
+{
+  "parent": "yearecho:block/food/porcelain_plate",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "plate": "yearecho:block/feast/kitchen_god_candy"
+  }
+}

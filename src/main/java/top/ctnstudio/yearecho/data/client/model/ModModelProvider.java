@@ -88,13 +88,13 @@ public class ModModelProvider extends BlockStateProvider {
 
 	private void registerFestivalBlocks() {
 		simpleBlock(YearEchoBlocks.WHOLE_FISH.get(), blockModel("food/whole_fish_plate"));
-		simpleBlock(YearEchoBlocks.RICE_CAKE.get(), blockModel("food/serving"));
-		simpleBlock(YearEchoBlocks.FRIED_RICE_CAKE.get(), blockModel("food/serving"));
-		simpleBlock(YearEchoBlocks.RICE_CAKE_WITH_SAUCE.get(), blockModel("food/serving"));
-		simpleBlock(YearEchoBlocks.FRIED_RICE_CAKE_WITH_SAUCE.get(), blockModel("food/serving"));
-		simpleBlock(YearEchoBlocks.KITCHEN_GOD_CANDY.get(), blockModel("food/serving"));
-		simpleBlock(YearEchoBlocks.LABA_GARLIC.get(), blockModel("food/serving"));
-		simpleBlock(YearEchoBlocks.LABA_PORRIDGE.get(), blockModel("food/serving"));
+		simpleBlock(YearEchoBlocks.RICE_CAKE.get(), blockModel("food/porcelain_plate"));
+		simpleBlock(YearEchoBlocks.FRIED_RICE_CAKE.get(), blockModel("food/porcelain_plate"));
+		simpleBlock(YearEchoBlocks.RICE_CAKE_WITH_SAUCE.get(), blockModel("food/porcelain_plate"));
+		simpleBlock(YearEchoBlocks.FRIED_RICE_CAKE_WITH_SAUCE.get(), blockModel("food/porcelain_plate"));
+		simpleBlock(YearEchoBlocks.KITCHEN_GOD_CANDY.get(), blockModel("food/sugar_melon_plate"));
+		simpleBlock(YearEchoBlocks.LABA_GARLIC.get(), blockModel("food/porcelain_bowl"));
+		simpleBlock(YearEchoBlocks.LABA_PORRIDGE.get(), blockModel("food/porcelain_bowl"));
 		for (var dish : List.of(YearEchoBlocks.POON_CHOI)) {
 			getVariantBuilder(dish.get()).forAllStates(state -> ConfiguredModel.builder()
 					.modelFile(blockModel("food/" + dish.getId().getPath() + "_" + state.getValue(FeastBlock.SERVINGS))).build());
