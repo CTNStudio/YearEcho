@@ -477,7 +477,7 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 		add("tooltip.yearecho.controls.sample", "副手放雪、沙、沙砾或混凝土粉末");
 		add("tooltip.yearecho.controls.shots", "剩余 %s/%s 发 · 可装上烟花架");
 		add("tooltip.yearecho.controls.shovel", "%1$s撒料，%2$s细撒，%3$s抛撒");
-		add("tooltip.yearecho.controls.sky", "%1$s发射，自动瞄准附近起飞的年兽");
+		add("tooltip.yearecho.controls.sky", "%1$s放置，点燃后自动瞄准附近起飞的年兽");
 		add("tooltip.yearecho.controls.snap", "%1$s投出，碰撞炸响");
 		add("tooltip.yearecho.controls.split", "%3$s拆分，空手%1$s收回");
 		add("tooltip.yearecho.controls.stage", "点燃后先升空，再炸响");
@@ -487,6 +487,7 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 	}
 
 	private void addFestivalGuideAndTools() {
+		add(YearEchoEntityTypes.SKY_MONKEY.get(), "窜天猴");
 		add("item.yearecho.sky_monkey", "窜天猴");
 		add("item.yearecho.lantern_riddle", "灯谜");
 		add("item.yearecho.iron_flower", "打铁花");

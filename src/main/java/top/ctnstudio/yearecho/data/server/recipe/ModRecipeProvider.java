@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.data.server.recipe;
 
+import top.ctnstudio.yearecho.common.recipe.SkyMonkeyRecipe;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -269,7 +270,7 @@ public class ModRecipeProvider extends RecipeProvider {
 				.unlockedBy("has_book", has(Items.BOOK))
 				.save(output);
 
-		festivalRecipe(output, YearEchoItems.SKY_MONKEY.get(), 1, YearEchoItems.FIRECRACKER_NORMAL.get(), Items.STICK, Items.FEATHER);
+		SpecialRecipeBuilder.special(SkyMonkeyRecipe::new).save(output, YearEcho.id("sky_monkey").toString());
 		festivalRecipe(output, YearEchoItems.RED_PAPER.get(), 1, Items.PAPER, Items.RED_DYE);
 		festivalRecipe(output, YearEchoItems.WRITING_BRUSH.get(), 1, Items.BAMBOO, Items.FEATHER, Items.INK_SAC);
 		festivalRecipe(output, YearEchoItems.VERTICAL_COUPLET.get(), 2, YearEchoItems.RED_PAPER.get(), YearEchoItems.RED_PAPER.get(), Items.INK_SAC);

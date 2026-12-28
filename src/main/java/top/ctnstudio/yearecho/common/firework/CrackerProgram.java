@@ -11,7 +11,7 @@ public record CrackerProgram(int power, String sequence) {
 		if (stack.is(YearEchoItems.FIRECRACKER_CHAIN.get())) return FirecrackerChainItem.capacity();
 		if (stack.is(YearEchoItems.FIRECRACKER_NORMAL.get()) || stack.is(YearEchoItems.FIRECRACKER_MATCH.get())
 				|| stack.is(YearEchoItems.FIRECRACKER_TWO_STAGE.get()) || stack.is(YearEchoItems.FIRECRACKER_SNAP.get())
-				|| stack.is(YearEchoItems.FIRECRACKER_LARGE.get()) || stack.is(YearEchoItems.SKY_MONKEY.get())
+				|| stack.is(YearEchoItems.FIRECRACKER_LARGE.get())
 				|| stack.is(YearEchoItems.BIG_RED_FIRECRACKER.get())) return 1;
 
 		return 0;

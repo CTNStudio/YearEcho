@@ -1,10 +1,6 @@
 package top.ctnstudio.yearecho.events;
 
 import top.ctnstudio.yearecho.food.MealEvents;
-import top.ctnstudio.yearecho.common.firework.CrackerProgram;
-import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload;
-import top.ctnstudio.yearecho.server.firecracker.FirecrackerExplosion;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -34,7 +30,6 @@ import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.world.entity.festival.NianBeast;
 import top.ctnstudio.yearecho.common.gameplay.festival.NianEncounter;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
-import top.ctnstudio.yearecho.registry.YearEchoSounds;
 
 import java.util.List;
 
@@ -129,20 +124,6 @@ public class NianEvents {
 				if (event.getRayTraceResult() instanceof EntityHitResult hit && hit.getEntity() instanceof ServerPlayer) {
 					beast.playSound(SoundEvents.FOX_AMBIENT, 1, 1.6F);
 				}
-			}
-		} else {
-			if (ball.getItem().is(YearEchoItems.SKY_MONKEY.get()) && ball.getOwner() instanceof ServerPlayer player) {
-				int appearance = CrackerProgram.appearance(ball.getItem(), 0);
-				if (appearance != 0) {
-					FirecrackerExplosion.sendEffect(level, point, FirecrackerBurstPayload.Style.SNAP, appearance);
-				}
-				level.sendParticles(ParticleTypes.FIREWORK, point.x, point.y, point.z, 18, 0.4, 0.4, 0.4, 0.12);
-				for (NianBeast beast : level.getEntitiesOfClass(NianBeast.class, new AABB(point, point).inflate(3))) {
-					beast.interruptLaunch(player);
-				}
-				ball.playSound(YearEchoSounds.FIREWORK_BURST.get(), 1, 1.3F);
-				event.setCanceled(true);
-				ball.discard();
 			}
 		}
 	}

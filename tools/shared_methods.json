@@ -122,7 +122,6 @@
     "src/main/java/top/ctnstudio/yearecho/world/item/festival/LanternRiddleItem.java": ["LanternRiddleItem"],
     "src/main/java/top/ctnstudio/yearecho/world/item/festival/RedEnvelopeItem.java": ["RedEnvelopeItem", "canFitInsideContainerItems"],
     "src/main/java/top/ctnstudio/yearecho/world/item/festival/ReunionFoodItem.java": ["finishUsingItem"],
-    "src/main/java/top/ctnstudio/yearecho/world/item/festival/SkyMonkeyItem.java": ["SkyMonkeyItem"],
     "src/main/java/top/ctnstudio/yearecho/world/item/firecracker/BigRedFirecrackerItem.java": ["getBarColor", "getBarWidth", "isBarVisible"],
     "src/main/java/top/ctnstudio/yearecho/world/item/firecracker/FirecrackerChainItem.java": ["FirecrackerChainItem", "capacity", "getBarColor", "getBarWidth", "popped"],
     "src/main/java/top/ctnstudio/yearecho/world/item/firecracker/FirecrackerItem.java": ["FirecrackerItem", "canLight", "consumeGuiIgniter", "getName", "isMatchCracker", "isThrowable", "notifyGuiContainer", "projectileType", "throwSpeed"],

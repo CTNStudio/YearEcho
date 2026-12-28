@@ -211,7 +211,7 @@ public class ModModelProvider extends BlockStateProvider {
 	private void registerItemModel(String path) {
 		switch (path) {
 			case "firecracker_normal", "firecracker_large", "firecracker_snap", "firecracker_match",
-					"firecracker_two_stage", "firecracker_chain", "big_red_firecracker", "sky_monkey" -> {
+					"firecracker_two_stage", "firecracker_chain", "big_red_firecracker" -> {
 				String icon = path.equals("big_red_firecracker") ? "big_red" : path.replace("firecracker_", "");
 				itemModels().withExistingParent(path, mcLoc("item/generated"))
 						.texture("layer0", modLoc("item/" + ModGeoResources.path(path)))

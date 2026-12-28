@@ -195,7 +195,7 @@ class FixtureMesh {
 		return List.copyOf(vertices);
 	}
 
-	/** 没有独立实体模型的摔炮和窜天猴按物品纹理的透明轮廓挤出。 */
+	/** 没有独立实体模型的摔炮按物品纹理的透明轮廓挤出。 */
 	void extrude(BufferedImage image) {
 		for (int y = 0; y < image.getHeight(); y++) {
 			for (int x = 0; x < image.getWidth(); x++) {

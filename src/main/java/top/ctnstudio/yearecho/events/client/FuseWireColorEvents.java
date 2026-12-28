@@ -42,6 +42,6 @@ public class FuseWireColorEvents {
 		return new Item[]{YearEchoItems.FIRECRACKER_NORMAL.get(), YearEchoItems.FIRECRACKER_SNAP.get(),
 				YearEchoItems.FIRECRACKER_LARGE.get(), YearEchoItems.FIRECRACKER_CHAIN.get(),
 				YearEchoItems.FIRECRACKER_TWO_STAGE.get(), YearEchoItems.FIRECRACKER_MATCH.get(),
-				YearEchoItems.SKY_MONKEY.get(), YearEchoItems.BIG_RED_FIRECRACKER.get()};
+				YearEchoItems.BIG_RED_FIRECRACKER.get()};
 	}
 }

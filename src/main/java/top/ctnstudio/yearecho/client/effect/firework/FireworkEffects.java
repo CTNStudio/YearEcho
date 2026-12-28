@@ -30,7 +30,7 @@ import java.util.List;
 public class FireworkEffects {
 	private static final double VANILLA_RANGE_SQUARED = 32.0 * 32.0;
 	private static final double MAX_OUTLINE_RANGE_SQUARED = 96.0 * 96.0;
-	private static final List<FireworkExplosion> DEFAULT_FESTIVAL_EXPLOSIONS = List.of(
+	public static final List<FireworkExplosion> DEFAULT_FESTIVAL_EXPLOSIONS = List.of(
 			new FireworkExplosion(
 					FireworkExplosion.Shape.BURST,
 					IntList.of(0xFF2B2B, 0xFFD23F, 0xFF6B35),
@@ -181,16 +181,27 @@ public class FireworkEffects {
 	}
 
 	public static void stars(Level level, Vec3 center, Vec3 motion, List<FireworkExplosion> explosions) {
+		stars(level, center, motion, explosions, false);
+	}
+
+	public static void stars(Level level, Vec3 center, Vec3 motion, List<FireworkExplosion> explosions, boolean compact) {
 		if (explosions.isEmpty()) {
 			level.createFireworks(center.x, center.y, center.z, motion.x, motion.y, motion.z, explosions);
 			return;
 		}
-		Minecraft.getInstance().particleEngine.add(new VisualStarter((ClientLevel) level, center, motion, explosions));
+		Minecraft.getInstance().particleEngine.add(new VisualStarter((ClientLevel) level, center, motion, explosions, compact));
 	}
 
 	public static class VisualStarter extends FireworkParticles.Starter {
-		private VisualStarter(ClientLevel level, Vec3 center, Vec3 motion, List<FireworkExplosion> explosions) {
+		private final boolean compact;
+
+		private VisualStarter(ClientLevel level, Vec3 center, Vec3 motion, List<FireworkExplosion> explosions, boolean compact) {
 			super(level, center.x, center.y, center.z, motion.x, motion.y, motion.z, Minecraft.getInstance().particleEngine, explosions);
+			this.compact = compact;
+		}
+
+		public boolean compact() {
+			return compact;
 		}
 	}
 }

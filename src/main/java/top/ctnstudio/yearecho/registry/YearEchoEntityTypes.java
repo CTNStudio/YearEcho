@@ -25,6 +25,7 @@ import top.ctnstudio.yearecho.world.entity.firework.RocketChairEntity;
 
 public class YearEchoEntityTypes {
 	public static final AABB BIG_FIRECRACKER_BOUNDS = body(6.0, 12.0, 6.0);
+	public static final AABB SKY_MONKEY_BOUNDS = body(3.5, 12.75, 3.5);
 	public static final AABB FIREWORK_ROCKET_BOUNDS = body(5.0, 22.4, 5.0);
 	public static final double FIRECRACKER_WIDTH = 3.0;
 	public static final double FIRECRACKER_HEIGHT = 7.0;
@@ -67,6 +68,8 @@ public class YearEchoEntityTypes {
 			"firework_tube_normal", FireworkTubeEntity::new, 0.4F, 0.65F, 8, 1);
 	public static final DeferredHolder<EntityType<?>, EntityType<FireworkTubeEntity>> FIREWORK_ROCKET = registerMiscEntity(
 			"firework_rocket", FireworkTubeEntity::new, 0.3125F, 1.4F, 8, 1);
+	public static final DeferredHolder<EntityType<?>, EntityType<FireworkTubeEntity>> SKY_MONKEY = registerMiscEntity(
+			"sky_monkey", FireworkTubeEntity::new, 0.21875F, 0.796875F, 8, 1);
 	public static final DeferredHolder<EntityType<?>, EntityType<TwoStageFirecrackerEntity>> FIRECRACKER_TWO_STAGE = registerMiscEntity(
 			"firecracker_two_stage", TwoStageFirecrackerEntity::new, 0.35F, 0.72F, 8, 1);
 	public static final DeferredHolder<EntityType<?>, EntityType<LargeFireworkTubeEntity>> FIREWORK_TUBE_LARGE = registerMiscEntity(

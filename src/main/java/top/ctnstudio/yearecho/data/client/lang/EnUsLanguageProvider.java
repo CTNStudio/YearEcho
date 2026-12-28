@@ -477,7 +477,7 @@ public class EnUsLanguageProvider extends LanguageProvider {
 		add("tooltip.yearecho.controls.sample", "Offhand: snow, sand, gravel or concrete powder");
 		add("tooltip.yearecho.controls.shots", "%s/%s shots left · Fits a firework rack");
 		add("tooltip.yearecho.controls.shovel", "%1$s to scatter · %2$s for finer flow · %3$s to toss");
-		add("tooltip.yearecho.controls.sky", "%1$s to launch · Targets a nearby rising Nian");
+		add("tooltip.yearecho.controls.sky", "%1$s to place · Ignite to target a nearby rising Nian");
 		add("tooltip.yearecho.controls.snap", "%1$s to throw · Pops on impact");
 		add("tooltip.yearecho.controls.split", "%3$s to split · Empty hand %1$s to collect");
 		add("tooltip.yearecho.controls.stage", "Lights in two stages: lift-off, then burst");
@@ -487,6 +487,7 @@ public class EnUsLanguageProvider extends LanguageProvider {
 	}
 
 	private void addFestivalGuideAndTools() {
+		add(YearEchoEntityTypes.SKY_MONKEY.get(), "Sky Monkey");
 		add("item.yearecho.sky_monkey", "Sky Monkey");
 		add("item.yearecho.lantern_riddle", "Lantern Riddle");
 		add("item.yearecho.iron_flower", "Iron Flower Show");

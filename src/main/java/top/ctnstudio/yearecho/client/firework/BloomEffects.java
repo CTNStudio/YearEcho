@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.firework;
 
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.core.particles.ParticleTypes;
@@ -29,9 +30,11 @@ public class BloomEffects {
 	private final Vec3 right;
 	private final Vec3 forward;
 	private final Shot shot;
+	private final boolean compact;
 	private int age;
 
-	private BloomEffects(Level world, Vec3 center, Shot shot) {
+	private BloomEffects(Level world, Vec3 center, Shot shot, boolean compact) {
+		this.compact = compact;
 		this.world = world;
 		this.center = center;
 		this.shot = shot;
@@ -43,6 +46,7 @@ public class BloomEffects {
 
 	public static void physical(Entity rocket, ItemStack stack) {
 		var level = rocket.level();
+		boolean compact = stack.is(YearEchoItems.SKY_MONKEY.get());
 		FirecrackerEffects.rocketBurst(level, rocket.position());
 		level.playLocalSound(rocket.getX(), rocket.getY(), rocket.getZ(), YearEchoSounds.burst(ShowItems.soundCue(stack)),
 				SoundSource.AMBIENT, 1.0F, 1, true);
@@ -50,18 +54,25 @@ public class BloomEffects {
 		var fireworks = ShowItems.inherited(stack);
 		List<FireworkExplosion> stars = fireworks == null ? List.of() : fireworks.explosions();
 		if (program != null && !program.shot(0).usesVanillaBloom()) {
-			start(level, rocket.position(), program.shot(0));
+			start(level, rocket.position(), program.shot(0), compact);
 			if (stars.size() <= 1) { return; }
 			stars = stars.subList(1, stars.size());
 		}
-		FireworkEffects.stars(level, rocket.position(), rocket.getDeltaMovement(), stars);
+		if (compact && stars.isEmpty()) {
+			stars = FireworkEffects.DEFAULT_FESTIVAL_EXPLOSIONS;
+		}
+		FireworkEffects.stars(level, rocket.position(), compact ? Vec3.ZERO : rocket.getDeltaMovement(), stars, compact);
 	}
 
 	public static void start(Level world, Vec3 center, Shot shot) {
+		start(world, center, shot, false);
+	}
+
+	private static void start(Level world, Vec3 center, Shot shot, boolean compact) {
 		if (ACTIVE.size() >= 32) {
 			ACTIVE.removeFirst();
 		}
-		ACTIVE.addLast(new BloomEffects(world, center, shot));
+		ACTIVE.addLast(new BloomEffects(world, center, shot, compact));
 	}
 
 	public static void tick(ClientTickEvent.Post event) {
@@ -88,9 +99,15 @@ public class BloomEffects {
 				continue;
 			}
 			Vec3 point = BloomPattern.point(shot, index, time);
+			if (compact) {
+				point = point.scale(CompactSpark.displacement(1.0));
+			}
 			Vec3 pos = center.add(right.scale(point.x)).add(0, point.y, 0).add(forward.scale(point.z));
 			int color = BloomPattern.color(shot, index, time);
 			var spark = Minecraft.getInstance().particleEngine.createParticle(ParticleTypes.FIREWORK, pos.x, pos.y, pos.z, 0, 0, 0);
+			if (compact && spark instanceof CompactSpark scaled) {
+				scaled.yearEcho$compact();
+			}
 			if (spark instanceof SimpleAnimatedParticle star) {
 				star.setColor(color);
 				star.setLifetime(shot.trail() ? 8 : 3);

@@ -3,7 +3,7 @@ def icons = layout.projectDirectory.dir('src/main/resources/assets/yearecho/text
 def paperOutput = layout.buildDirectory.dir('generated/wrapper')
 def wrapperSprites = tasks.register('generateWrapperSprites') {
     inputs.files(fileTree(icons) {
-        include 'firecracker/*.png', 'sky_monkey.png', 'firework/sky_monkey.png'
+        include 'firecracker/*.png'
     }).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(paperOutput)
     doLast {

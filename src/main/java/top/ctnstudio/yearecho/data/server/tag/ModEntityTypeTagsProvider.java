@@ -30,7 +30,7 @@ public class ModEntityTypeTagsProvider extends EntityTypeTagsProvider {
 		tag(YearEchoEntityTypeTags.FIRECRACKERS).addTag(YearEchoEntityTypeTags.PHYSICAL_FIRECRACKERS)
 				.add(YearEchoEntityTypes.FIRECRACKER_SNAP.get());
 		tag(YearEchoEntityTypeTags.PHYSICAL_FIREWORKS).add(YearEchoEntityTypes.FIREWORK_TUBE_LONG.get(), YearEchoEntityTypes.FIREWORK_TUBE_NORMAL.get(),
-				YearEchoEntityTypes.FIREWORK_TUBE_LARGE.get(), YearEchoEntityTypes.FIREWORK_ROCKET.get());
+				YearEchoEntityTypes.FIREWORK_TUBE_LARGE.get(), YearEchoEntityTypes.FIREWORK_ROCKET.get(), YearEchoEntityTypes.SKY_MONKEY.get());
 		tag(YearEchoEntityTypeTags.FIREWORKS).addTag(YearEchoEntityTypeTags.FIRECRACKERS).addTag(YearEchoEntityTypeTags.PHYSICAL_FIREWORKS);
 		tag(YearEchoEntityTypeTags.PYROTECHNICS).addTag(YearEchoEntityTypeTags.FIREWORKS);
 		tag(YearEchoEntityTypeTags.PHYSICS_BODIES)

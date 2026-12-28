@@ -25,7 +25,6 @@ import top.ctnstudio.yearecho.world.item.festival.FestivalPerformanceItem;
 import top.ctnstudio.yearecho.world.item.festival.LanternRiddleItem;
 import top.ctnstudio.yearecho.world.item.festival.RedEnvelopeItem;
 import top.ctnstudio.yearecho.world.item.festival.ReunionFoodItem;
-import top.ctnstudio.yearecho.world.item.festival.SkyMonkeyItem;
 import top.ctnstudio.yearecho.world.item.firecracker.BigRedFirecrackerItem;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
@@ -102,8 +101,8 @@ public class YearEchoItems {
 
 	public static final DeferredItem<LargeFirecrackerItem> FIRECRACKER_LARGE =
 			ITEMS.register("firecracker_large", () -> new LargeFirecrackerItem(new Item.Properties()));
-	public static final DeferredItem<SkyMonkeyItem> SKY_MONKEY =
-			ITEMS.register("sky_monkey", () -> new SkyMonkeyItem(new Item.Properties()));
+	public static final DeferredItem<FirecrackerPropItem> SKY_MONKEY =
+			ITEMS.registerItem("sky_monkey", FirecrackerPropItem::new);
 	public static final DeferredItem<GrainTool> BROOM = ITEMS.register("broom", GrainTool::new);
 	public static final DeferredItem<GrainTool> GRAIN_SHOVEL = ITEMS.register("grain_shovel", GrainTool::new);
 	public static final DeferredItem<GrainTool> DUSTPAN = ITEMS.register("dustpan", GrainTool::new);

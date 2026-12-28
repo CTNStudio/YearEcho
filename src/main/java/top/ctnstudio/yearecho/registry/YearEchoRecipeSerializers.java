@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.registry;
 
+import top.ctnstudio.yearecho.common.recipe.SkyMonkeyRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
@@ -20,6 +21,8 @@ public class YearEchoRecipeSerializers {
 
 	public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<StickyFirecrackerRecipe>> STICKY_FIRECRACKER =
 			SERIALIZERS.register("sticky_firecracker", () -> new SimpleCraftingRecipeSerializer<>(StickyFirecrackerRecipe::new));
+	public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<SkyMonkeyRecipe>> SKY_MONKEY =
+			SERIALIZERS.register("sky_monkey", () -> new SimpleCraftingRecipeSerializer<>(SkyMonkeyRecipe::new));
 	public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<WaxingRecipe>> WAXING =
 			SERIALIZERS.register("waxing", () -> new SimpleCraftingRecipeSerializer<>(WaxingRecipe::new));
 	public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<UnwaxingRecipe>> UNWAXING =

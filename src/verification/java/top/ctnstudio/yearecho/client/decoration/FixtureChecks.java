@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import top.ctnstudio.yearecho.client.effect.IgnitionSparks;
+import com.google.gson.JsonElement;
+import java.util.Locale;
 import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import software.bernie.geckolib.loading.json.typeadapter.KeyFramesAdapter;
 import software.bernie.geckolib.loading.object.BakedAnimations;
@@ -70,6 +73,7 @@ public class FixtureChecks {
 	public static void run() throws IOException {
 		checkLocators();
 		checkPyro();
+		checkSkyMonkey();
 		var redGeometry = read("geo/entity/firecracker/big_red_section.geo").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
 		var red = new BigRedModel(redGeometry);
 		for (var direction : List.of(new Vec3(1, 0, 0), new Vec3(0, 0, 1), new Vec3(2, 3, 4))) {
@@ -159,6 +163,40 @@ public class FixtureChecks {
 			throw new AssertionError("Removed lighter block still present");
 		}
 	}
+	private static void checkSkyMonkey() throws IOException {
+		JsonObject animations = read("animations/entity/firework/sky_monkey.animation").getAsJsonObject("animations");
+		BakedAnimations baked = KeyFramesAdapter.GEO_GSON.fromJson(animations, BakedAnimations.class);
+		for (String phase : List.of("charge", "launch")) {
+			String key = "animation.sky_rocket." + phase;
+			double duration = animations.getAsJsonObject(key).get("animation_length").getAsDouble();
+			if (baked.getAnimation(key) == null || duration != (phase.equals("charge") ? 0.5 : 0.3)) {
+				throw new AssertionError("Sky monkey animation " + key);
+			}
+		}
+		JsonObject rotations = animations.getAsJsonObject("animation.sky_rocket.charge").getAsJsonObject("bones")
+				.getAsJsonObject("root").getAsJsonObject("rotation");
+		for (int tick = 0; tick <= 10; tick++) {
+			String time = String.format(Locale.ROOT, "%.2f", tick / 20.0);
+			double angle = Math.toRadians(rotations.getAsJsonArray(time).get(2).getAsDouble());
+			double x = (2.15 * Math.cos(angle) - 8.15 * Math.sin(angle)) / 16;
+			double y = (8.15 * Math.cos(angle) + 2.15 * Math.sin(angle)) / 16;
+			if (IgnitionSparks.skyMonkeySpark(tick).distanceToSqr(x, y, 0) > 1.0E-8) {
+				throw new AssertionError("Detached spark at " + time);
+			}
+		}
+		JsonObject model = read("geo/entity/firework/sky_monkey.geo").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+		for (JsonElement entry : model.getAsJsonArray("bones")) {
+			JsonObject bone = entry.getAsJsonObject();
+			if (!bone.get("name").getAsString().equals("fuse")) continue;
+			if (!bone.getAsJsonObject("locators").getAsJsonArray("spark").toString().equals("[-2.15,8.15,0]")) {
+				throw new AssertionError("Sky monkey spark moved");
+			}
+			SkyMonkeyChecks.run();
+			return;
+		}
+		throw new AssertionError("Missing sky monkey fuse");
+	}
+
 	private static void checkPyro() throws IOException {
 		var data = read("pyro_visuals");
 		PyroVisuals.load(data);

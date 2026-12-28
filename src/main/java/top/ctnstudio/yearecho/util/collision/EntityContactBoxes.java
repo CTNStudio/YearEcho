@@ -244,6 +244,7 @@ public class EntityContactBoxes {
 			return firework.localContactBounds();
 		}
 		if (prop instanceof FireworkTubeEntity carrier) {
+			if (carrier.isSkyMonkey()) return YearEchoEntityTypes.SKY_MONKEY_BOUNDS;
 			return carrier.isLongTube() ? YearEchoEntityTypes.FIREWORK_TUBE_LONG_BOUNDS : carrier.isRocket()
 							? YearEchoEntityTypes.FIREWORK_ROCKET_BOUNDS : YearEchoEntityTypes.FIREWORK_TUBE_NORMAL_BOUNDS;
 		}

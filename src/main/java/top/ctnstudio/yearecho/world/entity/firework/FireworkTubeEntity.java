@@ -1,5 +1,12 @@
 package top.ctnstudio.yearecho.world.entity.firework;
 
+import java.util.Optional;
+import net.minecraft.server.level.ServerPlayer;
+import top.ctnstudio.yearecho.world.entity.festival.NianBeast;
+import java.util.Comparator;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -70,7 +77,28 @@ public class FireworkTubeEntity extends FireworkCarrierEntity implements GeoEnti
 	}
 
 	public boolean isRocket() {
-		return getType() == YearEchoEntityTypes.FIREWORK_ROCKET.get();
+		return isSkyMonkey() || getType() == YearEchoEntityTypes.FIREWORK_ROCKET.get();
+	}
+
+	public boolean isSkyMonkey() {
+		return getType() == YearEchoEntityTypes.SKY_MONKEY.get();
+	}
+
+	@Override
+	protected boolean sticksOnContact() {
+		return isSkyMonkey() && (!isIgnited() || getFuseTicks() > 0);
+	}
+
+	@Override
+	protected Vec3 flightDirection() {
+		if (isSkyMonkey() && level() instanceof ServerLevel server && ownerUuid != null
+				&& server.getEntity(ownerUuid) instanceof ServerPlayer player) {
+			Optional<NianBeast> target = server.getEntitiesOfClass(NianBeast.class, getBoundingBox().inflate(24),
+					beast -> beast.takingOff() && player.hasLineOfSight(beast)).stream()
+					.min(Comparator.comparingDouble(this::distanceToSqr));
+			if (target.isPresent()) return target.get().getBoundingBox().getCenter().subtract(position()).normalize();
+		}
+		return super.flightDirection();
 	}
 
 	public boolean isIgnited() {
@@ -97,7 +125,11 @@ public class FireworkTubeEntity extends FireworkCarrierEntity implements GeoEnti
 		setIgnited(true);
 		resetFuseExposure();
 		PyroProgress.entityLit(this, owner);
-		startFuse(DEFAULT_FUSE_TICKS);
+		if (isSkyMonkey()) {
+			beginCountdown(10);
+		} else {
+			startFuse(DEFAULT_FUSE_TICKS);
+		}
 		setFlightTicks(0);
 		if (!isSalvo()) {
 			claimBasin();
@@ -291,30 +323,40 @@ public class FireworkTubeEntity extends FireworkCarrierEntity implements GeoEnti
 			return;
 		}
 		if (level() instanceof ServerLevel server) {
-			var shot = rocketShot();
-			Vec3 movement = getDeltaMovement();
-			int deadline = MAX_FLIGHT_TICKS + flightDurationBonusTicks(10);
-			if (shot == null) {
-				movement = FireworkFlightUtil.accelerate(flightDirection(), movement, ACCELERATION, MAX_SPEED);
-			} else {
-				deadline = shot.trigger() == FireworkProgram.Trigger.TIMER ? (shot.flight() + 1) * 10 : 120;
-				movement = switch (shot.trigger()) {
-					case APEX -> movement.add(0, -0.05, 0);
-					case IMPACT -> movement.add(0, -0.04, 0);
-					case TIMER -> movement;
-				};
-			}
-			setDeltaMovement(movement);
-			boolean carrying = moveInFlight(server, movement);
-			setFlightTicks(getFlightTicks() + 1);
-			boolean triggered = shot != null && switch (shot.trigger()) {
-				case APEX -> getDeltaMovement().y <= 0.0;
-				case IMPACT -> !carrying && (horizontalCollision || verticalCollision);
-				case TIMER -> false;
+			tickFlight(server);
+		}
+	}
+
+	private void tickFlight(ServerLevel server) {
+		FireworkProgram.Shot shot = rocketShot();
+		Vec3 movement = getDeltaMovement();
+		int deadline = MAX_FLIGHT_TICKS + flightDurationBonusTicks(10);
+		if (shot == null) {
+			movement = FireworkFlightUtil.accelerate(flightDirection(), movement, ACCELERATION, MAX_SPEED);
+		} else {
+			deadline = shot.trigger() == FireworkProgram.Trigger.TIMER ? (shot.flight() + 1) * 10 : 120;
+			movement = switch (shot.trigger()) {
+				case APEX -> movement.add(0, -0.05, 0);
+				case IMPACT -> movement.add(0, -0.04, 0);
+				case TIMER -> movement;
 			};
-			if (triggered || getFlightTicks() >= deadline) {
-				explode(server);
+		}
+		setDeltaMovement(movement);
+		boolean carrying = moveInFlight(server, movement);
+		setFlightTicks(getFlightTicks() + 1);
+		boolean triggered = shot != null && switch (shot.trigger()) {
+			case APEX -> getDeltaMovement().y <= 0.0;
+			case IMPACT -> !carrying && (horizontalCollision || verticalCollision);
+			case TIMER -> false;
+		};
+		if (isSkyMonkey() && ownerUuid != null && server.getEntity(ownerUuid) instanceof ServerPlayer player) {
+			for (NianBeast beast : server.getEntitiesOfClass(NianBeast.class, getBoundingBox().inflate(3), NianBeast::takingOff)) {
+				beast.interruptLaunch(player);
+				triggered = true;
 			}
+		}
+		if (triggered || getFlightTicks() >= deadline) {
+			explode(server);
 		}
 	}
 
@@ -400,7 +442,16 @@ public class FireworkTubeEntity extends FireworkCarrierEntity implements GeoEnti
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		registerPyroControllers(controllers);
+		if (!isSkyMonkey()) {
+			registerPyroControllers(controllers);
+			return;
+		}
+		RawAnimation charge = RawAnimation.begin().thenPlay("animation.sky_rocket.charge");
+		RawAnimation launch = RawAnimation.begin().thenPlay("animation.sky_rocket.launch");
+		controllers.add(new AnimationController<>(this, "launch", 0, state -> {
+			if (!isIgnited() || getFlightTicks() >= 6) return PlayState.STOP;
+			return state.setAndContinue(getFuseTicks() > 0 ? charge : launch);
+		}));
 	}
 
 	@Override

@@ -19,6 +19,14 @@ import top.ctnstudio.yearecho.common.resource.ModParticleEffects;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 
 public class IgnitionSparks {
+	private static final double[] CHARGE_Z = {0, 0.2, -0.3, 0.45, -0.55, 0.7, -0.85, 1, -1.2, 1.4, -1.6};
+
+	/** 模型以杆底为原点，Gecko 的正 Z 旋转方向与 Vec3.zRot 相反。 */
+	public static Vec3 skyMonkeySpark(int elapsed) {
+		double angle = Math.toRadians(CHARGE_Z[Math.clamp(elapsed, 0, 10)]);
+		return new Vec3(2.15 / 16, 8.15 / 16, 0).zRot((float) -angle);
+	}
+
 	public static void emit(Level level, Vec3 position) {
 		emit(level, position, false);
 	}
@@ -78,6 +86,10 @@ public class IgnitionSparks {
 
 		String model = "firework_tube_large";
 		if (carrier instanceof FireworkTubeEntity tube) {
+			if (tube.isSkyMonkey()) {
+				Vec3 spark = skyMonkeySpark(10 - tube.getFuseTicks());
+				return EntityContactBoxes.localToWorldPosition(carrier, spark, 1.0F);
+			}
 			model = tube.isRocket() ? "firework_rocket" : tube.isLongTube() ? "firework_tube_long" : "firework_tube_normal";
 		}
 		Vec3 local = FireworkLocators.fuseTip(model, carrier.fuseRemainingRatio(1));

@@ -167,7 +167,7 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 		beginCountdown(initialFuseTicks(fallback));
 	}
 
-	private void beginCountdown(int ticks) {
+	protected void beginCountdown(int ticks) {
 		entityData.set(FUSE_TOTAL_TICKS, Math.max(1, ticks));
 		setFuseTicks(ticks);
 	}
@@ -352,6 +352,7 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 			return stored.copyWithCount(1);
 		}
 		if (this instanceof FireworkTubeEntity firework) {
+			if (firework.isSkyMonkey()) return new ItemStack(YearEchoItems.SKY_MONKEY.get());
 			if (firework.isRocket()) {
 				return new ItemStack(Items.FIREWORK_ROCKET);
 			}

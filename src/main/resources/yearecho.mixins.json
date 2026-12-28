@@ -37,6 +37,7 @@
 
 		"client.ShowBloomMixin",
 		"client.FireworkStarterMixin",
+		"client.FireworkSparkMixin",
 		"client.FuseWireSoundMixin",
 		"client.PaperExplosionMixin",
 		"client.BasinHeadLayerMixin",

@@ -1,5 +1,9 @@
 package top.ctnstudio.yearecho.client.compat.jei;
 
+import net.minecraft.core.NonNullList;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
+import top.ctnstudio.yearecho.common.recipe.SkyMonkeyRecipe;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import top.ctnstudio.yearecho.client.firework.WorkbenchScreen;
@@ -175,6 +179,9 @@ public class YearEchoJeiPlugin implements IModPlugin {
 				Ingredient.of(YearEchoItemTags.WAXABLE_ITEMS), Ingredient.of(Items.HONEYCOMB));
 		addDynamicRecipe(craftingRecipes, "unwaxing/tag", DynamicTagCraftingRecipe.Mode.UNWAX, YearEchoItemTags.UNWAXABLE_ITEMS,
 				Ingredient.of(YearEchoItemTags.UNWAXABLE_ITEMS), Ingredient.of(ItemTags.AXES));
+		craftingRecipes.add(new RecipeHolder<>(YearEcho.id("sky_monkey"), new ShapelessRecipe("", CraftingBookCategory.MISC,
+				new ItemStack(YearEchoItems.SKY_MONKEY.get(), SkyMonkeyRecipe.OUTPUT),
+				NonNullList.of(Ingredient.EMPTY, Ingredient.of(Items.STICK), Ingredient.of(Items.FIREWORK_ROCKET)))));
 		registration.addRecipes(RecipeTypes.CRAFTING, craftingRecipes);
 
 		List<ItemStack> worldItems = taggedItems(YearEchoItemTags.PYROTECHNICS)
