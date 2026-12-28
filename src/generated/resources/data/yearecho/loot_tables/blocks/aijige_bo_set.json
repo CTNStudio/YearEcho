@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "yearecho:aijige_bo_set",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "servings": "18"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "yearecho:aijige_bo_set"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

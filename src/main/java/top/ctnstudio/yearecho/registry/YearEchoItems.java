@@ -126,10 +126,10 @@ public class YearEchoItems {
 	public static final RegistryObject<EnsembleScoreItem> GOLDEN_SNAKE_SCORE = ITEMS.register("golden_snake_score",
 			() -> new EnsembleScoreItem(new Item.Properties().stacksTo(1), GoldenSnakeScore.create()));
 	public static final RegistryObject<EnsembleScoreItem> ENSEMBLE_SCORE = ITEMS.register("ensemble_score", () -> new EnsembleScoreItem(new Item.Properties().stacksTo(1)));
-	public static final RegistryObject<Item> DUMPLING = dish("dumpling", 5, 0.6F);
+	public static final RegistryObject<Item> DUMPLING = dish("dumpling", 3, 0.6F);
 	public static final RegistryObject<Item> CANDY = dish("candy", 1, 0.1F);
 	public static final RegistryObject<Item> RED_DATE = dish("red_date", 2, 0.3F);
-	public static final RegistryObject<Item> TANGYUAN = dish("tangyuan", 6, 0.6F, Items.BOWL);
+	public static final RegistryObject<Item> TANGYUAN = dish("tangyuan", 4, 0.6F, Items.BOWL);
 	public static final RegistryObject<Item> YUANXIAO = dish("yuanxiao", 6, 0.6F);
 	public static final RegistryObject<Item> LANTERN_RIDDLE = ITEMS.register("lantern_riddle",
 			() -> new LanternRiddleItem(new Item.Properties().stacksTo(1)));
@@ -177,17 +177,90 @@ public class YearEchoItems {
 	public static final RegistryObject<BlockItem> PORCELAIN_PLATE = blockItem(YearEchoBlocks.PORCELAIN_PLATE);
 	public static final RegistryObject<BlockItem> WHOLE_FISH = blockItem(YearEchoBlocks.WHOLE_FISH);
 	public static final RegistryObject<BlockItem> POON_CHOI = blockItem(YearEchoBlocks.POON_CHOI);
-	public static final RegistryObject<BlockItem> RICE_CAKE = blockItem(YearEchoBlocks.RICE_CAKE);
+	public static final RegistryObject<BlockItem> RICE_CAKE = ITEMS.register("rice_cake",
+			() -> new BlockItem(YearEchoBlocks.RICE_CAKE.get(), new Item.Properties().stacksTo(16)));
 	public static final RegistryObject<BlockItem> DRIED_RED_DATE = blockItem(YearEchoBlocks.DRIED_RED_DATE);
-	public static final RegistryObject<BlockItem> DUMPLINGS = blockItem(YearEchoBlocks.DUMPLINGS);
+	public static final RegistryObject<BlockItem> DUMPLING_PLATE = ITEMS.register("dumpling_plate",
+			() -> new BlockItem(YearEchoBlocks.DUMPLING_PLATE.get(), new Item.Properties().stacksTo(1)));
+	public static final RegistryObject<BlockItem> CIBA = ITEMS.register("ciba",
+			() -> new top.ctnstudio.yearecho.food.EdibleDish(YearEchoBlocks.CIBA.get(), new Item.Properties().stacksTo(8).food(new FoodProperties.Builder().nutrition(8).saturationMod(0.6F).build())));
+	public static final RegistryObject<BlockItem> LARGE_TANGYUAN_BOWL = ITEMS.register("large_tangyuan_bowl",
+			() -> new BlockItem(YearEchoBlocks.LARGE_TANGYUAN_BOWL.get(), new Item.Properties().stacksTo(1)));
+	public static final RegistryObject<BlockItem> PULUO = ITEMS.register("puluo",
+			() -> new top.ctnstudio.yearecho.food.EdibleDish(YearEchoBlocks.PULUO.get(), new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(17).saturationMod(0.6F).build())));
+	public static final RegistryObject<Item> PITIER_MANGDA = dish("pitier_mangda", 3, 0.6F);
+	public static final RegistryObject<BlockItem> PITIER_MANGDA_SET = ITEMS.register("pitier_mangda_set",
+			() -> new BlockItem(YearEchoBlocks.PITIER_MANGDA_SET.get(), new Item.Properties().stacksTo(1)));
+	public static final RegistryObject<BlockItem> GEXI = ITEMS.register("gexi",
+			() -> new top.ctnstudio.yearecho.food.EdibleDish(YearEchoBlocks.GEXI.get(), new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(15).saturationMod(0.6F).build())));
+	public static final RegistryObject<BlockItem> LANMAN = ITEMS.register("lanman",
+			() -> new top.ctnstudio.yearecho.food.EdibleDish(YearEchoBlocks.LANMAN.get(), new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(14).saturationMod(0.6F).build())));
+	public static final RegistryObject<Item> QUQU_ER = dish("ququ_er", 5, 0.6F);
+	public static final RegistryObject<BlockItem> QUQU_ER_SET = ITEMS.register("ququ_er_set",
+			() -> new BlockItem(YearEchoBlocks.QUQU_ER_SET.get(), new Item.Properties().stacksTo(1)));
+	public static final RegistryObject<Item> YOUXIANG = dish("youxiang", 6, 0.6F);
+	public static final RegistryObject<BlockItem> YOUXIANG_SET = ITEMS.register("youxiang_set",
+			() -> new BlockItem(YearEchoBlocks.YOUXIANG_SET.get(), new Item.Properties().stacksTo(1)));
+	public static final RegistryObject<Item> SANZI = dish("sanzi", 3, 0.6F);
+	public static final RegistryObject<BlockItem> SANZI_SET = ITEMS.register("sanzi_set",
+			() -> new BlockItem(YearEchoBlocks.SANZI_SET.get(), new Item.Properties().stacksTo(1)));
+	public static final RegistryObject<Item> BABAO_TEA = dish("babao_tea", 2, 0.6F);
+	public static final RegistryObject<BlockItem> BABAO_TEA_SET = ITEMS.register("babao_tea_set",
+			() -> new BlockItem(YearEchoBlocks.BABAO_TEA_SET.get(), new Item.Properties().stacksTo(1)));
+	public static final RegistryObject<BlockItem> XUEGUAN_SOUP = ITEMS.register("xueguan_soup",
+			() -> new top.ctnstudio.yearecho.food.EdibleDish(YearEchoBlocks.XUEGUAN_SOUP.get(), new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(8).saturationMod(0.6F).build())));
+	public static final RegistryObject<Item> CHILI_BONE = dish("chili_bone", 10, 0.6F);
+	public static final RegistryObject<BlockItem> CHILI_BONE_SET = ITEMS.register("chili_bone_set",
+			() -> new BlockItem(YearEchoBlocks.CHILI_BONE_SET.get(), new Item.Properties().stacksTo(1)));
+	public static final RegistryObject<BlockItem> GUIFENG_SOUP = ITEMS.register("guifeng_soup",
+			() -> new top.ctnstudio.yearecho.food.EdibleDish(YearEchoBlocks.GUIFENG_SOUP.get(), new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(7).saturationMod(0.6F).build())));
+	public static final RegistryObject<Item> MIANCAI_BA = dish("miancai_ba", 8, 0.6F);
+	public static final RegistryObject<Item> CHONG_TEA = dish("chong_tea", 0, 0.6F);
+	public static final RegistryObject<BlockItem> CHONG_TEA_SET = ITEMS.register("chong_tea_set",
+			() -> new BlockItem(YearEchoBlocks.CHONG_TEA_SET.get(), new Item.Properties().stacksTo(1)));
+	public static final RegistryObject<Item> WANHUA_TEA = dish("wanhua_tea", 2, 0.6F);
+	public static final RegistryObject<BlockItem> WANHUA_TEA_SET = ITEMS.register("wanhua_tea_set",
+			() -> new BlockItem(YearEchoBlocks.WANHUA_TEA_SET.get(), new Item.Properties().stacksTo(1)));
+	public static final RegistryObject<BlockItem> MASHED_FISH = ITEMS.register("mashed_fish",
+			() -> new top.ctnstudio.yearecho.food.EdibleDish(YearEchoBlocks.MASHED_FISH.get(), new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(12).saturationMod(0.6F).build())));
+	public static final RegistryObject<BlockItem> SOUR_FISH = ITEMS.register("sour_fish",
+			() -> new top.ctnstudio.yearecho.food.EdibleDish(YearEchoBlocks.SOUR_FISH.get(), new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(13).saturationMod(0.6F).build())));
+	public static final RegistryObject<Item> STICKY_BEAN_BUN = dish("sticky_bean_bun", 2, 0.6F);
+	public static final RegistryObject<BlockItem> STICKY_BEAN_BUN_SET = ITEMS.register("sticky_bean_bun_set",
+			() -> new BlockItem(YearEchoBlocks.STICKY_BEAN_BUN_SET.get(), new Item.Properties().stacksTo(1)));
+	public static final RegistryObject<Item> MAN_MEAT = dish("man_meat", 11, 0.6F);
+	public static final RegistryObject<BlockItem> MAN_MEAT_SET = ITEMS.register("man_meat_set",
+			() -> new BlockItem(YearEchoBlocks.MAN_MEAT_SET.get(), new Item.Properties().stacksTo(1)));
+	public static final RegistryObject<Item> SPRING_ROLL = dish("spring_roll", 4, 0.6F);
+	public static final RegistryObject<BlockItem> SPRING_ROLL_PLATE = ITEMS.register("spring_roll_plate",
+			() -> new BlockItem(YearEchoBlocks.SPRING_ROLL_PLATE.get(), new Item.Properties().stacksTo(1)));
+	public static final RegistryObject<Item> AIJIGE_BO = dish("aijige_bo", 4, 0.6F);
+	public static final RegistryObject<BlockItem> AIJIGE_BO_SET = ITEMS.register("aijige_bo_set",
+			() -> new BlockItem(YearEchoBlocks.AIJIGE_BO_SET.get(), new Item.Properties().stacksTo(1)));
+	public static final RegistryObject<BlockItem> FOOD_STEAMER = ITEMS.register("food_steamer",
+			() -> new BlockItem(YearEchoBlocks.FOOD_STEAMER.get(), new Item.Properties().stacksTo(16)));
+	public static final RegistryObject<BlockItem> FOOD_BASKET = ITEMS.register("food_basket",
+			() -> new BlockItem(YearEchoBlocks.FOOD_BASKET.get(), new Item.Properties().stacksTo(16)));
+	public static final RegistryObject<BlockItem> TEA_POT = ITEMS.register("tea_pot",
+			() -> new BlockItem(YearEchoBlocks.TEA_POT.get(), new Item.Properties().stacksTo(16)));
+	public static final RegistryObject<BlockItem> FOOD_CROCK = ITEMS.register("food_crock",
+			() -> new BlockItem(YearEchoBlocks.FOOD_CROCK.get(), new Item.Properties().stacksTo(16)));
+	public static final RegistryObject<BlockItem> FOOD_POT = ITEMS.register("food_pot",
+			() -> new BlockItem(YearEchoBlocks.FOOD_POT.get(), new Item.Properties().stacksTo(16)));
+	public static final RegistryObject<BlockItem> DUMPLINGS = ITEMS.register("dumplings",
+			() -> new BlockItem(YearEchoBlocks.DUMPLINGS.get(), new Item.Properties().stacksTo(1)));
 	public static final RegistryObject<BlockItem> SAUCE_DISH = blockItem(YearEchoBlocks.SAUCE_DISH);
 	public static final RegistryObject<BlockItem> SAUCE_DISH_WITH_SAUCE = blockItem(YearEchoBlocks.SAUCE_DISH_WITH_SAUCE);
 	public static final RegistryObject<BlockItem> SAUCE_DISH_WITH_VINEGAR = blockItem(YearEchoBlocks.SAUCE_DISH_WITH_VINEGAR);
 	public static final RegistryObject<BlockItem> YUANXIAO_BOWL = blockItem(YearEchoBlocks.YUANXIAO_BOWL);
-	public static final RegistryObject<BlockItem> TANGYUAN_BOWL = blockItem(YearEchoBlocks.TANGYUAN_BOWL);
-	public static final RegistryObject<BlockItem> FRIED_RICE_CAKE = blockItem(YearEchoBlocks.FRIED_RICE_CAKE);
-	public static final RegistryObject<BlockItem> RICE_CAKE_WITH_SAUCE = blockItem(YearEchoBlocks.RICE_CAKE_WITH_SAUCE);
-	public static final RegistryObject<BlockItem> FRIED_RICE_CAKE_WITH_SAUCE = blockItem(YearEchoBlocks.FRIED_RICE_CAKE_WITH_SAUCE);
+	public static final RegistryObject<BlockItem> TANGYUAN_BOWL = ITEMS.register("tangyuan_bowl",
+			() -> new BlockItem(YearEchoBlocks.TANGYUAN_BOWL.get(), new Item.Properties().stacksTo(1)));
+	public static final RegistryObject<BlockItem> FRIED_RICE_CAKE = ITEMS.register("fried_rice_cake",
+			() -> new BlockItem(YearEchoBlocks.FRIED_RICE_CAKE.get(), new Item.Properties().stacksTo(16)));
+	public static final RegistryObject<BlockItem> RICE_CAKE_WITH_SAUCE = ITEMS.register("rice_cake_with_sauce",
+			() -> new BlockItem(YearEchoBlocks.RICE_CAKE_WITH_SAUCE.get(), new Item.Properties().stacksTo(16)));
+	public static final RegistryObject<BlockItem> FRIED_RICE_CAKE_WITH_SAUCE = ITEMS.register("fried_rice_cake_with_sauce",
+			() -> new BlockItem(YearEchoBlocks.FRIED_RICE_CAKE_WITH_SAUCE.get(), new Item.Properties().stacksTo(16)));
 	public static final RegistryObject<BlockItem> KITCHEN_GOD_ALTAR = blockItem(YearEchoBlocks.KITCHEN_GOD_ALTAR);
 	public static final RegistryObject<BlockItem> CAISHEN_STATUE = blockItem(YearEchoBlocks.CAISHEN_STATUE);
 	public static final RegistryObject<BlockItem> GUZHENG_STAND = blockItem(YearEchoBlocks.GUZHENG_STAND);
@@ -208,7 +281,11 @@ public class YearEchoItems {
 	private static RegistryObject<Item> dish(String name, int nutrition, float saturation, @Nullable Item container) {
 		return ITEMS.register(name, () -> {
 			var food = new FoodProperties.Builder().nutrition(nutrition).saturationMod(saturation).alwaysEat();
-			var properties = new Item.Properties().stacksTo(16);
+			var properties = new Item.Properties().stacksTo(switch (name) {
+				case "dumpling" -> 20;
+				case "tangyuan", "miancai_ba", "spring_roll" -> 8;
+				default -> 16;
+			});
 			return new ReunionFoodItem(properties.food(food.build()), container);
 		});
 	}

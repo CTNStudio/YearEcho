@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "yearecho:item/sticky_bean_bun"
+  }
+}

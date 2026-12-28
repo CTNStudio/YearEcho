@@ -61,7 +61,7 @@ public class FeastBlock extends TablewareBlock {
 		if (hand != InteractionHand.MAIN_HAND || player.isSpectator() || level.getBlockState(pos) != state) {
 			return InteractionResult.PASS;
 		}
-		if (!player.canEat(false)) {
+		if (!player.canEat(player.hasEffect(top.ctnstudio.yearecho.food.MealBuff.CHILI.get()))) {
 			return level.isClientSide() && player.getMainHandItem().isEmpty() ? InteractionResult.CONSUME : InteractionResult.PASS;
 		}
 
@@ -71,7 +71,12 @@ public class FeastBlock extends TablewareBlock {
 			return InteractionResult.PASS;
 		}
 
-		player.getFoodData().eat(4, 0.6F);
+		boolean riceCake = top.ctnstudio.yearecho.food.Meal.of(asItem()) == top.ctnstudio.yearecho.food.Meal.RICE_CAKE;
+		if (riceCake) {
+			top.ctnstudio.yearecho.food.Meal.RICE_CAKE.serve(player);
+		} else {
+			player.getFoodData().eat(4, 0.6F);
+		}
 		if (level.isClientSide()) {
 			return InteractionResult.SUCCESS;
 		}
@@ -81,9 +86,11 @@ public class FeastBlock extends TablewareBlock {
 			level.gameEvent(player, GameEvent.BLOCK_DESTROY, pos);
 		}
 		level.playSound(null, pos, SoundEvents.PLAYER_BURP, SoundSource.PLAYERS, 0.45F, 1.2F);
-		for (Player guest : level.players()) {
-			if (guest.isAlive() && !guest.isSpectator() && pos.closerToCenterThan(guest.position(), 5)) {
-				guest.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200));
+		if (!riceCake) {
+			for (Player guest : level.players()) {
+				if (guest.isAlive() && !guest.isSpectator() && pos.closerToCenterThan(guest.position(), 5)) {
+					guest.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200));
+				}
 			}
 		}
 		if (player instanceof ServerPlayer diner) {

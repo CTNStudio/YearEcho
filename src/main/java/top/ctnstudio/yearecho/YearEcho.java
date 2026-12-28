@@ -44,6 +44,7 @@ public final class YearEcho {
 		if (FMLEnvironment.dist == Dist.CLIENT) { GrainClient.register(modBus); }
 		YearEchoBlocks.BLOCKS.register(modBus);
 		YearEchoItems.ITEMS.register(modBus);
+		top.ctnstudio.yearecho.food.MealBuff.TYPES.register(modBus);
 		YearEchoSounds.SOUNDS.register(modBus);
 		YearEchoBlockEntityTypes.BLOCK_ENTITIES.register(modBus);
 		YearEchoEntityTypes.ENTITIES.register(modBus);

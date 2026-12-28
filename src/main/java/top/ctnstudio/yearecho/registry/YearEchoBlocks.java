@@ -128,6 +128,60 @@ public class YearEchoBlocks {
 				.pushReaction(PushReaction.DESTROY)));
 	public static final RegistryObject<Block> DRIED_RED_DATE = BLOCKS.register("dried_red_date", () -> new BowlMealBlock.Dates(blockProperties(0.3F, SoundType.WOOD)
 				.pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> DUMPLING_PLATE = BLOCKS.register("dumpling_plate",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count20(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> CIBA = BLOCKS.register("ciba",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count8(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> LARGE_TANGYUAN_BOWL = BLOCKS.register("large_tangyuan_bowl",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count8(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> PULUO = BLOCKS.register("puluo",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count1(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> PITIER_MANGDA_SET = BLOCKS.register("pitier_mangda_set",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count12(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> GEXI = BLOCKS.register("gexi",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count1(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> LANMAN = BLOCKS.register("lanman",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count1(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> QUQU_ER_SET = BLOCKS.register("ququ_er_set",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count8(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> YOUXIANG_SET = BLOCKS.register("youxiang_set",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count8(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> SANZI_SET = BLOCKS.register("sanzi_set",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count8(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> BABAO_TEA_SET = BLOCKS.register("babao_tea_set",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count6(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> XUEGUAN_SOUP = BLOCKS.register("xueguan_soup",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count1(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> CHILI_BONE_SET = BLOCKS.register("chili_bone_set",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count6(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> GUIFENG_SOUP = BLOCKS.register("guifeng_soup",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count1(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> CHONG_TEA_SET = BLOCKS.register("chong_tea_set",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count6(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> WANHUA_TEA_SET = BLOCKS.register("wanhua_tea_set",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count6(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> MASHED_FISH = BLOCKS.register("mashed_fish",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count1(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> SOUR_FISH = BLOCKS.register("sour_fish",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count1(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> STICKY_BEAN_BUN_SET = BLOCKS.register("sticky_bean_bun_set",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count12(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> MAN_MEAT_SET = BLOCKS.register("man_meat_set",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count6(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> AIJIGE_BO_SET = BLOCKS.register("aijige_bo_set",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count18(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> FOOD_STEAMER = BLOCKS.register("food_steamer",
+			() -> new top.ctnstudio.yearecho.world.block.festival.TablewareBlock(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> FOOD_BASKET = BLOCKS.register("food_basket",
+			() -> new top.ctnstudio.yearecho.world.block.festival.TablewareBlock(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> TEA_POT = BLOCKS.register("tea_pot",
+			() -> new top.ctnstudio.yearecho.world.block.festival.TablewareBlock(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> FOOD_CROCK = BLOCKS.register("food_crock",
+			() -> new top.ctnstudio.yearecho.world.block.festival.TablewareBlock(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> FOOD_POT = BLOCKS.register("food_pot",
+			() -> new top.ctnstudio.yearecho.world.block.festival.TablewareBlock(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> SPRING_ROLL_PLATE = BLOCKS.register("spring_roll_plate",
+			() -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count8(blockProperties(0.3F, SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
 	public static final RegistryObject<Block> DUMPLINGS = BLOCKS.register("dumplings", () -> new BowlMealBlock.Dumplings(blockProperties(0.3F, SoundType.GLASS)
 				.pushReaction(PushReaction.DESTROY)));
 	public static final RegistryObject<Block> SAUCE_DISH = BLOCKS.register("sauce_dish", () -> new SauceDishBlock.Empty(blockProperties(0.3F, SoundType.GLASS)

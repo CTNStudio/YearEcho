@@ -1,6 +1,11 @@
 package top.ctnstudio.yearecho.world.item.festival;
 
 import net.minecraft.network.chat.Component;
+import top.ctnstudio.yearecho.food.Meal;
+import top.ctnstudio.yearecho.food.MealEffects;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -25,8 +30,10 @@ public class ReunionFoodItem extends FestivalFoodItem {
 
 	@Override
 	public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
+		int before = user instanceof Player eater ? eater.getFoodData().getFoodLevel() : 0;
 		ItemStack remaining = super.finishUsingItem(stack, level, user);
 		if (user instanceof ServerPlayer player) {
+			MealEffects.consume(player, Meal.of(this), before);
 			if (this == YearEchoItems.DUMPLING.get()) {
 				giveFortune(player);
 				FestivalProgress.trigger(player, "dumpling_luck");
@@ -59,5 +66,20 @@ public class ReunionFoodItem extends FestivalFoodItem {
 		player.addEffect(blessing);
 		player.displayClientMessage(Component.translatable("message.yearecho.dumpling.fortune",
 				prize.getDefaultInstance().getHoverName(), Component.translatable(blessing.getDescriptionId())), true);
+	}
+
+	@Override
+	public int getUseDuration(ItemStack stack) {
+		return this == YearEchoItems.DUMPLING.get() || this == YearEchoItems.STICKY_BEAN_BUN.get()
+				? MealEffects.FAST : super.getUseDuration(stack);
+	}
+
+	@Override
+	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+		if (this != YearEchoItems.STICKY_BEAN_BUN.get()) return super.use(level, player, hand);
+		if (player instanceof ServerPlayer diner) {
+			MealEffects.startBun(diner, player.getItemInHand(hand));
+		}
+		return InteractionResultHolder.success(player.getItemInHand(hand));
 	}
 }

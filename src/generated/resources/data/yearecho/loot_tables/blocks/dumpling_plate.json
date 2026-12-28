@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "yearecho:dumpling_plate",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "servings": "20"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "yearecho:dumpling_plate"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}
