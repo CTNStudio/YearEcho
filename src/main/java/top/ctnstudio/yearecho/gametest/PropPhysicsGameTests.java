@@ -99,6 +99,7 @@ public final class PropPhysicsGameTests {
 		FUNCTIONS.register("coast_and_recover", () -> RocketChairGameTests::coastAndRecover);
 		FUNCTIONS.register("attitude_persistence", () -> RocketChairGameTests::attitudePersistence);
 		FUNCTIONS.register("vanilla_projectile_impact", () -> SnapCrackerGameTests::vanillaProjectileImpact);
+		FUNCTIONS.register("firework_fixtures", () -> SalvoChecks::fixtures);
 		FUNCTIONS.register("new_physical_forms", () -> FestivalGameTests::newPhysicalForms);
 		FUNCTIONS.register("physics_item_ejection", () -> PhysicsItemGameTests::physicsItemEjection);
 		FUNCTIONS.register("granular_basins", () -> GranularChecks::granularBasins);

@@ -54,6 +54,14 @@ class FirstPersonParticleEmitter {
 		}
 	}
 
+	int sparkColor() {
+		int color = 0;
+		for (var channel : profile.rgb) {
+			color = color << 8 | Mth.clamp((int) (channel.calculate(profile.context) * 255), 0, 255);
+		}
+		return color;
+	}
+
 	void follow(Vec3 tip, long now, List<HandParticle> particles) {
 		if (effect == Effect.LIGHTER) {
 			tilt(tip);
@@ -63,10 +71,17 @@ class FirstPersonParticleEmitter {
 
 		boolean fresh = lastTouched == Long.MIN_VALUE;
 		lastTouched = now;
-		if (effect == Effect.SPARKLER && now % 2 != 0 || effect == Effect.LAUNCH && !fresh) return;
+		if (effect == Effect.LAUNCH && !fresh) return;
 
 		profile.context.setPos(pos);
 		int count = emissionCount(fresh);
+		if (effect == Effect.SPARKLER) {
+			int live = 0;
+			for (var particle : particles) {
+				if (particle.from(this)) { live++; }
+			}
+			count = Math.min(count, profile.limit - live);
+		}
 		for (int i = 0; i < count; i++) {
 			particles.add(profile.create(this, random));
 		}
@@ -74,7 +89,7 @@ class FirstPersonParticleEmitter {
 
 	private int emissionCount(boolean fresh) {
 		float rate = profile.rate.calculate(profile.context);
-		if (effect != Effect.LIGHTER) return Mth.clamp((int) rate, 0, 64);
+		if (effect != Effect.LIGHTER && effect != Effect.SPARKLER) return Mth.clamp((int) rate, 0, 64);
 		if (fresh) {
 			carry = 1 - Math.min(1, rate / 20);
 		}
@@ -115,7 +130,7 @@ class FirstPersonParticleEmitter {
 	}
 
 	enum Effect {
-		SPARKLER("hand_ignition_spark", 0.64F),
+		SPARKLER("sparkler", 1.0F),
 		FUSE("firecracker_spark", 0.4F),
 		CHAIN("chain_spark", 0.4F),
 		LAUNCH("firework_launch_spark", 0.35F),
@@ -139,6 +154,8 @@ class FirstPersonParticleEmitter {
 		final FloatMolangExp x;
 		final FloatMolangExp y;
 		final FloatMolangExp z;
+		final int limit;
+		final FloatMolangExp[] rgb;
 		final float gravity;
 		final float drag;
 
@@ -146,15 +163,21 @@ class FirstPersonParticleEmitter {
 			context = new ParticleEmitter(Minecraft.getInstance().level, position, YearEcho.id(effect.name));
 			var parser = new MolangParser(context.getVars());
 			var data = DEFINITIONS.get(effect);
-			boolean steady = effect == Effect.LIGHTER;
+			boolean steady = effect == Effect.LIGHTER || effect == Effect.SPARKLER;
 			var emission = data.getAsJsonObject(steady ? "minecraft:emitter_rate_steady" : "minecraft:emitter_rate_instant");
+			limit = emission.has("max_particles") ? emission.get("max_particles").getAsInt() : 64;
+			rgb = new FloatMolangExp[3];
+			if (effect == Effect.SPARKLER) {
+				var color = data.getAsJsonObject("minecraft:particle_appearance_tinting").getAsJsonArray("color");
+				for (int i = 0; i < rgb.length; i++) { rgb[i] = expression(parser, color.get(i)); }
+			}
 			rate = expression(parser, emission.get(steady ? "spawn_rate" : "num_particles"));
 			speed = expression(parser, data.get("minecraft:particle_initial_speed"));
 			life = expression(parser, data.getAsJsonObject("minecraft:particle_lifetime_expression").get("max_lifetime"));
 			var dir = data.getAsJsonObject("minecraft:emitter_shape_point").getAsJsonArray("direction");
-			x = expression(parser, dir.get(0));
-			y = expression(parser, dir.get(1));
-			z = expression(parser, dir.get(2));
+			x = dir == null ? FloatMolangExp.ofConstant(0) : expression(parser, dir.get(0));
+			y = dir == null ? FloatMolangExp.ofConstant(0) : expression(parser, dir.get(1));
+			z = dir == null ? FloatMolangExp.ofConstant(0) : expression(parser, dir.get(2));
 			var motion = data.getAsJsonObject("minecraft:particle_motion_dynamic");
 			gravity = motion.has("linear_acceleration") ? motion.getAsJsonArray("linear_acceleration").get(1).getAsFloat() : 0;
 			drag = motion.has("linear_drag_coefficient") ? motion.get("linear_drag_coefficient").getAsFloat() : 0;
@@ -170,7 +193,9 @@ class FirstPersonParticleEmitter {
 
 		HandParticle create(FirstPersonParticleEmitter emitter, RandomSource random) {
 			float scale = emitter.effect.scale;
-			var direction = new Vec3(x.calculate(context), y.calculate(context), z.calculate(context));
+			var direction = emitter.effect == Effect.SPARKLER
+					? new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian())
+					: new Vec3(x.calculate(context), y.calculate(context), z.calculate(context));
 			var velocity = direction.normalize().scale(speed.calculate(context) * scale / 20);
 			return new HandParticle(emitter, emitter.pos, velocity, life.calculate(context) * 20, gravity * scale / 400,
 					1 - drag / 20, random.nextFloat());

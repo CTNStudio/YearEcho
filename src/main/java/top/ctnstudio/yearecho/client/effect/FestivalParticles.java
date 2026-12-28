@@ -22,7 +22,7 @@ public final class FestivalParticles {
 
 	public static void emit(Level level, Vec3 position, Identifier effect, @Nullable Quaternionf orientation) {
 		if (STORM_LOADED) {
-			Storm.emit(level, position, effect, orientation, false);
+			Storm.emit(level, position, effect, orientation);
 			return;
 		}
 		if (effect.equals(ModParticleEffects.CHAIN_SPARK) || effect.equals(ModParticleEffects.CHAIN_IGNITION)
@@ -34,14 +34,6 @@ public final class FestivalParticles {
 		level.addParticle(fallback, position.x, position.y, position.z, 0.0, 0.025, 0.0);
 	}
 
-	static void emitSparkler(Level level, Vec3 position) {
-		if (STORM_LOADED) {
-			Storm.emit(level, position, ModParticleEffects.TWO_STAGE_SPARK, null, true);
-		} else {
-			emitFallbackSpark(position, 0.5F);
-		}
-	}
-
 	private static void emitFallbackSpark(Vec3 position, float scale) {
 		var spark = Minecraft.getInstance().particleEngine.createParticle(ParticleTypes.FIREWORK,
 				position.x, position.y, position.z, 0, 0.025, 0);
@@ -51,9 +43,8 @@ public final class FestivalParticles {
 	}
 
 	private static final class Storm {
-		static void emit(Level level, Vec3 position, Identifier effect, @Nullable Quaternionf orientation, boolean sparkler) {
+		static void emit(Level level, Vec3 position, Identifier effect, @Nullable Quaternionf orientation) {
 			ParticleEmitter emitter = new ParticleEmitter(level, position, effect);
-			if (sparkler) { emitter.getVars().setValue("variable.yearecho_size_reduction", instance -> 0.5F); }
 			if (orientation != null) {
 				emitter.getVars().setValue("variable.yearecho_fuse_size_bonus", instance -> 0.045F);
 				emitter.setLocalSpace(new Matrix4x3f().rotation(orientation), false);

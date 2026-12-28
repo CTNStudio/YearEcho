@@ -340,7 +340,23 @@ public class EnUsLanguageProvider extends LanguageProvider {
 		add(YearEchoItems.ROAST_CHICKEN.get(), "Roast Chicken");
 		add(YearEchoItems.SHEET_MUSIC.get(), "Sheet Music");
 		add(YearEchoItems.FIRECRACKER_SNAP.get(), "Snap Cracker");
-		add(YearEchoItems.FIREWORK_SPARKLER.get(), "Sparkler");
+		var sparklerNames = java.util.List.of("White Sparkler",
+				"Orange Sparkler",
+				"Magenta Sparkler",
+				"Light Blue Sparkler",
+				"Yellow Sparkler",
+				"Lime Sparkler",
+				"Pink Sparkler",
+				"Gray Sparkler",
+				"Light Gray Sparkler",
+				"Cyan Sparkler",
+				"Purple Sparkler",
+				"Blue Sparkler",
+				"Brown Sparkler",
+				"Green Sparkler",
+				"Red Sparkler",
+				"Black Sparkler");
+		YearEchoItems.SPARKLERS.forEach((color, entry) -> add(entry.get(), sparklerNames.get(color.ordinal())));
 		add(YearEchoItems.TANGYUAN.get(), "Tangyuan");
 		add(YearEchoItems.WRITING_BRUSH.get(), "Writing Brush");
 		add(YearEchoItems.YUANXIAO.get(), "Yuanxiao");

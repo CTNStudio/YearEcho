@@ -31,7 +31,7 @@ import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 
 public class ShowBlock extends Block {
 	private static final MapCodec<ShowBlock> CODEC = simpleCodec(ShowBlock::new);
-	private static final VoxelShape RACK = box(1, 0, 1, 15, 10, 15);
+	private static final VoxelShape RACK = box(0, 0, 3, 16, 9, 13);
 
 	public ShowBlock(Properties properties) { super(properties); }
 

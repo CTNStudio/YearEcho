@@ -340,7 +340,23 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 		add(YearEchoItems.ROAST_CHICKEN.get(), "烧鸡");
 		add(YearEchoItems.SHEET_MUSIC.get(), "乐谱");
 		add(YearEchoItems.FIRECRACKER_SNAP.get(), "摔炮");
-		add(YearEchoItems.FIREWORK_SPARKLER.get(), "仙女棒");
+		var sparklerNames = java.util.List.of("白色仙女棒",
+				"橙色仙女棒",
+				"品红色仙女棒",
+				"淡蓝色仙女棒",
+				"黄色仙女棒",
+				"黄绿色仙女棒",
+				"粉红色仙女棒",
+				"灰色仙女棒",
+				"淡灰色仙女棒",
+				"青色仙女棒",
+				"紫色仙女棒",
+				"蓝色仙女棒",
+				"棕色仙女棒",
+				"绿色仙女棒",
+				"红色仙女棒",
+				"黑色仙女棒");
+		YearEchoItems.SPARKLERS.forEach((color, entry) -> add(entry.get(), sparklerNames.get(color.ordinal())));
 		add(YearEchoItems.TANGYUAN.get(), "汤圆");
 		add(YearEchoItems.WRITING_BRUSH.get(), "毛笔");
 		add(YearEchoItems.YUANXIAO.get(), "元宵");

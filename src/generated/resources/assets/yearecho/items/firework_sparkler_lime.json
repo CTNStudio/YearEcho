@@ -1,0 +1,41 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "component": "yearecho:fuse",
+    "on_false": {
+      "type": "minecraft:select",
+      "cases": [
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "yearecho:festival/gui/firework/sparkler_lime"
+          },
+          "when": "gui"
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "yearecho:item/firework_sparkler_lime"
+      },
+      "property": "minecraft:display_context"
+    },
+    "on_true": {
+      "type": "minecraft:select",
+      "cases": [
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "yearecho:festival/gui/firework/sparkler_lime_lit"
+          },
+          "when": "gui"
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "yearecho:item/firework_sparkler_lime_lit"
+      },
+      "property": "minecraft:display_context"
+    },
+    "property": "minecraft:has_component"
+  }
+}

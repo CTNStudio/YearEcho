@@ -1,0 +1,7 @@
+{
+  "parent": "yearecho:festival/firework/sparkler",
+  "textures": {
+    "particle": "yearecho:item/held/firework/sparkler_gray",
+    "rod": "yearecho:item/held/firework/sparkler_gray"
+  }
+}

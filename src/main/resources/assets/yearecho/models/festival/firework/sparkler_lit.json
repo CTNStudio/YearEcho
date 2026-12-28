@@ -1,142 +1,142 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "yearecho:item/firework/sparkler_lit",
-    "rod": "yearecho:item/firework/sparkler_lit"
+    "particle": "yearecho:item/held/firework/sparkler_lit",
+    "rod": "yearecho:item/held/firework/sparkler_lit"
   },
   "elements": [
     {
       "from": [
-        7.68,
+        7.5,
         1,
-        7.68
+        7.5
       ],
       "to": [
-        8.32,
+        8.5,
         6,
-        8.32
+        8.5
       ],
       "faces": {
-        "east": {
-          "texture": "#rod",
-          "uv": [
-            4.1,
-            11.1,
-            4.9,
-            11.9
-          ]
-        },
         "north": {
           "texture": "#rod",
           "uv": [
-            4.1,
-            11.1,
-            4.9,
-            11.9
+            9,
+            2,
+            10,
+            7
           ]
         },
-        "west": {
+        "east": {
           "texture": "#rod",
           "uv": [
-            4.1,
-            11.1,
-            4.9,
-            11.9
+            8,
+            2,
+            9,
+            7
           ]
         },
         "south": {
           "texture": "#rod",
           "uv": [
-            4.1,
-            11.1,
-            4.9,
-            11.9
+            11,
+            2,
+            12,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#rod",
+          "uv": [
+            10,
+            2,
+            11,
+            7
           ]
         },
         "up": {
           "texture": "#rod",
           "uv": [
-            4.1,
-            11.1,
-            4.9,
-            11.9
+            8,
+            0,
+            9,
+            1
           ]
         },
         "down": {
           "texture": "#rod",
           "uv": [
-            4.1,
-            11.1,
-            4.9,
-            11.9
+            9,
+            1,
+            10,
+            0
           ]
         }
       }
     },
     {
       "from": [
-        7.35,
+        7.25,
         6,
-        7.35
+        7.25
       ],
       "to": [
-        8.65,
-        15,
-        8.65
+        8.75,
+        16,
+        8.75
       ],
       "faces": {
-        "east": {
-          "texture": "#rod",
-          "uv": [
-            8.1,
-            7.1,
-            8.9,
-            7.9
-          ]
-        },
         "north": {
           "texture": "#rod",
           "uv": [
-            8.1,
-            7.1,
-            8.9,
-            7.9
+            2,
+            2,
+            4,
+            12
           ]
         },
-        "west": {
+        "east": {
           "texture": "#rod",
           "uv": [
-            8.1,
-            7.1,
-            8.9,
-            7.9
+            0,
+            2,
+            2,
+            12
           ]
         },
         "south": {
           "texture": "#rod",
           "uv": [
-            8.1,
-            7.1,
-            8.9,
-            7.9
+            6,
+            2,
+            8,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#rod",
+          "uv": [
+            4,
+            2,
+            6,
+            12
           ]
         },
         "up": {
           "texture": "#rod",
           "uv": [
-            8.1,
-            7.1,
-            8.9,
-            7.9
+            2,
+            0,
+            4,
+            2
           ]
         },
         "down": {
           "texture": "#rod",
           "uv": [
-            8.1,
-            7.1,
-            8.9,
-            7.9
+            4,
+            2,
+            6,
+            0
           ]
         }
       }
@@ -144,24 +144,15 @@
     {
       "from": [
         7.22,
-        14.45,
+        15.45,
         7.22
       ],
       "to": [
         8.78,
-        15.45,
+        16.45,
         8.78
       ],
       "faces": {
-        "east": {
-          "texture": "#rod",
-          "uv": [
-            12.1,
-            2.1,
-            12.9,
-            2.9
-          ]
-        },
         "north": {
           "texture": "#rod",
           "uv": [
@@ -171,7 +162,7 @@
             2.9
           ]
         },
-        "west": {
+        "east": {
           "texture": "#rod",
           "uv": [
             12.1,
@@ -181,6 +172,15 @@
           ]
         },
         "south": {
+          "texture": "#rod",
+          "uv": [
+            12.1,
+            2.1,
+            12.9,
+            2.9
+          ]
+        },
+        "west": {
           "texture": "#rod",
           "uv": [
             12.1,
@@ -280,6 +280,13 @@
         0.8,
         0.8,
         0.8
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.5,
+        0.5,
+        0.5
       ]
     }
   }

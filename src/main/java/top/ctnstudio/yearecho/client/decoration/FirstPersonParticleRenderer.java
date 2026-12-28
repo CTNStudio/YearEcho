@@ -32,7 +32,9 @@ final class FirstPersonParticleRenderer {
 		poses.mulPose(inverse);
 		poses.translate(viewPosition.x, viewPosition.y, viewPosition.z);
 		poses.mulPose(Axis.ZP.rotation(particle.rotation()));
-		buffers.submitCustomGeometry(poses, RenderTypes.entityTranslucent(texture),
+		var layer = particle.effect() == FirstPersonParticleEmitter.Effect.SPARKLER
+				? RenderTypes.eyes(texture) : RenderTypes.entityTranslucent(texture);
+		buffers.submitCustomGeometry(poses, layer,
 				(pose, output) -> quad(output, pose, -half, -half, half, half, color, 0xF000F0));
 	}
 

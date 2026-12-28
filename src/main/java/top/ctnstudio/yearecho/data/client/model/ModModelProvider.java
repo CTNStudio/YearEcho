@@ -254,7 +254,7 @@ public final class ModModelProvider extends ModelProvider {
 
 	private void registerFlatItems(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
 		for (var entry : YearEchoItems.ITEMS.getEntries()) {
-			if (entry == YearEchoItems.FIREWORK_SPARKLER) continue;
+			if (YearEchoItems.SPARKLERS.containsValue(entry)) continue;
 			Identifier model = YearEcho.id("item/" + entry.getId().getPath());
 			var definition = flatDefinition(blockModels, entry.get(), model, entry.getId().getPath());
 			itemModels.itemModelOutput.accept(entry.get(), definition);
@@ -292,6 +292,9 @@ public final class ModModelProvider extends ModelProvider {
 	}
 
 	private static ModelInstance flatModel(Item item, Identifier model, String path) {
+		if (item == YearEchoItems.FIREWORK_RACK.get() || item == YearEchoItems.FIREWORK_WORKBENCH.get()) {
+			return parentModel(YearEcho.id("block/" + path));
+		}
 		switch (path) {
 			case "dried_red_date", "dumplings",
 					"dumpling_plate",
@@ -381,11 +384,14 @@ public final class ModModelProvider extends ModelProvider {
 	}
 
 	private void registerSparkler(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-		Item sparkler = YearEchoItems.FIREWORK_SPARKLER.get();
-		Identifier plain = YearEcho.id("item/firework_sparkler");
-		Identifier lit = YearEcho.id("item/firework_sparkler_lit");
-		blockModels.modelOutput.accept(plain, fixtureItem("firework_sparkler"));
-		blockModels.modelOutput.accept(lit, fixtureItem("firework_sparkler_lit"));
+		YearEchoItems.SPARKLERS.values().forEach(entry -> sparklerModels(blockModels, itemModels, entry.get(), entry.getId().getPath()));
+	}
+
+	private static void sparklerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Item sparkler, String name) {
+		Identifier plain = YearEcho.id("item/" + name);
+		Identifier lit = YearEcho.id("item/" + name + "_lit");
+		blockModels.modelOutput.accept(plain, fixtureItem(name));
+		blockModels.modelOutput.accept(lit, fixtureItem(name + "_lit"));
 		itemModels.itemModelOutput.accept(sparkler, ItemModelUtils.conditional(
 				ItemModelUtils.hasComponent(YearEchoDataComponents.FUSE.get()),
 				heldModel(lit), heldModel(plain)));

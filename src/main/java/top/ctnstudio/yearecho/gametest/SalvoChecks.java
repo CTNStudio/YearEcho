@@ -1,6 +1,7 @@
 package top.ctnstudio.yearecho.gametest;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.GameType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -224,13 +225,28 @@ final class SalvoChecks {
 	}
 
 	static void run(GameTestHelper helper, Player player, BlockPos pos) {
-		var level = helper.getLevel();
 		checkChainAndRecipes(helper, player, pos);
 		helper.assertTrue(FireworkProgram.decode("v1;1;0;" + Shot.festival().encode()) == null, "Invalid interval accepted");
 		helper.assertTrue(FireworkProgram.DEFAULT_INTERVAL == 20, "Expected one second between shots");
 		checkSavedSalvo(helper, player, pos, 20);
 		checkSavedSalvo(helper, player, pos, 5);
 		checkTubeLifecycle(helper, player, pos);
+		checkRackCycle(helper, player, pos);
+	}
+
+	static void fixtures(GameTestHelper helper) {
+		var anchor = new BlockPos(0, 40, 0);
+		PropPhysicsGameTests.inTickingArea(helper, anchor, 3, 3, () -> {
+			var player = helper.makeMockPlayer(GameType.SURVIVAL);
+			var pos = helper.absolutePos(anchor);
+			player.setPos(pos.getCenter().add(2, 0, 0));
+			checkRackCycle(helper, player, pos);
+			helper.succeed();
+		});
+	}
+
+	private static void checkRackCycle(GameTestHelper helper, Player player, BlockPos pos) {
+		var level = helper.getLevel();
 		checkWorkbenchAndRack(helper, player, pos);
 		var hand = InteractionHand.MAIN_HAND;
 		player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
@@ -428,10 +444,19 @@ final class SalvoChecks {
 			helper.assertTrue(ItemStack.isSameItemSameComponents(stack, restored.recoveryStack()), "Stale coating in recovered stack");
 		}
 		level.setBlockAndUpdate(pos, YearEchoBlocks.FIREWORK_RACK.get().defaultBlockState());
+		var configured = order.result().copy();
+		player.setItemInHand(InteractionHand.MAIN_HAND, configured);
 		ShowBlock.interact(level, pos, player, InteractionHand.MAIN_HAND);
 		var mounted = level.getEntitiesOfClass(FireworkCarrierEntity.class, new AABB(pos).inflate(2), holder -> holder.onRack(pos));
-		helper.assertTrue(mounted.size() == 1 && rocket.isEmpty(), "Rack did not load: " + mounted.size() + " / " + rocket + " / " + level.getBlockState(pos.above()));
+		helper.assertTrue(mounted.size() == 1 && configured.isEmpty(), "Rack did not load: " + mounted.size() + " / " + rocket + " / " + level.getBlockState(pos.above()));
 		var holder = mounted.get(0);
+		helper.assertTrue(holder.position().distanceToSqr(pos.getCenter().add(0, 1.0 / 16, 0)) < 1E-6,
+				"Rack load is off center");
+		var spare = new ItemStack(Items.FIREWORK_ROCKET, 2);
+		player.setItemInHand(InteractionHand.MAIN_HAND, spare);
+		ShowBlock.interact(level, pos, player, InteractionHand.MAIN_HAND);
+		helper.assertTrue(spare.getCount() == 2 && holder.onRack(pos), "Occupied rack consumed another rocket");
+		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		player.setShiftKeyDown(true);
 		ShowBlock.interact(level, pos, player, InteractionHand.MAIN_HAND);
 		helper.assertTrue(holder.getPhysicsRotation(1.0F).transformUnitPositiveY(new Vector3f()).x > 0.4F, "Rack did not turn");

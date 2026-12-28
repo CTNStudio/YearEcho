@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import net.minecraft.world.item.DyeColor;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
 import com.google.gson.JsonObject;
@@ -18,8 +19,8 @@ public final class SparklerModel {
 	private static Vector3f tubeMouth;
 	private static SparklerModel incense;
 	private static SparklerModel litIncense;
-	private static SparklerModel unlit;
-	private static SparklerModel burning;
+	private static final SparklerModel[] UNLIT = new SparklerModel[DyeColor.values().length];
+	private static final SparklerModel[] BURNING = new SparklerModel[DyeColor.values().length];
 
 	private final FixtureMesh grip;
 	private final FixtureMesh coating;
@@ -34,8 +35,11 @@ public final class SparklerModel {
 		shoulderTube.bake(tube, "body", 0);
 		tubeMouth = FixtureMesh.locator(tube, "launch_points", "launch_01");
 		var rod = FixtureMesh.geometry(resources, "held_sparkler");
-		unlit = new SparklerModel(rod, "firework_sparkler");
-		burning = new SparklerModel(rod, "firework_sparkler_lit");
+		for (var color : DyeColor.values()) {
+			String name = color == DyeColor.WHITE ? "firework_sparkler" : "firework_sparkler_" + color.getName();
+			UNLIT[color.ordinal()] = new SparklerModel(rod, name);
+			BURNING[color.ordinal()] = new SparklerModel(rod, name + "_lit");
+		}
 		var stick = FixtureMesh.geometry(resources, "held_incense");
 		incense = new SparklerModel(stick, "incense");
 		litIncense = new SparklerModel(stick, "incense_lit");
@@ -57,12 +61,12 @@ public final class SparklerModel {
 
 	SparklerModel(JsonObject geometry, String name) {
 		boolean stick = name.equals("incense") || name.equals("incense_lit");
-		var texture = YearEcho.id("textures/" + (stick ? "block/" : "item/") + ModGeoResources.path(name) + ".png");
+		var texture = YearEcho.id("textures/" + (stick ? "block/" : "item/held/") + ModGeoResources.path(name) + ".png");
 		grip = new FixtureMesh(texture);
 		grip.bake(geometry, stick ? "stick" : "grip", 0);
 		coating = stick ? null : new FixtureMesh(texture);
 		if (coating != null) { coating.bake(geometry, "coating", 0); }
-		ember = name.equals("firework_sparkler_lit") ? new FixtureMesh(texture) : null;
+		ember = !stick && name.endsWith("_lit") ? new FixtureMesh(texture) : null;
 		if (ember != null) { ember.bake(geometry, "ember", 0); }
 		String group = stick ? "stick" : "coating";
 		pivot = FixtureMesh.pivot(geometry, group);
@@ -85,7 +89,7 @@ public final class SparklerModel {
 			held.grip.draw(poses, buffers, light);
 			return held.locate(poses);
 		}
-		var model = SparklerItem.isLit(stack) ? burning : unlit;
+		var model = (SparklerItem.isLit(stack) ? BURNING : UNLIT)[((SparklerItem) stack.getItem()).color().ordinal()];
 		int remaining = SparklerItem.remaining(stack, now);
 		model.grip.draw(poses, buffers, light);
 		poses.pushPose();

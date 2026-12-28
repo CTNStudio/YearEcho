@@ -1,5 +1,10 @@
 package top.ctnstudio.yearecho.gametest;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.api.physics.BlastField;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
@@ -320,7 +325,38 @@ public final class FestivalGameTests {
 		helper.succeed();
 	}
 
+	private static void checkSparklerRecipes(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var manager = level.getServer().getRecipeManager();
+		var white = YearEchoItems.FIREWORK_SPARKLER.get();
+		var materials = CraftingInput.of(1, 3, List.of(new ItemStack(Items.STICK),
+				new ItemStack(Items.PAPER), new ItemStack(Items.GUNPOWDER)));
+		helper.assertTrue(YearEchoItems.SPARKLERS.size() == 16, "Incomplete sparkler palette");
+		YearEchoItems.SPARKLERS.forEach((color, entry) -> {
+			var key = ResourceKey.create(Registries.RECIPE, entry.getId());
+			var recipe = (CraftingRecipe) manager.byKey(key).orElseThrow().value();
+			if (entry.get() == white) {
+				var batch = recipe.assemble(materials);
+				helper.assertTrue(recipe.matches(materials, level) && batch.is(white) && batch.getCount() == 4, "White sparkler recipe");
+				return;
+			}
+			var id = Identifier.withDefaultNamespace(color.getName() + "_dye");
+			var dye = new ItemStack(BuiltInRegistries.ITEM.getOptional(id).orElseThrow());
+			var stick = new ItemStack(white);
+			var input = CraftingInput.of(2, 1, List.of(dye, stick));
+			var result = recipe.assemble(input);
+			helper.assertTrue(recipe.matches(input, level) && result.is(entry.get()) && result.getCount() == 1
+					&& result.getItem() != white && entry.get().color() == color, "Sparkler dye " + color);
+			long now = FuseState.now(level);
+			stick.set(YearEchoDataComponents.FUSE.get(), FuseState.igniteAt(now, null, SparklerItem.BURN_DURATION));
+			helper.assertTrue(!recipe.matches(input, level), "Dyed burning sparkler");
+			SparklerItem.extinguish(stick, now + 120);
+			helper.assertTrue(!recipe.matches(input, level), "Dyed used sparkler");
+		});
+	}
+
 	public static void lanternAndIncense(GameTestHelper helper) {
+		checkSparklerRecipes(helper);
 		var level = helper.getLevel();
 		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 		var pos = helper.absolutePos(new BlockPos(0, 34, 0));

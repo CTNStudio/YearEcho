@@ -1,5 +1,10 @@
 package top.ctnstudio.yearecho.data.server.recipe;
 
+import net.minecraft.core.component.DataComponentPatch;
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.advancements.AdvancementHolder;
@@ -68,15 +73,28 @@ public final class ModRecipeProvider extends RecipeProvider {
 				.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS))
 				.save(output);
 
-		shaped(RecipeCategory.MISC, YearEchoItems.FIREWORK_SPARKLER.get(), 2)
-				.pattern(" G ")
-				.pattern(" N ")
-				.pattern(" S ")
+		shaped(RecipeCategory.MISC, YearEchoItems.FIREWORK_SPARKLER.get(), 4)
+				.pattern("S")
+				.pattern("P")
+				.pattern("G")
 				.define('G', Tags.Items.GUNPOWDERS)
-				.define('N', Tags.Items.NUGGETS_GOLD)
+				.define('P', Items.PAPER)
 				.define('S', Tags.Items.RODS_WOODEN)
 				.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS))
 				.save(output);
+
+		var fresh = DataComponentIngredient.of(DataComponentPatch.builder()
+				.remove(YearEchoDataComponents.FUSE.get())
+				.remove(YearEchoDataComponents.SPARKLER_REMAINING.get())
+				.build(), YearEchoItems.FIREWORK_SPARKLER.get());
+		YearEchoItems.SPARKLERS.forEach((color, entry) -> {
+			if (entry == YearEchoItems.FIREWORK_SPARKLER) return;
+			shapeless(RecipeCategory.MISC, entry.get())
+					.requires(fresh)
+					.requires(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(color.getName() + "_dye")))
+					.unlockedBy("has_sparkler", has(YearEchoItems.FIREWORK_SPARKLER.get()))
+					.save(output);
+		});
 
 		shaped(RecipeCategory.MISC, YearEchoItems.IRON_BASIN.get())
 				.pattern("P P")

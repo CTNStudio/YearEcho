@@ -28,6 +28,7 @@ public final class ModGeoResources {
 	}
 
 	public static String path(String id) {
+		if (id.startsWith("firework_sparkler_")) return "firework/" + id.substring("firework_".length());
 		return switch (id) {
 			case "lighter" -> "lighter";
 			case "firecracker_normal" -> "firecracker/normal";
@@ -42,7 +43,6 @@ public final class ModGeoResources {
 			case "firework_tube_long" -> "firework/tube/long";
 			case "firework_sparkler" -> "firework/sparkler";
 			case "firework_rocket" -> "firework/rocket";
-			case "firework_sparkler_lit" -> "firework/sparkler_lit";
 			default -> id;
 		};
 	}

@@ -34,7 +34,8 @@ public final class ModItemTagsProvider extends ItemTagsProvider {
 		tag(YearEchoItemTags.FIRECRACKERS).addTag(YearEchoItemTags.PLACEABLE_FIRECRACKERS).addTag(YearEchoItemTags.THROWABLE_FIRECRACKERS);
 		tag(YearEchoItemTags.FIREWORK_TUBES).add(YearEchoItems.FIREWORK_TUBE_LONG.get(), YearEchoItems.FIREWORK_TUBE_NORMAL.get(), YearEchoItems.FIREWORK_TUBE_LARGE.get());
 		tag(YearEchoItemTags.FIREWORKS).addTag(YearEchoItemTags.FIRECRACKERS).addTag(YearEchoItemTags.FIREWORK_TUBES)
-				.add(Items.FIREWORK_ROCKET, YearEchoItems.FIREWORK_SPARKLER.get(), YearEchoItems.SKY_MONKEY.get());
+				.add(Items.FIREWORK_ROCKET, YearEchoItems.SKY_MONKEY.get());
+		YearEchoItems.SPARKLERS.values().forEach(entry -> tag(YearEchoItemTags.FIREWORKS).add(entry.get()));
 		tag(YearEchoItemTags.PYROTECHNICS).addTag(YearEchoItemTags.FIREWORKS);
 
 		tag(YearEchoItemTags.STICKY_TARGETS).add(YearEchoItems.FIRECRACKER_NORMAL.get());

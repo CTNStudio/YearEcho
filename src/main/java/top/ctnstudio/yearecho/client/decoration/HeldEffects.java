@@ -21,6 +21,7 @@ import top.ctnstudio.yearecho.client.effect.firecracker.FirecrackerEffects;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Style;
 import top.ctnstudio.yearecho.network.clientbound.HeldTubeLaunchPayload;
 import top.ctnstudio.yearecho.client.effect.IgnitionSparks;
+import top.ctnstudio.yearecho.client.effect.SparklerSparks;
 import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerItem;
 import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
@@ -189,11 +190,11 @@ public final class HeldEffects {
 			emitIncense(minecraft, position, now);
 			return;
 		}
-		if (now % 2 != 0) return;
-
 		if (stack.getItem() instanceof SparklerItem) {
-			IgnitionSparks.emitSparkler(player.level(), position);
-		} else {
+			SparklerSparks.follow(player, arm, position);
+			return;
+		}
+		if (now % 2 == 0) {
 			IgnitionSparks.emit(player.level(), position, stack.is(YearEchoItems.FIRECRACKER_CHAIN.get()));
 		}
 	}

@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.item.firecracker;
 
+import net.minecraft.world.item.DyeColor;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
 import top.ctnstudio.yearecho.registry.YearEchoCriteriaTriggers;
@@ -20,8 +21,15 @@ public class SparklerItem extends Item {
 	public static final double BURN_DURATION_SECONDS = 15.0;
 	public static final int BURN_DURATION = (int) (BURN_DURATION_SECONDS * TimeUnits.TICKS_PER_SECOND);
 
-	public SparklerItem(Item.Properties properties) {
+	private final DyeColor color;
+
+	public SparklerItem(Item.Properties properties, DyeColor color) {
 		super(properties);
+		this.color = color;
+	}
+
+	public DyeColor color() {
+		return color;
 	}
 
 	public static boolean isLit(ItemStack stack) {

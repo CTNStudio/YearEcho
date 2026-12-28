@@ -22,5 +22,6 @@ public final class ModParticleEffects {
 	public static final Identifier TWO_STAGE_FLASH_1 = YearEcho.id("two_stage_flash_1");
 	public static final Identifier TWO_STAGE_FLASH_2 = YearEcho.id("two_stage_flash_2");
 	public static final Identifier TWO_STAGE_SMOKE = YearEcho.id("two_stage_smoke");
+	public static final Identifier SPARKLER = YearEcho.id("sparkler");
 	public static final Identifier TWO_STAGE_SPARK = YearEcho.id("two_stage_spark");
 }

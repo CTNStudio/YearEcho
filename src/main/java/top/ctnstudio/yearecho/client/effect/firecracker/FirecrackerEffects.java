@@ -8,6 +8,7 @@ import top.ctnstudio.yearecho.registry.YearEchoSounds;
 import top.ctnstudio.yearecho.client.effect.FuseSound;
 import top.ctnstudio.yearecho.client.effect.firework.FireworkEffects;
 import top.ctnstudio.yearecho.client.effect.IgnitionSparks;
+import top.ctnstudio.yearecho.client.effect.SparklerSparks;
 import top.ctnstudio.yearecho.client.effect.FestivalParticles;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
@@ -224,13 +225,12 @@ public class FirecrackerEffects {
 		if (!sparkler && !lit(stack)) return;
 
 		FuseSound.sustain(drop, drop.position(), sparkler);
-		if (drop.tickCount % 2 != 0) return;
-
-		Vec3 tip = drop.position().add(0, 0.20, 0);
 		if (sparkler) {
-			IgnitionSparks.emitSparkler(drop.level(), tip);
-		} else {
-			IgnitionSparks.emit(drop.level(), tip, stack.getItem() instanceof FirecrackerChainItem);
+			SparklerSparks.followDrop(drop);
+			return;
+		}
+		if (drop.tickCount % 2 == 0) {
+			IgnitionSparks.emit(drop.level(), drop.position().add(0, 0.20, 0), stack.getItem() instanceof FirecrackerChainItem);
 		}
 	}
 

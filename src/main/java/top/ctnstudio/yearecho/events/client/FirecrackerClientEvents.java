@@ -59,6 +59,7 @@ import top.ctnstudio.yearecho.client.effect.CrossfadeLoopSound;
 import top.ctnstudio.yearecho.client.effect.EffectTextures;
 import top.ctnstudio.yearecho.client.effect.FuseSound;
 import top.ctnstudio.yearecho.client.effect.IgnitionSparks;
+import top.ctnstudio.yearecho.client.effect.SparklerSparks;
 import top.ctnstudio.yearecho.client.effect.firecracker.FirecrackerEffects;
 import top.ctnstudio.yearecho.client.effect.firecracker.PaperDebris;
 import top.ctnstudio.yearecho.client.effect.firecracker.PaperDebrisRenderer;
@@ -190,6 +191,7 @@ public class FirecrackerClientEvents {
 		ClientEventHandler.onTick(event);
 		CrossfadeLoopSound.tick();CrossfadeLoopSound.tick();
 		FirstPersonParticleManager.tick();
+		SparklerSparks.tick();
 		PaperDebris.tick();
 	}
 
@@ -198,6 +200,7 @@ public class FirecrackerClientEvents {
 		ClientEventHandler.onLogout(event);
 		GranularPass.clear();
 		FirstPersonParticleManager.clear();
+		SparklerSparks.clear();
 		CrossfadeLoopSound.clear();
 		PaperDebris.clear();
 		PropPlacementPreview.clear();
@@ -246,7 +249,7 @@ public class FirecrackerClientEvents {
 		event.register(YearEchoItems.FIRECRACKER_LARGE.get(), fuseBar);
 		event.register(YearEchoItems.FIRECRACKER_CHAIN.get(), fuseBar);
 		event.register(YearEchoItems.FIREWORK_TUBE_LONG.get(), fuseBar);
-		event.register(YearEchoItems.FIREWORK_SPARKLER.get(), fuseBar);
+		YearEchoItems.SPARKLERS.values().forEach(entry -> event.register(entry.get(), fuseBar));
 	}
 
 	@SubscribeEvent

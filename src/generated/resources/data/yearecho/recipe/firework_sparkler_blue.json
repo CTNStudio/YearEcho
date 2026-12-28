@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "components": {
+        "!yearecho:fuse": {},
+        "!yearecho:sparkler_remaining": {}
+      },
+      "items": "yearecho:firework_sparkler"
+    },
+    "minecraft:blue_dye"
+  ],
+  "result": {
+    "id": "yearecho:firework_sparkler_blue"
+  }
+}
