@@ -50,6 +50,7 @@ world.afterEvents.playerInteractWithBlock.subscribe((event) => {
   }
 
   // 原版没有饱食度 API，用饱和效果近似 JE 的 player.getFoodData().eat(4, 0.6)
+  player.setDynamicProperty("yearecho:guide_feast", true);
   player.addEffect("saturation", 20, { amplifier: 4, showParticles: false });
   for (const guest of dimension.getPlayers({ location: center, maxDistance: SHARE_RADIUS })) {
     if (!guest.isValid) continue;

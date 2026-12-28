@@ -4,6 +4,7 @@ import { igniteEntity as igniteBigFirework } from "../items/big_firework.js";
 import { igniteEntity as igniteFirecrackerString } from "../items/firecracker_string.js";
 import { igniteEntity as igniteMatchCracker } from "../items/match_cracker.js";
 import { igniteEntity as igniteLongFireworkTube } from "../items/firework_tube_long.js";
+import { igniteEntity as igniteLargeFirecracker } from "../items/firecracker_large.js";
 import { registerChainTarget } from "./chain.js";
 import { consumeLighter, LIGHTER } from "../lib/lighter.js";
 import { LocationInUnloadedChunkError, LocationOutOfWorldBoundariesError, system, world } from "@minecraft/server";
@@ -12,6 +13,7 @@ const FUSES = new Set([
     "yearecho:fuse",
     "yearecho:fast_fuse",
     "yearecho:strong_fuse",
+    "yearecho:white_fuse",
 ]);
 const FIRECRACKER = "yearecho:firecracker";
 const TNT = "minecraft:tnt";
@@ -314,6 +316,7 @@ const ENTITY_IGNITERS = new Map([
     ["yearecho:firecracker_string", igniteFirecrackerString],
     ["yearecho:match_cracker", igniteMatchCracker],
     ["yearecho:firework_tube_long", igniteLongFireworkTube],
+    ["yearecho:firecracker_large", igniteLargeFirecracker],
 ]);
 
 function igniteNearbyEntities(dimension, location) {

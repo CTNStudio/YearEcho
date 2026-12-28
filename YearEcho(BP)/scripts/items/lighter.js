@@ -8,6 +8,7 @@ const HANDLED_ELSEWHERE = new Set([
   "yearecho:fuse",
   "yearecho:fast_fuse",
   "yearecho:strong_fuse",
+  "yearecho:white_fuse",
 ]);
 
 const FACE_OFFSETS = {

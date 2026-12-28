@@ -96,6 +96,27 @@
     },
     "yearecho:food_whole_fish_4": {
       "textures": "textures/blocks/food/whole_fish_4"
+    },
+    "yearecho:white_fuse": {
+      "textures": "textures/blocks/white_fuse"
+    },
+    "yearecho:qin_qiong_print_lower": {
+      "textures": "textures/blocks/decoration/qin_qiong_print_lower"
+    },
+    "yearecho:qin_qiong_print_upper": {
+      "textures": "textures/blocks/decoration/qin_qiong_print_upper"
+    },
+    "yearecho:yuchi_gong_print_lower": {
+      "textures": "textures/blocks/decoration/yuchi_gong_print_lower"
+    },
+    "yearecho:yuchi_gong_print_upper": {
+      "textures": "textures/blocks/decoration/yuchi_gong_print_upper"
+    },
+    "yearecho:zhong_kui_print_lower": {
+      "textures": "textures/blocks/decoration/zhong_kui_print_lower"
+    },
+    "yearecho:zhong_kui_print_upper": {
+      "textures": "textures/blocks/decoration/zhong_kui_print_upper"
     }
   }
 }

@@ -7,9 +7,35 @@ import { IGNITED, startFalling } from "../lib/prop_placement.js";
 const FIRECRACKER_STRING = "yearecho:firecracker_string";
 const BURST_PARTICLE = "yearecho:firecracker_string_burst";
 
-// 8 响从下到上依次响，间隔 3 tick；高度对应模型里每颗鞭炮的位置（单位 1/16 格）
-const POP_HEIGHTS = [2, 4, 6, 8, 10, 12, 13, 14];
-const POP_INTERVAL_TICKS = 3;
+// 对齐 Java FirecrackerChainEntity：24 响（6 层 × 4 颗），每 2 tick 一响，末响加重并叠 twinkle
+// 坐标来自 Java firework_locators.json 的 firecracker_chain.burst（相对实体原点，单位格）
+const POP_POINTS = [
+  [0.0645, 0.1005, 0.0],
+  [0.0, 0.1005, -0.0645],
+  [-0.0645, 0.1005, 0.0],
+  [0.0, 0.1005, 0.0489],
+  [-0.0484, 0.3036, -0.0468],
+  [0.0429, 0.3036, 0.0445],
+  [0.0429, 0.3036, -0.0468],
+  [-0.0373, 0.3036, 0.0334],
+  [-0.0039, 0.413, -0.0684],
+  [-0.0039, 0.413, 0.0606],
+  [0.0606, 0.413, -0.0039],
+  [-0.0528, 0.413, -0.0039],
+  [0.0429, 0.6161, -0.0523],
+  [-0.0484, 0.6161, 0.039],
+  [0.0429, 0.6161, 0.039],
+  [-0.0373, 0.6161, -0.0412],
+  [-0.0039, 0.7255, -0.0684],
+  [-0.0039, 0.7255, 0.0606],
+  [0.0606, 0.7255, -0.0039],
+  [-0.0528, 0.7255, -0.0039],
+  [0.0429, 0.9286, -0.0523],
+  [-0.0484, 0.9286, 0.039],
+  [0.0429, 0.9286, 0.039],
+  [-0.0373, 0.9286, -0.0412],
+];
+const POP_INTERVAL_TICKS = 2;
 
 const IGNITERS = new Set([
   "minecraft:torch",
@@ -63,11 +89,12 @@ function burn(dimension, entity) {
       if (runId !== undefined) system.clearRun(runId);
       return;
     }
-    const finale = popped === POP_HEIGHTS.length - 1;
+    const point = POP_POINTS[popped];
+    const finale = popped === POP_POINTS.length - 1;
     const at = {
-      x: origin.x + (Math.random() - 0.5) * 0.24,
-      y: origin.y + POP_HEIGHTS[popped] / 16,
-      z: origin.z + (Math.random() - 0.5) * 0.24,
+      x: origin.x + point[0] + (Math.random() - 0.5) * 0.08,
+      y: origin.y + point[1],
+      z: origin.z + point[2] + (Math.random() - 0.5) * 0.08,
     };
     popped += 1;
 

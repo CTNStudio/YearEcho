@@ -97,6 +97,42 @@
     },
     "yearecho:red_paper": {
       "textures": "textures/items/red_paper"
+    },
+    "yearecho:white_fuse": {
+      "textures": "textures/items/white_fuse"
+    },
+    "yearecho:firecracker_large": {
+      "textures": "textures/items/firecracker_large"
+    },
+    "yearecho:iron_bucket": {
+      "textures": "textures/items/iron_bucket"
+    },
+    "yearecho:kitchen_god_candy": {
+      "textures": "textures/items/kitchen_god_candy"
+    },
+    "yearecho:copper_coin": {
+      "textures": "textures/items/copper_coin"
+    },
+    "yearecho:gold_ingot_sycee": {
+      "textures": "textures/items/gold_ingot_sycee"
+    },
+    "yearecho:red_envelope": {
+      "textures": "textures/items/red_envelope"
+    },
+    "yearecho:lucky_money": {
+      "textures": "textures/items/lucky_money"
+    },
+    "yearecho:festival_guide": {
+      "textures": "textures/items/festival_guide"
+    },
+    "yearecho:qin_qiong_print": {
+      "textures": "textures/items/qin_qiong_print"
+    },
+    "yearecho:yuchi_gong_print": {
+      "textures": "textures/items/yuchi_gong_print"
+    },
+    "yearecho:zhong_kui_print": {
+      "textures": "textures/items/zhong_kui_print"
     }
   }
 }
