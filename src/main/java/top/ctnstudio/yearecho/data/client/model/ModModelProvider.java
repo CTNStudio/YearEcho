@@ -106,6 +106,11 @@ public final class ModModelProvider extends ModelProvider {
 	private void registerFestivalBlocks(BlockModelGenerators blockModels) {
 		simpleBlock(blockModels, YearEchoBlocks.WHOLE_FISH.get(), festival("whole_fish_plate"));
 		simpleBlock(blockModels, YearEchoBlocks.RICE_CAKE.get(), YearEcho.id("block/food/porcelain_plate"));
+		simpleBlock(blockModels, YearEchoBlocks.DRIED_RED_DATE.get(), YearEcho.id("block/food/wooden_bowl"));
+		simpleBlock(blockModels, YearEchoBlocks.DUMPLINGS.get(), YearEcho.id("block/food/porcelain_bowl"));
+		simpleBlock(blockModels, YearEchoBlocks.SAUCE_DISH.get(), YearEcho.id("block/food/sauce_dish"));
+		simpleBlock(blockModels, YearEchoBlocks.SAUCE_DISH_WITH_SAUCE.get(), YearEcho.id("block/food/sauce_dish"));
+		simpleBlock(blockModels, YearEchoBlocks.SAUCE_DISH_WITH_VINEGAR.get(), YearEcho.id("block/food/sauce_dish"));
 		simpleBlock(blockModels, YearEchoBlocks.YUANXIAO_BOWL.get(), YearEcho.id("block/food/porcelain_bowl"));
 		simpleBlock(blockModels, YearEchoBlocks.TANGYUAN_BOWL.get(), YearEcho.id("block/food/porcelain_bowl"));
 		simpleBlock(blockModels, YearEchoBlocks.FRIED_RICE_CAKE.get(), YearEcho.id("block/food/porcelain_plate"));
@@ -258,7 +263,8 @@ public final class ModModelProvider extends ModelProvider {
 
 	private static ModelInstance flatModel(Item item, Identifier model, String path) {
 		switch (path) {
-			case "yuanxiao_bowl", "tangyuan_bowl",
+			case "dried_red_date", "dumplings", "sauce_dish", "sauce_dish_with_sauce", "sauce_dish_with_vinegar",
+					"yuanxiao_bowl", "tangyuan_bowl",
 					"glutinous_rice", "garlic_scapes", "garlic", "corn", "ginger", "pine_nuts", "salt",
 					"soy_sauce", "vinegar", "cooking_oil", "fermented_tofu", "sauce" -> {
 				return flatIcon(YearEcho.id("item/food/" + path));

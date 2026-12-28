@@ -180,6 +180,11 @@ public class YearEchoItems {
 	public static final DeferredItem<BlockItem> WHOLE_FISH = ITEMS.registerSimpleBlockItem(YearEchoBlocks.WHOLE_FISH);
 	public static final DeferredItem<BlockItem> POON_CHOI = ITEMS.registerSimpleBlockItem(YearEchoBlocks.POON_CHOI);
 	public static final DeferredItem<BlockItem> RICE_CAKE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.RICE_CAKE);
+	public static final DeferredItem<BlockItem> DRIED_RED_DATE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.DRIED_RED_DATE);
+	public static final DeferredItem<BlockItem> DUMPLINGS = ITEMS.registerSimpleBlockItem(YearEchoBlocks.DUMPLINGS);
+	public static final DeferredItem<BlockItem> SAUCE_DISH = ITEMS.registerSimpleBlockItem(YearEchoBlocks.SAUCE_DISH);
+	public static final DeferredItem<BlockItem> SAUCE_DISH_WITH_SAUCE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.SAUCE_DISH_WITH_SAUCE);
+	public static final DeferredItem<BlockItem> SAUCE_DISH_WITH_VINEGAR = ITEMS.registerSimpleBlockItem(YearEchoBlocks.SAUCE_DISH_WITH_VINEGAR);
 	public static final DeferredItem<BlockItem> YUANXIAO_BOWL = ITEMS.registerSimpleBlockItem(YearEchoBlocks.YUANXIAO_BOWL);
 	public static final DeferredItem<BlockItem> TANGYUAN_BOWL = ITEMS.registerSimpleBlockItem(YearEchoBlocks.TANGYUAN_BOWL);
 	public static final DeferredItem<BlockItem> FRIED_RICE_CAKE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.FRIED_RICE_CAKE);

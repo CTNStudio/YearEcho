@@ -19,6 +19,8 @@ import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.world.block.festival.FeastBlock;
 import top.ctnstudio.yearecho.world.block.festival.WholeFishBlock;
 import top.ctnstudio.yearecho.world.block.festival.ServingBlock;
+import top.ctnstudio.yearecho.world.block.festival.BowlMealBlock;
+import top.ctnstudio.yearecho.world.block.festival.SauceDishBlock;
 import top.ctnstudio.yearecho.world.block.festival.SweetBowlBlock;
 import top.ctnstudio.yearecho.world.block.firecracker.FuseWireBlock;
 import net.minecraft.core.registries.Registries;
@@ -124,6 +126,16 @@ public class YearEchoBlocks {
 				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
 	public static final DeferredBlock<Block> POON_CHOI = feast("poon_choi");
 	public static final DeferredBlock<Block> RICE_CAKE = BLOCKS.register("rice_cake", id -> new ServingBlock.Five(blockProperties(0.3F, SoundType.WOOD)
+				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> DRIED_RED_DATE = BLOCKS.register("dried_red_date", id -> new BowlMealBlock.Dates(blockProperties(0.3F, SoundType.WOOD)
+				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> DUMPLINGS = BLOCKS.register("dumplings", id -> new BowlMealBlock.Dumplings(blockProperties(0.3F, SoundType.GLASS)
+				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> SAUCE_DISH = BLOCKS.register("sauce_dish", id -> new SauceDishBlock.Empty(blockProperties(0.3F, SoundType.GLASS)
+				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> SAUCE_DISH_WITH_SAUCE = BLOCKS.register("sauce_dish_with_sauce", id -> new SauceDishBlock(blockProperties(0.3F, SoundType.GLASS)
+				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> SAUCE_DISH_WITH_VINEGAR = BLOCKS.register("sauce_dish_with_vinegar", id -> new SauceDishBlock(blockProperties(0.3F, SoundType.GLASS)
 				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
 	public static final DeferredBlock<Block> YUANXIAO_BOWL = BLOCKS.register("yuanxiao_bowl", id -> new SweetBowlBlock(blockProperties(0.3F, SoundType.GLASS)
 				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
