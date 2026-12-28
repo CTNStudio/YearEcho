@@ -3,6 +3,7 @@ import { registerEntityChainTarget } from "../blocks/chain.js";
 import { burstAt } from "../lib/burst.js";
 import { consumeIgniter, LIGHTER } from "../lib/lighter.js";
 import { IGNITED } from "../lib/prop_placement.js";
+import { grant } from "../lib/achievements/index.js";
 
 const FIRECRACKER_LARGE = "yearecho:firecracker_large";
 const FUSE_PARTICLE = "yearecho:sparkler_star";
@@ -36,7 +37,11 @@ world.afterEvents.playerInteractWithEntity.subscribe((event) => {
 
   const held = event.beforeItemStack;
   if (held && IGNITERS.has(held.typeId)) {
-    if (igniteEntity(target.dimension, target)) consumeIgniter(event.player, held.typeId);
+    if (igniteEntity(target.dimension, target)) {
+      consumeIgniter(event.player, held.typeId);
+      grant(event.player, "first_spark");
+      grant(event.player, "large_cracker");
+    }
     return;
   }
   if (!held && event.player.isSneaking) recover(target);
@@ -88,6 +93,8 @@ function throwLit(player) {
   const entity = player.dimension.spawnEntity(FIRECRACKER_LARGE, position);
   entity.applyImpulse({ x: dir.x * THROW_FORWARD, y: dir.y * THROW_FORWARD + THROW_LIFT, z: dir.z * THROW_FORWARD });
   igniteEntity(player.dimension, entity);
+  grant(player, "first_spark");
+  grant(player, "large_cracker");
 }
 
 export function igniteEntity(dimension, entity) {

@@ -3,6 +3,7 @@ import { registerEntityChainTarget } from "../blocks/chain.js";
 import { burstAt } from "../lib/burst.js";
 import { consumeIgniter, LIGHTER } from "../lib/lighter.js";
 import { IGNITED } from "../lib/prop_placement.js";
+import { grant } from "../lib/achievements/index.js";
 
 const MATCH_CRACKER = "yearecho:match_cracker";
 const FUSE_PARTICLE = "yearecho:sparkler_star";
@@ -40,7 +41,11 @@ world.afterEvents.playerInteractWithEntity.subscribe((event) => {
 
   const held = event.beforeItemStack;
   if (held && IGNITERS.has(held.typeId)) {
-    if (igniteEntity(target.dimension, target)) consumeIgniter(event.player, held.typeId);
+    if (igniteEntity(target.dimension, target)) {
+      consumeIgniter(event.player, held.typeId);
+      grant(event.player, "first_spark");
+      grant(event.player, "match_cracker");
+    }
     return;
   }
   if (held) return;
@@ -50,7 +55,10 @@ world.afterEvents.playerInteractWithEntity.subscribe((event) => {
     recover(target);
     return;
   }
-  igniteEntity(target.dimension, target);
+  if (igniteEntity(target.dimension, target)) {
+    grant(event.player, "first_spark");
+    grant(event.player, "match_cracker");
+  }
 });
 
 world.afterEvents.entityHitEntity.subscribe((event) => {
@@ -100,6 +108,8 @@ function throwLit(player) {
   const entity = player.dimension.spawnEntity(MATCH_CRACKER, position);
   entity.applyImpulse({ x: dir.x * THROW_FORWARD, y: dir.y * THROW_FORWARD + THROW_LIFT, z: dir.z * THROW_FORWARD });
   igniteEntity(player.dimension, entity);
+  grant(player, "first_spark");
+  grant(player, "match_cracker");
 }
 
 export function igniteEntity(dimension, entity) {

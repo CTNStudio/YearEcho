@@ -1,4 +1,5 @@
 import { GameMode, ItemStack, world } from "@minecraft/server";
+import { grant } from "../lib/achievements/index.js";
 
 const RED_ENVELOPE = "yearecho:red_envelope";
 const COPPER_COIN = "yearecho:copper_coin";
@@ -29,6 +30,7 @@ world.afterEvents.itemUse.subscribe((event) => {
   if (Math.random() < 0.25) give(player, inventory, new ItemStack(LUCKY_MONEY, 1));
 
   player.setDynamicProperty(GUIDE_ENVELOPE, true);
+  grant(player, "red_envelope");
   player.dimension.playSound("random.orb", player.location, { volume: 0.6, pitch: 1.2 });
 });
 

@@ -4,6 +4,7 @@ import { burstAt } from "../lib/burst.js";
 import { startFirework } from "../lib/firework.js";
 import { consumeIgniter, LIGHTER } from "../lib/lighter.js";
 import { IGNITED, startFalling } from "../lib/prop_placement.js";
+import { grant } from "../lib/achievements/index.js";
 
 const FESTIVAL_FIREWORK = "yearecho:festival_firework";
 const FUSE_PARTICLE = "yearecho:sparkler_star";
@@ -35,7 +36,10 @@ world.afterEvents.playerInteractWithEntity.subscribe((event) => {
 
   const held = event.beforeItemStack;
   if (held && IGNITERS.has(held.typeId)) {
-    if (igniteEntity(target.dimension, target)) consumeIgniter(event.player, held.typeId);
+    if (igniteEntity(target.dimension, target)) {
+      consumeIgniter(event.player, held.typeId);
+      grant(event.player, "first_spark");
+    }
     return;
   }
   if (!held && event.player.isSneaking) recover(target);

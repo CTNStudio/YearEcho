@@ -3,6 +3,7 @@ import { registerEntityChainTarget } from "../blocks/chain.js";
 import { burstAt } from "../lib/burst.js";
 import { consumeIgniter, LIGHTER } from "../lib/lighter.js";
 import { IGNITED, solidBlockAt, startFalling } from "../lib/prop_placement.js";
+import { grant } from "../lib/achievements/index.js";
 
 const LONG_TUBE = "yearecho:firework_tube_long";
 const FUSE_PARTICLE = "yearecho:sparkler_star";
@@ -44,7 +45,11 @@ world.afterEvents.playerInteractWithEntity.subscribe((event) => {
 
   const held = event.beforeItemStack;
   if (held && IGNITERS.has(held.typeId)) {
-    if (igniteEntity(target.dimension, target)) consumeIgniter(event.player, held.typeId);
+    if (igniteEntity(target.dimension, target)) {
+      consumeIgniter(event.player, held.typeId);
+      grant(event.player, "first_spark");
+      grant(event.player, "long_tube");
+    }
     return;
   }
   if (!held && event.player.isSneaking) recover(target);

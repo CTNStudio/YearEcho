@@ -1,3 +1,4 @@
+import "./lib/achievements/index.js";
 import "./items/snap_cracker.js";
 import "./items/sparkler.js";
 import "./items/lighter.js";

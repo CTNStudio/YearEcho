@@ -1,6 +1,7 @@
 import { system, world } from "@minecraft/server";
 import { notifyExplosion, registerChainTarget } from "./chain.js";
 import { consumeLighter, LIGHTER } from "../lib/lighter.js";
+import { grant } from "../lib/achievements/index.js";
 
 const TWO_STAGE = "yearecho:two_stage_firecracker";
 const PRIMED_TWO_STAGE = "yearecho:primed_two_stage";
@@ -38,7 +39,10 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
   const dimension = event.block.dimension;
   const { x, y, z } = event.block.location;
   system.run(() => {
-    if (igniteAt(dimension, { x, y, z }) && held.typeId === LIGHTER) consumeLighter(player);
+    if (igniteAt(dimension, { x, y, z })) {
+      if (held.typeId === LIGHTER) consumeLighter(player);
+      grant(player, "first_spark");
+    }
   });
 });
 

@@ -1,4 +1,5 @@
 import { ItemStack, system, world } from "@minecraft/server";
+import { grant } from "../lib/achievements/index.js";
 
 const HALF = "yearecho:half";
 const PRINT_TYPES = new Set([
@@ -27,6 +28,7 @@ world.afterEvents.playerPlaceBlock.subscribe((event) => {
     return;
   }
   above.setPermutation(block.permutation.withState(HALF, "upper"));
+  grant(event.player, "door_god");
 });
 
 world.afterEvents.playerBreakBlock.subscribe((event) => {

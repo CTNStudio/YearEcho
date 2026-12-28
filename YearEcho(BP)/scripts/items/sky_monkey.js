@@ -1,4 +1,5 @@
 import { world } from "@minecraft/server";
+import { grant } from "../lib/achievements/index.js";
 
 const SKY_MONKEY = "yearecho:thrown_sky_monkey";
 const BURST_PARTICLE = "yearecho:firework_burst";
@@ -10,6 +11,11 @@ world.afterEvents.entitySpawn.subscribe((event) => {
   const entity = event.entity;
   if (entity.typeId !== SKY_MONKEY || event.cause === "Loaded") return;
   entity.dimension.playSound(LAUNCH_SOUND, entity.location, { volume: 1, pitch: 1.4 });
+});
+
+world.afterEvents.itemUse.subscribe((event) => {
+  if (event.itemStack.typeId !== "yearecho:sky_monkey") return;
+  grant(event.source, "sky_monkey");
 });
 
 function popOnImpact(event) {
