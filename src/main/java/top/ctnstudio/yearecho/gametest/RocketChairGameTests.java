@@ -146,7 +146,12 @@ public class RocketChairGameTests {
 	@GameTest(template = "bastion/mobs/empty", batch = "rocket_chair")
 	public static void coastAndRecover(GameTestHelper helper) {
 		var chair = new RocketChairEntity(YearEchoEntityTypes.ROCKET_CHAIR.get(), helper.getLevel());
-		chair.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(1, 100, 1))));
+		var start = helper.absolutePos(new BlockPos(1, 100, 1));
+		// This synchronous flight crosses several chunks without a player ticket following the chair.
+		for (int distance = 0; distance <= 64; distance += 16) {
+			helper.getLevel().getChunkAt(start.south(distance));
+		}
+		chair.setPos(Vec3.atCenterOf(start));
 		chair.place(false, 10);
 		var pilot = helper.makeMockPlayer(GameType.SURVIVAL);
 		helper.assertTrue(pilot.startRiding(chair, true) && chair.launch(), "Could not start glide test");
