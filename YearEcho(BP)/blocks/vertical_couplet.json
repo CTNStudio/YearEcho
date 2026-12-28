@@ -42,7 +42,16 @@
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 0
       },
-      "minecraft:map_color": "#B3261E"
+      "minecraft:map_color": "#B3261E",
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "allowed_faces": [
+              "side"
+            ]
+          }
+        ]
+      }
     },
     "permutations": [
       {
