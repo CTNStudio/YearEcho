@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.firework;
 
+import top.ctnstudio.yearecho.world.entity.PickStack;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import net.minecraft.world.level.gameevent.GameEvent;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram;
@@ -166,7 +167,7 @@ public class FireworkTubeEntity extends FireworkCarrierEntity implements GeoEnti
 
 	@Override
 	public ItemStack getPickedResult(@NotNull HitResult target) {
-		return recoveryStack();
+		return PickStack.appearance(recoveryStack());
 	}
 
 	@Override

@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.firework;
 
+import top.ctnstudio.yearecho.world.entity.PickStack;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
 import top.ctnstudio.yearecho.common.resource.FireworkLocators;
@@ -192,7 +193,7 @@ public class TwoStageFirecrackerEntity extends FireworkCarrierEntity implements 
 
 	@Override
 	public ItemStack getPickedResult(@NotNull HitResult target) {
-		return recoveryStack();
+		return PickStack.appearance(recoveryStack());
 	}
 
 	@Override

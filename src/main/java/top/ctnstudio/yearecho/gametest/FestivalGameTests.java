@@ -597,6 +597,14 @@ public final class FestivalGameTests {
 
 	@GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty", batch = "festival")
 	public static void newPhysicalForms(GameTestHelper helper) {
+		var picker = helper.makeMockPlayer();
+		for (var entry : YearEchoBlocks.BLOCKS.getEntries()) {
+			var block = entry.get();
+			var origin = helper.absolutePos(BlockPos.ZERO);
+			var target = new BlockHitResult(origin.getCenter(), Direction.UP, origin, false);
+			var sample = block.defaultBlockState().getCloneItemStack(target, helper.getLevel(), origin, picker);
+			helper.assertTrue(!sample.isEmpty() && sample.getCount() == 1, "Missing pick for " + entry.getId());
+		}
 		Player player = helper.makeMockSurvivalPlayer();
 		var shooter = new ArmorStand(helper.getLevel(), 0, 0, 0);
 		var release = helper.absolutePos(new BlockPos(0, 28, 0)).getCenter();

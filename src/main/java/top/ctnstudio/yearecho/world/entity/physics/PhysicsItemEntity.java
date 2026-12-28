@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.physics;
 
+import top.ctnstudio.yearecho.world.entity.PickStack;
 import top.ctnstudio.yearecho.api.physics.BlastField;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -125,7 +126,7 @@ public class PhysicsItemEntity extends ItemEntity implements IPhysicsBody {
 
 	@Override
 	public ItemStack getPickedResult(@NotNull HitResult target) {
-		return getItem().copyWithCount(1);
+		return PickStack.appearance(getItem());
 	}
 
 	@Override

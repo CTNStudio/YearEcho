@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.projectile.firecracker;
 
+import top.ctnstudio.yearecho.world.entity.PickStack;
 import top.ctnstudio.yearecho.server.firecracker.PotTransfer;
 import net.minecraft.world.phys.AABB;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
@@ -256,9 +257,7 @@ public class ThrownFirecracker extends PhysicsPropEntity implements BowProjectil
 
 	@Override
 	public ItemStack getPickedResult(@NotNull HitResult target) {
-		ItemStack stack = getItem().copyWithCount(1);
-		YearEchoDataComponents.FUSE.remove(stack);
-		return stack;
+		return PickStack.appearance(getItem());
 	}
 
 	public void checkFuse(ServerLevel server) {

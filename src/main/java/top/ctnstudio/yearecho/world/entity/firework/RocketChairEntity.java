@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.firework;
 
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -160,6 +161,11 @@ public class RocketChairEntity extends FestivalGeoEntity {
 		entityData.set(VARIANT, bamboo);
 		engine.restore(fuel, 0, 0, false);
 		entityData.set(FUEL, (float) engine.fuel());
+	}
+
+	@Override
+	public ItemStack getPickedResult(HitResult target) {
+		return new ItemStack(bamboo() ? YearEchoItems.BAMBOO_ROCKET_CHAIR.get() : YearEchoItems.OAK_ROCKET_CHAIR.get());
 	}
 
 	public ItemStack recoveryStack() {

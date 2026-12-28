@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.firecracker;
 
+import top.ctnstudio.yearecho.world.entity.PickStack;
 import top.ctnstudio.yearecho.common.firework.ShowItems;
 import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import net.minecraft.core.BlockPos;
@@ -666,7 +667,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 
 	@Override
 	public ItemStack getPickedResult(HitResult target) {
-		return recoveryStack();
+		return PickStack.appearance(recoveryStack());
 	}
 
 	@Override

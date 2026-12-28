@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.projectile.firecracker;
 
+import top.ctnstudio.yearecho.world.entity.PickStack;
 import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -128,8 +129,7 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 
 	@Override
 	public ItemStack getPickedResult(@NotNull HitResult target) {
-		ItemStack stack = getItem();
-		return stack.isEmpty() ? new ItemStack(YearEchoItems.FIRECRACKER_SNAP.get()) : stack.copyWithCount(1);
+		return PickStack.appearance(getItem().isEmpty() ? new ItemStack(YearEchoItems.FIRECRACKER_SNAP.get()) : getItem());
 	}
 
 	@Override

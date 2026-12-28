@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.gametest;
 
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -84,6 +85,8 @@ public class RocketChairGameTests {
 			var chair = new RocketChairEntity(YearEchoEntityTypes.ROCKET_CHAIR.get(), level);
 			chair.place(bamboo, 65.25F);
 			var stack = chair.recoveryStack();
+			var pick = chair.getPickedResult(new EntityHitResult(chair));
+			helper.assertTrue(chair.isPickable() && pick.is(stack.getItem()) && !pick.hasTag(), "Chair pick lost material or copied fuel");
 			helper.assertTrue(stack.is(bamboo ? YearEchoItems.BAMBOO_ROCKET_CHAIR.get() : YearEchoItems.OAK_ROCKET_CHAIR.get())
 					&& YearEchoDataComponents.ROCKET_CHAIR_FUEL.get(stack) == 65.25F, "Chair lost material or fuel");
 		}

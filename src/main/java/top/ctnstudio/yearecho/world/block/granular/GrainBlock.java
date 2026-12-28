@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.block.granular;
 
+import net.minecraft.world.item.Item;
 import top.ctnstudio.yearecho.world.blockentity.granular.GrainCell;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,6 +32,11 @@ public class GrainBlock extends BaseEntityBlock {
 	public GrainBlock(Properties properties) {
 		super(properties);
 		registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
+	}
+
+	@Override
+	public Item asItem() {
+		return YearEchoItems.DUSTPAN.get();
 	}
 
 	@Override public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING); }

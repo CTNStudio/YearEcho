@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.world.block.festival;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,6 +19,11 @@ public class KitchenBlock extends TablewareBlock {
 
 	public KitchenBlock(Properties properties) {
 		super(properties);
+	}
+
+	@Override
+	public Item asItem() {
+		return this == YearEchoBlocks.WOODEN_BOWL.get() ? Items.BOWL : super.asItem();
 	}
 
 	@Override

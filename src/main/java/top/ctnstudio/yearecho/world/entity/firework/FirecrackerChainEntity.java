@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.firework;
 
+import top.ctnstudio.yearecho.world.entity.PickStack;
 import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerScheduler;
 import java.util.UUID;
@@ -463,7 +464,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 
 	@Override
 	public ItemStack getPickedResult(@NotNull HitResult target) {
-		return recoveryStack();
+		return PickStack.appearance(recoveryStack());
 	}
 
 	@Override
