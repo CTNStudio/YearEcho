@@ -277,7 +277,15 @@ public final class FestivalGameTests {
 		level.setBlockAndUpdate(pos, platter);
 		player.setPos(pos.east().getCenter());
 		var hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
-		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE));
+		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.BOW));
+		var ciba = YearEchoBlocks.CIBA.get().defaultBlockState();
+		level.setBlockAndUpdate(pos, ciba);
+		var result = player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+		helper.assertTrue(result.consumesAction() && level.getBlockState(pos).getValue(((FeastBlock) ciba.getBlock()).portions()) == 7
+				&& player.getMainHandItem().is(Items.STONE) && player.getOffhandItem().is(Items.BOW), "Held items blocked sharing");
+		level.setBlockAndUpdate(pos, platter);
+		player.getFoodData().setFoodLevel(10);
 		platter.useWithoutItem(level, player, hit);
 		platter.useWithoutItem(level, player, hit);
 		helper.assertTrue(level.getBlockState(pos).getValue(portions) == 4, "A stale interaction consumed a second portion");
