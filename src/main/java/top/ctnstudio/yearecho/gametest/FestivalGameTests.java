@@ -225,8 +225,10 @@ public final class FestivalGameTests {
 		var fullStand = stand.setValue(GuzhengStandBlock.HAS_GUZHENG, true);
 		helper.assertTrue(Block.getDrops(stand, level, pos, null).size() == 1 && Block.getDrops(fullStand, level, pos, null)
 				.stream().filter(stack -> stack.is(YearEchoItems.GUZHENG.get())).count() == 1, "Incorrect guzheng return");
+		var caishen = new Caishen(YearEchoEntityTypes.CAISHEN.get(), level);
+		helper.assertTrue(caishen.getPickResult().is(YearEchoItems.GOLD_INGOT_SYCEE.get()), "Missing statue offering");
 		helper.assertTrue(new NianBeast(YearEchoEntityTypes.NIAN_BEAST.get(), level).isAlive()
-				&& new Caishen(YearEchoEntityTypes.CAISHEN.get(), level).isAlive()
+				&& caishen.isAlive()
 				&& new FestivalChild(YearEchoEntityTypes.FESTIVAL_CHILD.get(), level).isAlive(), "Missing festival attributes");
 		level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
 		level.setBlockAndUpdate(pos, YearEchoBlocks.GREEN_FUSE.get().defaultBlockState());

@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -64,6 +65,11 @@ public class Caishen extends PathfinderMob implements GeoEntity {
 		if (!level.noCollision(boss) || !level.getWorldBorder().isWithinBounds(boss.getBoundingBox())) return false;
 		if (!player.isCreative()) { boss.setTarget(player); }
 		return level.addFreshEntity(boss);
+	}
+
+	@Override
+	public ItemStack getPickResult() {
+		return new ItemStack(YearEchoItems.GOLD_INGOT_SYCEE.get());
 	}
 
 	@Override
