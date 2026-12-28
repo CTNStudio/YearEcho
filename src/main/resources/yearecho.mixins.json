@@ -24,6 +24,7 @@
     "item.BucketEquipmentMixin"
   ],
   "client": [
+    "client.ModListScreenMixin",
     "client.MinecraftMixin",
     "client.ClientEntityTickMixin",
     "client.creative.CreativeInventoryScreenMixin",
