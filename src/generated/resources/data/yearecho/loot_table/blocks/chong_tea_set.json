@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "yearecho:chong_tea_set",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "servings": "6"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "yearecho:chong_tea_set"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "yearecho:blocks/chong_tea_set"
+}

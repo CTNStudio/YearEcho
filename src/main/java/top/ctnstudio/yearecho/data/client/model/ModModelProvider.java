@@ -108,6 +108,33 @@ public final class ModModelProvider extends ModelProvider {
 		simpleBlock(blockModels, YearEchoBlocks.WHOLE_FISH.get(), festival("whole_fish_plate"));
 		simpleBlock(blockModels, YearEchoBlocks.RICE_CAKE.get(), YearEcho.id("block/food/porcelain_plate"));
 		simpleBlock(blockModels, YearEchoBlocks.DRIED_RED_DATE.get(), YearEcho.id("block/food/wooden_bowl"));
+		simpleBlock(blockModels, YearEchoBlocks.DUMPLING_PLATE.get(), YearEcho.id("block/food/porcelain_plate"));
+		simpleBlock(blockModels, YearEchoBlocks.CIBA.get(), YearEcho.id("block/food/ciba"));
+		simpleBlock(blockModels, YearEchoBlocks.LARGE_TANGYUAN_BOWL.get(), YearEcho.id("block/food/porcelain_bowl"));
+		simpleBlock(blockModels, YearEchoBlocks.PULUO.get(), YearEcho.id("block/food/porcelain_bowl"));
+		simpleBlock(blockModels, YearEchoBlocks.PITIER_MANGDA_SET.get(), YearEcho.id("block/food/food_steamer"));
+		simpleBlock(blockModels, YearEchoBlocks.GEXI.get(), YearEcho.id("block/food/porcelain_bowl"));
+		simpleBlock(blockModels, YearEchoBlocks.LANMAN.get(), YearEcho.id("block/food/porcelain_bowl"));
+		simpleBlock(blockModels, YearEchoBlocks.QUQU_ER_SET.get(), YearEcho.id("block/food/food_basket"));
+		simpleBlock(blockModels, YearEchoBlocks.YOUXIANG_SET.get(), YearEcho.id("block/food/food_basket"));
+		simpleBlock(blockModels, YearEchoBlocks.SANZI_SET.get(), YearEcho.id("block/food/food_basket"));
+		simpleBlock(blockModels, YearEchoBlocks.BABAO_TEA_SET.get(), YearEcho.id("block/food/tea_pot"));
+		simpleBlock(blockModels, YearEchoBlocks.XUEGUAN_SOUP.get(), YearEcho.id("block/food/porcelain_bowl"));
+		simpleBlock(blockModels, YearEchoBlocks.CHILI_BONE_SET.get(), YearEcho.id("block/food/food_crock"));
+		simpleBlock(blockModels, YearEchoBlocks.GUIFENG_SOUP.get(), YearEcho.id("block/food/porcelain_bowl"));
+		simpleBlock(blockModels, YearEchoBlocks.CHONG_TEA_SET.get(), YearEcho.id("block/food/tea_pot"));
+		simpleBlock(blockModels, YearEchoBlocks.WANHUA_TEA_SET.get(), YearEcho.id("block/food/tea_pot"));
+		simpleBlock(blockModels, YearEchoBlocks.MASHED_FISH.get(), YearEcho.id("block/food/porcelain_plate"));
+		simpleBlock(blockModels, YearEchoBlocks.SOUR_FISH.get(), YearEcho.id("block/food/porcelain_plate"));
+		simpleBlock(blockModels, YearEchoBlocks.STICKY_BEAN_BUN_SET.get(), YearEcho.id("block/food/food_steamer"));
+		simpleBlock(blockModels, YearEchoBlocks.MAN_MEAT_SET.get(), YearEcho.id("block/food/food_pot"));
+		simpleBlock(blockModels, YearEchoBlocks.AIJIGE_BO_SET.get(), YearEcho.id("block/food/porcelain_plate"));
+		simpleBlock(blockModels, YearEchoBlocks.FOOD_STEAMER.get(), YearEcho.id("block/food/food_steamer"));
+		simpleBlock(blockModels, YearEchoBlocks.FOOD_BASKET.get(), YearEcho.id("block/food/food_basket"));
+		simpleBlock(blockModels, YearEchoBlocks.TEA_POT.get(), YearEcho.id("block/food/tea_pot"));
+		simpleBlock(blockModels, YearEchoBlocks.FOOD_CROCK.get(), YearEcho.id("block/food/food_crock"));
+		simpleBlock(blockModels, YearEchoBlocks.FOOD_POT.get(), YearEcho.id("block/food/food_pot"));
+		simpleBlock(blockModels, YearEchoBlocks.SPRING_ROLL_PLATE.get(), YearEcho.id("block/food/porcelain_plate"));
 		simpleBlock(blockModels, YearEchoBlocks.DUMPLINGS.get(), YearEcho.id("block/food/porcelain_bowl"));
 		simpleBlock(blockModels, YearEchoBlocks.SAUCE_DISH.get(), YearEcho.id("block/food/sauce_dish"));
 		simpleBlock(blockModels, YearEchoBlocks.SAUCE_DISH_WITH_SAUCE.get(), YearEcho.id("block/food/sauce_dish"));
@@ -266,7 +293,48 @@ public final class ModModelProvider extends ModelProvider {
 
 	private static ModelInstance flatModel(Item item, Identifier model, String path) {
 		switch (path) {
-			case "dried_red_date", "dumplings", "sauce_dish", "sauce_dish_with_sauce", "sauce_dish_with_vinegar",
+			case "dried_red_date", "dumplings",
+					"dumpling_plate",
+					"ciba",
+					"large_tangyuan_bowl",
+					"puluo",
+					"pitier_mangda",
+					"pitier_mangda_set",
+					"gexi",
+					"lanman",
+					"ququ_er",
+					"ququ_er_set",
+					"youxiang",
+					"youxiang_set",
+					"sanzi",
+					"sanzi_set",
+					"babao_tea",
+					"babao_tea_set",
+					"xueguan_soup",
+					"chili_bone",
+					"chili_bone_set",
+					"guifeng_soup",
+					"miancai_ba",
+					"chong_tea",
+					"chong_tea_set",
+					"wanhua_tea",
+					"wanhua_tea_set",
+					"mashed_fish",
+					"sour_fish",
+					"sticky_bean_bun",
+					"sticky_bean_bun_set",
+					"man_meat",
+					"man_meat_set",
+					"aijige_bo",
+					"aijige_bo_set",
+					"food_steamer",
+					"food_basket",
+					"tea_pot",
+					"food_crock",
+					"food_pot",
+					"spring_roll",
+					"spring_roll_plate",
+					 "sauce_dish", "sauce_dish_with_sauce", "sauce_dish_with_vinegar",
 					"yuanxiao_bowl", "tangyuan_bowl",
 					"glutinous_rice", "garlic_scapes", "garlic", "corn", "ginger", "pine_nuts", "salt",
 					"soy_sauce", "vinegar", "cooking_oil", "fermented_tofu", "sauce" -> {

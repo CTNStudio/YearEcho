@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "particle": "yearecho:block/food/ciba",
+    "all": "yearecho:block/food/ciba"
+  },
+  "elements": []
+}

@@ -128,10 +128,10 @@ public class YearEchoItems {
 	public static final DeferredItem<EnsembleScoreItem> GOLDEN_SNAKE_SCORE = ITEMS.register("golden_snake_score",
 			id -> new EnsembleScoreItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1), GoldenSnakeScore.create()));
 	public static final DeferredItem<EnsembleScoreItem> ENSEMBLE_SCORE = ITEMS.register("ensemble_score", id -> new EnsembleScoreItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
-	public static final DeferredItem<Item> DUMPLING = dish("dumpling", 5, 0.6F);
+	public static final DeferredItem<Item> DUMPLING = dish("dumpling", 3, 0.6F);
 	public static final DeferredItem<Item> CANDY = dish("candy", 1, 0.1F);
 	public static final DeferredItem<Item> RED_DATE = dish("red_date", 2, 0.3F);
-	public static final DeferredItem<Item> TANGYUAN = dish("tangyuan", 6, 0.6F, Items.BOWL);
+	public static final DeferredItem<Item> TANGYUAN = dish("tangyuan", 4, 0.6F, Items.BOWL);
 	public static final DeferredItem<Item> YUANXIAO = dish("yuanxiao", 6, 0.6F);
 	public static final DeferredItem<Item> LANTERN_RIDDLE = ITEMS.register("lantern_riddle",
 			id -> new LanternRiddleItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
@@ -179,17 +179,90 @@ public class YearEchoItems {
 	public static final DeferredItem<BlockItem> PORCELAIN_PLATE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.PORCELAIN_PLATE);
 	public static final DeferredItem<BlockItem> WHOLE_FISH = ITEMS.registerSimpleBlockItem(YearEchoBlocks.WHOLE_FISH);
 	public static final DeferredItem<BlockItem> POON_CHOI = ITEMS.registerSimpleBlockItem(YearEchoBlocks.POON_CHOI);
-	public static final DeferredItem<BlockItem> RICE_CAKE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.RICE_CAKE);
+	public static final DeferredItem<BlockItem> RICE_CAKE = ITEMS.register("rice_cake",
+			id -> new BlockItem(YearEchoBlocks.RICE_CAKE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(16)));
 	public static final DeferredItem<BlockItem> DRIED_RED_DATE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.DRIED_RED_DATE);
-	public static final DeferredItem<BlockItem> DUMPLINGS = ITEMS.registerSimpleBlockItem(YearEchoBlocks.DUMPLINGS);
+	public static final DeferredItem<BlockItem> DUMPLING_PLATE = ITEMS.register("dumpling_plate",
+			id -> new BlockItem(YearEchoBlocks.DUMPLING_PLATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	public static final DeferredItem<BlockItem> CIBA = ITEMS.register("ciba",
+			id -> new top.ctnstudio.yearecho.food.EdibleDish(YearEchoBlocks.CIBA.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(8).food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.6F).build())));
+	public static final DeferredItem<BlockItem> LARGE_TANGYUAN_BOWL = ITEMS.register("large_tangyuan_bowl",
+			id -> new BlockItem(YearEchoBlocks.LARGE_TANGYUAN_BOWL.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	public static final DeferredItem<BlockItem> PULUO = ITEMS.register("puluo",
+			id -> new top.ctnstudio.yearecho.food.EdibleDish(YearEchoBlocks.PULUO.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1).food(new FoodProperties.Builder().nutrition(17).saturationModifier(0.6F).build())));
+	public static final DeferredItem<Item> PITIER_MANGDA = dish("pitier_mangda", 3, 0.6F);
+	public static final DeferredItem<BlockItem> PITIER_MANGDA_SET = ITEMS.register("pitier_mangda_set",
+			id -> new BlockItem(YearEchoBlocks.PITIER_MANGDA_SET.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	public static final DeferredItem<BlockItem> GEXI = ITEMS.register("gexi",
+			id -> new top.ctnstudio.yearecho.food.EdibleDish(YearEchoBlocks.GEXI.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1).food(new FoodProperties.Builder().nutrition(15).saturationModifier(0.6F).build())));
+	public static final DeferredItem<BlockItem> LANMAN = ITEMS.register("lanman",
+			id -> new top.ctnstudio.yearecho.food.EdibleDish(YearEchoBlocks.LANMAN.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1).food(new FoodProperties.Builder().nutrition(14).saturationModifier(0.6F).build())));
+	public static final DeferredItem<Item> QUQU_ER = dish("ququ_er", 5, 0.6F);
+	public static final DeferredItem<BlockItem> QUQU_ER_SET = ITEMS.register("ququ_er_set",
+			id -> new BlockItem(YearEchoBlocks.QUQU_ER_SET.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	public static final DeferredItem<Item> YOUXIANG = dish("youxiang", 6, 0.6F);
+	public static final DeferredItem<BlockItem> YOUXIANG_SET = ITEMS.register("youxiang_set",
+			id -> new BlockItem(YearEchoBlocks.YOUXIANG_SET.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	public static final DeferredItem<Item> SANZI = dish("sanzi", 3, 0.6F);
+	public static final DeferredItem<BlockItem> SANZI_SET = ITEMS.register("sanzi_set",
+			id -> new BlockItem(YearEchoBlocks.SANZI_SET.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	public static final DeferredItem<Item> BABAO_TEA = dish("babao_tea", 2, 0.6F);
+	public static final DeferredItem<BlockItem> BABAO_TEA_SET = ITEMS.register("babao_tea_set",
+			id -> new BlockItem(YearEchoBlocks.BABAO_TEA_SET.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	public static final DeferredItem<BlockItem> XUEGUAN_SOUP = ITEMS.register("xueguan_soup",
+			id -> new top.ctnstudio.yearecho.food.EdibleDish(YearEchoBlocks.XUEGUAN_SOUP.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1).food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.6F).build())));
+	public static final DeferredItem<Item> CHILI_BONE = dish("chili_bone", 10, 0.6F);
+	public static final DeferredItem<BlockItem> CHILI_BONE_SET = ITEMS.register("chili_bone_set",
+			id -> new BlockItem(YearEchoBlocks.CHILI_BONE_SET.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	public static final DeferredItem<BlockItem> GUIFENG_SOUP = ITEMS.register("guifeng_soup",
+			id -> new top.ctnstudio.yearecho.food.EdibleDish(YearEchoBlocks.GUIFENG_SOUP.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1).food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.6F).build())));
+	public static final DeferredItem<Item> MIANCAI_BA = dish("miancai_ba", 8, 0.6F);
+	public static final DeferredItem<Item> CHONG_TEA = dish("chong_tea", 0, 0.6F);
+	public static final DeferredItem<BlockItem> CHONG_TEA_SET = ITEMS.register("chong_tea_set",
+			id -> new BlockItem(YearEchoBlocks.CHONG_TEA_SET.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	public static final DeferredItem<Item> WANHUA_TEA = dish("wanhua_tea", 2, 0.6F);
+	public static final DeferredItem<BlockItem> WANHUA_TEA_SET = ITEMS.register("wanhua_tea_set",
+			id -> new BlockItem(YearEchoBlocks.WANHUA_TEA_SET.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	public static final DeferredItem<BlockItem> MASHED_FISH = ITEMS.register("mashed_fish",
+			id -> new top.ctnstudio.yearecho.food.EdibleDish(YearEchoBlocks.MASHED_FISH.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1).food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.6F).build())));
+	public static final DeferredItem<BlockItem> SOUR_FISH = ITEMS.register("sour_fish",
+			id -> new top.ctnstudio.yearecho.food.EdibleDish(YearEchoBlocks.SOUR_FISH.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1).food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.6F).build())));
+	public static final DeferredItem<Item> STICKY_BEAN_BUN = dish("sticky_bean_bun", 2, 0.6F);
+	public static final DeferredItem<BlockItem> STICKY_BEAN_BUN_SET = ITEMS.register("sticky_bean_bun_set",
+			id -> new BlockItem(YearEchoBlocks.STICKY_BEAN_BUN_SET.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	public static final DeferredItem<Item> MAN_MEAT = dish("man_meat", 11, 0.6F);
+	public static final DeferredItem<BlockItem> MAN_MEAT_SET = ITEMS.register("man_meat_set",
+			id -> new BlockItem(YearEchoBlocks.MAN_MEAT_SET.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	public static final DeferredItem<Item> SPRING_ROLL = dish("spring_roll", 4, 0.6F);
+	public static final DeferredItem<BlockItem> SPRING_ROLL_PLATE = ITEMS.register("spring_roll_plate",
+			id -> new BlockItem(YearEchoBlocks.SPRING_ROLL_PLATE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	public static final DeferredItem<Item> AIJIGE_BO = dish("aijige_bo", 4, 0.6F);
+	public static final DeferredItem<BlockItem> AIJIGE_BO_SET = ITEMS.register("aijige_bo_set",
+			id -> new BlockItem(YearEchoBlocks.AIJIGE_BO_SET.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	public static final DeferredItem<BlockItem> FOOD_STEAMER = ITEMS.register("food_steamer",
+			id -> new BlockItem(YearEchoBlocks.FOOD_STEAMER.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(16)));
+	public static final DeferredItem<BlockItem> FOOD_BASKET = ITEMS.register("food_basket",
+			id -> new BlockItem(YearEchoBlocks.FOOD_BASKET.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(16)));
+	public static final DeferredItem<BlockItem> TEA_POT = ITEMS.register("tea_pot",
+			id -> new BlockItem(YearEchoBlocks.TEA_POT.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(16)));
+	public static final DeferredItem<BlockItem> FOOD_CROCK = ITEMS.register("food_crock",
+			id -> new BlockItem(YearEchoBlocks.FOOD_CROCK.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(16)));
+	public static final DeferredItem<BlockItem> FOOD_POT = ITEMS.register("food_pot",
+			id -> new BlockItem(YearEchoBlocks.FOOD_POT.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(16)));
+	public static final DeferredItem<BlockItem> DUMPLINGS = ITEMS.register("dumplings",
+			id -> new BlockItem(YearEchoBlocks.DUMPLINGS.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
 	public static final DeferredItem<BlockItem> SAUCE_DISH = ITEMS.registerSimpleBlockItem(YearEchoBlocks.SAUCE_DISH);
 	public static final DeferredItem<BlockItem> SAUCE_DISH_WITH_SAUCE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.SAUCE_DISH_WITH_SAUCE);
 	public static final DeferredItem<BlockItem> SAUCE_DISH_WITH_VINEGAR = ITEMS.registerSimpleBlockItem(YearEchoBlocks.SAUCE_DISH_WITH_VINEGAR);
 	public static final DeferredItem<BlockItem> YUANXIAO_BOWL = ITEMS.registerSimpleBlockItem(YearEchoBlocks.YUANXIAO_BOWL);
-	public static final DeferredItem<BlockItem> TANGYUAN_BOWL = ITEMS.registerSimpleBlockItem(YearEchoBlocks.TANGYUAN_BOWL);
-	public static final DeferredItem<BlockItem> FRIED_RICE_CAKE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.FRIED_RICE_CAKE);
-	public static final DeferredItem<BlockItem> RICE_CAKE_WITH_SAUCE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.RICE_CAKE_WITH_SAUCE);
-	public static final DeferredItem<BlockItem> FRIED_RICE_CAKE_WITH_SAUCE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.FRIED_RICE_CAKE_WITH_SAUCE);
+	public static final DeferredItem<BlockItem> TANGYUAN_BOWL = ITEMS.register("tangyuan_bowl",
+			id -> new BlockItem(YearEchoBlocks.TANGYUAN_BOWL.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1)));
+	public static final DeferredItem<BlockItem> FRIED_RICE_CAKE = ITEMS.register("fried_rice_cake",
+			id -> new BlockItem(YearEchoBlocks.FRIED_RICE_CAKE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(16)));
+	public static final DeferredItem<BlockItem> RICE_CAKE_WITH_SAUCE = ITEMS.register("rice_cake_with_sauce",
+			id -> new BlockItem(YearEchoBlocks.RICE_CAKE_WITH_SAUCE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(16)));
+	public static final DeferredItem<BlockItem> FRIED_RICE_CAKE_WITH_SAUCE = ITEMS.register("fried_rice_cake_with_sauce",
+			id -> new BlockItem(YearEchoBlocks.FRIED_RICE_CAKE_WITH_SAUCE.get(), new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(16)));
 	public static final DeferredItem<BlockItem> KITCHEN_GOD_ALTAR = ITEMS.registerSimpleBlockItem(YearEchoBlocks.KITCHEN_GOD_ALTAR);
 	public static final DeferredItem<BlockItem> CAISHEN_STATUE = ITEMS.registerSimpleBlockItem(YearEchoBlocks.CAISHEN_STATUE);
 	public static final DeferredItem<BlockItem> GUZHENG_STAND = ITEMS.registerSimpleBlockItem(YearEchoBlocks.GUZHENG_STAND);
@@ -206,7 +279,11 @@ public class YearEchoItems {
 	private static DeferredItem<Item> dish(String name, int nutrition, float saturation, @Nullable Item container) {
 		return ITEMS.register(name, id -> {
 			var food = new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).alwaysEdible();
-			var properties = new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(16);
+			var properties = new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(switch (name) {
+				case "dumpling" -> 20;
+				case "tangyuan", "miancai_ba", "spring_roll" -> 8;
+				default -> 16;
+			});
 			if (container != null) { properties.usingConvertsTo(container); }
 			if (container == Items.GLASS_BOTTLE) { properties.food(food.build(), Consumables.DEFAULT_DRINK); }
 			else { properties.food(food.build()); }

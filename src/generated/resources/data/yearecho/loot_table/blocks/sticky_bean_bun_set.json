@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "yearecho:sticky_bean_bun_set",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "servings": "12"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "yearecho:sticky_bean_bun_set"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "yearecho:blocks/sticky_bean_bun_set"
+}

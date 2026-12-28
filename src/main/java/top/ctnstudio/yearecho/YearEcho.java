@@ -40,6 +40,7 @@ public final class YearEcho {
 		YearEchoDataComponents.COMPONENTS.register(modBus);
 		YearEchoBlocks.BLOCKS.register(modBus);
 		YearEchoItems.ITEMS.register(modBus);
+		top.ctnstudio.yearecho.food.MealBuff.TYPES.register(modBus);
 		YearEchoSounds.SOUNDS.register(modBus);
 		YearEchoBlockEntityTypes.BLOCK_ENTITIES.register(modBus);
 		YearEchoEntityTypes.ENTITIES.register(modBus);

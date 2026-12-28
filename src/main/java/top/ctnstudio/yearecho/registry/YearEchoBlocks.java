@@ -129,6 +129,60 @@ public class YearEchoBlocks {
 				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
 	public static final DeferredBlock<Block> DRIED_RED_DATE = BLOCKS.register("dried_red_date", id -> new BowlMealBlock.Dates(blockProperties(0.3F, SoundType.WOOD)
 				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> DUMPLING_PLATE = BLOCKS.register("dumpling_plate",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count20(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> CIBA = BLOCKS.register("ciba",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count8(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> LARGE_TANGYUAN_BOWL = BLOCKS.register("large_tangyuan_bowl",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count8(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> PULUO = BLOCKS.register("puluo",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count1(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> PITIER_MANGDA_SET = BLOCKS.register("pitier_mangda_set",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count12(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> GEXI = BLOCKS.register("gexi",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count1(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> LANMAN = BLOCKS.register("lanman",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count1(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> QUQU_ER_SET = BLOCKS.register("ququ_er_set",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count8(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> YOUXIANG_SET = BLOCKS.register("youxiang_set",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count8(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> SANZI_SET = BLOCKS.register("sanzi_set",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count8(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> BABAO_TEA_SET = BLOCKS.register("babao_tea_set",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count6(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> XUEGUAN_SOUP = BLOCKS.register("xueguan_soup",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count1(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> CHILI_BONE_SET = BLOCKS.register("chili_bone_set",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count6(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> GUIFENG_SOUP = BLOCKS.register("guifeng_soup",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count1(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> CHONG_TEA_SET = BLOCKS.register("chong_tea_set",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count6(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> WANHUA_TEA_SET = BLOCKS.register("wanhua_tea_set",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count6(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> MASHED_FISH = BLOCKS.register("mashed_fish",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count1(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> SOUR_FISH = BLOCKS.register("sour_fish",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count1(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> STICKY_BEAN_BUN_SET = BLOCKS.register("sticky_bean_bun_set",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count12(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> MAN_MEAT_SET = BLOCKS.register("man_meat_set",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count6(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> AIJIGE_BO_SET = BLOCKS.register("aijige_bo_set",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count18(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> FOOD_STEAMER = BLOCKS.register("food_steamer",
+			id -> new top.ctnstudio.yearecho.world.block.festival.TablewareBlock(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> FOOD_BASKET = BLOCKS.register("food_basket",
+			id -> new top.ctnstudio.yearecho.world.block.festival.TablewareBlock(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> TEA_POT = BLOCKS.register("tea_pot",
+			id -> new top.ctnstudio.yearecho.world.block.festival.TablewareBlock(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> FOOD_CROCK = BLOCKS.register("food_crock",
+			id -> new top.ctnstudio.yearecho.world.block.festival.TablewareBlock(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> FOOD_POT = BLOCKS.register("food_pot",
+			id -> new top.ctnstudio.yearecho.world.block.festival.TablewareBlock(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> SPRING_ROLL_PLATE = BLOCKS.register("spring_roll_plate",
+			id -> new top.ctnstudio.yearecho.world.block.festival.SharedMeal.Count8(blockProperties(0.3F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
 	public static final DeferredBlock<Block> DUMPLINGS = BLOCKS.register("dumplings", id -> new BowlMealBlock.Dumplings(blockProperties(0.3F, SoundType.GLASS)
 				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
 	public static final DeferredBlock<Block> SAUCE_DISH = BLOCKS.register("sauce_dish", id -> new SauceDishBlock.Empty(blockProperties(0.3F, SoundType.GLASS)
