@@ -87,7 +87,8 @@ public class ModModelProvider extends BlockStateProvider {
 	}
 
 	private void registerFestivalBlocks() {
-		for (var dish : List.of(YearEchoBlocks.WHOLE_FISH, YearEchoBlocks.POON_CHOI, YearEchoBlocks.RICE_CAKE)) {
+		simpleBlock(YearEchoBlocks.WHOLE_FISH.get(), blockModel("food/whole_fish_plate"));
+		for (var dish : List.of(YearEchoBlocks.POON_CHOI, YearEchoBlocks.RICE_CAKE)) {
 			getVariantBuilder(dish.get()).forAllStates(state -> ConfiguredModel.builder()
 					.modelFile(blockModel("food/" + dish.getId().getPath() + "_" + state.getValue(FeastBlock.SERVINGS))).build());
 		}

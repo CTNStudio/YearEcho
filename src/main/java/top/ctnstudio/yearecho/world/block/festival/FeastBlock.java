@@ -36,7 +36,7 @@ public class FeastBlock extends TablewareBlock {
 	}
 
 	@Override
-	public MapCodec<FeastBlock> codec() {
+	public MapCodec<? extends FeastBlock> codec() {
 		return CODEC;
 	}
 

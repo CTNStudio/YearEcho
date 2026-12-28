@@ -7,6 +7,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.world.blockentity.festival.PorcelainPlateBlockEntity;
+import top.ctnstudio.yearecho.world.blockentity.festival.WholeFishBlockEntity;
 import top.ctnstudio.yearecho.world.blockentity.firecracker.FuseWireBlockEntity;
 import top.ctnstudio.yearecho.world.block.decoration.FestivalFixture;
 import top.ctnstudio.yearecho.world.blockentity.decoration.PaperEntity;
@@ -41,6 +42,9 @@ public class YearEchoBlockEntityTypes {
 			BLOCK_ENTITIES.register("rural_hearth", () -> BlockEntityType.Builder.of(
 					RuralHearthEntity::new, YearEchoBlocks.RURAL_HEARTH.get()).build(null));
 
+	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WholeFishBlockEntity>> WHOLE_FISH =
+			BLOCK_ENTITIES.register("whole_fish", () -> BlockEntityType.Builder.of(
+					WholeFishBlockEntity::new, YearEchoBlocks.WHOLE_FISH.get()).build(null));
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PorcelainPlateBlockEntity>> PORCELAIN_PLATE =
 			BLOCK_ENTITIES.register("porcelain_plate", () -> BlockEntityType.Builder.of(
 					PorcelainPlateBlockEntity::new, YearEchoBlocks.PORCELAIN_PLATE.get()).build(null));
