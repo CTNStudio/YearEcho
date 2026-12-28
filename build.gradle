@@ -1,3 +1,6 @@
+import org.gradle.api.provider.ValueSourceParameters
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import org.apache.tools.ant.filters.FixCrLfFilter
 
 plugins {
@@ -13,14 +16,54 @@ tasks.named('wrapper', Wrapper).configure {
 
 version = mod_version
 
-tasks.register('releaseMod', Copy) {
+abstract class ReleaseTimestamp implements ValueSource<String, ValueSourceParameters.None> {
+	@Override
+	String obtain() {
+		return new Date().format('yyyyMMdd-HHmmss')
+	}
+}
+
+def releaseDependencies = configurations.runtimeClasspath.incoming.artifactView {
+	componentFilter { component ->
+		component instanceof ModuleComponentIdentifier && (
+			(component.group == 'org.mesdag' && component.module == "ParticleStorm-neoforge-${minecraft_version}") ||
+			(component.group == 'com.geckolib' && component.module == "geckolib-neoforge-${minecraft_version}")
+		)
+	}
+}.files
+
+tasks.register('releaseMod', Zip) {
 	group = 'build'
-	def stamp = providers.gradleProperty('buildTimestamp').getOrElse(new Date().format('yyyyMMdd-HHmmss'))
-	def filename = "${minecraft_version}-NeoForge-${mod_version}-${stamp}.jar"
-	inputs.property('releaseFilename', filename)
-	from tasks.named('jar', Jar).flatMap { it.archiveFile }
-	into layout.buildDirectory.dir('release')
-	rename { filename }
+	def stamp = providers.gradleProperty('buildTimestamp').orElse(providers.of(ReleaseTimestamp) {}).get()
+	def stem = "${minecraft_version}-NeoForge-${mod_version}-${stamp}"
+	def mainJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+	def releaseJar = layout.buildDirectory.file("release/${stem}.jar")
+	def instructions = layout.projectDirectory.file('gradle/安装注意事项.txt')
+	def expected = [
+		"ParticleStorm-neoforge-${minecraft_version}-${particlestorm_version}.jar".toString(),
+		"geckolib-neoforge-${minecraft_version}-${geckolib_version}.jar".toString()
+	]
+	inputs.file(instructions)
+	inputs.property('expectedDependencies', expected)
+	outputs.file(releaseJar)
+	destinationDirectory = layout.buildDirectory.dir('release')
+	archiveFileName = "${stem}.zip"
+	duplicatesStrategy = DuplicatesStrategy.FAIL
+	into('mods') {
+		from(mainJar) { rename { "${stem}.jar" } }
+		from releaseDependencies
+	}
+	from instructions
+	doFirst {
+		def actual = releaseDependencies.files*.name.sort()
+		if (actual != expected) {
+			throw new GradleException("发行前置不匹配，预期 ${expected}，实际 ${actual}")
+		}
+	}
+	doLast {
+		Files.copy(mainJar.get().asFile.toPath(), releaseJar.get().asFile.toPath(),
+			StandardCopyOption.REPLACE_EXISTING)
+	}
 }
 group = mod_group_id
 

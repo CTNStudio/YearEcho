@@ -28,4 +28,6 @@
 
 ## 发布
 
-[构建脚本](build.gradle)中的 `releaseMod` 只将本版主模组 JAR 复制到 `build/release/`。前置模组另行安装。
+使用 JDK 25 在仓库根目录运行 `.\gradlew.bat releaseMod`（其他平台用 `./gradlew releaseMod`）。[构建脚本](build.gradle)在 `build/release/` 生成同名、同时间戳的独立 JAR 和 ZIP。可用 `-PbuildTimestamp=yyyyMMdd-HHmmss` 指定时间戳。
+
+已有兼容前置时只安装独立 JAR。完整安装请按 [安装注意事项](gradle/安装注意事项.txt) 将 ZIP 中 `mods/` 下的主模组、ParticleStorm 和 GeckoLib 放入游戏模组目录。两个前置来自本版运行依赖，版本见 [gradle.properties](gradle.properties)。
