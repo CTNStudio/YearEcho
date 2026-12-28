@@ -62,7 +62,7 @@ public class FeastBlock extends TablewareBlock {
 			return InteractionResult.PASS;
 		}
 		if (!player.canEat(player.hasEffect(top.ctnstudio.yearecho.food.MealBuff.CHILI.get()))) {
-			return level.isClientSide() && player.getMainHandItem().isEmpty() ? InteractionResult.CONSUME : InteractionResult.PASS;
+			return InteractionResult.CONSUME;
 		}
 
 		int remaining = state.getValue(portions()) - 1;

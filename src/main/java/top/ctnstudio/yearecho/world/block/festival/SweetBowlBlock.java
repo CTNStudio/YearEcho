@@ -41,7 +41,7 @@ public class SweetBowlBlock extends ServingBlock {
 
 	@Override
 	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-		if (hand != InteractionHand.MAIN_HAND || player.isSpectator() || !player.getMainHandItem().isEmpty() || level.getBlockState(pos) != state) {
+		if (hand != InteractionHand.MAIN_HAND || player.isSpectator() || level.getBlockState(pos) != state) {
 			return InteractionResult.PASS;
 		}
 		if (!level.mayInteract(player, pos)) return InteractionResult.PASS;
