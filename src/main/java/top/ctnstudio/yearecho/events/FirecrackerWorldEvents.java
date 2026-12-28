@@ -1,5 +1,9 @@
 package top.ctnstudio.yearecho.events;
 
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import top.ctnstudio.yearecho.common.firework.WorkbenchRules;
+import top.ctnstudio.yearecho.network.clientbound.WorkbenchRulesPayload;
 import top.ctnstudio.yearecho.server.firecracker.ChainIgnition;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -355,6 +359,18 @@ public class FirecrackerWorldEvents {
 		@SubscribeEvent
 		public static void entityTick(EntityTickEvent.Post event) {
 			afterServerEntityTick(event);
+		}
+	}
+
+	@SubscribeEvent
+	public static void syncWorkbench(OnDatapackSyncEvent event) {
+		var players = event.getPlayerList();
+		var rules = WorkbenchRules.current(players.getServer().getResourceManager());
+		var payload = new WorkbenchRulesPayload(rules.encode());
+		for (var target : players.getPlayers()) {
+			if (event.getPlayer() == null || event.getPlayer() == target) {
+				PacketDistributor.sendToPlayer(target, payload);
+			}
 		}
 	}
 }

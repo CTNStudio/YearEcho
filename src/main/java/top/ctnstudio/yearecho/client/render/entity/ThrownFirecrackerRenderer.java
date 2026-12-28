@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.client.render.entity;
 
+import software.bernie.geckolib.util.Color;
+import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
@@ -76,5 +78,10 @@ public class ThrownFirecrackerRenderer extends GeoEntityRenderer<ThrownFirecrack
 		public ResourceLocation getTextureResource(ThrownFirecracker animatable) {
 			return animatable.isMatchCracker() ? MATCH_TEXTURE : super.getTextureResource(animatable);
 		}
+	}
+
+	@Override
+	public Color getRenderColor(ThrownFirecracker entity, float partialTick, int packedLight) {
+		return new Color(CrackerProgram.tint(entity.getItem()));
 	}
 }

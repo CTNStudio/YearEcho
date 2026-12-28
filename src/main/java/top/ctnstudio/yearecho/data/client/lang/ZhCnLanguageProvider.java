@@ -357,7 +357,7 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 		add("tooltip.yearecho.controls.aim", "潜行空手%1$s，让烟花朝向你");
 		add("tooltip.yearecho.controls.amount", "Ctrl + 滚轮调量");
 		add("tooltip.yearecho.controls.basin", "%2$s + %1$s倒扣，自动对准附近鞭炮");
-		add("tooltip.yearecho.controls.bench", "主手持烟花%1$s编辑燃放程序");
+		add("tooltip.yearecho.controls.bench", "%1$s打开并放入烟花或鞭炮");
 		add("tooltip.yearecho.controls.broom", "%1$s挥扫，%2$s聚拢");
 		add("tooltip.yearecho.controls.brush", "%1$s已放置的纸张，打开编辑界面");
 		add("tooltip.yearecho.controls.bucket", "潜行%1$s倒扣，空手%1$s回正");
@@ -490,7 +490,32 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 	}
 
 	private void addFireworkWorkbench() {
-		add("show.yearecho.hold", "请主手拿礼花或烟花火箭");
+		add("show.yearecho.cracker0", "纸皮");
+		add("show.yearecho.cracker1", "效果");
+		add("show.yearecho.cracker2", "强化");
+		add("show.yearecho.cracker3", "预设");
+		add("show.yearecho.model", "查看模型");
+		add("show.yearecho.explode", "爆响预览");
+		add("show.yearecho.plain", "原色纸皮");
+		add("show.yearecho.effect0", "原有爆响");
+		add("show.yearecho.effect1", "闪光");
+		add("show.yearecho.effect2", "金星");
+		add("show.yearecho.effect3", "彩星");
+		add("show.yearecho.power", "烈焰弹强化（最高四级）");
+		add("show.yearecho.noPower", "仅大鞭炮可强化");
+		add("show.yearecho.plan0", "喜庆红");
+		add("show.yearecho.plan1", "金色闪光");
+		add("show.yearecho.plan2", "彩色金星");
+		add("show.yearecho.materials", "所需材料");
+		add("show.yearecho.input", "放入");
+		add("show.yearecho.output", "成品");
+		add("show.yearecho.empty", "放入烟花或鞭炮");
+		add("show.yearecho.inventorySource", "从背包扣除");
+		add("show.yearecho.free", "无需额外材料");
+		add("show.yearecho.claim", "领取成品，按住 Shift 放入背包");
+		add("show.yearecho.missing", "材料不足，仍可编辑");
+		add("show.yearecho.category", "烟花工作台改装");
+		add("show.yearecho.recipeNote", "仅领取时按变化扣料，调序免费");
 		add("show.yearecho.mount", "手持烟花右键安装");
 		add("show.yearecho.page0", "花型");
 		add("show.yearecho.page1", "配色");
@@ -534,7 +559,7 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 		add("show.yearecho.reset", "重置");
 		add("show.yearecho.move", "移位");
 		add("show.yearecho.all", "应用到全部");
-		add("show.yearecho.apply", "装配");
+
 		add("show.yearecho.shape.small_ball", "小型球状");
 		add("show.yearecho.shape.large_ball", "大型球状");
 		add("show.yearecho.shape.star", "星形");

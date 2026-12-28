@@ -28,6 +28,9 @@ import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
 import top.ctnstudio.yearecho.world.entity.firework.LargeFireworkTubeEntity;
 import top.ctnstudio.yearecho.world.block.firework.ShowBlock;
 import top.ctnstudio.yearecho.common.firework.ShowEditing;
+import top.ctnstudio.yearecho.common.firework.ShowPayload;
+import top.ctnstudio.yearecho.common.firework.WorkbenchOrder;
+import top.ctnstudio.yearecho.common.firework.WorkbenchRules;
 import top.ctnstudio.yearecho.common.firework.ShowItems;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
 import top.ctnstudio.yearecho.common.gameplay.placement.PropPlacement;
@@ -366,11 +369,12 @@ class SalvoChecks {
 		rocket.set(DataComponents.FIREWORKS, stars);
 		player.setItemInHand(InteractionHand.MAIN_HAND, rocket);
 		String data = new FireworkProgram(3, 5, List.of(Shot.festival())).encode();
-		ShowEditing.save(player, pos, ShowEditing.revision(rocket) + 1, data);
-		helper.assertTrue(ShowItems.data(rocket).isEmpty(), "Stale edit accepted");
-		ShowEditing.save(player, pos, ShowEditing.revision(rocket), data);
-		helper.assertTrue(ShowItems.data(rocket).equals(data), "Workbench didn't apply");
-		helper.assertTrue(ShowItems.inherited(rocket).explosions().size() == 2, "Workbench removed second star");
+		ShowEditing.save(player, new ShowPayload(player.containerMenu.containerId, ShowEditing.revision(rocket), false, data));
+		helper.assertTrue(ShowItems.data(rocket).isEmpty(), "Accepted a claim outside the workbench");
+		var order = WorkbenchOrder.quote(rocket, data, WorkbenchRules.DEFAULTS);
+		helper.assertTrue(order != null && ShowItems.data(order.result()).equals(data), "Invalid output preview");
+		helper.assertTrue(ShowItems.inherited(order.result()).explosions().size() == 2, "Workbench removed second star");
+		helper.assertTrue(ShowItems.data(rocket).isEmpty(), "Preview changed input");
 		for (var item : List.of(Items.FIREWORK_ROCKET, YearEchoItems.FIREWORK_TUBE_NORMAL.get(), YearEchoItems.FIREWORK_TUBE_LARGE.get(), YearEchoItems.FIREWORK_TUBE_LONG.get())) {
 			var stack = new ItemStack(item, 2);
 			stack.set(DataComponents.CUSTOM_NAME, Component.literal("Sample"));

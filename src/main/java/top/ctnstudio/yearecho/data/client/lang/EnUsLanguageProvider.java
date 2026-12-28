@@ -357,7 +357,7 @@ public class EnUsLanguageProvider extends LanguageProvider {
 		add("tooltip.yearecho.controls.aim", "Sneak + empty hand %1$s to aim toward you");
 		add("tooltip.yearecho.controls.amount", "Ctrl + scroll to adjust flow");
 		add("tooltip.yearecho.controls.basin", "%2$s + %1$s to invert over a nearby cracker");
-		add("tooltip.yearecho.controls.bench", "%1$s with a firework in your main hand to edit");
+		add("tooltip.yearecho.controls.bench", "%1$s to open, then insert a firework or cracker");
 		add("tooltip.yearecho.controls.broom", "%1$s to sweep · %2$s to gather");
 		add("tooltip.yearecho.controls.brush", "%1$s on placed paper to edit it");
 		add("tooltip.yearecho.controls.bucket", "Sneak + %1$s to invert · Empty hand %1$s to right");
@@ -490,7 +490,32 @@ public class EnUsLanguageProvider extends LanguageProvider {
 	}
 
 	private void addFireworkWorkbench() {
-		add("show.yearecho.hold", "Hold a firework or rocket in your main hand");
+		add("show.yearecho.cracker0", "Paper");
+		add("show.yearecho.cracker1", "Effects");
+		add("show.yearecho.cracker2", "Power");
+		add("show.yearecho.cracker3", "Presets");
+		add("show.yearecho.model", "Model");
+		add("show.yearecho.explode", "Preview");
+		add("show.yearecho.plain", "Original paper");
+		add("show.yearecho.effect0", "Standard");
+		add("show.yearecho.effect1", "Glitter");
+		add("show.yearecho.effect2", "Gold sparks");
+		add("show.yearecho.effect3", "Color stars");
+		add("show.yearecho.power", "Fire charge · max level 4");
+		add("show.yearecho.noPower", "Large firecrackers only");
+		add("show.yearecho.plan0", "Festival red");
+		add("show.yearecho.plan1", "Gold shimmer");
+		add("show.yearecho.plan2", "Rainbow sparks");
+		add("show.yearecho.materials", "Materials");
+		add("show.yearecho.input", "Input");
+		add("show.yearecho.output", "Output");
+		add("show.yearecho.empty", "Insert a firework or cracker");
+		add("show.yearecho.inventorySource", "From inventory");
+		add("show.yearecho.free", "No extra materials");
+		add("show.yearecho.claim", "Take result · Shift to inventory");
+		add("show.yearecho.missing", "Missing materials · editing allowed");
+		add("show.yearecho.category", "Firework workbench upgrades");
+		add("show.yearecho.recipeNote", "Pay only for changes on pickup. Reordering is free.");
 		add("show.yearecho.mount", "Use a firework on the rack to mount it");
 		add("show.yearecho.page0", "Shape");
 		add("show.yearecho.page1", "Colors");
@@ -534,7 +559,7 @@ public class EnUsLanguageProvider extends LanguageProvider {
 		add("show.yearecho.reset", "Reset");
 		add("show.yearecho.move", "Move");
 		add("show.yearecho.all", "Apply all");
-		add("show.yearecho.apply", "Apply");
+
 		add("show.yearecho.shape.small_ball", "Small Ball");
 		add("show.yearecho.shape.large_ball", "Large Ball");
 		add("show.yearecho.shape.star", "Star");

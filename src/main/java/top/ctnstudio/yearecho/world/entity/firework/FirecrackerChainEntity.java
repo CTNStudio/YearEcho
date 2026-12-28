@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.firework;
 
+import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -100,7 +101,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		continueSingle(server, player, hand, single, FuseState.now(server));
 	}
 
-	public static void trigger(ServerLevel server, Vec3 origin, UUID owner, int popped) {
+	public static void trigger(ServerLevel server, Vec3 origin, UUID owner, int popped, ItemStack stack) {
 		YearEchoSounds.igniteChain(server, origin);
 		if (popped == 0) {
 			PyroProgress.stringPop(server, null, owner);
@@ -110,8 +111,9 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 			int delay = (index - popped) * FirecrackerChainEntity.STRING_POP_INTERVAL_TICKS;
 			Vec3 pos = base.add(FireworkLocators.BURSTS.get(index));
 			boolean finale = index == FireworkLocators.BURSTS.size() - 1;
+			int appearance = CrackerProgram.appearance(stack, stack.is(YearEchoItems.FIRECRACKER_CHAIN.get()) ? index : 0);
 			scheduleDelayed(server, delay, () -> FirecrackerExplosion.burstLight(server, pos, null, owner,
-					finale ? Style.CHAIN_FINALE : Style.CHAIN_POP));
+					finale ? Style.CHAIN_FINALE : Style.CHAIN_POP, appearance));
 		}
 	}
 
@@ -204,7 +206,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		}
 		boolean finale = index + 1 == STRING_CRACKER_COUNT;
 		// 手持时只发送声音和粒子效果。
-		FirecrackerExplosion.sendEffect(server, point, finale ? Style.CHAIN_FINALE : Style.CHAIN_POP);
+		FirecrackerExplosion.sendEffect(server, point, finale ? Style.CHAIN_FINALE : Style.CHAIN_POP, CrackerProgram.appearance(stack, index));
 		if (finale) {
 			stack.setCount(0);
 		} else {

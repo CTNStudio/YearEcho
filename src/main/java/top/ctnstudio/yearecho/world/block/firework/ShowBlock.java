@@ -7,6 +7,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleMenuProvider;
+import top.ctnstudio.yearecho.world.menu.WorkbenchMenu;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -27,20 +29,16 @@ import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 import top.ctnstudio.yearecho.world.item.firework.LongFireworkTubeItem;
 
-import java.util.function.BiConsumer;
+
 
 public class ShowBlock extends Block {
 	private static final MapCodec<ShowBlock> CODEC = simpleCodec(ShowBlock::new);
 	private static final VoxelShape RACK = box(1, 0, 1, 15, 10, 15);
-	private static BiConsumer<BlockPos, ItemStack> workbenchOpener;
 
 	public ShowBlock(Properties properties) {
 		super(properties);
 	}
 
-	public static void setWorkbenchOpener(BiConsumer<BlockPos, ItemStack> opener) {
-		workbenchOpener = opener;
-	}
 
 	public static boolean interact(Level level, BlockPos pos, Player player, InteractionHand hand) {
 		if (player.isSpectator() || !player.mayBuild() || player.distanceToSqr(pos.getCenter()) > 36) {
@@ -48,15 +46,11 @@ public class ShowBlock extends Block {
 		}
 		var stack = player.getItemInHand(hand);
 		if (level.getBlockState(pos).is(YearEchoBlocks.FIREWORK_WORKBENCH.get())) {
-			if (hand != InteractionHand.MAIN_HAND) {
-				return false;
-			}
-			if (level.isClientSide()) {
-				if (ShowItems.count(stack) == 0) {
-					player.displayClientMessage(Component.translatable("show.yearecho.hold"), true);
-				} else {
-					workbenchOpener.accept(pos, stack);
-				}
+			if (hand != InteractionHand.MAIN_HAND) return false;
+
+			if (level instanceof ServerLevel) {
+				player.openMenu(new SimpleMenuProvider((id, inventory, owner) -> new WorkbenchMenu(id, inventory, pos),
+						Component.translatable("block.yearecho.firework_workbench")));
 			}
 			return true;
 		}

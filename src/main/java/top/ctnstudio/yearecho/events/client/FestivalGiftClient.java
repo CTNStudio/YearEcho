@@ -15,6 +15,7 @@ import top.ctnstudio.yearecho.world.entity.festival.FestivalChild;
 import top.ctnstudio.yearecho.world.item.festival.RedEnvelopeItem;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
 import top.ctnstudio.yearecho.registry.EnvelopeMenus;
+import top.ctnstudio.yearecho.client.firework.WorkbenchScreen;
 import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 
@@ -23,6 +24,7 @@ public class FestivalGiftClient {
 	@SubscribeEvent
 	public static void register(RegisterMenuScreensEvent event) {
 		event.register(EnvelopeMenus.RED_ENVELOPE.get(), RedEnvelopeScreen::new);
+		event.register(EnvelopeMenus.WORKBENCH.get(), WorkbenchScreen::new);
 		GuzhengClient.register(event);
 	}
 

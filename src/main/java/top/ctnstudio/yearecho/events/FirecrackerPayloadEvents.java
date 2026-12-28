@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.events;
 
+import top.ctnstudio.yearecho.network.clientbound.WorkbenchRulesPayload;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -35,6 +36,7 @@ public class FirecrackerPayloadEvents {
 		});
 		GrainMessage.Action.register(event, (packet, context) -> {
 		});
+		WorkbenchRulesPayload.register(event, (packet, context) -> {});
 		GuidePayload.register(event, (payload, context) -> {
 			throw new IllegalStateException("Clientbound guide received on a dedicated server");
 		});

@@ -31,9 +31,13 @@ class PaperScrap extends ToolParticle {
 	private float wetness;
 
 	PaperScrap(Vec3 origin, RandomSource random, int light) {
+		this(origin, random, light, -1);
+	}
+
+	PaperScrap(Vec3 origin, RandomSource random, int light, int tint) {
 		previous = position = origin;
 		this.light = light;
-		color = REDS[random.nextInt(REDS.length)];
+		color = tint < 0 ? REDS[random.nextInt(REDS.length)] : tint;
 		checkOffset = random.nextInt(5);
 		halfWidth = 0.013 + random.nextDouble() * 0.017;
 		halfLength = halfWidth * (1.2 + random.nextDouble() * 1.1);

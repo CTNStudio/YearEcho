@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 
 import com.google.gson.JsonObject;
@@ -67,7 +68,7 @@ public class SparklerModel {
 		var vertices = buffers.getBuffer(RenderType.entityCutoutNoCull(ModGeoResources.texture("firecracker_chain")));
 		var frame = PyroVisuals.evaluate("firecracker_chain", entity.remainingPopTicks(partialTick), entity.tickCount + partialTick);
 		chain.drawWorld(poses, vertices, light, entity.links().pose(Vec3.ZERO, entity.getPhysicsRotation(partialTick), partialTick),
-				entity.getPoppedCount(), frame, buffers);
+				entity.getPoppedCount(), frame, buffers, CrackerProgram.original(entity.recoveryStack()));
 	}
 
 	static void drawTube(ItemStack stack, long now, float partial, PoseStack poses, MultiBufferSource buffers, int light) {

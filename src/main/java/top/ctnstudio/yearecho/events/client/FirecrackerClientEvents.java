@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.events.client;
 
+import top.ctnstudio.yearecho.network.clientbound.WorkbenchRulesPayload;
+import top.ctnstudio.yearecho.common.firework.WorkbenchRules;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import top.ctnstudio.yearecho.client.decoration.PyroVisuals;
@@ -56,7 +58,6 @@ import top.ctnstudio.yearecho.client.effect.firecracker.PaperDebris;
 import top.ctnstudio.yearecho.client.effect.firecracker.PaperDebrisRenderer;
 import top.ctnstudio.yearecho.client.effect.firework.FireworkEffects;
 import top.ctnstudio.yearecho.client.firework.BloomEffects;
-import top.ctnstudio.yearecho.client.firework.WorkbenchScreen;
 import top.ctnstudio.yearecho.client.festival.FestivalBook;
 import top.ctnstudio.yearecho.client.firecracker.BigRedFirecrackerControls;
 import top.ctnstudio.yearecho.client.granular.GrainControls;
@@ -86,7 +87,6 @@ import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
 import top.ctnstudio.yearecho.world.item.decoration.PaperItem;
 import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
 import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
-import top.ctnstudio.yearecho.world.block.firework.ShowBlock;
 import top.ctnstudio.yearecho.common.firework.ShowItems;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainMessage;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSync;
@@ -129,7 +129,6 @@ public class FirecrackerClientEvents {
 			SheetMusicItem.setEditor(SheetMusicEditorScreen::open);
 			EnsembleScoreItem.setEditor(EnsembleScreen::open);
 			PlayerInteractionEvents.setPaperEditor(PaperRenderer::open);
-			ShowBlock.setWorkbenchOpener(WorkbenchScreen::open);
 			FireworkTubeEntity.setRocketBloom(BloomEffects::physical);
 			GranularPass.prepare();
 		});
@@ -242,10 +241,11 @@ public class FirecrackerClientEvents {
 		FirecrackerPayloadEvents.registerServerbound(event);
 		GrainSync.register(event, (packet, context) -> GranularPass.snapshot(context.player().level(), packet));
 		GrainMessage.Action.register(event, (packet, context) -> GranularPass.action(context.player().level(), packet));
+		WorkbenchRulesPayload.register(event, (packet, context) -> WorkbenchRules.receive(packet.data()));
 		GuidePayload.register(event, (payload, context) -> FestivalBook.open(payload));
 		HeldTubeLaunchPayload.register(event, (payload, context) -> HeldItemRenderApi.renderTubeLaunch(payload));
 		FirecrackerBurstPayload.register(event, (payload, context) ->
-				FirecrackerEffects.burst(context.player().level(), payload.position(), payload.style()));
+				FirecrackerEffects.burst(context.player().level(), payload.position(), payload.style(), payload.appearance()));
 		RocketChairBloomPayload.register(event, (payload, context) -> RocketChairClient.bloom(payload));
 		FireworkBurstPayload.register(event, (payload, context) ->
 				FireworkEffects.burst(context.player().level(), payload.position(), payload.large(), payload.explosions()));

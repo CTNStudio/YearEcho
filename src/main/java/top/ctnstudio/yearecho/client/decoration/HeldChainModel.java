@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 
 import com.google.gson.JsonObject;
@@ -117,11 +118,11 @@ class HeldChainModel {
 			remaining -= (crackers.length - popped - 1) * FirecrackerChainEntity.STRING_POP_INTERVAL_TICKS;
 		}
 		var frame = PyroVisuals.evaluate("firecracker_chain", remaining, player.tickCount + partial);
-		return draw(poses, vertices, light, swing, popped, frame, buffers);
+		return draw(poses, vertices, light, swing, popped, frame, buffers, CrackerProgram.original(stack));
 	}
 
 	Vector3f draw(PoseStack poses, VertexConsumer vertices, int light, @Nullable ChainSwing swing, int popped,
-	              PyroVisuals.Frame frame, MultiBufferSource buffers) {
+	              PyroVisuals.Frame frame, MultiBufferSource buffers, CrackerProgram program) {
 		PoseStack.Pose glow = null;
 		var orientation = poses.last().pose().getUnnormalizedRotation(new Quaternionf());
 		var link = new Vector3f(0, -length, 0);
@@ -138,7 +139,7 @@ class HeldChainModel {
 			poses.pushPose();
 			poses.mulPose(rotation.rotationTo(0, -1, 0, link.x, link.y, link.z));
 			poses.translate(0, i * length - 1, 0);
-			var active = drawSection(poses, vertices, light, i, popped, frame);
+			var active = drawSection(poses, vertices, light, i, popped, frame, program);
 			if (active != null) {
 				glow = active;
 			}
@@ -156,7 +157,7 @@ class HeldChainModel {
 	}
 
 	void drawWorld(PoseStack poses, VertexConsumer vertices, int light, ChainBodyPhysics.Pose pose,
-	               int popped, PyroVisuals.Frame frame, MultiBufferSource buffers) {
+	               int popped, PyroVisuals.Frame frame, MultiBufferSource buffers, CrackerProgram program) {
 		PoseStack.Pose glow = null;
 		for (int i = 0; i < layers.size(); i++) {
 			poses.pushPose();
@@ -164,7 +165,7 @@ class HeldChainModel {
 			poses.translate(start.x, start.y, start.z);
 			poses.mulPose(pose.angle(i));
 			poses.translate(0, i * length - 1, 0);
-			var active = drawSection(poses, vertices, light, i, popped, frame);
+			var active = drawSection(poses, vertices, light, i, popped, frame, program);
 			if (active != null) { glow = active; }
 			poses.popPose();
 		}
@@ -172,11 +173,11 @@ class HeldChainModel {
 	}
 
 	private PoseStack.@Nullable Pose drawSection(PoseStack poses, VertexConsumer vertices, int light, int section,
-	                                           int popped, PyroVisuals.Frame frame) {
+	                                           int popped, PyroVisuals.Frame frame, CrackerProgram program) {
 		layers.get(section).draw(poses.last(), vertices, light, -1);
 		int first = (layers.size() - 1 - section) * perSection;
 		for (int index = Math.max(first, popped + 1); index < first + perSection; index++) {
-			crackers[index].draw(poses.last(), vertices, light, -1);
+			crackers[index].draw(poses.last(), vertices, light, program.tint(index));
 		}
 		if (popped < first || popped >= first + perSection) return null;
 		if (frame != PyroVisuals.OFF) {
@@ -185,7 +186,7 @@ class HeldChainModel {
 			frame.apply(poses);
 			poses.translate(-cap.x, -cap.y, -cap.z);
 		}
-		crackers[popped].draw(poses.last(), vertices, light, -1);
+		crackers[popped].draw(poses.last(), vertices, light, program.tint(popped));
 		return frame == PyroVisuals.OFF ? null : poses.last().copy();
 	}
 }

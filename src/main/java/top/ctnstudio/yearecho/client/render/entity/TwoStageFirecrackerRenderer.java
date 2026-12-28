@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.client.render.entity;
 
+import software.bernie.geckolib.util.Color;
+import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
@@ -25,5 +27,10 @@ public class TwoStageFirecrackerRenderer extends GeoEntityRenderer<TwoStageFirec
 		poseStack.translate(0.0, pivot, 0.0);
 		poseStack.mulPose(EntityContactBoxes.rotation(animatable, partialTick));
 		poseStack.translate(0.0, -pivot, 0.0);
+	}
+
+	@Override
+	public Color getRenderColor(TwoStageFirecrackerEntity entity, float partialTick, int packedLight) {
+		return new Color(CrackerProgram.tint(entity.recoveryStack()));
 	}
 }

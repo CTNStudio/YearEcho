@@ -1,10 +1,18 @@
 package top.ctnstudio.yearecho.client.firework;
 
-import net.minecraft.ChatFormatting;
+import com.mojang.math.Axis;
+import top.ctnstudio.yearecho.common.firework.WorkbenchCost;
+ import top.ctnstudio.yearecho.registry.YearEchoItems;
+ import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
+ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+ import net.minecraft.world.entity.player.Inventory;
+ import top.ctnstudio.yearecho.world.menu.WorkbenchMenu;
+ import top.ctnstudio.yearecho.common.firework.CrackerProgram;
+ import top.ctnstudio.yearecho.common.firework.WorkbenchOrder;
+ import top.ctnstudio.yearecho.common.firework.WorkbenchRules;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -14,7 +22,6 @@ import top.ctnstudio.yearecho.api.firework.FireworkProgram.Shape;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram.Shot;
 import top.ctnstudio.yearecho.client.gui.FestivalWidgets;
 import top.ctnstudio.yearecho.client.gui.FestivalWidgets.Tile;
-import top.ctnstudio.yearecho.common.firework.ShowEditing;
 import top.ctnstudio.yearecho.common.firework.ShowItems;
 import top.ctnstudio.yearecho.common.firework.ShowPayload;
 
@@ -26,16 +33,28 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-public class WorkbenchScreen extends Screen {
+public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 	private static final Path PRESET_PATH = Minecraft.getInstance().gameDirectory.toPath().resolve("config/yearecho/salvo.txt");
 	private static final Shape[] PRESETS = {Shape.PEONY, Shape.GOLD_WILLOW, Shape.DOUBLE_PEONY, Shape.GLITTER_WILLOW, Shape.SATURN, Shape.HEART};
 	private static final int[] PALETTE = {0xe12329, 0xffbe32, 0x1ba8ff, 0x58dfce, 0x9a72ff, 0xff4683};
 	private static final int[] SWATCHES = {0xff4d45, 0xff982f, 0xffd740, 0xa3e151, 0x25bc8a, 0x4fd1f9,
 			0x387bff, 0x7253eb, 0xbd63ff, 0xff75ba, 0xffffff, 0x9ea7ba};
-	private final BlockPos pos;
-	private final int revision;
+	private final Inventory inventory;
+	private int revision;
+	private int materialPage;
+	private int parameterPage;
+	private boolean quick;
+	private CrackerProgram cracker;
+	private CrackerProgram baseline;
+	private int copied = -1;
+	private int first;
+	private int angle;
+	private boolean explosive;
+	private WorkbenchRules prices;
+	private String lastOrder = "";
+	private WorkbenchOrder quote;
 	private final List<Shot> slots = new ArrayList<>();
-	private final FireworkProgram initial;
+	private FireworkProgram initial;
 	private final int[] values = new int[13];
 	private final List<Control> controls = new ArrayList<>();
 	private FireworkProgram saved;
@@ -62,19 +81,12 @@ public class WorkbenchScreen extends Screen {
 	private double stopped;
 	private long start = System.nanoTime();
 
-	private WorkbenchScreen(BlockPos pos, ItemStack stack) {
-		super(Component.translatable("block.yearecho.firework_workbench"));
-		this.pos = pos.immutable();
-		revision = ShowEditing.revision(stack);
-		var program = FireworkProgram.decode(ShowItems.data(stack));
-		for (int slot = 0; slot < ShowItems.count(stack); slot++) {
-			slots.add(program == null ? ShowItems.initial(stack) : program.shot(slot));
-		}
-		fuse = program == null ? (slots.size() == 8 ? 20 : slots.size() == 1 ? 1 : 16) : program.fuse();
-		interval = program == null ? FireworkProgram.DEFAULT_INTERVAL : program.interval();
-		initial = new FireworkProgram(fuse, interval, slots);
-		load(slots.get(0));
-		shapePage = values[0] / 15;
+	public WorkbenchScreen(WorkbenchMenu menu, Inventory inventory, Component title) {
+		super(menu, inventory, title);
+		imageWidth = 318;
+		imageHeight = 234;
+		this.inventory = inventory;
+		resetInput();
 		try {
 			if (Files.isRegularFile(PRESET_PATH) && Files.size(PRESET_PATH) <= FireworkProgram.MAX_LENGTH) {
 				saved = FireworkProgram.decode(Files.readString(PRESET_PATH));
@@ -84,8 +96,35 @@ public class WorkbenchScreen extends Screen {
 		}
 	}
 
-	public static void open(BlockPos pos, ItemStack stack) {
-		Minecraft.getInstance().setScreen(new WorkbenchScreen(pos, stack));
+
+	private void resetInput() {
+		ItemStack stack = menu.getSlot(0).getItem();
+		revision = menu.revision();
+		quote = null;
+		lastOrder = "";
+		materialPage = 0;
+		parameterPage = 0;
+		tab = 0;
+		selected = 0;
+		first = 0;
+		dragging = -1;
+		drawing = false;
+		frozen = false;
+		noticeTicks = 0;
+		start = System.nanoTime();
+		slots.clear();
+		cracker = CrackerProgram.capacity(stack) > 0 ? CrackerProgram.original(stack) : null;
+		baseline = cracker;
+		if (cracker != null) {
+			first = cracker.sequence().length() > 2 ? FirecrackerChainItem.popped(stack) : 0;
+			selected = first;
+		}
+		initial = ShowItems.count(stack) > 0 ? WorkbenchOrder.original(stack) : new FireworkProgram(1, 20, List.of(Shot.festival()));
+		slots.addAll(initial.shots());
+		fuse = initial.fuse();
+		interval = initial.interval();
+		load(slots.get(0));
+		shapePage = values[0] / 9;
 	}
 
 	private void reportPresetError() {
@@ -141,19 +180,19 @@ public class WorkbenchScreen extends Screen {
 	}
 
 	private int panelWidth() {
-		return Math.min(420, width - 6);
+		return imageWidth;
 	}
 
 	private int panelHeight() {
-		return Math.min(280, height - 6);
+		return imageHeight;
 	}
 
 	private int left() {
-		return (width - panelWidth()) / 2;
+		return leftPos;
 	}
 
 	private int top() {
-		return (height - panelHeight()) / 2;
+		return topPos;
 	}
 
 	private int divider() {
@@ -161,11 +200,11 @@ public class WorkbenchScreen extends Screen {
 	}
 
 	private int bottom() {
-		return panelHeight() - 52;
+		return 117;
 	}
 
 	private int previewSize() {
-		return Math.min(divider() - 11, bottom() - 52);
+		return 76;
 	}
 
 	private int previewLeft() {
@@ -173,7 +212,7 @@ public class WorkbenchScreen extends Screen {
 	}
 
 	private int previewTop() {
-		return 26 + (bottom() - 52 - previewSize()) / 2;
+		return 17;
 	}
 
 	@Override
@@ -182,7 +221,7 @@ public class WorkbenchScreen extends Screen {
 	}
 
 	@Override
-	public void tick() {
+	protected void containerTick() {
 		if (noticeTicks > 0) {
 			noticeTicks--;
 		}
@@ -217,7 +256,20 @@ public class WorkbenchScreen extends Screen {
 	}
 
 	@Override
+	protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+	}
+
+	@Override
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+		super.render(graphics, mouseX, mouseY, partialTick);
+		renderTooltip(graphics, mouseX, mouseY);
+	}
+
+	@Override
+	protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+		if (revision != menu.revision()) {
+			resetInput();
+		}
 		mouseLeft = mouseX - left();
 		mouseTop = mouseY - top();
 		controls.clear();
@@ -227,25 +279,30 @@ public class WorkbenchScreen extends Screen {
 		int space = span - right - 7;
 		graphics.fill(0, 0, width, height, 0x86000000);
 		tile(graphics, Tile.PANEL, 0, 0, span, panelHeight());
-		text(graphics, title.getString(), 9, 10, divider() - 8, FestivalWidgets.INK, false);
-		String caption = label("shot") + " " + (selected + 1) + " / " + slots.size() + "   " + shape(preview.shape());
-		text(graphics, noticeTicks > 0 ? notice : caption, right, 10, space - 22, FestivalWidgets.INK, false);
-		button(graphics, span - 24, 5, 17, 16, "×", false, this::onClose);
+		text(graphics, title.getString(), 8, 6, divider() - 8, FestivalWidgets.INK, false);
+		String caption = cracker != null ? menu.getSlot(0).getItem().getHoverName().getString() : label("shot") + " " + (selected + 1) + " / " + slots.size() + "   " + shape(preview.shape());
+		text(graphics, noticeTicks > 0 ? notice : caption, right, 6, space - 22, FestivalWidgets.INK, false);
+		button(graphics, span - 22, 3, 15, 13, "×", false, this::onClose);
 		for (int index = 0; index < 4; index++) {
 			int page = index;
-			button(graphics, right + index * space / 4, 25, space / 4 - 1, 19, label("page" + index), tab == index, () -> {
+			button(graphics, right + index * space / 4, 17, space / 4 - 1, 16, label((cracker == null ? "page" : "cracker") + index), tab == index, () -> {
 				tab = page;
-				shapePage = values[0] / 15;
+				shapePage = values[0] / 9;
 			});
 		}
-		drawPreview(graphics);
-		switch (tab) {
-			case 0 -> shapes(graphics, right, space);
-			case 1 -> colors(graphics, right, space);
-			case 2 -> parameters(graphics, right, space);
-			case 3 -> presets(graphics, right, space);
+		if (cracker != null) {
+			crackers(graphics, right, space);
+		} else {
+			drawPreview(graphics);
+			switch (tab) {
+				case 0 -> shapes(graphics, right, space);
+				case 1 -> colors(graphics, right, space);
+				case 2 -> parameters(graphics, right, space);
+				case 3 -> presets(graphics, right, space);
+			}
+			sequence(graphics);
 		}
-		sequence(graphics);
+		materials(graphics);
 		if (!hint.isEmpty()) {
 			graphics.renderTooltip(font, Component.literal(hint), mouseX, mouseY);
 		}
@@ -259,7 +316,7 @@ public class WorkbenchScreen extends Screen {
 		int side = previewSize();
 		int originX = left() + previewLeft();
 		int originY = top() + previewTop();
-		FestivalWidgets.sky(graphics, originX, originY, side, side);
+		FestivalWidgets.sky(graphics, left() + 7, originY, divider() - 10, side);
 		boolean grid = preview.shape() == Shape.CUSTOM && tab == 0;
 		if (grid) {
 			int step = (side - 8) / 8;
@@ -317,13 +374,13 @@ public class WorkbenchScreen extends Screen {
 	}
 
 	private void shapes(GuiGraphics graphics, int right, int span) {
-		int height = (bottom() - 69) / 5;
-		for (int index = 0; index < 15; index++) {
-			int choice = index + shapePage * 15;
+		int height = 19;
+		for (int index = 0; index < 9; index++) {
+			int choice = index + shapePage * 9;
 			if (choice >= Shape.values().length) {
 				break;
 			}
-			button(graphics, right + index % 3 * span / 3, 48 + index / 3 * height, span / 3 - 2, height - 2,
+			button(graphics, right + index % 3 * span / 3, 36 + index / 3 * height, span / 3 - 2, height - 2,
 					shape(Shape.values()[choice]), values[0] == choice, () -> {
 						values[0] = choice;
 						update();
@@ -331,40 +388,40 @@ public class WorkbenchScreen extends Screen {
 					});
 		}
 		button(graphics, right, bottom() - 21, 28, 16, "<", false, shapePage > 0 ? () -> shapePage-- : null);
-		text(graphics, (shapePage + 1) + " / 2", right + 30, bottom() - 17, span - 60, FestivalWidgets.INK, true);
-		button(graphics, right + span - 29, bottom() - 21, 28, 16, ">", false, shapePage == 0 ? () -> shapePage++ : null);
+		text(graphics, (shapePage + 1) + " / 3", right + 30, bottom() - 17, span - 60, FestivalWidgets.INK, true);
+		button(graphics, right + span - 29, bottom() - 21, 28, 16, ">", false, shapePage < 2 ? () -> shapePage++ : null);
 	}
 
 	private void colors(GuiGraphics graphics, int right, int span) {
 		for (int index = 0; index < 3; index++) {
 			int choice = index;
 			int column = right + index * span / 3;
-			button(graphics, column, 48, span / 3 - 2, 19, label("color" + index), colorTab == index, () -> colorTab = choice);
+			button(graphics, column, 35, span / 3 - 2, 13, label("color" + index), colorTab == index, () -> colorTab = choice);
 			if (values[index + 1] >= 0) {
-				graphics.fill(left() + column + 3, top() + 63, left() + column + span / 3 - 5, top() + 65, 0xff000000 | values[index + 1]);
+				graphics.fill(left() + column + 3, top() + 46, left() + column + span / 3 - 5, top() + 48, 0xff000000 | values[index + 1]);
 			}
 		}
 		for (int index = 0; index < SWATCHES.length; index++) {
 			int color = SWATCHES[index];
 			int col = right + index * span / SWATCHES.length;
 			int size = span / SWATCHES.length;
-			var pick = new Control(col, 71, size, 15, -1, () -> {
+			var pick = new Control(col, 49, size, 10, -1, () -> {
 				values[colorTab + 1] = color;
 				update();
 			});
 			controls.add(pick);
-			tile(graphics, pick.contains(mouseLeft, mouseTop) ? Tile.FOCUS : Tile.SLOT, col, 71, size, 15);
-			graphics.fill(left() + col + 2, top() + 73, left() + col + size - 2, top() + 84, 0xff000000 | color);
+			tile(graphics, pick.contains(mouseLeft, mouseTop) ? Tile.FOCUS : Tile.SLOT, col, 49, size, 10);
+			graphics.fill(left() + col + 2, top() + 51, left() + col + size - 2, top() + 57, 0xff000000 | color);
 		}
-		int spacing = (bottom() - 116) / 3;
+		int spacing = 14;
 		for (int row = 0; row < 3; row++) {
-			slider(graphics, right, 89 + row * spacing, span, row);
+			slider(graphics, right, 60 + row * spacing, span, row);
 		}
-		button(graphics, right, bottom() - 23, span / 2 - 1, 18, label("random"), false, () -> {
+		button(graphics, right, 102, span / 2 - 1, 14, label("random"), false, () -> {
 			values[colorTab + 1] = (int) (Math.random() * 0x1000000);
 			update();
 		});
-		button(graphics, right + span / 2, bottom() - 23, span / 2 - 1, 18, label("fade"), values[3] >= 0, () -> {
+		button(graphics, right + span / 2, 102, span / 2 - 1, 14, label("fade"), values[3] >= 0, () -> {
 			values[3] = values[3] < 0 ? values[2] : -1;
 			update();
 		});
@@ -372,10 +429,13 @@ public class WorkbenchScreen extends Screen {
 
 	private void parameters(GuiGraphics graphics, int right, int span) {
 		int rows = slots.size() == 1 ? 6 : 7;
-		int spacing = (bottom() - 86) / rows;
-		for (int row = 0; row < rows; row++) {
-			slider(graphics, right, 46 + row * spacing, span, row + 3);
+		int begin = parameterPage * 4;
+		for (int row = begin; row < Math.min(rows, begin + 4); row++) {
+			slider(graphics, right, 36 + (row - begin) * 14, span, row + 3);
 		}
+		button(graphics, right + span - 32, 92, 31, 23, (parameterPage + 1) + "/2", false,
+				() -> parameterPage = 1 - parameterPage);
+		span -= 34;
 		for (int index = 0; index < 4; index++) {
 			int key = index < 2 ? index + 4 : index + 9;
 			String caption = label(switch (index) {
@@ -384,7 +444,7 @@ public class WorkbenchScreen extends Screen {
 				case 2 -> "trigger" + values[key];
 				default -> "action" + values[key];
 			});
-			button(graphics, right + index % 2 * span / 2, bottom() - 39 + index / 2 * 18, span / 2 - 2, 17,
+			button(graphics, right + index % 2 * span / 2, 91 + index / 2 * 13, span / 2 - 2, 12,
 					caption, index < 2 && values[key] == 1, () -> {
 						values[key] = (values[key] + 1) % (key < 6 ? 2 : 3);
 						update();
@@ -415,18 +475,18 @@ public class WorkbenchScreen extends Screen {
 	}
 
 	private void presets(GuiGraphics graphics, int right, int span) {
-		int spacing = (bottom() - 80) / 3;
+		int spacing = 18;
 		for (int index = 0; index < PRESETS.length; index++) {
 			int choice = index;
 			int col = right + index % 2 * span / 2;
-			int row = 49 + index / 2 * spacing;
+			int row = 36 + index / 2 * spacing;
 			button(graphics, col, row, span / 2 - 2, spacing - 3, shape(PRESETS[index]), preview.shape() == PRESETS[index], () -> {
 				load(Shot.festival());
 				values[0] = PRESETS[choice].ordinal();
 				values[1] = PALETTE[choice];
 				values[2] = PALETTE[(choice + 1) % PALETTE.length];
 				values[5] = choice == 3 ? 1 : 0;
-				shapePage = values[0] / 15;
+				shapePage = values[0] / 9;
 				update();
 			});
 			graphics.fill(left() + col + 4, top() + row + 4, left() + col + 8, top() + row + spacing - 7, 0xff000000 | PALETTE[index]);
@@ -446,58 +506,241 @@ public class WorkbenchScreen extends Screen {
 			slots.set(index, program.shot(index));
 		}
 		load(slots.get(selected));
-		shapePage = values[0] / 15;
+		shapePage = values[0] / 9;
 	}
 
 	private void sequence(GuiGraphics graphics) {
-		int across = panelWidth() - 14;
-		int slotWidth = Math.min(29, (across - 101) / 8);
-		int row = bottom();
-		for (int index = 0; index < slots.size(); index++) {
-			int slot = index;
-			int column = 7 + index * slotWidth;
-			var shot = slots.get(index);
-			button(graphics, column, row, slotWidth - 1, 21, Integer.toString(slot + 1), slot == selected, () -> {
-				selected = slot;
-				load(slots.get(slot));
-				shapePage = values[0] / 15;
-			});
-			graphics.fill(left() + column + 3, top() + row + 16, left() + column + slotWidth - 4, top() + row + 19, 0xff000000 | shot.primary());
-			if (mouseLeft >= column && mouseLeft < column + slotWidth && mouseTop >= row && mouseTop < row + 21) {
-				hint = shape(shot.shape());
-			}
+		int count = cracker == null ? slots.size() : cracker.sequence().length() / 2;
+		int begin = selected / 8 * 8;
+		for (int index = begin; index < Math.min(count, begin + 8); index++) {
+			int target = index;
+			int x = 6 + (index - begin) * 17;
+			button(graphics, x, 118, 17, 18, Integer.toString(index + 1), selected == index,
+					index < first ? null : () -> select(target));
+			int color = cracker == null ? slots.get(index).primary() : paperColor(cracker.value(index));
+			graphics.fill(left() + x + 2, top() + 132, left() + x + 15, top() + 135, 0xff000000 | color);
 		}
-		button(graphics, across - 90, row, 47, 21, label("copy"), false, () -> {
-			copy = preview;
+		button(graphics, 143, 118, 14, 18, "<", false, selected > first ? () -> move(-1) : null);
+		button(graphics, 158, 118, 14, 18, ">", false, selected + 1 < count ? () -> move(1) : null);
+		button(graphics, 173, 118, 31, 18, label("copy"), false, () -> {
+			if (cracker == null) {
+				copy = preview;
+			} else {
+				copied = cracker.value(selected);
+			}
 			notifyUser("copied");
 		});
-		button(graphics, across - 41, row, 48, 21, label("paste"), false, copy == null ? null : () -> {
-			load(copy);
-			shapePage = values[0] / 15;
+		boolean available = cracker == null ? copy != null : copied >= 0;
+		button(graphics, 205, 118, 31, 18, label("paste"), false, !available ? null : () -> {
+			if (cracker == null) {
+				load(copy);
+				shapePage = values[0] / 9;
+			} else {
+				cracker = cracker.change(selected, copied);
+			}
 		});
-		row += 24;
-		int unit = across / 6;
-		button(graphics, 7, row, unit - 2, 21, label("reset"), false, () -> restore(initial));
-		if (slots.size() > 1) {
-			button(graphics, 7 + unit, row, unit - 2, 21, "< " + label("move"), false, selected == 0 ? null : () -> move(-1));
-			button(graphics, 7 + unit * 2, row, unit - 2, 21, label("move") + " >", false, selected == slots.size() - 1 ? null : () -> move(1));
-			button(graphics, 7 + unit * 3, row, across - 4 * unit - 4, 21, label("all"), false, () -> {
+		button(graphics, 237, 118, 31, 18, label("reset"), false, () -> {
+			if (cracker == null) {
+				restore(initial);
+			} else {
+				cracker = baseline;
+			}
+		});
+		button(graphics, 269, 118, 43, 18, label("all"), false, count == 1 ? null : () -> {
+			if (cracker == null) {
 				Collections.fill(slots, preview);
-				notifyUser("filled");
-			});
+			} else {
+				int value = cracker.value(selected);
+				for (int index = first; index < count; index++) {
+					cracker = cracker.change(index, value);
+				}
+			}
+			notifyUser("filled");
+		});
+	}
+
+	private void select(int target) {
+		selected = target;
+		if (cracker == null) {
+			load(slots.get(target));
+			shapePage = values[0] / 9;
 		}
-		button(graphics, 7 + across - unit, row, unit, 21, label("apply"), true, this::apply);
 	}
 
 	private void move(int direction) {
 		int target = selected + direction;
-		Collections.swap(slots, selected, target);
+		if (cracker == null) {
+			Collections.swap(slots, selected, target);
+		} else {
+			cracker = cracker.change(selected, cracker.value(target)).change(target, cracker.value(selected));
+		}
 		selected = target;
 	}
 
-	private void apply() {
-		PacketDistributor.sendToServer(new ShowPayload(pos, revision, new FireworkProgram(fuse, interval, slots).encode()));
-		onClose();
+	private int paperColor(int value) {
+		return (value & 31) == 0 ? 0xbb2020 : WorkbenchCost.color((value & 31) - 1);
+	}
+
+	private void crackers(GuiGraphics graphics, int right, int span) {
+		int value = cracker.value(selected);
+		int count = cracker.sequence().length() / 2;
+		crackerPreview(graphics, value);
+		switch (tab) {
+			case 0 -> wrapperColors(graphics, right, span, value);
+			case 1 -> crackerEffects(graphics, right, span, value);
+			case 2 -> strength(graphics, right, span);
+			case 3 -> crackerPresets(graphics, right, span);
+		}
+		if (count > 8) {
+			button(graphics, right, 98, 27, 16, "<", false, selected / 8 > first / 8 ? () -> select(Math.max(first, selected - 8)) : null);
+			text(graphics, (selected + 1) + " / " + count, right + 28, 102, span - 56, FestivalWidgets.INK, true);
+			button(graphics, right + span - 27, 98, 27, 16, ">", false, selected + 8 < count ? () -> select(selected + 8) : null);
+		}
+		sequence(graphics);
+	}
+
+	private ItemStack previewStack() {
+		ItemStack sample = menu.getSlot(0).getItem().copy();
+		CrackerProgram view = cracker.change(first, cracker.value(selected));
+		ShowItems.write(sample, view.encode());
+		return sample;
+	}
+
+	private void crackerPreview(GuiGraphics graphics, int value) {
+		FestivalWidgets.sky(graphics, left() + 7, top() + 17, divider() - 10, 76);
+		int center = left() + divider() / 2;
+		int y = top() + 55;
+		if (explosive) {
+			double time = phase();
+			for (int i = 0; i < 28 + cracker.power() * 10; i++) {
+				double radius = time * (14 + i % 27);
+				int x = center + (int) (Math.cos(i * 2.4) * radius);
+				int down = y + (int) (Math.sin(i * 2.4) * radius + time * time * 5);
+				graphics.fill(x, down, x + 2, down + 2, 0xff000000 | (i % 3 == 0 ? 0xffce59 : paperColor(value)));
+			}
+		} else {
+			graphics.pose().pushPose();
+			graphics.pose().translate(center, y, 0);
+			graphics.pose().mulPose(Axis.ZP.rotationDegrees(angle));
+			graphics.pose().scale(3, 3, 1);
+			graphics.renderItem(previewStack(), -8, -8);
+			graphics.pose().popPose();
+		}
+		button(graphics, 7, 96, 35, 17, "↻", false, () -> angle = (angle + 45) % 360);
+		button(graphics, 44, 96, 74, 17, label(explosive ? "model" : "explode"), false, () -> {
+			explosive = !explosive;
+			start = System.nanoTime();
+		});
+	}
+
+	private void wrapperColors(GuiGraphics graphics, int right, int span, int value) {
+		for (int index = 0; index < 16; index++) {
+			int dye = index;
+			int x = right + index % 8 * 22;
+			int down = 38 + index / 8 * 22;
+			button(graphics, x, down, 21, 21, "", (value & 31) == dye + 1,
+					() -> cracker = cracker.recolor(selected, dye + 1));
+			graphics.fill(left() + x + 4, top() + down + 4, left() + x + 17, top() + down + 17,
+					0xff000000 | WorkbenchCost.color(dye));
+		}
+		button(graphics, right, 82, span, 14, label("plain"), false, () -> cracker = cracker.recolor(selected, 0));
+	}
+
+	private void crackerEffects(GuiGraphics graphics, int right, int span, int value) {
+		for (int index = 0; index < 4; index++) {
+			int effect = index;
+			button(graphics, right + index % 2 * span / 2, 40 + index / 2 * 24, span / 2 - 2, 21,
+					label("effect" + index), value >> 5 == index, () -> cracker = cracker.effect(selected, effect));
+		}
+	}
+
+	private void strength(GuiGraphics graphics, int right, int span) {
+		boolean large = menu.getSlot(0).getItem().is(YearEchoItems.FIRECRACKER_LARGE.get());
+		text(graphics, label(large ? "power" : "noPower"), right, 43, span, FestivalWidgets.INK, true);
+		for (int index = 0; index <= 4; index++) {
+			int power = index;
+			button(graphics, right + index * span / 5, 62, span / 5 - 2, 19, Integer.toString(index),
+					cracker.power() == index, large ? () -> cracker = new CrackerProgram(power, cracker.sequence()) : null);
+		}
+	}
+
+	private void crackerPresets(GuiGraphics graphics, int right, int span) {
+		for (int index = 0; index < 3; index++) {
+			int style = index;
+			button(graphics, right, 37 + 19 * index, span, 17, label("plan" + index), false, () -> cracker = cracker.preset(first, style));
+		}
+	}
+
+	private void materials(GuiGraphics graphics) {
+		text(graphics, inventory.getDisplayName().getString(), 7, 141, 160, FestivalWidgets.INK, false);
+		text(graphics, label("materials"), 177, 141, 93, FestivalWidgets.INK, false);
+		for (var slot : menu.slots) {
+			tile(graphics, Tile.SLOT, slot.x - 1, slot.y - 1, 18, 18);
+		}
+		text(graphics, label("input"), 174, 212, 29, FestivalWidgets.INK, true);
+		text(graphics, "→", 224, 212, 17, FestivalWidgets.INK, true);
+		text(graphics, label("output"), 243, 212, 41, FestivalWidgets.INK, true);
+		tile(graphics, Tile.SLOT, 287, 207, 18, 18);
+		ItemStack stack = menu.getSlot(0).getItem();
+		if (stack.isEmpty()) {
+			text(graphics, label("empty"), 176, 171, 135, FestivalWidgets.INK, true);
+			return;
+		}
+		String encoded = cracker == null ? new FireworkProgram(fuse, interval, slots).encode() : cracker.encode();
+		if (!encoded.equals(lastOrder) || prices != WorkbenchRules.client()) {
+			prices = WorkbenchRules.client();
+			lastOrder = encoded;
+			quote = WorkbenchOrder.quote(stack, encoded, prices);
+			materialPage = 0;
+		}
+		if (quote == null) return;
+
+		boolean enough = drawPrice(graphics);
+		graphics.renderItem(quote.result(), left() + 288, top() + 208);
+		if (!enough) {
+			graphics.fill(left() + 287, top() + 207, left() + 305, top() + 225, 0x77aa0000);
+		}
+		var result = new Control(286, 206, 20, 20, -1, () -> PacketDistributor.sendToServer(new ShowPayload(menu.containerId, revision, quick, encoded)));
+		if (result.contains(mouseLeft, mouseTop)) {
+			hint = label(enough ? "claim" : "missing");
+		}
+		if (enough) {
+			controls.add(result);
+		}
+	}
+
+	private boolean drawPrice(GuiGraphics graphics) {
+		var entries = List.copyOf(quote.price().entrySet());
+		int pages = (entries.size() + 3) / 4;
+		if (pages > 1) {
+			button(graphics, 268, 138, 19, 14, "<", false, materialPage > 0 ? () -> materialPage-- : null);
+			button(graphics, 289, 138, 19, 14, ">", false, materialPage + 1 < pages ? () -> materialPage++ : null);
+		}
+		boolean creative = inventory.player.getAbilities().instabuild;
+		boolean enough = creative || entries.stream().allMatch(e -> quote.owned(inventory, e.getKey()) >= e.getValue());
+		for (int i = materialPage * 4; i < Math.min(entries.size(), materialPage * 4 + 4); i++) {
+			var entry = entries.get(i);
+			int x = 175 + i % 4 * 34;
+			ItemStack material = new ItemStack(entry.getKey());
+			int owned = quote.owned(inventory, entry.getKey());
+			tile(graphics, Tile.SLOT, x + 8, 157, 18, 18);
+			graphics.renderItem(material, left() + x + 9, top() + 158);
+			String ratio = (creative ? "∞" : Integer.toString(owned)) + "/" + entry.getValue();
+			int ink = creative || owned >= entry.getValue() ? 0xff15621c : 0xffa81414;
+			if (font.width(ratio) <= 34) {
+				text(graphics, ratio, x, 178, 34, ink, true);
+			} else {
+				text(graphics, ratio.substring(0, ratio.indexOf('/')), x, 178, 34, ink, true);
+				text(graphics, ratio.substring(ratio.indexOf('/')), x, 188, 34, ink, true);
+			}
+			if (mouseLeft >= x && mouseLeft < x + 34 && mouseTop >= 154 && mouseTop < 190) {
+				hint = material.getHoverName().getString() + " " + ratio + " · " + label("inventorySource");
+			}
+		}
+		if (entries.isEmpty()) {
+			text(graphics, label("free"), 176, 171, 135, FestivalWidgets.INK, true);
+		}
+		return enough;
 	}
 
 	private int number(int row) {
@@ -544,13 +787,14 @@ public class WorkbenchScreen extends Screen {
 		mouseLeft = (int) mouseX - left();
 		mouseTop = (int) mouseY - top();
 		dragging = -1;
+		quick = hasShiftDown();
 		erasing = button == 1;
-		drawing = button <= 1 && pixel(mouseLeft, mouseTop);
+		drawing = cracker == null && button <= 1 && pixel(mouseLeft, mouseTop);
 		if (drawing) {
 			return true;
 		}
 		if (button != 0) {
-			return false;
+			return super.mouseClicked(mouseX, mouseY, button);
 		}
 		for (Control control : controls) {
 			if (control.contains(mouseLeft, mouseTop)) {
@@ -558,7 +802,7 @@ public class WorkbenchScreen extends Screen {
 				return true;
 			}
 		}
-		return false;
+		return super.mouseClicked(mouseX, mouseY, button);
 	}
 
 	@Override
@@ -567,7 +811,7 @@ public class WorkbenchScreen extends Screen {
 			return pixel((int) mouseX - left(), (int) mouseY - top());
 		}
 		if (dragging < 0) {
-			return false;
+			return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
 		}
 		drag(mouseX - left());
 		return true;
@@ -577,7 +821,7 @@ public class WorkbenchScreen extends Screen {
 	public boolean mouseReleased(double mouseX, double mouseY, int button) {
 		dragging = -1;
 		drawing = false;
-		return true;
+		return super.mouseReleased(mouseX, mouseY, button);
 	}
 
 	@Override
@@ -585,7 +829,7 @@ public class WorkbenchScreen extends Screen {
 		int across = (int) mouseX - left();
 		int down = (int) mouseY - top();
 		if (tab == 0 && across > divider() && across < panelWidth() && down >= 46 && down < bottom()) {
-			shapePage = scrollY > 0 ? 0 : 1;
+			shapePage = Math.max(0, Math.min(2, shapePage + (scrollY > 0 ? -1 : 1)));
 			return true;
 		}
 		for (var control : controls) {

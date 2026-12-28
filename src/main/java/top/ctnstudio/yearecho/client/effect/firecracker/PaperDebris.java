@@ -48,18 +48,18 @@ public class PaperDebris {
 	}
 
 	static void rocketBurst(Level level, Vec3 origin) {
-		burst(level, origin, 20, AIR_RANGE, BlastProfile.DEFAULT);
+		burst(level, origin, 20, AIR_RANGE, BlastProfile.DEFAULT, -1);
 	}
 
 	public static void burst(Level level, Vec3 origin, int count) {
-		burst(level, origin, count, RANGE, BlastProfile.DEFAULT);
+		burst(level, origin, count, RANGE, BlastProfile.DEFAULT, -1);
 	}
 
-	static void burst(Level level, Vec3 origin, int count, BlastProfile blast) {
-		burst(level, origin, count, RANGE, blast);
+	static void burst(Level level, Vec3 origin, int count, BlastProfile blast, int tint) {
+		burst(level, origin, count, RANGE, blast, tint);
 	}
 
-	private static void burst(Level level, Vec3 origin, int count, int range, BlastProfile blast) {
+	private static void burst(Level level, Vec3 origin, int count, int range, BlastProfile blast, int tint) {
 		Minecraft client = Minecraft.getInstance();
 		if (level != client.level || client.player == null) {
 			return;
@@ -94,7 +94,7 @@ public class PaperDebris {
 		Vec3 spawn = origin.add(0, 0.04, 0);
 		int light = PaperScrap.lightAt(level, BlockPos.containing(spawn));
 		for (int index = 0; index < count; index++) {
-			SCRAPS.add(new PaperScrap(spawn, level.getRandom(), light));
+			SCRAPS.add(new PaperScrap(spawn, level.getRandom(), light, tint));
 		}
 	}
 

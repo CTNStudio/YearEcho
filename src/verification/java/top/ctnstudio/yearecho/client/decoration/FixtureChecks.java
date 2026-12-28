@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import software.bernie.geckolib.loading.json.typeadapter.KeyFramesAdapter;
 import software.bernie.geckolib.loading.object.BakedAnimations;
 
@@ -36,6 +37,8 @@ import java.util.Set;
 import java.util.UUID;
 
 public class FixtureChecks {
+	private static final CrackerProgram PLAIN_CHAIN = new CrackerProgram(0, "00".repeat(24));
+
 	private static final String ROOT = "/assets/" + YearEcho.MOD_ID + "/";
 
 	private static void checkLocators() {
@@ -301,7 +304,7 @@ public class FixtureChecks {
 		var pose = links.pose(Vec3.ZERO, rotation, 1);
 		for (int popped : new int[]{0, 5, 23}) {
 			var placed = new ChainVertices();
-			model.drawWorld(poses, placed, 0, pose, popped, PyroVisuals.OFF, null);
+			model.drawWorld(poses, placed, 0, pose, popped, PyroVisuals.OFF, null, PLAIN_CHAIN);
 			var parts = pose.sections(body, popped / 4).parts();
 			if (popped == 0) {
 				var tip = pose.locator(5, FireworkLocators.CHAIN_SPARK).toVector3f();
@@ -330,7 +333,7 @@ public class FixtureChecks {
 		swing.follow(Vec3.ZERO, 0);
 		var poses = new PoseStack();
 		var rest = new ChainVertices();
-		var tip = model.draw(poses, rest, 0, swing, 0, PyroVisuals.OFF, null);
+		var tip = model.draw(poses, rest, 0, swing, 0, PyroVisuals.OFF, null, PLAIN_CHAIN);
 		if (!poses.clear() || rest.centres.size() != (24 * 3 + 6) * 6
 				|| tip.distance(FireworkLocators.CHAIN_SPARK.toVector3f().sub(0, 1, 0)) > 1.0E-5F) {
 			throw new AssertionError("Incomplete held chain or misplaced fuse");
@@ -341,7 +344,7 @@ public class FixtureChecks {
 			}
 		}
 		var partial = new ChainVertices();
-		var next = model.draw(poses, partial, 0, swing, 5, PyroVisuals.OFF, null);
+		var next = model.draw(poses, partial, 0, swing, 5, PyroVisuals.OFF, null, PLAIN_CHAIN);
 		if (partial.centres.size() != (19 * 3 + 6) * 6 || !partial.hasFaceAt(next)) {
 			throw new AssertionError("Spent crackers or incorrect moving fuse");
 		}
@@ -358,7 +361,7 @@ public class FixtureChecks {
 		poses.mulPose(new Quaternionf().rotationYXZ(1.7F, -0.8F, 0));
 		poses.scale(0.4F, 0.4F, 0.4F);
 		var moving = new ChainVertices();
-		var movingTip = model.draw(poses, moving, 0, swing, 0, PyroVisuals.OFF, null);
+		var movingTip = model.draw(poses, moving, 0, swing, 0, PyroVisuals.OFF, null, PLAIN_CHAIN);
 		if (!moving.hasFaceAt(movingTip)) {
 			throw new AssertionError("Held spark left the moving cracker cap");
 		}
