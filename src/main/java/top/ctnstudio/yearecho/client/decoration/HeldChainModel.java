@@ -174,7 +174,7 @@ public class HeldChainModel {
 
 	private static MeshDraw output(MultiBufferSource buffers, int light) {
 		return (mesh, poses, glow, color) -> {
-			mesh.draw(poses, buffers, light, color);
+			mesh.drawPaper(poses, buffers, light, color);
 			if (glow != PyroVisuals.OFF) {
 				mesh.glow(poses, buffers, glow);
 			}

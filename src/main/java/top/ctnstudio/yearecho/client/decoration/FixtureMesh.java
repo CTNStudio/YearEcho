@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import java.awt.image.BufferedImage;
 import org.joml.Matrix4f;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -158,6 +159,11 @@ final class FixtureMesh {
 		draw(poses.last(), buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), 0xf000f0, frame.color());
 	}
 
+	void drawPaper(PoseStack poses, MultiBufferSource buffers, int light, int paper) {
+		var type = RenderType.entityCutoutNoCull(PaperPalette.texture(texture, paper));
+		draw(poses.last(), buffers.getBuffer(type), light, -1);
+	}
+
 	void draw(PoseStack poses, MultiBufferSource buffers, int light) {
 		draw(poses, buffers, light, -1);
 	}
@@ -176,5 +182,32 @@ final class FixtureMesh {
 		}
 	}
 
-	private record Vertex(Vector3f point, Vector3f normal, float horizontal, float vertical) {}
+	List<Vertex> vertices() {
+		return List.copyOf(vertices);
+	}
+
+	/** 没有独立实体模型的摔炮和窜天猴按物品纹理的透明轮廓挤出。 */
+	void extrude(BufferedImage image) {
+		for (int y = 0; y < image.getHeight(); y++) {
+			for (int x = 0; x < image.getWidth(); x++) {
+				if ((image.getRGB(x, y) >>> 24) < 128) continue;
+
+				float u = (x + 0.5F) / image.getWidth();
+				float v = (y + 0.5F) / image.getHeight();
+				var center = new Vector3f(x + 0.5F, image.getHeight() - y - 0.5F, 0);
+				for (Direction face : Direction.values()) {
+					var normal = new Vector3f(face.getStepX(), face.getStepY(), face.getStepZ());
+					var up = face.getAxis().isVertical() ? new Vector3f(0, 0, -face.getStepY()) : new Vector3f(0, 1, 0);
+					var right = new Vector3f(up).cross(normal);
+					for (int corner = 0; corner < 4; corner++) {
+						var point = new Vector3f(normal).fma(CORNER_U[corner] * 2 - 1, right)
+								.fma(1 - CORNER_V[corner] * 2, up).mul(0.5F).add(center);
+						vertices.add(new Vertex(point, normal, u, v));
+					}
+				}
+			}
+		}
+	}
+
+	record Vertex(Vector3f point, Vector3f normal, float horizontal, float vertical) {}
 }

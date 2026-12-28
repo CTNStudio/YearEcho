@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.client.render.entity;
 
+import top.ctnstudio.yearecho.common.firework.CrackerProgram;
+import top.ctnstudio.yearecho.client.decoration.PaperPalette;
 import software.bernie.geckolib.core.animation.AnimationState;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
@@ -20,7 +22,7 @@ public final class TwoStageFirecrackerModel extends GeoModel<TwoStageFirecracker
 
 	@Override
 	public ResourceLocation getTextureResource(TwoStageFirecrackerEntity animatable) {
-		return TEXTURE;
+		return PaperPalette.texture(TEXTURE, CrackerProgram.tint(animatable.recoveryStack()));
 	}
 
 	@Override

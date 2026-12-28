@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.compat.jei;
 
+import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -99,6 +100,10 @@ public class WorkbenchCategory extends AbstractRecipeCategory<WorkbenchCategory.
 		for (var entry : recipe.order().price().entrySet()) {
 			builder.addInputSlot(x, 5).setStandardSlotBackground().addItemStack(new ItemStack(entry.getKey(), entry.getValue()));
 			x += 19;
+		}
+		// JEI distinguishes vanilla rocket components. Index its base stack without changing the displayed result.
+		if (recipe.input().is(Items.FIREWORK_ROCKET)) {
+			builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addItemStack(new ItemStack(Items.FIREWORK_ROCKET));
 		}
 		builder.addOutputSlot(132, 5).setOutputSlotBackground().addItemStack(recipe.order().result());
 	}

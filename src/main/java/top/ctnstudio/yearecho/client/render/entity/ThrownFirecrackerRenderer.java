@@ -1,6 +1,6 @@
 package top.ctnstudio.yearecho.client.render.entity;
 
-import software.bernie.geckolib.core.object.Color;
+import top.ctnstudio.yearecho.client.decoration.PaperPalette;
 import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import top.ctnstudio.yearecho.client.decoration.PyroMotion;
 import software.bernie.geckolib.core.animation.AnimationState;
@@ -78,12 +78,8 @@ public class ThrownFirecrackerRenderer extends GeoEntityRenderer<ThrownFirecrack
 
 		@Override
 		public ResourceLocation getTextureResource(ThrownFirecracker animatable) {
-			return animatable.isMatchCracker() ? MATCH_TEXTURE : super.getTextureResource(animatable);
+			var texture = animatable.isMatchCracker() ? MATCH_TEXTURE : super.getTextureResource(animatable);
+			return PaperPalette.texture(texture, CrackerProgram.tint(animatable.getItem()));
 		}
-	}
-
-	@Override
-	public Color getRenderColor(ThrownFirecracker entity, float partialTick, int packedLight) {
-		return new Color(CrackerProgram.tint(entity.getItem()));
 	}
 }
