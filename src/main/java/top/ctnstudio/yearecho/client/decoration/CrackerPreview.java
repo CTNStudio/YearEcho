@@ -33,12 +33,11 @@ public class CrackerPreview {
 		var texture = switch (name) {
 			case "big_red_firecracker" -> ModGeoResources.texture("firecracker_normal");
 			case "firecracker_snap" -> YearEcho.id("textures/item/firecracker/snap.png");
-			case "sky_monkey" -> YearEcho.id("textures/item/sky_monkey.png");
 			default -> ModGeoResources.texture(name);
 		};
 		var image = PaperPalette.read(resources, texture);
 		surface = new PreviewSurface(image, name.equals("firecracker_two_stage") || name.equals("firecracker_snap"));
-		if (name.equals("firecracker_snap") || name.equals("sky_monkey")) {
+		if (name.equals("firecracker_snap")) {
 			var mesh = new FixtureMesh(texture);
 			mesh.extrude(image);
 			include(mesh, 0);

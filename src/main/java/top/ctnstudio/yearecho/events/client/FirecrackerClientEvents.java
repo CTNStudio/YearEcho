@@ -259,7 +259,7 @@ public class FirecrackerClientEvents {
 						.withStyle(ChatFormatting.GRAY));
 			}
 		}
-		if (stack.is(YearEchoItemTags.FIREWORK_TUBES)) {
+		if (stack.is(YearEchoItemTags.FIREWORK_TUBES) || stack.is(YearEchoItems.SKY_MONKEY.get())) {
 			Fireworks fireworks = YearEchoDataComponents.FIREWORKS.get(stack);
 			if (fireworks != null) {
 				var preview = new ItemStack(Items.FIREWORK_ROCKET);
@@ -357,6 +357,7 @@ public class FirecrackerClientEvents {
 			event.registerEntityRenderer(YearEchoEntityTypes.FIRECRACKER_SNAP.get(), ThrownItemRenderer::new);
 			event.registerEntityRenderer(YearEchoEntityTypes.FIREWORK_TUBE_NORMAL.get(), FireworkTubeRenderer::new);
 			event.registerEntityRenderer(YearEchoEntityTypes.FIREWORK_TUBE_LONG.get(), context -> new FireworkTubeRenderer(context, "firework_tube_long"));
+			event.registerEntityRenderer(YearEchoEntityTypes.SKY_MONKEY.get(), context -> new FireworkTubeRenderer(context, "sky_rocket"));
 			event.registerEntityRenderer(YearEchoEntityTypes.FIREWORK_ROCKET.get(), context -> new FireworkTubeRenderer(context, "firework_rocket"));
 			event.registerEntityRenderer(YearEchoEntityTypes.FIRECRACKER_TWO_STAGE.get(), TwoStageFirecrackerRenderer::new);
 			event.registerEntityRenderer(YearEchoEntityTypes.FIRECRACKER_CHAIN.get(),

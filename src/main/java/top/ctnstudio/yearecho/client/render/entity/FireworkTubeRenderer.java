@@ -12,8 +12,12 @@ public class FireworkTubeRenderer extends GeoEntityRenderer<FireworkTubeEntity> 
 	}
 
 	public FireworkTubeRenderer(EntityRendererProvider.Context context, String model) {
-		super(context, new FuseGeoModel<>(model));
-		addRenderLayer(new PyroGlowLayer<>(this));
+		super(context, model.equals("sky_rocket")
+				? new SkyRocketModel()
+				: new FuseGeoModel<>(model));
+		if (!model.equals("sky_rocket")) {
+			addRenderLayer(new PyroGlowLayer<>(this));
+		}
 		this.shadowRadius = 0.25F;
 	}
 

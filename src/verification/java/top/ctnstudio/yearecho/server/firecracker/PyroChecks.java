@@ -1,6 +1,8 @@
 package top.ctnstudio.yearecho.server.firecracker;
 
 import net.minecraft.world.phys.Vec3;
+import top.ctnstudio.yearecho.client.firework.BloomEffects;
+import top.ctnstudio.yearecho.api.firework.FireworkProgram.Shot;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseTiming;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.WireBurnTiming;
 
@@ -9,6 +11,23 @@ class PyroChecks {
 		checkWire();
 		checkDeadlines();
 		checkBlast();
+		checkSkyMonkey();
+	}
+
+	private static void checkSkyMonkey() {
+		Shot shot = Shot.festival();
+		double radius = 0;
+		for (int tick = 1; tick <= shot.duration(); tick++) {
+			double time = (double) tick / shot.duration();
+			for (int index = 0; index < shot.density(); index++) {
+				Vec3 normal = BloomEffects.offset(shot, index, time, false);
+				Vec3 compact = BloomEffects.offset(shot, index, time, true);
+				check(compact.scale(3).distanceToSqr(normal) < 1.0E-16, "Sky monkey bloom trajectory");
+				radius = Math.max(radius, normal.length());
+			}
+		}
+		check(radius > 0, "Empty bloom");
+		System.out.println("Sky monkey pattern radii: " + radius + " / " + radius / 3);
 	}
 
 	private static void checkWire() {

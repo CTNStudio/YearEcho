@@ -1,12 +1,4 @@
 {
-  "overrides": [
-    {
-      "model": "yearecho:item/wrapper/sky_monkey",
-      "predicate": {
-        "yearecho:wrapped": 1.0
-      }
-    }
-  ],
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "yearecho:item/sky_monkey"

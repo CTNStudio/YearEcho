@@ -1,6 +1,11 @@
 package top.ctnstudio.yearecho.gametest;
 
 import org.joml.Quaternionf;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.phys.EntityHitResult;
+import top.ctnstudio.yearecho.common.firework.ShowItems;
+import top.ctnstudio.yearecho.api.firework.FireworkProgram;
+import top.ctnstudio.yearecho.common.recipe.SkyMonkeyRecipe;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.api.physics.BlastField;
 import top.ctnstudio.yearecho.common.collision.OrientedBox;
@@ -66,6 +71,76 @@ public final class PropPhysicsGameTests {
 	private static final int TEST_TIMEOUT_TICKS = 800;
 	private static final TicketType<BlockPos> FIXTURE_TICKET =
 			TicketType.create("yearecho_prop_gametest", BlockPos::compareTo, TEST_TIMEOUT_TICKS);
+
+	@GameTest(templateNamespace = "minecraft", template = EMPTY_TEMPLATE, batch = BATCH)
+	public static void skyMonkeyRecipe(GameTestHelper helper) {
+		Recipe<?> registered = helper.getLevel().getRecipeManager().byKey(YearEcho.id("sky_monkey")).orElseThrow();
+		SkyMonkeyRecipe recipe = (SkyMonkeyRecipe) registered;
+		ItemStack stick = new ItemStack(Items.STICK, 2);
+		ItemStack rocket = new ItemStack(Items.FIREWORK_ROCKET, 2);
+		rocket.getOrCreateTagElement("Fireworks").putByte("Flight", (byte) 3);
+		rocket.getOrCreateTag().putInt("unrelated", 1);
+		CraftingContainer input = grid(helper, rocket, stick);
+		helper.assertTrue(recipe.matches(input, helper.getLevel()) && recipe.matches(grid(helper, stick, rocket), helper.getLevel())
+				&& !recipe.matches(grid(helper, stick, rocket, stick), helper.getLevel()), "Bad shapeless match");
+		ItemStack first = recipe.assemble(input, helper.getLevel().registryAccess());
+		helper.assertTrue(first.getCount() == 4 && recipe.getResultItem(helper.getLevel().registryAccess()).getCount() == 4
+				&& ShowItems.inherited(first).flightDuration() == 3 && ShowItems.inherited(first).explosions().size() == 1
+				&& !first.getTag().contains("unrelated"), "Bad sky monkey output");
+		input.removeItem(0, 1);
+		input.removeItem(1, 1);
+		ItemStack second = recipe.assemble(input, helper.getLevel().registryAccess());
+		helper.assertTrue(rocket.getCount() == 1 && stick.getCount() == 1 && ItemStack.isSameItemSameTags(first, second)
+				&& first.getCount() + second.getCount() == 8, "Batch crafting changed payload");
+		FireworkProgram program = new FireworkProgram(10, 20, List.of(FireworkProgram.Shot.festival()));
+		ShowItems.apply(rocket, program);
+		CompoundTag fireworks = rocket.getTagElement("Fireworks");
+		fireworks.getList("Explosions", 10).add(fireworks.getList("Explosions", 10).getCompound(0).copy());
+		ItemStack multi = recipe.assemble(input, helper.getLevel().registryAccess());
+		helper.assertTrue(fireworks.equals(multi.getTagElement("Fireworks")) && program.encode().equals(ShowItems.data(multi)),
+				"Lost firework stars or show");
+		helper.succeed();
+	}
+
+	@GameTest(templateNamespace = "minecraft", template = EMPTY_TEMPLATE, batch = BATCH)
+	public static void skyMonkeyAdhesion(GameTestHelper helper) {
+		BlockPos support = helper.absolutePos(new BlockPos(0, 14, 0));
+		for (Direction face : Direction.values()) {
+			checkSkyAnchor(helper, support, face, false);
+		}
+		checkSkyAnchor(helper, support, Direction.UP, true);
+		helper.succeed();
+	}
+
+	private static void checkSkyAnchor(GameTestHelper helper, BlockPos support, Direction face, boolean ignite) {
+		FireworkTubeEntity tube = new FireworkTubeEntity(YearEchoEntityTypes.SKY_MONKEY.get(), helper.getLevel());
+		Vec3 point = support.getCenter().add(Vec3.atLowerCornerOf(face.getNormal()).scale(0.5));
+		tube.setPos(point);
+		tube.loadProgram(new ItemStack(YearEchoItems.SKY_MONKEY.get()));
+		helper.getLevel().setBlockAndUpdate(support, Blocks.STONE.defaultBlockState());
+		try {
+			helper.assertTrue(tube.attachToBlock(support, point, face) && tube.isRigidlyAttached(), "Loose " + face);
+			helper.assertTrue(tube.getPickedResult(new EntityHitResult(tube)).is(YearEchoItems.SKY_MONKEY.get()), "Wrong pick");
+			if (ignite) {
+				tube.ignite(null);
+				for (int tick = 1; tick <= 9; tick++) {
+					tube.tick();
+					helper.assertTrue(tube.isRigidlyAttached() && tube.getFuseTicks() == 10 - tick, "Early launch");
+				}
+				tube.tick();
+				helper.assertTrue(!tube.isGlued() && tube.getDeltaMovement().lengthSqr() > 0, "Launch failed");
+				tube.tick();
+				helper.assertTrue(!tube.isGlued() && tube.getFlightTicks() == 1, "Reattached during flight");
+			} else {
+				helper.getLevel().setBlockAndUpdate(support, Blocks.AIR.defaultBlockState());
+				tube.tick();
+				helper.assertTrue(!tube.isGlued(), "Missing support retained " + face);
+			}
+		} finally {
+			tube.discard();
+			helper.getLevel().setBlockAndUpdate(support, Blocks.AIR.defaultBlockState());
+		}
+	}
 
 	@GameTest(templateNamespace = "minecraft", template = EMPTY_TEMPLATE, batch = BATCH)
 	public static void stickyFirecrackerLocksContactPose(GameTestHelper helper) {

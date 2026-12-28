@@ -456,6 +456,7 @@ public final class PropPlacement {
 
 	public static boolean isPlaceable(ItemStack stack) {
 		return isBasin(stack)
+				|| stack.is(YearEchoItems.SKY_MONKEY.get())
 				|| stack.is(Items.FIREWORK_ROCKET)
 				|| FirecrackerItem.canLight(stack)
 				|| stack.is(YearEchoItems.FIREWORK_TUBE_LONG.get())
@@ -487,10 +488,11 @@ public final class PropPlacement {
 			return FirecrackerChainEntity.create(level, stack);
 		}
 		FireworkCarrierEntity carrier;
+		boolean monkey = stack.is(YearEchoItems.SKY_MONKEY.get());
 		boolean rocket = stack.is(Items.FIREWORK_ROCKET);
 		boolean tube = stack.is(YearEchoItems.FIREWORK_TUBE_LONG.get());
-		if (rocket || tube || stack.is(YearEchoItems.FIREWORK_TUBE_NORMAL.get())) {
-			var type = tube ? YearEchoEntityTypes.FIREWORK_TUBE_LONG : rocket ? YearEchoEntityTypes.FIREWORK_ROCKET : YearEchoEntityTypes.FIREWORK_TUBE_NORMAL;
+		if (monkey || rocket || tube || stack.is(YearEchoItems.FIREWORK_TUBE_NORMAL.get())) {
+			var type = monkey ? YearEchoEntityTypes.SKY_MONKEY : tube ? YearEchoEntityTypes.FIREWORK_TUBE_LONG : rocket ? YearEchoEntityTypes.FIREWORK_ROCKET : YearEchoEntityTypes.FIREWORK_TUBE_NORMAL;
 			FireworkTubeEntity firework = new FireworkTubeEntity(type.get(), level);
 			firework.setIgnited(false);
 			firework.setFuseTicks(0);

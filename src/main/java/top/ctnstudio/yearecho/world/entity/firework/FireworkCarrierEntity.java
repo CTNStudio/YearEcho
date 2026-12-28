@@ -111,6 +111,10 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 		entityData.set(FIRED, ShowItems.progress(stack));
 		program = FireworkProgram.decode(ShowItems.data(stack));
 		inheritedFireworks = ShowItems.inherited(stack);
+		if (stack.is(YearEchoItems.SKY_MONKEY.get()) && inheritedExplosions().isEmpty()) {
+			int flight = inheritedFireworks == null ? 1 : inheritedFireworks.flightDuration();
+			setFireworks(new Fireworks(flight, ShowItems.effects(FireworkProgram.Shot.festival()).explosions()));
+		}
 	}
 
 	protected @Nullable FireworkProgram.Shot rocketShot() {
@@ -344,6 +348,7 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 		ItemStack stored = entityData.get(LOAD);
 		if (!stored.isEmpty()) return stored.copyWithCount(1);
 		if (this instanceof FireworkTubeEntity firework) {
+			if (firework.isSkyMonkey()) return new ItemStack(YearEchoItems.SKY_MONKEY.get());
 			if (firework.isRocket()) return new ItemStack(Items.FIREWORK_ROCKET);
 			return new ItemStack(firework.isLongTube() ? YearEchoItems.FIREWORK_TUBE_LONG.get() : YearEchoItems.FIREWORK_TUBE_NORMAL.get());
 		}

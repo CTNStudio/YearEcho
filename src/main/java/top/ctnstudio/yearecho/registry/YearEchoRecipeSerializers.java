@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.registry;
 
+import top.ctnstudio.yearecho.common.recipe.SkyMonkeyRecipe;
 import top.ctnstudio.yearecho.common.recipe.FixedOrientationRecipe;
 import top.ctnstudio.yearecho.common.recipe.StickyFirecrackerRecipe;
 import net.minecraft.core.registries.Registries;
@@ -14,6 +15,9 @@ import top.ctnstudio.yearecho.common.recipe.WaxingRecipe;
 public class YearEchoRecipeSerializers {
 	public static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS =
 			DeferredRegister.create(Registries.RECIPE_SERIALIZER, YearEcho.MOD_ID);
+
+	public static final RegistryObject<SimpleCraftingRecipeSerializer<SkyMonkeyRecipe>> SKY_MONKEY =
+			SERIALIZERS.register("sky_monkey", () -> new SimpleCraftingRecipeSerializer<>(SkyMonkeyRecipe::new));
 
 	public static final RegistryObject<FixedOrientationRecipe.Serializer> FIXED_ORIENTATION =
 			SERIALIZERS.register("fixed_orientation", FixedOrientationRecipe.Serializer::new);

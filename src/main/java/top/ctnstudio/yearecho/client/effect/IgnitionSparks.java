@@ -4,6 +4,7 @@ import top.ctnstudio.yearecho.client.decoration.BigRedModel;
 import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
 import top.ctnstudio.yearecho.common.resource.FireworkLocators;
 import net.minecraft.world.entity.Entity;
+import top.ctnstudio.yearecho.client.render.entity.SkyRocketModel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
@@ -61,6 +62,9 @@ public final class IgnitionSparks {
 
 		String model = "firework_tube_large";
 		if (carrier instanceof FireworkTubeEntity tube) {
+			if (tube.isSkyMonkey()) {
+				return EntityContactBoxes.localToWorldPosition(tube, SkyRocketModel.spark(tube), 1.0F);
+			}
 			model = tube.isRocket() ? "firework_rocket" : tube.isLongTube() ? "firework_tube_long" : "firework_tube_normal";
 		}
 		Vec3 local = FireworkLocators.fuseTip(model, carrier.fuseRemainingRatio(1));

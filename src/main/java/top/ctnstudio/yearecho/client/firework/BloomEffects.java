@@ -4,6 +4,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.FireworkParticles;
 import top.ctnstudio.yearecho.registry.YearEchoSounds;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import java.util.List;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram;
 import net.minecraft.world.item.ItemStack;
@@ -37,6 +38,7 @@ public final class BloomEffects {
 	private final Vec3 forward;
 	private final Shot shot;
 	private int age;
+	private boolean compact;
 
 	private BloomEffects(Level world, Vec3 center, Shot shot) {
 		this.world = world;
@@ -59,7 +61,7 @@ public final class BloomEffects {
 		}
 		var fireworks = ShowItems.inherited(stack);
 		var movement = rocket.getDeltaMovement();
-		stars((ClientLevel) rocket.level(), rocket.position(), movement, fireworks == null ? List.of() : fireworks.explosions());
+		stars((ClientLevel) rocket.level(), rocket.position(), movement, fireworks == null ? List.of() : fireworks.explosions(), small(stack));
 	}
 
 	public static void start(Level level, Vec3 center, Shot shot) {
@@ -74,9 +76,16 @@ public final class BloomEffects {
 		if (inherited != null && inherited.explosions().size() > 1) {
 			var extra = inherited.explosions().subList(1, inherited.explosions().size());
 			var movement = rocket.getDeltaMovement();
-			stars((ClientLevel) rocket.level(), rocket.position(), movement, extra);
+			stars((ClientLevel) rocket.level(), rocket.position(), movement, extra, small(stack));
 		}
 		start(rocket.level(), rocket.position(), shot);
+		if (small(stack)) {
+			ACTIVE.getLast().compact = true;
+		}
+	}
+
+	private static boolean small(ItemStack stack) {
+		return stack.is(YearEchoItems.SKY_MONKEY.get());
 	}
 
 	@SubscribeEvent
@@ -93,12 +102,18 @@ public final class BloomEffects {
 		ACTIVE.removeIf(bloom -> bloom.world != client.level || bloom.draw(budget));
 	}
 
+	/** 在世界坐标平移之前按爆点缩放，不改变采样时刻和星粒密度。 */
+	public static Vec3 offset(Shot shot, int index, double time, boolean compact) {
+		Vec3 point = BloomPattern.point(shot, index, time);
+		return compact ? point.scale(1.0 / 3) : point;
+	}
+
 	private boolean draw(int budget) {
 		double time = (double)++age / shot.duration();
 		int stride = Math.max(1, (shot.density() + budget - 1) / budget);
 		for (int index = age % stride; index < shot.density(); index += stride) {
 			if (!BloomPattern.visible(shot, index, time)) continue;
-			Vec3 point = BloomPattern.point(shot, index, time);
+			Vec3 point = offset(shot, index, time, compact);
 			Vec3 pos = center.add(right.scale(point.x)).add(0, point.y, 0).add(forward.scale(point.z));
 			int color = BloomPattern.color(shot, index, time);
 			var spark = Minecraft.getInstance().particleEngine.createParticle(ParticleTypes.FIREWORK, pos.x, pos.y, pos.z, 0, 0, 0);
@@ -111,18 +126,30 @@ public final class BloomEffects {
 	}
 
 	public static void stars(ClientLevel level, Vec3 center, Vec3 motion, List<CompoundTag> stars) {
+		stars(level, center, motion, stars, false);
+	}
+
+	private static void stars(ClientLevel level, Vec3 center, Vec3 motion, List<CompoundTag> stars, boolean small) {
 		if (stars.isEmpty()) {
 			level.createFireworks(center.x, center.y, center.z, motion.x, motion.y, motion.z, Fireworks.effectTag(stars));
 			return;
 		}
 
-		Minecraft.getInstance().particleEngine.add(new VisualStarter(level, center, motion, Fireworks.effectTag(stars)));
+		Minecraft.getInstance().particleEngine.add(new VisualStarter(level, center, motion, Fireworks.effectTag(stars), small));
 	}
 
 	public static class VisualStarter extends FireworkParticles.Starter {
-		private VisualStarter(ClientLevel level, Vec3 center, Vec3 motion, CompoundTag stars) {
+		private final boolean small;
+
+		private VisualStarter(ClientLevel level, Vec3 center, Vec3 motion, CompoundTag stars, boolean small) {
 			super(level, center.x, center.y, center.z,
 					motion.x, motion.y, motion.z, Minecraft.getInstance().particleEngine, stars);
+			this.small = small;
+		}
+
+		/** 只有窜天猴的星粒与后续尾迹缩小位移。 */
+		public boolean compact() {
+			return small;
 		}
 	}
 }

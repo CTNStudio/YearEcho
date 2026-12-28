@@ -282,7 +282,7 @@ public abstract class PhysicsPropEntity extends Entity implements IPhysicsBody {
 		glueBlock = blockPos.immutable();
 		glueHitPoint = hitPoint;
 		glueFace = face;
-		if (sticksOnContact()) {
+		if (locksGlueRotation()) {
 			fixedRotation = new Quaternionf(rotation);
 		}
 		ropeChildLocalPoint = EntityGlueAnchor.localRopePoint(this, hitPoint);
@@ -304,7 +304,7 @@ public abstract class PhysicsPropEntity extends Entity implements IPhysicsBody {
 		}
 		detachGlue();
 		entityGlue = new EntityGlueAnchor(anchor, hitPoint);
-		if (sticksOnContact()) {
+		if (locksGlueRotation()) {
 			fixedRotation = EntityGlueAnchor.rotationOf(anchor).conjugate().mul(rotation).normalize();
 			PropTicks.deferFixed(server, this);
 		}
@@ -314,6 +314,11 @@ public abstract class PhysicsPropEntity extends Entity implements IPhysicsBody {
 		glueFace = null;
 		enableGlue();
 		return true;
+	}
+
+	/** 显式粘附时可固定姿态，独立于自由运动中的碰撞粘附。 */
+	protected boolean locksGlueRotation() {
+		return sticksOnContact();
 	}
 
 	protected boolean sticksOnContact() {

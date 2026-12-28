@@ -34,7 +34,7 @@ import java.util.Objects;
 
 public final class ShowItems {
 	public static int count(ItemStack stack) {
-		if (stack.is(Items.FIREWORK_ROCKET)) return 1;
+		if (stack.is(Items.FIREWORK_ROCKET) || stack.is(YearEchoItems.SKY_MONKEY.get())) return 1;
 		if (stack.is(YearEchoItems.FIREWORK_TUBE_NORMAL.get())) return 4;
 		if (stack.is(YearEchoItems.FIREWORK_TUBE_LARGE.get())) return 8;
 		return stack.is(YearEchoItems.FIREWORK_TUBE_LONG.get()) ? 6 : 0;

@@ -26,6 +26,7 @@ import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownSnapCrac
 public class YearEchoEntityTypes {
 	public static final AABB BIG_RED_FIRECRACKER_BOUNDS = body(6.0, 3.0, 6.0);
 	public static final AABB BIG_FIRECRACKER_BOUNDS = body(6.0, 12.0, 6.0);
+	public static final AABB SKY_MONKEY_BOUNDS = body(3.5, 12.75, 3.5);
 	public static final AABB FIREWORK_ROCKET_BOUNDS = body(5.0, 22.4, 5.0);
 	public static final double FIRECRACKER_WIDTH = 3.0;
 	public static final double FIRECRACKER_HEIGHT = 7.0;
@@ -65,6 +66,8 @@ public class YearEchoEntityTypes {
 			"firework_tube_long", FireworkTubeEntity::new, 0.25F, 1.125F, 8, 1);
 	public static final RegistryObject<EntityType<FireworkTubeEntity>> FIREWORK_TUBE_NORMAL = registerMiscEntity(
 			"firework_tube_normal", FireworkTubeEntity::new, 0.4F, 0.65F, 8, 1);
+	public static final RegistryObject<EntityType<FireworkTubeEntity>> SKY_MONKEY = registerMiscEntity(
+			"sky_monkey", FireworkTubeEntity::new, 0.21875F, 0.796875F, 8, 1);
 	public static final RegistryObject<EntityType<FireworkTubeEntity>> FIREWORK_ROCKET = registerMiscEntity(
 			"firework_rocket", FireworkTubeEntity::new, 0.3125F, 1.4F, 8, 1);
 	public static final RegistryObject<EntityType<TwoStageFirecrackerEntity>> FIRECRACKER_TWO_STAGE = registerMiscEntity(
