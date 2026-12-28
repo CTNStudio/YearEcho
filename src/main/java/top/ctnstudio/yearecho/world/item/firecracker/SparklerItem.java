@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -20,8 +21,15 @@ public class SparklerItem extends Item {
 	public static final double BURN_DURATION_SECONDS = 15.0;
 	public static final int BURN_DURATION = (int) (BURN_DURATION_SECONDS * TimeUnits.TICKS_PER_SECOND);
 
-	public SparklerItem(Item.Properties properties) {
+	private final DyeColor color;
+
+	public SparklerItem(Item.Properties properties, DyeColor color) {
 		super(properties);
+		this.color = color;
+	}
+
+	public DyeColor color() {
+		return color;
 	}
 
 	public static boolean isLit(ItemStack stack) {

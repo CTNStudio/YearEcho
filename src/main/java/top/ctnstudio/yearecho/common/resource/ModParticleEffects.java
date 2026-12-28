@@ -18,7 +18,7 @@ public final class ModParticleEffects {
 	public static final ResourceLocation FIRECRACKER_SNAP_FRAGMENTS = YearEcho.id("firecracker_snap_fragments");
 	public static final ResourceLocation FIRECRACKER_SPARK = YearEcho.id("firecracker_spark");
 	public static final ResourceLocation FIREWORK_LAUNCH_SPARK = YearEcho.id("firework_launch_spark");
-	public static final ResourceLocation SPARKLER_STAR = YearEcho.id("sparkler_star");
+	public static final ResourceLocation SPARKLER = YearEcho.id("sparkler");
 	public static final ResourceLocation TWO_STAGE_FLASH_1 = YearEcho.id("two_stage_flash_1");
 	public static final ResourceLocation TWO_STAGE_FLASH_2 = YearEcho.id("two_stage_flash_2");
 	public static final ResourceLocation TWO_STAGE_SMOKE = YearEcho.id("two_stage_smoke");

@@ -36,6 +36,7 @@
     "client.ModListScreenMixin",
     "client.MinecraftMixin",
     "client.ClientEntityTickMixin",
+    "client.SparklerDropMixin",
     "client.creative.CreativeInventoryScreenMixin",
     "client.PaperPickMixin",
     "client.RocketChairTurnMixin",

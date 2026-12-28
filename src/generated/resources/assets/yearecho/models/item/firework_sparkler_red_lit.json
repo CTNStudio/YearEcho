@@ -1,0 +1,21 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "yearecho:festival/firework/sparkler_lit",
+    "textures": {
+      "art": "yearecho:item/firework/sparkler_red_lit"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "yearecho:festival/gui/flat",
+      "textures": {
+        "layer0": "yearecho:item/firework/icon/sparkler_red_lit"
+      }
+    }
+  },
+  "textures": {
+    "particle": "yearecho:item/firework/sparkler_red_lit"
+  },
+  "gui_light": "front"
+}

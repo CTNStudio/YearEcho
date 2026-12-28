@@ -27,10 +27,6 @@ public final class IgnitionSparks {
 		FestivalParticles.emit(level, position, chain ? ModParticleEffects.CHAIN_IGNITION : ModParticleEffects.TWO_STAGE_SPARK);
 	}
 
-	public static void emitSparkler(Level level, Vec3 position) {
-		if (level.isClientSide()) { FestivalParticles.emitSparkler(level, position); }
-	}
-
 	public static void tick(Entity entity) {
 		if (!entity.level().isClientSide()) return;
 

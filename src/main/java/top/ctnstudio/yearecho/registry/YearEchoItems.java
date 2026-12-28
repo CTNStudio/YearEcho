@@ -10,6 +10,8 @@ import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
+import java.util.EnumMap;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -50,7 +52,17 @@ public class YearEchoItems {
 	public static final RegistryObject<SnapCrackerItem> FIRECRACKER_SNAP =
 			ITEMS.register("firecracker_snap", () -> new SnapCrackerItem(new Item.Properties()));
 	public static final RegistryObject<SparklerItem> FIREWORK_SPARKLER =
-			ITEMS.register("firework_sparkler", () -> new SparklerItem(new Item.Properties()));
+			ITEMS.register("firework_sparkler", () -> new SparklerItem(new Item.Properties(), DyeColor.WHITE));
+	public static final EnumMap<DyeColor, RegistryObject<SparklerItem>> SPARKLERS = new EnumMap<>(DyeColor.class);
+
+	static {
+		SPARKLERS.put(DyeColor.WHITE, FIREWORK_SPARKLER);
+		for (var color : DyeColor.values()) {
+			if (color == DyeColor.WHITE) continue;
+			SPARKLERS.put(color, ITEMS.register("firework_sparkler_" + color.getName(),
+					() -> new SparklerItem(new Item.Properties(), color)));
+		}
+	}
 	public static final RegistryObject<FirecrackerPropItem> FIREWORK_TUBE_NORMAL = ITEMS.register("firework_tube_normal",
 			() -> new FirecrackerPropItem(new Item.Properties()));
 	public static final RegistryObject<FirecrackerPropItem> FIREWORK_TUBE_LARGE = ITEMS.register("firework_tube_large",

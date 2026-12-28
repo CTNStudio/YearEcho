@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_sparkler": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "yearecho:firework_sparkler"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_sparkler"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "yearecho:firework_sparkler_light_blue"
+    ]
+  }
+}

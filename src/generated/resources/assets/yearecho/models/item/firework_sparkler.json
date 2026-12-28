@@ -1,9 +1,20 @@
 {
+  "loader": "forge:separate_transforms",
   "base": {
-    "parent": "yearecho:festival/firework/sparkler"
+    "parent": "yearecho:festival/firework/sparkler",
+    "textures": {
+      "art": "yearecho:item/firework/sparkler_white"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "yearecho:festival/gui/firework/sparkler"
+    }
+  },
+  "textures": {
+    "particle": "yearecho:item/firework/sparkler_white"
   },
   "gui_light": "front",
-  "loader": "forge:separate_transforms",
   "overrides": [
     {
       "model": "yearecho:item/firework_sparkler_lit",
@@ -11,13 +22,5 @@
         "yearecho:lit": 1.0
       }
     }
-  ],
-  "perspectives": {
-    "gui": {
-      "parent": "yearecho:festival/gui/firework/sparkler"
-    }
-  },
-  "textures": {
-    "particle": "yearecho:item/firework/sparkler"
-  }
+  ]
 }

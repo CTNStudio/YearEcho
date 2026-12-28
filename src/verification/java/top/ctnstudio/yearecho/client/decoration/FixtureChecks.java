@@ -81,6 +81,7 @@ public final class FixtureChecks {
 		checkFixtureModels();
 		checkBrush();
 		checkFlatItems();
+		checkSparklerPalette();
 		checkItemDisplays();
 	}
 
@@ -388,6 +389,39 @@ public final class FixtureChecks {
 		}
 		if (!"minecraft:builtin/entity".equals(read("models/item/firework/rocket_chair").get("parent").getAsString())) {
 			throw new AssertionError("Expected the chair item renderer");
+		}
+	}
+
+	private static void checkSparklerPalette() throws IOException {
+		var effect = read("particle_definitions/sparkler").getAsJsonObject("particle_effect");
+		var components = effect.getAsJsonObject("components");
+		var rate = components.getAsJsonObject("minecraft:emitter_rate_steady");
+		var offset = components.getAsJsonObject("minecraft:emitter_shape_point").getAsJsonArray("offset");
+		if (rate.get("spawn_rate").getAsInt() != 40 || rate.get("max_particles").getAsInt() != 100
+				|| offset.get(1).getAsFloat() != 0 || !components.has("minecraft:particle_motion_collision")) {
+			throw new AssertionError("Sparkler must emit continuously from the moving tip");
+		}
+		// Simulation runs without bootstrapping the game registries.
+		for (String dye : List.of("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
+				"light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")) {
+			String suffix = dye.equals("white") ? "" : "_" + dye;
+			for (String state : List.of("", "_lit")) {
+				var model = read("models/item/firework_sparkler" + suffix + state);
+				checkSparklerArt(dye, state, model);
+			}
+		}
+	}
+
+	private static void checkSparklerArt(String dye, String state, JsonObject model) {
+		String stem = "sparkler_" + dye + state;
+		String texture = model.getAsJsonObject("base").getAsJsonObject("textures").get("art").getAsString();
+		if (!texture.equals("yearecho:item/firework/" + stem)) throw new AssertionError("Wrong held art: " + stem);
+
+		String icon = dye.equals("white") ? "sparkler" + state : "icon/" + stem;
+		for (String file : List.of(stem, icon)) {
+			if (FixtureChecks.class.getResource(ROOT + "textures/item/firework/" + file + ".png") == null) {
+				throw new AssertionError("Missing sparkler art: " + file);
+			}
 		}
 	}
 

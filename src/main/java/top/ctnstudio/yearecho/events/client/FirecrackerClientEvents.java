@@ -39,6 +39,7 @@ import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.client.decoration.BasinHeadwear;
 import top.ctnstudio.yearecho.client.decoration.BigRedModel;
 import top.ctnstudio.yearecho.client.decoration.FirstPersonParticleManager;
+import top.ctnstudio.yearecho.client.effect.SparklerSparks;
 import top.ctnstudio.yearecho.client.decoration.FixtureRenderer;
 import top.ctnstudio.yearecho.client.decoration.HeldChainModel;
 import top.ctnstudio.yearecho.client.decoration.HeldEffects;
@@ -182,6 +183,7 @@ public class FirecrackerClientEvents {
 		ClientEventHandler.onTick(event);
 		CrossfadeLoopSound.tick();CrossfadeLoopSound.tick();
 		FirstPersonParticleManager.tick();
+		SparklerSparks.tick();
 		PaperDebris.tick();
 	}
 
@@ -190,6 +192,7 @@ public class FirecrackerClientEvents {
 		ClientEventHandler.onLogout(event);
 		GranularPass.clear();
 		FirstPersonParticleManager.clear();
+		SparklerSparks.clear();
 		CrossfadeLoopSound.clear();
 		PaperDebris.clear();
 		PropPlacementPreview.clear();
@@ -296,10 +299,10 @@ public class FirecrackerClientEvents {
 		public static void clientSetup(FMLClientSetupEvent event) {
 			FestivalGiftClient.setup(event);
 			event.enqueueWork(GranularPass::prepare);
-			event.enqueueWork(() -> ItemProperties.register(
-					YearEchoItems.FIREWORK_SPARKLER.get(),
+			event.enqueueWork(() -> YearEchoItems.SPARKLERS.values().forEach(item -> ItemProperties.register(
+					item.get(),
 					YearEcho.id("lit"),
-					(stack, level, entity, seed) -> SparklerItem.isLit(stack) ? 1.0F : 0.0F));
+					(stack, level, entity, seed) -> SparklerItem.isLit(stack) ? 1.0F : 0.0F)));
 			event.enqueueWork(() -> ItemProperties.register(
 					YearEchoItems.INCENSE.get(),
 					YearEcho.id("lit"),
@@ -317,7 +320,7 @@ public class FirecrackerClientEvents {
 			event.register(YearEchoItems.FIRECRACKER_LARGE.get(), fuseBar);
 			event.register(YearEchoItems.FIRECRACKER_CHAIN.get(), fuseBar);
 			event.register(YearEchoItems.FIREWORK_TUBE_LONG.get(), fuseBar);
-			event.register(YearEchoItems.FIREWORK_SPARKLER.get(), fuseBar);
+			YearEchoItems.SPARKLERS.values().forEach(item -> event.register(item.get(), fuseBar));
 		}
 
 		@SubscribeEvent
@@ -333,6 +336,7 @@ public class FirecrackerClientEvents {
 			BasinHeadwear.reload(resources);
 			SparklerModel.reload(resources);
 		PyroVisuals.reload(resources);
+		SparklerSparks.clear();
 		FirstPersonParticleManager.reload(resources);
 		BigRedModel.reload(resources);
 		HeldChainModel.reload(resources);

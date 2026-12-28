@@ -63,19 +63,41 @@ class FirstPersonParticleEmitter {
 
 		boolean fresh = lastTouched == Long.MIN_VALUE;
 		lastTouched = now;
-		if (effect == Effect.SPARKLER && now % 2 != 0 || effect == Effect.LAUNCH && !fresh) return;
+		if (effect == Effect.LAUNCH && !fresh) return;
 
 		profile.context.setPos(pos);
 		int count = emissionCount(fresh);
+		if (effect == Effect.SPARKLER) {
+			int active = 0;
+			for (var particle : particles) {
+				if (particle.from(this) && ++active >= profile.limit) return;
+			}
+			count = Math.min(count, profile.limit - active);
+		}
 		for (int i = 0; i < count; i++) {
 			particles.add(profile.create(this, random));
 		}
 	}
 
+	int sparkColor() {
+		int color = 0;
+		for (var channel : profile.rgb) {
+			color = color << 8 | (int) (channel.calculate(profile.context) * 255);
+		}
+		return color;
+	}
+
+	Vec3 rebound(Vec3 velocity, Vec3 normal) {
+		var impact = normal.scale(velocity.dot(normal));
+		var tangent = velocity.subtract(impact);
+		var drag = Math.min(profile.friction, tangent.length());
+		return tangent.subtract(tangent.normalize().scale(drag)).subtract(impact.scale(profile.bounce));
+	}
+
 	private int emissionCount(boolean fresh) {
 		float rate = profile.rate.calculate(profile.context);
-		if (effect != Effect.LIGHTER) return Mth.clamp((int) rate, 0, 64);
-		if (fresh) {
+		if (effect != Effect.LIGHTER && effect != Effect.SPARKLER) return Mth.clamp((int) rate, 0, 64);
+		if (fresh && effect == Effect.LIGHTER) {
 			carry = 1 - Math.min(1, rate / 20);
 		}
 		carry += rate / 20;
@@ -115,7 +137,7 @@ class FirstPersonParticleEmitter {
 	}
 
 	enum Effect {
-		SPARKLER("hand_ignition_spark", 0.64F),
+		SPARKLER("sparkler", 1.0F),
 		FUSE("firecracker_spark", 0.4F),
 		CHAIN("chain_spark", 0.4F),
 		LAUNCH("firework_launch_spark", 0.35F),
@@ -141,20 +163,34 @@ class FirstPersonParticleEmitter {
 		final FloatMolangExp z;
 		final float gravity;
 		final float drag;
+		final FloatMolangExp[] rgb = new FloatMolangExp[3];
+		float bounce;
+		float friction;
+		int limit;
 
 		Profile(Effect effect, Vec3 position) {
 			context = new ParticleEmitter(Minecraft.getInstance().level, position, YearEcho.id(effect.name));
 			var parser = new MolangParser(context.getVars());
 			var data = DEFINITIONS.get(effect);
-			boolean steady = effect == Effect.LIGHTER;
+			boolean steady = effect == Effect.LIGHTER || effect == Effect.SPARKLER;
 			var emission = data.getAsJsonObject(steady ? "minecraft:emitter_rate_steady" : "minecraft:emitter_rate_instant");
 			rate = expression(parser, emission.get(steady ? "spawn_rate" : "num_particles"));
 			speed = expression(parser, data.get("minecraft:particle_initial_speed"));
 			life = expression(parser, data.getAsJsonObject("minecraft:particle_lifetime_expression").get("max_lifetime"));
 			var dir = data.getAsJsonObject("minecraft:emitter_shape_point").getAsJsonArray("direction");
-			x = expression(parser, dir.get(0));
-			y = expression(parser, dir.get(1));
-			z = expression(parser, dir.get(2));
+			x = dir == null ? null : expression(parser, dir.get(0));
+			y = dir == null ? null : expression(parser, dir.get(1));
+			z = dir == null ? null : expression(parser, dir.get(2));
+			if (effect == Effect.SPARKLER) {
+				var tint = data.getAsJsonObject("minecraft:particle_appearance_tinting").getAsJsonArray("color");
+				for (int i = 0; i < rgb.length; i++) {
+					rgb[i] = expression(parser, tint.get(i));
+				}
+				var collision = data.getAsJsonObject("minecraft:particle_motion_collision");
+				bounce = collision.get("coefficient_of_restitution").getAsFloat();
+				friction = collision.get("collision_drag").getAsFloat() / 20;
+				limit = emission.get("max_particles").getAsInt();
+			}
 			var motion = data.getAsJsonObject("minecraft:particle_motion_dynamic");
 			gravity = motion.has("linear_acceleration") ? motion.getAsJsonArray("linear_acceleration").get(1).getAsFloat() : 0;
 			drag = motion.has("linear_drag_coefficient") ? motion.get("linear_drag_coefficient").getAsFloat() : 0;
@@ -170,7 +206,8 @@ class FirstPersonParticleEmitter {
 
 		HandParticle create(FirstPersonParticleEmitter emitter, RandomSource random) {
 			float scale = emitter.effect.scale;
-			var direction = new Vec3(x.calculate(context), y.calculate(context), z.calculate(context));
+			var direction = x == null ? new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian())
+					: new Vec3(x.calculate(context), y.calculate(context), z.calculate(context));
 			var velocity = direction.normalize().scale(speed.calculate(context) * scale / 20);
 			return new HandParticle(emitter, emitter.pos, velocity, life.calculate(context) * 20, gravity * scale / 400,
 					1 - drag / 20, random.nextFloat());
