@@ -25,6 +25,8 @@ import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.world.block.festival.FeastBlock;
 import top.ctnstudio.yearecho.world.block.festival.WholeFishBlock;
 import top.ctnstudio.yearecho.world.block.festival.ServingBlock;
+import top.ctnstudio.yearecho.world.block.festival.BowlMealBlock;
+import top.ctnstudio.yearecho.world.block.festival.SauceDishBlock;
 import top.ctnstudio.yearecho.world.block.festival.SweetBowlBlock;
 import top.ctnstudio.yearecho.world.block.firecracker.FuseWireBlock;
 
@@ -123,6 +125,16 @@ public class YearEchoBlocks {
 				.pushReaction(PushReaction.DESTROY)));
 	public static final RegistryObject<Block> POON_CHOI = feast("poon_choi");
 	public static final RegistryObject<Block> RICE_CAKE = BLOCKS.register("rice_cake", () -> new ServingBlock.Five(blockProperties(0.3F, SoundType.WOOD)
+				.pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> DRIED_RED_DATE = BLOCKS.register("dried_red_date", () -> new BowlMealBlock.Dates(blockProperties(0.3F, SoundType.WOOD)
+				.pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> DUMPLINGS = BLOCKS.register("dumplings", () -> new BowlMealBlock.Dumplings(blockProperties(0.3F, SoundType.GLASS)
+				.pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> SAUCE_DISH = BLOCKS.register("sauce_dish", () -> new SauceDishBlock.Empty(blockProperties(0.3F, SoundType.GLASS)
+				.pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> SAUCE_DISH_WITH_SAUCE = BLOCKS.register("sauce_dish_with_sauce", () -> new SauceDishBlock(blockProperties(0.3F, SoundType.GLASS)
+				.pushReaction(PushReaction.DESTROY)));
+	public static final RegistryObject<Block> SAUCE_DISH_WITH_VINEGAR = BLOCKS.register("sauce_dish_with_vinegar", () -> new SauceDishBlock(blockProperties(0.3F, SoundType.GLASS)
 				.pushReaction(PushReaction.DESTROY)));
 	public static final RegistryObject<Block> YUANXIAO_BOWL = BLOCKS.register("yuanxiao_bowl", () -> new SweetBowlBlock(blockProperties(0.3F, SoundType.GLASS)
 				.pushReaction(PushReaction.DESTROY)));

@@ -178,6 +178,11 @@ public class YearEchoItems {
 	public static final RegistryObject<BlockItem> WHOLE_FISH = blockItem(YearEchoBlocks.WHOLE_FISH);
 	public static final RegistryObject<BlockItem> POON_CHOI = blockItem(YearEchoBlocks.POON_CHOI);
 	public static final RegistryObject<BlockItem> RICE_CAKE = blockItem(YearEchoBlocks.RICE_CAKE);
+	public static final RegistryObject<BlockItem> DRIED_RED_DATE = blockItem(YearEchoBlocks.DRIED_RED_DATE);
+	public static final RegistryObject<BlockItem> DUMPLINGS = blockItem(YearEchoBlocks.DUMPLINGS);
+	public static final RegistryObject<BlockItem> SAUCE_DISH = blockItem(YearEchoBlocks.SAUCE_DISH);
+	public static final RegistryObject<BlockItem> SAUCE_DISH_WITH_SAUCE = blockItem(YearEchoBlocks.SAUCE_DISH_WITH_SAUCE);
+	public static final RegistryObject<BlockItem> SAUCE_DISH_WITH_VINEGAR = blockItem(YearEchoBlocks.SAUCE_DISH_WITH_VINEGAR);
 	public static final RegistryObject<BlockItem> YUANXIAO_BOWL = blockItem(YearEchoBlocks.YUANXIAO_BOWL);
 	public static final RegistryObject<BlockItem> TANGYUAN_BOWL = blockItem(YearEchoBlocks.TANGYUAN_BOWL);
 	public static final RegistryObject<BlockItem> FRIED_RICE_CAKE = blockItem(YearEchoBlocks.FRIED_RICE_CAKE);
