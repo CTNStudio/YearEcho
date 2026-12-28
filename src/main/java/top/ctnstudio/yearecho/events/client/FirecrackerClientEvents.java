@@ -70,6 +70,7 @@ import top.ctnstudio.yearecho.client.gui.hud.RocketChairHud;
 import top.ctnstudio.yearecho.client.render.blockentity.FuseWireBlockEntityRenderer;
 import top.ctnstudio.yearecho.client.render.blockentity.PorcelainPlateBlockEntityRenderer;
 import top.ctnstudio.yearecho.client.render.blockentity.WholeFishBlockEntityRenderer;
+import top.ctnstudio.yearecho.client.render.blockentity.ServingBlockEntityRenderer;
 import top.ctnstudio.yearecho.client.render.entity.BigRedFirecrackerRenderer;
 import top.ctnstudio.yearecho.client.render.entity.FirecrackerChainRenderer;
 import top.ctnstudio.yearecho.client.render.entity.FireworkTubeRenderer;
@@ -358,6 +359,7 @@ public class FirecrackerClientEvents {
 		event.registerEntityRenderer(YearEchoEntityTypes.PHYSICS_ITEM.get(), PhysicsItemRenderer::new);
 		event.registerBlockEntityRenderer(YearEchoBlockEntityTypes.PORCELAIN_PLATE.get(), PorcelainPlateBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(YearEchoBlockEntityTypes.WHOLE_FISH.get(), WholeFishBlockEntityRenderer::new);
+		event.registerBlockEntityRenderer(YearEchoBlockEntityTypes.SERVING.get(), ServingBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(YearEchoBlockEntityTypes.FUSE_WIRE.get(), FuseWireBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(YearEchoBlockEntityTypes.PAPER.get(), context -> new PaperRenderer());
 		event.registerBlockEntityRenderer(YearEchoBlockEntityTypes.FESTIVAL_FIXTURE.get(), context -> new FixtureRenderer());

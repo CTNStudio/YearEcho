@@ -210,11 +210,15 @@ public final class FestivalGameTests {
 		helper.assertTrue(taken.is(YearEchoItems.COPPER_COIN.get()) && taken.getCount() == 6, "Wrong envelope contents");
 		taken.shrink(1);
 		helper.assertTrue(RedEnvelopeItem.gift(sealed).getCount() == 6, "Gift aliases the sealed contents");
-		for (var dish : List.of(YearEchoBlocks.WHOLE_FISH.get(), YearEchoBlocks.POON_CHOI.get(), YearEchoBlocks.RICE_CAKE.get())) {
+		for (var dish : List.of(YearEchoBlocks.WHOLE_FISH.get(), YearEchoBlocks.POON_CHOI.get(),
+				YearEchoBlocks.RICE_CAKE.get(), YearEchoBlocks.FRIED_RICE_CAKE.get(),
+				YearEchoBlocks.RICE_CAKE_WITH_SAUCE.get(), YearEchoBlocks.FRIED_RICE_CAKE_WITH_SAUCE.get(),
+				YearEchoBlocks.KITCHEN_GOD_CANDY.get(), YearEchoBlocks.LABA_GARLIC.get(), YearEchoBlocks.LABA_PORRIDGE.get())) {
+			var feast = (FeastBlock) dish;
 			var full = dish.defaultBlockState();
-			helper.assertTrue(full.getValue(FeastBlock.SERVINGS) == 4 && Block.getDrops(full, level, pos, null).size() == 1,
+			helper.assertTrue(full.getValue(feast.portions()) == feast.capacity() && Block.getDrops(full, level, pos, null).size() == 1,
 					"Full platter must be recoverable");
-			helper.assertTrue(Block.getDrops(full.setValue(FeastBlock.SERVINGS, 3), level, pos, null).isEmpty(),
+			helper.assertTrue(Block.getDrops(full.setValue(feast.portions(), feast.capacity() - 1), level, pos, null).isEmpty(),
 					"A partly eaten dish must not yield a fresh one");
 		}
 		var stand = YearEchoBlocks.GUZHENG_STAND.get().defaultBlockState();
@@ -269,15 +273,16 @@ public final class FestivalGameTests {
 		player.getAbilities().invulnerable = false;
 		player.getFoodData().setFoodLevel(10);
 		var platter = YearEchoBlocks.RICE_CAKE.get().defaultBlockState();
+		var portions = ((FeastBlock) platter.getBlock()).portions();
 		level.setBlockAndUpdate(pos, platter);
 		player.setPos(pos.east().getCenter());
 		var hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
 		platter.useWithoutItem(level, player, hit);
 		platter.useWithoutItem(level, player, hit);
-		helper.assertTrue(level.getBlockState(pos).getValue(FeastBlock.SERVINGS) == 3, "A stale interaction consumed a second portion");
+		helper.assertTrue(level.getBlockState(pos).getValue(portions) == 4, "A stale interaction consumed a second portion");
 		level.getBlockState(pos).useWithoutItem(level, player, hit);
-		helper.assertTrue(level.getBlockState(pos).getValue(FeastBlock.SERVINGS) == 2, "A fresh serving was on cooldown");
+		helper.assertTrue(level.getBlockState(pos).getValue(portions) == 3, "A fresh serving was on cooldown");
 		var fish = YearEchoBlocks.WHOLE_FISH.get().defaultBlockState().setValue(FeastBlock.SERVINGS, 1);
 		level.setBlockAndUpdate(pos, fish);
 		player.getFoodData().setFoodLevel(20);

@@ -77,7 +77,7 @@ public final class ModModelProvider extends ModelProvider {
 	private void registerKitchen(BlockModelGenerators blockModels) {
 		for (var block : List.of(YearEchoBlocks.PICKLING_JAR, YearEchoBlocks.GRILL, YearEchoBlocks.DEEP_FRYER,
 				YearEchoBlocks.WOK, YearEchoBlocks.CLAY_POT, YearEchoBlocks.PORCELAIN_BOWL,
-				YearEchoBlocks.WOODEN_BOWL, YearEchoBlocks.LABA_PORRIDGE)) {
+				YearEchoBlocks.WOODEN_BOWL)) {
 			simpleBlock(blockModels, block.get(), YearEcho.id("block/food/" + block.getId().getPath()));
 		}
 
@@ -104,7 +104,14 @@ public final class ModModelProvider extends ModelProvider {
 
 	private void registerFestivalBlocks(BlockModelGenerators blockModels) {
 		simpleBlock(blockModels, YearEchoBlocks.WHOLE_FISH.get(), festival("whole_fish_plate"));
-		for (var dish : List.of(YearEchoBlocks.POON_CHOI, YearEchoBlocks.RICE_CAKE)) {
+		simpleBlock(blockModels, YearEchoBlocks.RICE_CAKE.get(), festival("serving"));
+		simpleBlock(blockModels, YearEchoBlocks.FRIED_RICE_CAKE.get(), festival("serving"));
+		simpleBlock(blockModels, YearEchoBlocks.RICE_CAKE_WITH_SAUCE.get(), festival("serving"));
+		simpleBlock(blockModels, YearEchoBlocks.FRIED_RICE_CAKE_WITH_SAUCE.get(), festival("serving"));
+		simpleBlock(blockModels, YearEchoBlocks.KITCHEN_GOD_CANDY.get(), festival("serving"));
+		simpleBlock(blockModels, YearEchoBlocks.LABA_GARLIC.get(), festival("serving"));
+		simpleBlock(blockModels, YearEchoBlocks.LABA_PORRIDGE.get(), festival("serving"));
+		for (var dish : List.of(YearEchoBlocks.POON_CHOI)) {
 			MultiPartGenerator servings = MultiPartGenerator.multiPart(dish.get());
 			for (int n = 1; n <= 4; n++) {
 				servings.with(new ConditionBuilder().term(FeastBlock.SERVINGS, n).build(),

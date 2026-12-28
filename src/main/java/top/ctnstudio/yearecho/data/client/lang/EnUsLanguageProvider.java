@@ -168,6 +168,11 @@ public class EnUsLanguageProvider extends LanguageProvider {
 		add(YearEchoBlocks.QIN_QIONG_PRINT.get(), "Qin Qiong Door Print");
 		add(YearEchoBlocks.RED_LANTERN.get(), "Lantern");
 		add(YearEchoBlocks.RICE_CAKE.get(), "Rice Cake");
+		add(YearEchoBlocks.FRIED_RICE_CAKE.get(), "Fried Rice Cake");
+		add(YearEchoBlocks.RICE_CAKE_WITH_SAUCE.get(), "Rice Cake with Sauce");
+		add(YearEchoBlocks.FRIED_RICE_CAKE_WITH_SAUCE.get(), "Fried Rice Cake with Sauce");
+		add(YearEchoBlocks.KITCHEN_GOD_CANDY.get(), "Kitchen God Candy");
+		add(YearEchoBlocks.LABA_GARLIC.get(), "Laba Garlic");
 		add(YearEchoBlocks.RED_FUSE.get(), "Red Fuse");
 		add(YearEchoBlocks.WHITE_FUSE.get(), "White Fuse");
 		add(YearEchoItems.FIRECRACKER_TWO_STAGE.get(), "Two-Stage Firecracker");

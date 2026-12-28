@@ -18,6 +18,7 @@ import top.ctnstudio.yearecho.world.block.decoration.WindowCutout;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.world.block.festival.FeastBlock;
 import top.ctnstudio.yearecho.world.block.festival.WholeFishBlock;
+import top.ctnstudio.yearecho.world.block.festival.ServingBlock;
 import top.ctnstudio.yearecho.world.block.firecracker.FuseWireBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -114,9 +115,6 @@ public class YearEchoBlocks {
 	public static final DeferredBlock<Block> WOODEN_BOWL = BLOCKS.register("wooden_bowl",
 			id -> new KitchenBlock(blockProperties(0.5F, SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id))
 					.pushReaction(PushReaction.DESTROY)));
-	public static final DeferredBlock<Block> LABA_PORRIDGE = BLOCKS.register("laba_porridge",
-			id -> new KitchenBlock(blockProperties(0.5F, SoundType.GLASS).setId(ResourceKey.create(Registries.BLOCK, id))
-					.pushReaction(PushReaction.DESTROY)));
 
 	public static final DeferredBlock<Block> PORCELAIN_PLATE = BLOCKS.register("porcelain_plate",
 			id -> new PorcelainPlateBlock(blockProperties(0.2F, SoundType.GLASS)
@@ -124,7 +122,20 @@ public class YearEchoBlocks {
 	public static final DeferredBlock<Block> WHOLE_FISH = BLOCKS.register("whole_fish", id -> new WholeFishBlock(blockProperties(0.3F, SoundType.WOOD)
 				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
 	public static final DeferredBlock<Block> POON_CHOI = feast("poon_choi");
-	public static final DeferredBlock<Block> RICE_CAKE = feast("rice_cake");
+	public static final DeferredBlock<Block> RICE_CAKE = BLOCKS.register("rice_cake", id -> new ServingBlock.Five(blockProperties(0.3F, SoundType.WOOD)
+				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> FRIED_RICE_CAKE = BLOCKS.register("fried_rice_cake", id -> new ServingBlock.Five(blockProperties(0.3F, SoundType.WOOD)
+				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> RICE_CAKE_WITH_SAUCE = BLOCKS.register("rice_cake_with_sauce", id -> new ServingBlock.Five(blockProperties(0.3F, SoundType.WOOD)
+				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> FRIED_RICE_CAKE_WITH_SAUCE = BLOCKS.register("fried_rice_cake_with_sauce", id -> new ServingBlock.Five(blockProperties(0.3F, SoundType.WOOD)
+				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> KITCHEN_GOD_CANDY = BLOCKS.register("kitchen_god_candy", id -> new ServingBlock.Two(blockProperties(0.3F, SoundType.WOOD)
+				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> LABA_GARLIC = BLOCKS.register("laba_garlic", id -> new ServingBlock.Five(blockProperties(0.3F, SoundType.WOOD)
+				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
+	public static final DeferredBlock<Block> LABA_PORRIDGE = BLOCKS.register("laba_porridge", id -> new ServingBlock(blockProperties(0.3F, SoundType.WOOD)
+				.setId(ResourceKey.create(Registries.BLOCK, id)).pushReaction(PushReaction.DESTROY)));
 	public static final DeferredBlock<Block> KITCHEN_GOD_ALTAR = BLOCKS.register("kitchen_god_altar",
 				id -> new Block(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id))
 						.strength(0.3F)

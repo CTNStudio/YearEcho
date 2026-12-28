@@ -3,6 +3,7 @@ package top.ctnstudio.yearecho.registry;
 import top.ctnstudio.yearecho.world.blockentity.festival.RuralHearthEntity;
 import top.ctnstudio.yearecho.world.blockentity.festival.PorcelainPlateBlockEntity;
 import top.ctnstudio.yearecho.world.blockentity.festival.WholeFishBlockEntity;
+import top.ctnstudio.yearecho.world.blockentity.festival.ServingBlockEntity;
 import top.ctnstudio.yearecho.world.blockentity.granular.GrainCell;
 import top.ctnstudio.yearecho.world.block.decoration.FestivalFixture;
 import top.ctnstudio.yearecho.world.blockentity.decoration.PaperEntity;
@@ -27,6 +28,15 @@ public class YearEchoBlockEntityTypes {
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WholeFishBlockEntity>> WHOLE_FISH =
 			BLOCK_ENTITIES.register("whole_fish", () -> new BlockEntityType<>(WholeFishBlockEntity::new,
 					YearEchoBlocks.WHOLE_FISH.get()));
+	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ServingBlockEntity>> SERVING =
+			BLOCK_ENTITIES.register("serving", () -> new BlockEntityType<>(ServingBlockEntity::new,
+					YearEchoBlocks.RICE_CAKE.get(),
+					YearEchoBlocks.FRIED_RICE_CAKE.get(),
+					YearEchoBlocks.RICE_CAKE_WITH_SAUCE.get(),
+					YearEchoBlocks.FRIED_RICE_CAKE_WITH_SAUCE.get(),
+					YearEchoBlocks.KITCHEN_GOD_CANDY.get(),
+					YearEchoBlocks.LABA_GARLIC.get(),
+					YearEchoBlocks.LABA_PORRIDGE.get()));
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PorcelainPlateBlockEntity>> PORCELAIN_PLATE =
 			BLOCK_ENTITIES.register("porcelain_plate", () -> new BlockEntityType<>(PorcelainPlateBlockEntity::new,
 					YearEchoBlocks.PORCELAIN_PLATE.get()));
