@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.item.firecracker;
 
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -20,8 +21,16 @@ public class SparklerItem extends Item {
 	public static final double BURN_DURATION_SECONDS = 15.0;
 	public static final int BURN_DURATION = TimeUnits.secondsToTicks(BURN_DURATION_SECONDS);
 
-	public SparklerItem(Item.Properties properties) {
+	private final DyeColor color;
+
+	public SparklerItem(Item.Properties properties, DyeColor color) {
 		super(properties);
+		this.color = color;
+	}
+
+	/** 物品注册时固定的包纸颜色。 */
+	public DyeColor color() {
+		return color;
 	}
 
 	public static boolean isLit(ItemStack stack) {

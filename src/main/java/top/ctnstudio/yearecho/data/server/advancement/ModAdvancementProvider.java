@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.data.server.advancement;
 
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
@@ -207,7 +209,8 @@ public class ModAdvancementProvider extends AdvancementProvider {
 					.addCriterion("has_snap_cracker",
 							InventoryChangeTrigger.TriggerInstance.hasItems(YearEchoItems.FIRECRACKER_SNAP.get()))
 					.addCriterion("has_sparkler",
-							InventoryChangeTrigger.TriggerInstance.hasItems(YearEchoItems.FIREWORK_SPARKLER.get()))
+							InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item()
+									.of(YearEchoItems.SPARKLERS.values().stream().map(item -> item.get()).toArray(ItemLike[]::new)).build()))
 					.addCriterion("has_festival_firework",
 							InventoryChangeTrigger.TriggerInstance.hasItems(YearEchoItems.FIREWORK_TUBE_NORMAL.get()))
 					.addCriterion("has_big_firework",

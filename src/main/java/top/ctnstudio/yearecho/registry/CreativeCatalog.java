@@ -15,7 +15,9 @@ class CreativeCatalog {
 				YearEchoItems.FIRECRACKER_NORMAL.get(), YearEchoItems.FIRECRACKER_LARGE.get(), YearEchoItems.FIRECRACKER_MATCH.get(),
 				YearEchoItems.FIRECRACKER_SNAP.get(), YearEchoItems.FIRECRACKER_TWO_STAGE.get(), YearEchoItems.FIRECRACKER_CHAIN.get(),
 				YearEchoItems.BIG_RED_FIRECRACKER.get(), YearEchoItems.FIREWORK_TUBE_NORMAL.get(), YearEchoItems.FIREWORK_TUBE_LARGE.get(),
-				YearEchoItems.FIREWORK_TUBE_LONG.get(), YearEchoItems.FIREWORK_SPARKLER.get(), YearEchoItems.SKY_MONKEY.get(), Items.FIREWORK_ROCKET,
+				YearEchoItems.FIREWORK_TUBE_LONG.get());
+		YearEchoItems.SPARKLERS.values().forEach(item -> add(Section.FIREWORKS, item.get()));
+		add(Section.FIREWORKS, YearEchoItems.SKY_MONKEY.get(), Items.FIREWORK_ROCKET,
 				YearEchoItems.FIREWORK_RACK.get(), YearEchoItems.OAK_ROCKET_CHAIR.get(), YearEchoItems.BAMBOO_ROCKET_CHAIR.get(),
 				YearEchoItems.FIREWORK_WORKBENCH.get(), YearEchoItems.GREEN_FUSE.get(),
 				YearEchoItems.YELLOW_FUSE.get(), YearEchoItems.RED_FUSE.get(), YearEchoItems.WHITE_FUSE.get(), YearEchoItems.LIGHTER.get(),

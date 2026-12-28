@@ -64,7 +64,24 @@
       "conditions": {
         "items": [
           {
-            "items": "yearecho:firework_sparkler"
+            "items": [
+              "yearecho:firework_sparkler",
+              "yearecho:firework_sparkler_orange",
+              "yearecho:firework_sparkler_magenta",
+              "yearecho:firework_sparkler_light_blue",
+              "yearecho:firework_sparkler_yellow",
+              "yearecho:firework_sparkler_lime",
+              "yearecho:firework_sparkler_pink",
+              "yearecho:firework_sparkler_gray",
+              "yearecho:firework_sparkler_light_gray",
+              "yearecho:firework_sparkler_cyan",
+              "yearecho:firework_sparkler_purple",
+              "yearecho:firework_sparkler_blue",
+              "yearecho:firework_sparkler_brown",
+              "yearecho:firework_sparkler_green",
+              "yearecho:firework_sparkler_red",
+              "yearecho:firework_sparkler_black"
+            ]
           }
         ]
       },

@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.events.client;
 
+import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -64,7 +65,7 @@ class OperationHints {
 			return;
 		}
 
-		for (String hint : HINTS.getOrDefault(stack.getItem(), List.of())) {
+		for (String hint : HINTS.getOrDefault(stack.getItem() instanceof SparklerItem ? YearEchoItems.FIREWORK_SPARKLER.get() : stack.getItem(), List.of())) {
 			line(lines, hint);
 		}
 		contextual(stack, lines);

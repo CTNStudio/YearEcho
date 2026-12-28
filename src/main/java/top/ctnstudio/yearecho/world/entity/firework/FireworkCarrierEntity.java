@@ -198,7 +198,7 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 		Vec3 normal = direction.lengthSqr() < 1.0E-6 ? new Vec3(0, 1, 0) : direction.normalize();
 		setPhysicsRotation(new Quaternionf().rotationTo(0, 1, 0, (float) normal.x, (float) normal.y, (float) normal.z));
 		double pivot = EntityContactBoxes.pivotY(this);
-		setPos(pos.getCenter().add(0, 0.15 - pivot, 0).add(normal.scale(pivot)));
+		setPos(pos.getCenter().add(0, 1.0 / 16 - pivot, 0).add(normal.scale(pivot)));
 	}
 
 	protected boolean adjustRack(Player player, InteractionHand hand, ItemStack load) {
@@ -210,7 +210,7 @@ public abstract class FireworkCarrierEntity extends PhysicsPropEntity implements
 		}
 		if (rack != null && level() instanceof ServerLevel && player.mayBuild() && !player.isSpectator()) {
 			if (player.isShiftKeyDown()) {
-				mount(rack, player.getEyePosition().subtract(rack.getCenter().add(0, 0.15, 0)));
+				mount(rack, player.getEyePosition().subtract(rack.getCenter().add(0, 1.0 / 16, 0)));
 			} else {
 				if (!player.getAbilities().instabuild && !player.getInventory().add(load)) {
 					player.drop(load, false);

@@ -1,0 +1,15 @@
+{
+  "base": {
+    "parent": "yearecho:item/firework/sparkler_light_blue_lit"
+  },
+  "gui_light": "front",
+  "loader": "neoforge:separate_transforms",
+  "perspectives": {
+    "gui": {
+      "parent": "yearecho:item/gui/firework/sparkler_light_blue_lit"
+    }
+  },
+  "textures": {
+    "particle": "yearecho:item/firework/sparkler_light_blue_lit"
+  }
+}

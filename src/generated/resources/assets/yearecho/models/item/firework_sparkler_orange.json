@@ -1,0 +1,23 @@
+{
+  "base": {
+    "parent": "yearecho:item/firework/sparkler_orange"
+  },
+  "gui_light": "front",
+  "loader": "neoforge:separate_transforms",
+  "overrides": [
+    {
+      "model": "yearecho:item/firework_sparkler_orange_lit",
+      "predicate": {
+        "yearecho:lit": 1.0
+      }
+    }
+  ],
+  "perspectives": {
+    "gui": {
+      "parent": "yearecho:item/gui/firework/sparkler_orange"
+    }
+  },
+  "textures": {
+    "particle": "yearecho:item/firework/sparkler_orange"
+  }
+}

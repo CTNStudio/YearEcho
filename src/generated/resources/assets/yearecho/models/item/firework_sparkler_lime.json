@@ -1,0 +1,23 @@
+{
+  "base": {
+    "parent": "yearecho:item/firework/sparkler_lime"
+  },
+  "gui_light": "front",
+  "loader": "neoforge:separate_transforms",
+  "overrides": [
+    {
+      "model": "yearecho:item/firework_sparkler_lime_lit",
+      "predicate": {
+        "yearecho:lit": 1.0
+      }
+    }
+  ],
+  "perspectives": {
+    "gui": {
+      "parent": "yearecho:item/gui/firework/sparkler_lime"
+    }
+  },
+  "textures": {
+    "particle": "yearecho:item/firework/sparkler_lime"
+  }
+}

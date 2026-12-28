@@ -3,22 +3,22 @@
   "category": "misc",
   "key": {
     "G": {
-      "tag": "c:gunpowders"
+      "item": "minecraft:gunpowder"
     },
-    "N": {
-      "tag": "c:nuggets/gold"
+    "P": {
+      "item": "minecraft:paper"
     },
     "S": {
-      "tag": "c:rods/wooden"
+      "item": "minecraft:stick"
     }
   },
   "pattern": [
-    " G ",
-    " N ",
-    " S "
+    "S",
+    "P",
+    "G"
   ],
   "result": {
-    "count": 2,
+    "count": 4,
     "id": "yearecho:firework_sparkler"
   }
 }

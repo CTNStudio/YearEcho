@@ -57,8 +57,8 @@ public class ModModelProvider extends BlockStateProvider {
 	protected void registerStatesAndModels() {
 		simpleBlock(YearEchoBlocks.TRASH_BIN.get(), blockModel("tool/trash_bin"));
 		horizontalBlock(YearEchoBlocks.DUSTPAN.get(), blockModel("tool/dustpan"));
-		simpleBlock(YearEchoBlocks.FIREWORK_RACK.get(), blockModel("firework/firework_rack"));
-		simpleBlock(YearEchoBlocks.FIREWORK_WORKBENCH.get(), blockModel("firework/firework_workbench"));
+		horizontalBlock(YearEchoBlocks.FIREWORK_RACK.get(), blockModel("firework/firework_rack"));
+		horizontalBlock(YearEchoBlocks.FIREWORK_WORKBENCH.get(), blockModel("firework/firework_workbench"));
 		registerFuseWireBlocks();
 
 		registerItemModels();
@@ -209,7 +209,13 @@ public class ModModelProvider extends BlockStateProvider {
 	}
 
 	private void registerItemModel(String path) {
+		if (path.startsWith("firework_sparkler")) {
+			ItemModelBuilder lit = heldModel(path + "_lit");
+			heldModel(path).override().predicate(modLoc("lit"), 1.0F).model(lit).end();
+			return;
+		}
 		switch (path) {
+			case "firework_rack", "firework_workbench" -> itemModels().withExistingParent(path, modLoc("block/firework/" + path));
 			case "firecracker_normal", "firecracker_large", "firecracker_snap", "firecracker_match",
 					"firecracker_two_stage", "firecracker_chain", "big_red_firecracker" -> {
 				String icon = path.equals("big_red_firecracker") ? "big_red" : path.replace("firecracker_", "");
@@ -268,7 +274,7 @@ public class ModModelProvider extends BlockStateProvider {
 			case "pickling_jar", "grill", "deep_fryer", "wok", "clay_pot", "porcelain_bowl" ->
 					itemModels().withExistingParent(path, modLoc("block/food/" + path));
 			case "rural_hearth" -> itemModels().withExistingParent(path, modLoc("block/food/rural_hearth_covered"));
-			case "incense", "firework_sparkler" -> {
+			case "incense" -> {
 				var lit = heldModel(path + "_lit");
 				heldModel(path).override().predicate(modLoc("lit"), 1.0F).model(lit).end();
 			}

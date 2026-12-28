@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "yearecho:item/firework/firework_rack"
-  }
+  "parent": "yearecho:block/firework/firework_rack"
 }

@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.data.client.lang;
 
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 import top.ctnstudio.yearecho.YearEcho;
@@ -340,7 +341,22 @@ public class EnUsLanguageProvider extends LanguageProvider {
 		add(YearEchoItems.ROAST_CHICKEN.get(), "Roast Chicken");
 		add(YearEchoItems.SHEET_MUSIC.get(), "Sheet Music");
 		add(YearEchoItems.FIRECRACKER_SNAP.get(), "Snap Cracker");
-		add(YearEchoItems.FIREWORK_SPARKLER.get(), "Sparkler");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.WHITE).get(), "White Sparkler");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.ORANGE).get(), "Orange Sparkler");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.MAGENTA).get(), "Magenta Sparkler");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.LIGHT_BLUE).get(), "Light Blue Sparkler");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.YELLOW).get(), "Yellow Sparkler");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.LIME).get(), "Lime Sparkler");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.PINK).get(), "Pink Sparkler");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.GRAY).get(), "Gray Sparkler");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.LIGHT_GRAY).get(), "Light Gray Sparkler");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.CYAN).get(), "Cyan Sparkler");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.PURPLE).get(), "Purple Sparkler");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.BLUE).get(), "Blue Sparkler");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.BROWN).get(), "Brown Sparkler");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.GREEN).get(), "Green Sparkler");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.RED).get(), "Red Sparkler");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.BLACK).get(), "Black Sparkler");
 		add(YearEchoItems.TANGYUAN.get(), "Tangyuan");
 		add(YearEchoItems.WRITING_BRUSH.get(), "Writing Brush");
 		add(YearEchoItems.YUANXIAO.get(), "Yuanxiao");

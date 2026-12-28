@@ -1,5 +1,9 @@
 package top.ctnstudio.yearecho.registry;
 
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+import net.minecraft.world.item.DyeColor;
 import top.ctnstudio.yearecho.common.item.instrument.InstrumentItem;
 import top.ctnstudio.yearecho.common.item.instrument.SheetMusicItem;
 import top.ctnstudio.yearecho.common.item.instrument.EnsembleScoreItem;
@@ -49,7 +53,9 @@ public class YearEchoItems {
 	public static final DeferredItem<SnapCrackerItem> FIRECRACKER_SNAP =
 			ITEMS.register("firecracker_snap", () -> new SnapCrackerItem(new Item.Properties()));
 	public static final DeferredItem<SparklerItem> FIREWORK_SPARKLER =
-			ITEMS.register("firework_sparkler", () -> new SparklerItem(new Item.Properties()));
+			ITEMS.register("firework_sparkler", () -> new SparklerItem(new Item.Properties(), DyeColor.WHITE));
+	public static final Map<DyeColor, DeferredItem<SparklerItem>> SPARKLERS = sparklers();
+
 	public static final DeferredItem<FirecrackerPropItem> FIREWORK_TUBE_NORMAL =
 			ITEMS.registerItem("firework_tube_normal", FirecrackerPropItem::new);
 	public static final DeferredItem<FirecrackerPropItem> FIREWORK_TUBE_LARGE =
@@ -273,6 +279,17 @@ public class YearEchoItems {
 	public static final DeferredItem<BlockItem> LARGE_RED_LANTERN = lanternItem(YearEchoBlocks.LARGE_RED_LANTERN);
 	public static final DeferredItem<BlockItem> MEDIUM_FESTIVAL_LANTERN = lanternItem(YearEchoBlocks.MEDIUM_FESTIVAL_LANTERN);
 	public static final DeferredItem<BlockItem> LARGE_FESTIVAL_LANTERN = lanternItem(YearEchoBlocks.LARGE_FESTIVAL_LANTERN);
+
+	private static Map<DyeColor, DeferredItem<SparklerItem>> sparklers() {
+		EnumMap<DyeColor, DeferredItem<SparklerItem>> items = new EnumMap<>(DyeColor.class);
+		items.put(DyeColor.WHITE, FIREWORK_SPARKLER);
+		for (DyeColor color : DyeColor.values()) {
+			if (color == DyeColor.WHITE) continue;
+			items.put(color, ITEMS.register("firework_sparkler_" + color.getName(),
+					() -> new SparklerItem(new Item.Properties(), color)));
+		}
+		return Collections.unmodifiableMap(items);
+	}
 
 	private static DeferredItem<Item> dish(String name, int nutrition, float saturation) {
 		return dish(name, nutrition, saturation, null);

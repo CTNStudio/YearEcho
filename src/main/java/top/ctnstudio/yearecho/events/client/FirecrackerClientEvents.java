@@ -134,10 +134,10 @@ public class FirecrackerClientEvents {
 			FireworkTubeEntity.setRocketBloom(BloomEffects::physical);
 			GranularPass.prepare();
 		});
-		event.enqueueWork(() -> ItemProperties.register(
-				YearEchoItems.FIREWORK_SPARKLER.get(),
+		event.enqueueWork(() -> YearEchoItems.SPARKLERS.values().forEach(item -> ItemProperties.register(
+				item.get(),
 				YearEcho.id("lit"),
-				(stack, level, entity, seed) -> SparklerItem.isLit(stack) ? 1.0F : 0.0F));
+				(stack, level, entity, seed) -> SparklerItem.isLit(stack) ? 1.0F : 0.0F)));
 		event.enqueueWork(() -> ItemProperties.register(
 				YearEchoItems.INCENSE.get(),
 				YearEcho.id("lit"),
@@ -266,7 +266,7 @@ public class FirecrackerClientEvents {
 		event.register(YearEchoItems.FIRECRACKER_LARGE.get(), fuseBar);
 		event.register(YearEchoItems.FIRECRACKER_CHAIN.get(), fuseBar);
 		event.register(YearEchoItems.FIREWORK_TUBE_LONG.get(), fuseBar);
-		event.register(YearEchoItems.FIREWORK_SPARKLER.get(), fuseBar);
+		YearEchoItems.SPARKLERS.values().forEach(item -> event.register(item.get(), fuseBar));
 	}
 
 	@SubscribeEvent

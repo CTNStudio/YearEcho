@@ -31,6 +31,7 @@ import javax.imageio.ImageIO;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import net.minecraft.world.item.DyeColor;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -133,20 +134,7 @@ public class FixtureChecks {
 				|| !plane.getAsJsonObject("faces").getAsJsonObject("south").get("texture").getAsString().equals("#layer0")) {
 			throw new AssertionError("GUI plane must use the item sprite");
 		}
-		for (String name : List.of("incense", "firework_sparkler", "firework_sparkler_lit")) {
-			String model = YearEcho.MOD_ID + ":item/gui/" + ModGeoResources.path(name);
-			var definition = read("models/item/" + name);
-			var gui = definition.getAsJsonObject("perspectives").getAsJsonObject("gui");
-			if (!gui.get("parent").getAsString().equals(model) || !definition.has("base")
-					|| !definition.get("gui_light").getAsString().equals("front")) {
-				throw new AssertionError("Missing GUI transform: " + name);
-			}
-			var icon = read("models/item/gui/" + ModGeoResources.path(name));
-			if (!icon.get("parent").getAsString().equals(YearEcho.MOD_ID + ":item/gui/common/flat")
-					|| !icon.getAsJsonObject("textures").get("layer0").getAsString().equals(YearEcho.MOD_ID + ":item/" + ModGeoResources.path(name))) {
-				throw new AssertionError("Expected an independent GUI sprite: " + name);
-			}
-		}
+		checkRodModels();
 		for (String name : List.of("incense", "firecracker_large", "firework_sparkler", "firework_sparkler_lit")) {
 			try (var input = FixtureChecks.class.getResourceAsStream(ROOT + "textures/item/" + ModGeoResources.path(name) + ".png")) {
 				if (input == null) {
@@ -425,6 +413,41 @@ public class FixtureChecks {
 			}
 		}
 	}
+	private static void checkRodModels() throws IOException {
+		for (String name : heldRods()) {
+			String model = YearEcho.MOD_ID + ":item/gui/" + ModGeoResources.path(name);
+			var definition = read("models/item/" + name);
+			var gui = definition.getAsJsonObject("perspectives").getAsJsonObject("gui");
+			if (!gui.get("parent").getAsString().equals(model) || !definition.has("base")
+					|| !definition.get("gui_light").getAsString().equals("front")) {
+				throw new AssertionError("Missing GUI transform: " + name);
+			}
+			if (!name.equals("incense")) {
+				String path = ModGeoResources.path(name);
+				if (FixtureChecks.class.getResource(ROOT + "textures/item/held/" + path + ".png") == null
+						|| FixtureChecks.class.getResource(ROOT + "textures/item/" + path + ".png") == null) {
+					throw new AssertionError("Missing sparkler sprite or held texture: " + name);
+				}
+			}
+			var icon = read("models/item/gui/" + ModGeoResources.path(name));
+			if (!icon.get("parent").getAsString().equals(YearEcho.MOD_ID + ":item/gui/common/flat")
+					|| !icon.getAsJsonObject("textures").get("layer0").getAsString().equals(YearEcho.MOD_ID + ":item/" + ModGeoResources.path(name))) {
+				throw new AssertionError("Expected an independent GUI sprite: " + name);
+			}
+		}
+	}
+
+	private static List<String> heldRods() {
+		List<String> names = new ArrayList<>();
+		names.add("incense");
+		for (DyeColor color : DyeColor.values()) {
+			String name = color == DyeColor.WHITE ? "firework_sparkler" : "firework_sparkler_" + color.getName();
+			names.add(name);
+			names.add(name + "_lit");
+		}
+		return names;
+	}
+
 	private static void checkSparkler() throws IOException {
 		var camera = new Quaternionf().rotationYXZ(1.7F, -0.8F, 0);
 		var lighter = read("geo/fixture/lighter.geo").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
@@ -435,7 +458,7 @@ public class FixtureChecks {
 				|| pivot.distance(-2F / 16, 4F / 16, 0) > 1E-5F) {
 			throw new AssertionError("Lighter grip, flame or hinge mismatch");
 		}
-		for (String name : List.of("incense", "firework_sparkler", "firework_sparkler_lit")) {
+		for (String name : heldRods()) {
 			boolean incense = name.equals("incense");
 			var model = read("geo/fixture/held_" + (incense ? "incense" : "sparkler") + ".geo");
 			var rod = new SparklerModel(model.getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject(), name);

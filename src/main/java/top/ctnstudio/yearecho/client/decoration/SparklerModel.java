@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import java.util.EnumMap;
+import java.util.Map;
+import net.minecraft.world.item.DyeColor;
 import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 
@@ -23,8 +26,8 @@ public class SparklerModel {
 	private static Vector3f tubeMouth;
 	private static SparklerModel incense;
 	private static SparklerModel litIncense;
-	private static SparklerModel unlit;
-	private static SparklerModel burning;
+	private static final Map<DyeColor, SparklerModel> UNLIT = new EnumMap<>(DyeColor.class);
+	private static final Map<DyeColor, SparklerModel> BURNING = new EnumMap<>(DyeColor.class);
 
 	private final FixtureMesh grip;
 	private final FixtureMesh coating;
@@ -34,14 +37,14 @@ public class SparklerModel {
 
 	SparklerModel(JsonObject geometry, String name) {
 		boolean stick = name.equals("incense") || name.equals("incense_lit");
-		var texture = YearEcho.id("textures/" + (stick ? "block/" : "item/") + ModGeoResources.path(name) + ".png");
+		var texture = YearEcho.id("textures/" + (stick ? "block/" : "item/held/") + ModGeoResources.path(name) + ".png");
 		grip = new FixtureMesh(texture);
 		grip.bake(geometry, stick ? "stick" : "grip", 0);
 		coating = stick ? null : new FixtureMesh(texture);
 		if (coating != null) {
 			coating.bake(geometry, "coating", 0);
 		}
-		ember = name.equals("firework_sparkler_lit") ? new FixtureMesh(texture) : null;
+		ember = !stick && name.endsWith("_lit") ? new FixtureMesh(texture) : null;
 		if (ember != null) {
 			ember.bake(geometry, "ember", 0);
 		}
@@ -58,8 +61,11 @@ public class SparklerModel {
 		shoulderTube.bake(tube, "body", 0);
 		tubeMouth = FixtureMesh.locator(tube, "launch_points", "launch_01");
 		var rod = FixtureMesh.geometry(resources, "held_sparkler");
-		unlit = new SparklerModel(rod, "firework_sparkler");
-		burning = new SparklerModel(rod, "firework_sparkler_lit");
+		for (DyeColor color : DyeColor.values()) {
+			String name = color == DyeColor.WHITE ? "firework_sparkler" : "firework_sparkler_" + color.getName();
+			UNLIT.put(color, new SparklerModel(rod, name));
+			BURNING.put(color, new SparklerModel(rod, name + "_lit"));
+		}
 		var stick = FixtureMesh.geometry(resources, "held_incense");
 		incense = new SparklerModel(stick, "incense");
 		litIncense = new SparklerModel(stick, "incense_lit");
@@ -92,7 +98,8 @@ public class SparklerModel {
 			held.grip.draw(poses, buffers, light);
 			return held.locate(poses);
 		}
-		var model = SparklerItem.isLit(stack) ? burning : unlit;
+		DyeColor color = ((SparklerItem) stack.getItem()).color();
+		SparklerModel model = (SparklerItem.isLit(stack) ? BURNING : UNLIT).get(color);
 		int remaining = SparklerItem.remaining(stack, now);
 		model.grip.draw(poses, buffers, light);
 		poses.pushPose();

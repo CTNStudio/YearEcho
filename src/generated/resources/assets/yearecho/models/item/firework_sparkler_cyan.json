@@ -1,0 +1,23 @@
+{
+  "base": {
+    "parent": "yearecho:item/firework/sparkler_cyan"
+  },
+  "gui_light": "front",
+  "loader": "neoforge:separate_transforms",
+  "overrides": [
+    {
+      "model": "yearecho:item/firework_sparkler_cyan_lit",
+      "predicate": {
+        "yearecho:lit": 1.0
+      }
+    }
+  ],
+  "perspectives": {
+    "gui": {
+      "parent": "yearecho:item/gui/firework/sparkler_cyan"
+    }
+  },
+  "textures": {
+    "particle": "yearecho:item/firework/sparkler_cyan"
+  }
+}

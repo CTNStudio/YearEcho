@@ -1,5 +1,9 @@
 package top.ctnstudio.yearecho.data.server.recipe;
 
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.DyeColor;
 import top.ctnstudio.yearecho.common.recipe.SkyMonkeyRecipe;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.HolderLookup;
@@ -69,13 +73,22 @@ public class ModRecipeProvider extends RecipeProvider {
 				.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS))
 				.save(recipeOutput);
 
-		ShapedRecipeBuilder.shaped(RecipeCategory.MISC, YearEchoItems.FIREWORK_SPARKLER.get(), 2)
-				.pattern(" G ")
-				.pattern(" N ")
-				.pattern(" S ")
-				.define('G', Tags.Items.GUNPOWDERS)
-				.define('N', Tags.Items.NUGGETS_GOLD)
-				.define('S', Tags.Items.RODS_WOODEN)
+		// 严格匹配全新白棒，排除带引信或剩余时长的物品。
+		Ingredient fresh = DataComponentIngredient.of(true, YearEchoItems.FIREWORK_SPARKLER.get().getDefaultInstance());
+		for (DyeColor color : DyeColor.values()) {
+			if (color == DyeColor.WHITE) continue;
+			ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, YearEchoItems.SPARKLERS.get(color).get())
+					.requires(fresh).requires(DyeItem.byColor(color))
+					.unlockedBy("has_sparkler", has(YearEchoItems.FIREWORK_SPARKLER.get()))
+					.save(recipeOutput);
+		}
+		ShapedRecipeBuilder.shaped(RecipeCategory.MISC, YearEchoItems.FIREWORK_SPARKLER.get(), 4)
+				.pattern("S")
+				.pattern("P")
+				.pattern("G")
+				.define('S', Items.STICK)
+				.define('P', Items.PAPER)
+				.define('G', Items.GUNPOWDER)
 				.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS))
 				.save(recipeOutput);
 

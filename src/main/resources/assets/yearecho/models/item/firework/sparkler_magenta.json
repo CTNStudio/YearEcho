@@ -1,0 +1,145 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "art": "yearecho:item/held/firework/sparkler_magenta",
+    "particle": "#art"
+  },
+  "elements": [
+    {
+      "from": [
+        7.5,
+        1,
+        7.5
+      ],
+      "to": [
+        8.5,
+        6,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            9.0,
+            2.0,
+            10.0,
+            7.0
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            8.0,
+            2.0,
+            9.0,
+            7.0
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            11.0,
+            2.0,
+            12.0,
+            7.0
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            10.0,
+            2.0,
+            11.0,
+            7.0
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            9.0,
+            1.0,
+            8.0,
+            0.0
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            10.0,
+            0.0,
+            9.0,
+            1.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.25,
+        6,
+        7.25
+      ],
+      "to": [
+        8.75,
+        16,
+        8.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            2.0,
+            2.0,
+            4.0,
+            12.0
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            2.0,
+            2.0,
+            12.0
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            6.0,
+            2.0,
+            8.0,
+            12.0
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            4.0,
+            2.0,
+            6.0,
+            12.0
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            4.0,
+            2.0,
+            2.0,
+            0.0
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            6.0,
+            0.0,
+            4.0,
+            2.0
+          ]
+        }
+      }
+    }
+  ]
+}

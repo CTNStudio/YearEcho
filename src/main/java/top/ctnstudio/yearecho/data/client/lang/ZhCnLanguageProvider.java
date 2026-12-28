@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.data.client.lang;
 
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 import top.ctnstudio.yearecho.YearEcho;
@@ -340,7 +341,22 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 		add(YearEchoItems.ROAST_CHICKEN.get(), "烧鸡");
 		add(YearEchoItems.SHEET_MUSIC.get(), "乐谱");
 		add(YearEchoItems.FIRECRACKER_SNAP.get(), "摔炮");
-		add(YearEchoItems.FIREWORK_SPARKLER.get(), "仙女棒");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.WHITE).get(), "白色仙女棒");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.ORANGE).get(), "橙色仙女棒");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.MAGENTA).get(), "品红色仙女棒");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.LIGHT_BLUE).get(), "淡蓝色仙女棒");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.YELLOW).get(), "黄色仙女棒");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.LIME).get(), "黄绿色仙女棒");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.PINK).get(), "粉红色仙女棒");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.GRAY).get(), "灰色仙女棒");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.LIGHT_GRAY).get(), "淡灰色仙女棒");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.CYAN).get(), "青色仙女棒");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.PURPLE).get(), "紫色仙女棒");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.BLUE).get(), "蓝色仙女棒");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.BROWN).get(), "棕色仙女棒");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.GREEN).get(), "绿色仙女棒");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.RED).get(), "红色仙女棒");
+		add(YearEchoItems.SPARKLERS.get(DyeColor.BLACK).get(), "黑色仙女棒");
 		add(YearEchoItems.TANGYUAN.get(), "汤圆");
 		add(YearEchoItems.WRITING_BRUSH.get(), "毛笔");
 		add(YearEchoItems.YUANXIAO.get(), "元宵");
