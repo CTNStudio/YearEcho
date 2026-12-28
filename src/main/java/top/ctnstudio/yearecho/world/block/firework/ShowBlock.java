@@ -1,5 +1,9 @@
 package top.ctnstudio.yearecho.world.block.firework;
 
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.item.ItemStack;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
@@ -28,14 +32,29 @@ import top.ctnstudio.yearecho.common.gameplay.placement.PropPlacement;
 import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 
-public class ShowBlock extends Block {
-	private static final VoxelShape RACK = box(1, 0, 1, 15, 10, 15);
+public class ShowBlock extends HorizontalDirectionalBlock {
+	private static final VoxelShape RACK = box(0, 0, 3, 16, 9, 13);
+	private static final VoxelShape SIDE = box(3, 0, 0, 13, 9, 16);
 
-	public ShowBlock(Properties properties) { super(properties); }
+	public ShowBlock(Properties properties) {
+		super(properties);
+		registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
+	}
+
+	@Override
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+		builder.add(FACING);
+	}
+
+	@Override
+	public BlockState getStateForPlacement(BlockPlaceContext context) {
+		return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+	}
 
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return state.is(YearEchoBlocks.FIREWORK_RACK.get()) ? RACK : super.getShape(state, level, pos, context);
+		if (!state.is(YearEchoBlocks.FIREWORK_RACK.get())) return super.getShape(state, level, pos, context);
+		return state.getValue(FACING).getAxis() == Direction.Axis.X ? SIDE : RACK;
 	}
 
 	public static boolean interact(Level level, BlockPos pos, Player player, InteractionHand hand) {

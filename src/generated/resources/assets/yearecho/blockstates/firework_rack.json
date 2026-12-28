@@ -1,7 +1,20 @@
 {
   "variants": {
-    "": {
-      "model": "yearecho:block/firework_rack"
+    "facing=north": {
+      "model": "yearecho:block/firework/firework_rack",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "yearecho:block/firework/firework_rack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "yearecho:block/firework/firework_rack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "yearecho:block/firework/firework_rack",
+      "y": 270
     }
   }
 }
