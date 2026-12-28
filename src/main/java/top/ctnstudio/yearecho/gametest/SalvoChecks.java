@@ -390,10 +390,12 @@ class SalvoChecks {
 			var remote = (FireworkCarrierEntity) PropPlacement.create(level, new ItemStack(item), player);
 			remote.getEntityData().assignValues(restored.getEntityData().getNonDefaultValues());
 			var picked = remote.getPickedResult(new EntityHitResult(remote));
-			helper.assertTrue(picked != null && picked.getCount() == 1 && ItemStack.isSameItemSameComponents(picked, original.recoveryStack())
-							&& ShowItems.inherited(picked).explosions().size() == 2 && ShowItems.progress(picked) == ShowItems.progress(stack)
+			var expected = stack.copyWithCount(1);
+			ShowItems.progress(expected, 0);
+			helper.assertTrue(picked != null && picked.getCount() == 1 && ItemStack.isSameItemSameComponents(picked, expected)
+							&& ShowItems.inherited(picked).explosions().size() == 2 && ShowItems.progress(picked) == 0
 							&& picked.getHoverName().getString().equals("Sample") && ShowItems.data(picked).equals(ShowItems.data(stack)),
-					"Synced pick differs from recovered item: " + item);
+					"Synced pick lost design or copied active state: " + item);
 			restored.setWaterproof(false);
 			helper.assertTrue(ItemStack.isSameItemSameComponents(stack, restored.recoveryStack()), "Stale coating in recovered stack");
 		}

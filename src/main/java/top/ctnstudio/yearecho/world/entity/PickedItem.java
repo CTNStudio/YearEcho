@@ -18,11 +18,6 @@ public class PickedItem {
 		copy(source, result, DataComponents.FIREWORK_EXPLOSION);
 		copy(source, result, YearEchoDataComponents.ARTWORK.get());
 		copy(source, result, YearEchoDataComponents.FIREWORK_SHOW.get());
-		copy(source, result, YearEchoDataComponents.FIREWORK_SALVO_INDEX.get());
-		copy(source, result, YearEchoDataComponents.FIRECRACKER_CHAIN_REMAINING.get());
-		copy(source, result, YearEchoDataComponents.BIG_RED_FIRECRACKER_REMAINING.get());
-		copy(source, result, YearEchoDataComponents.STICKY.get());
-		copy(source, result, YearEchoDataComponents.HONEYCOMB_WATERPROOF.get());
 		return result;
 	}
 

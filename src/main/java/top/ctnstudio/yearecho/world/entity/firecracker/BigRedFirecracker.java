@@ -28,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import top.ctnstudio.yearecho.api.physics.BlastField;
 import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
+import top.ctnstudio.yearecho.world.entity.PickedItem;
 import top.ctnstudio.yearecho.world.entity.firecracker.BigRedPhysics.Section;
 import top.ctnstudio.yearecho.world.entity.physics.ISegmentedBody;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
@@ -665,7 +666,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 
 	@Override
 	public ItemStack getPickedResult(HitResult target) {
-		return recoveryStack();
+		return PickedItem.from(recoveryStack());
 	}
 
 	@Override
