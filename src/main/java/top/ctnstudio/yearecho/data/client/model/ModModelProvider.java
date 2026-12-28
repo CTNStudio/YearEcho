@@ -106,6 +106,8 @@ public final class ModModelProvider extends ModelProvider {
 	private void registerFestivalBlocks(BlockModelGenerators blockModels) {
 		simpleBlock(blockModels, YearEchoBlocks.WHOLE_FISH.get(), festival("whole_fish_plate"));
 		simpleBlock(blockModels, YearEchoBlocks.RICE_CAKE.get(), YearEcho.id("block/food/porcelain_plate"));
+		simpleBlock(blockModels, YearEchoBlocks.YUANXIAO_BOWL.get(), YearEcho.id("block/food/porcelain_bowl"));
+		simpleBlock(blockModels, YearEchoBlocks.TANGYUAN_BOWL.get(), YearEcho.id("block/food/porcelain_bowl"));
 		simpleBlock(blockModels, YearEchoBlocks.FRIED_RICE_CAKE.get(), YearEcho.id("block/food/porcelain_plate"));
 		simpleBlock(blockModels, YearEchoBlocks.RICE_CAKE_WITH_SAUCE.get(), YearEcho.id("block/food/porcelain_plate"));
 		simpleBlock(blockModels, YearEchoBlocks.FRIED_RICE_CAKE_WITH_SAUCE.get(), YearEcho.id("block/food/porcelain_plate"));
@@ -256,7 +258,8 @@ public final class ModModelProvider extends ModelProvider {
 
 	private static ModelInstance flatModel(Item item, Identifier model, String path) {
 		switch (path) {
-			case "glutinous_rice", "garlic_scapes", "garlic", "corn", "ginger", "pine_nuts", "salt",
+			case "yuanxiao_bowl", "tangyuan_bowl",
+					"glutinous_rice", "garlic_scapes", "garlic", "corn", "ginger", "pine_nuts", "salt",
 					"soy_sauce", "vinegar", "cooking_oil", "fermented_tofu", "sauce" -> {
 				return flatIcon(YearEcho.id("item/food/" + path));
 			}

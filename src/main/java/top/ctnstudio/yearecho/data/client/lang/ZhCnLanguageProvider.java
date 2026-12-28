@@ -168,6 +168,8 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 		add(YearEchoBlocks.QIN_QIONG_PRINT.get(), "秦琼门画");
 		add(YearEchoBlocks.RED_LANTERN.get(), "灯笼");
 		add(YearEchoBlocks.RICE_CAKE.get(), "年糕");
+		add(YearEchoBlocks.YUANXIAO_BOWL.get(), "整碗元宵");
+		add(YearEchoBlocks.TANGYUAN_BOWL.get(), "整碗汤圆");
 		add(YearEchoBlocks.FRIED_RICE_CAKE.get(), "炸年糕");
 		add(YearEchoBlocks.RICE_CAKE_WITH_SAUCE.get(), "淋酱年糕");
 		add(YearEchoBlocks.FRIED_RICE_CAKE_WITH_SAUCE.get(), "淋酱炸年糕");
