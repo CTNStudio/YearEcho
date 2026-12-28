@@ -19,6 +19,7 @@ import top.ctnstudio.yearecho.registry.YearEchoCriteriaTriggers;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
+import top.ctnstudio.yearecho.registry.HearthRecipes;
 import top.ctnstudio.yearecho.registry.YearEchoRecipeSerializers;
 import top.ctnstudio.yearecho.registry.YearEchoSounds;
 
@@ -42,6 +43,9 @@ public class YearEcho {
 		NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> EnsembleSession.clear(event.getServer()));
 		modBus.addListener(YearEcho::commonSetup);
 		YearEchoCriteriaTriggers.TRIGGERS.register(modBus);
+		HearthRecipes.TYPES.register(modBus);
+		HearthRecipes.PUBLIC_TYPES.register(modBus);
+		HearthRecipes.PUBLIC_SERIALIZERS.register(modBus);
 		YearEchoRecipeSerializers.SERIALIZERS.register(modBus);
 		YearEchoCreativeModeTabs.register(modBus);
 	}

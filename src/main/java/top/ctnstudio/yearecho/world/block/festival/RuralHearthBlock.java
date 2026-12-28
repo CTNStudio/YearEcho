@@ -5,8 +5,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -14,6 +18,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import top.ctnstudio.yearecho.registry.YearEchoBlockEntityTypes;
 import top.ctnstudio.yearecho.world.blockentity.festival.RuralHearthEntity;
 
 public class RuralHearthBlock extends Block implements EntityBlock {
@@ -54,5 +59,19 @@ public class RuralHearthBlock extends Block implements EntityBlock {
 	@Override
 	public RuralHearthEntity newBlockEntity(BlockPos pos, BlockState state) {
 		return new RuralHearthEntity(pos, state);
+	}
+
+	@Override
+	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+		if (level.isClientSide() || type != YearEchoBlockEntityTypes.RURAL_HEARTH.get()) return null;
+		return (world, pos, current, entity) -> ((RuralHearthEntity) entity).cook(current);
+	}
+
+	@Override
+	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
+		if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof RuralHearthEntity hearth) {
+			hearth.dropContents();
+		}
+		super.onRemove(state, level, pos, next, moving);
 	}
 }

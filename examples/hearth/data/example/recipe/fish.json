@@ -1,0 +1,11 @@
+{
+  "type": "c:cooking",
+  "ingredients": [
+    "#minecraft:fishes",
+    "minecraft:milk_bucket"
+  ],
+  "container": "minecraft:bowl",
+  "result": "minecraft:cooked_cod",
+  "count": 2,
+  "time": 40
+}
