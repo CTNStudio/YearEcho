@@ -103,7 +103,8 @@ public final class ModModelProvider extends ModelProvider {
 	}
 
 	private void registerFestivalBlocks(BlockModelGenerators blockModels) {
-		for (var dish : List.of(YearEchoBlocks.WHOLE_FISH, YearEchoBlocks.POON_CHOI, YearEchoBlocks.RICE_CAKE)) {
+		simpleBlock(blockModels, YearEchoBlocks.WHOLE_FISH.get(), festival("whole_fish_plate"));
+		for (var dish : List.of(YearEchoBlocks.POON_CHOI, YearEchoBlocks.RICE_CAKE)) {
 			MultiPartGenerator servings = MultiPartGenerator.multiPart(dish.get());
 			for (int n = 1; n <= 4; n++) {
 				servings.with(new ConditionBuilder().term(FeastBlock.SERVINGS, n).build(),
