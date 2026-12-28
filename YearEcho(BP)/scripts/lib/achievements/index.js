@@ -74,7 +74,7 @@ export class AchievementRegistry {
       if (!already) player.addTag(tag);
 
       // 通过聊天消息触发自定义 HUD Toast（ui/hud_screen.json 按 id 匹配）
-      player.sendMessage(TOAST_PREFIX + definition.id);
+      player.sendMessage(TOAST_PREFIX + "yearecho.ach." + definition.id);
 
       // 音效由每个成就自己决定：options.sound 可覆盖，null/false 表示静默
       const sound = options.sound !== undefined ? options.sound : definition.sound;

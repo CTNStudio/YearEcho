@@ -115,11 +115,7 @@
       {
         "achievement_title": {
           "type": "label",
-          "color": [
-            1,
-            1,
-            1
-          ],
+          "color": "$main_header_text_color",
           "layer": 2,
           "shadow": true,
           "offset": [
@@ -146,11 +142,7 @@
           "shadow": true,
           "anchor_from": "left_middle",
           "anchor_to": "left_middle",
-          "color": [
-            1,
-            1,
-            1
-          ],
+          "color": "$main_header_text_color",
           "text": "$content_text",
           "layer": 2,
           "offset": [
