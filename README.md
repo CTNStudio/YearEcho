@@ -29,4 +29,8 @@
 
 ## 发布
 
-`releaseMod` 将 `renameJar` 的主模组 JAR 复制到 `build/release/`。前置模组另行安装。
+运行 `.\gradlew.bat releaseMod`，在 `build/release/` 生成同名的独立 JAR 和 ZIP，文件名主体为 `1.20.1-Forge-<mod_version>-<yyyyMMdd-HHmmss>`。同时运行模拟检查可用 `.\gradlew.bat build releaseMod`。
+
+独立 JAR 来自生产重映射任务 `renameJar`，使用时需另装前置。ZIP 根目录含[安装注意事项](src/release/安装注意事项.txt)，`mods/` 内仅含同一主包和 Forge 版 ParticleStorm 1.8.2、GeckoLib 4.8.4（CurseForge 文件 8285794）。
+
+`verifyReleaseDependencies` 可单独核对两个 Maven 原始制品的文件名和 SHA-256。升级前置时应核对新制品的加载器和版本，同步更新依赖声明、校验值、安装说明和发行清单。

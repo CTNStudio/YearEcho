@@ -1,3 +1,9 @@
+import org.gradle.api.provider.ValueSourceParameters
+import org.gradle.api.provider.ValueSource
+import java.security.MessageDigest
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
 plugins {
 	id 'eclipse'
 	id 'idea'
@@ -111,11 +117,14 @@ tasks.withType(JavaExec).configureEach {
 	}
 }
 
+def particleStorm = "org.mesdag:ParticleStorm-forge-${minecraft_version}:${particlestorm_version}"
+def geckoLib = "curse.maven:geckolib-388172:${geckolib_file_id}"
+
 dependencies {
 	annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 	implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
-	implementation renamer.dependency("org.mesdag:ParticleStorm-forge-${minecraft_version}:${particlestorm_version}")
-	implementation renamer.dependency("curse.maven:geckolib-388172:${geckolib_file_id}")
+	implementation renamer.dependency(particleStorm)
+	implementation renamer.dependency(geckoLib)
 	compileOnly renamer.dependency("curse.maven:curios-309927:${curios_compile_file_id}")
 	def jei = renamer.dependency("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
 	compileOnly jei
@@ -168,14 +177,60 @@ renamer.classes(tasks.named('jar', Jar)) {
 }
 
 def releaseJar = tasks.named('renameJar').flatMap { it.output }
-tasks.register('releaseMod', Copy) {
+// Resolve the original Forge artifacts, without development mappings or transitive dependencies.
+def releaseDependencies = configurations.detachedConfiguration(
+		dependencies.create(particleStorm), dependencies.create(geckoLib))
+releaseDependencies.transitive = false
+
+def verifyReleaseDependencies = tasks.register('verifyReleaseDependencies') {
+	group = 'verification'
+	def expected = [
+			'ParticleStorm-forge-1.20.1-1.8.2.jar': 'ecbce7d028c10e2c709484b7f358e49d5eed1121abf6dd61217e8ff73001ee26',
+			'geckolib-388172-8285794.jar': 'c04abba4fd354dd8c0e8a732f1f05f4dca893d2e1d962b2ab128bbd411478747'
+	]
+	def artifacts = releaseDependencies.incoming.files
+	inputs.files(artifacts)
+	doLast {
+		if (artifacts.files.size() != expected.size() || artifacts.files*.name.toSet() != expected.keySet()) {
+			throw new GradleException("Expected Forge dependencies ${expected.keySet()}, got ${artifacts.files*.name}")
+		}
+		artifacts.each { jar ->
+			def hash = MessageDigest.getInstance('SHA-256').digest(jar.bytes).encodeHex().toString()
+			if (hash != expected[jar.name]) {
+				throw new GradleException("Unexpected SHA-256 for ${jar.name}: ${hash}")
+			}
+		}
+	}
+}
+
+abstract class ReleaseTimestamp implements ValueSource<String, ValueSourceParameters.None> {
+	@Override
+	String obtain() {
+		return new Date().format('yyyyMMdd-HHmmss')
+	}
+}
+
+tasks.register('releaseMod', Zip) {
 	group = 'build'
-	def stamp = providers.gradleProperty('buildTimestamp').getOrElse(new Date().format('yyyyMMdd-HHmmss'))
-	def filename = "${minecraft_version}-Forge-${mod_version}-${stamp}.jar"
-	inputs.property('releaseFilename', filename)
-	from releaseJar
-	into layout.buildDirectory.dir('release')
-	rename { filename }
+	dependsOn verifyReleaseDependencies
+	def stamp = providers.gradleProperty('buildTimestamp').orElse(providers.of(ReleaseTimestamp) {}).get()
+	def stem = "${minecraft_version}-Forge-${mod_version}-${stamp}"
+	def standalone = layout.buildDirectory.file("release/${stem}.jar")
+	def notes = layout.projectDirectory.file('src/release/安装注意事项.txt')
+	inputs.file(notes)
+	outputs.file(standalone)
+	destinationDirectory = layout.buildDirectory.dir('release')
+	archiveFileName = "${stem}.zip"
+	duplicatesStrategy = DuplicatesStrategy.FAIL
+	from notes
+	into('mods') {
+		from(releaseJar) { rename { "${stem}.jar" } }
+		from releaseDependencies
+	}
+	doLast {
+		Files.copy(releaseJar.get().asFile.toPath(), standalone.get().asFile.toPath(),
+				StandardCopyOption.REPLACE_EXISTING)
+	}
 }
 
 verifySimulation.configure {
