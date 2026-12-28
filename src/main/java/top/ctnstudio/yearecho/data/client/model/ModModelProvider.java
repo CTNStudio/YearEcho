@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.data.client.model;
 
+import top.ctnstudio.yearecho.events.client.FuseWireColorEvents.PaperTint;
 import top.ctnstudio.yearecho.world.block.festival.RuralHearthBlock;
 import com.geckolib.renderer.internal.GeckolibItemSpecialRenderer;
 import net.minecraft.core.component.DataComponents;
@@ -247,6 +248,9 @@ public final class ModModelProvider extends ModelProvider {
 					ItemModelUtils.plainModel(sealed), ItemModelUtils.plainModel(model));
 		}
 		blocks.modelOutput.accept(model, flatModel(item, model, path));
+		if (path.startsWith("firecracker_") || path.equals("sky_monkey") || path.equals("big_red_firecracker")) {
+			return ItemModelUtils.tintedModel(model, new PaperTint());
+		}
 		return item == YearEchoItems.BROOM.get() ? heldModel(model) : ItemModelUtils.plainModel(model);
 	}
 

@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.events;
 
+import top.ctnstudio.yearecho.network.clientbound.WorkbenchRulesPayload;
 import top.ctnstudio.yearecho.network.clientbound.RocketChairBloomPayload;
 import top.ctnstudio.yearecho.network.serverbound.RocketChairInputPayload;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSync;
@@ -25,6 +26,7 @@ public final class FirecrackerPayloadEvents {
 		});
 		GrainSync.register(event, (packet, context) -> {});
 		GrainMessage.Action.register(event, (packet, context) -> {});
+		WorkbenchRulesPayload.register(event, (packet, context) -> {});
 		GuidePayload.register(event, (payload, context) -> {
 			throw new IllegalStateException("Clientbound guide received on a dedicated server");
 		});

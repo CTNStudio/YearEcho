@@ -12,6 +12,7 @@ import top.ctnstudio.yearecho.client.render.geo.SimpleGeoModel;
 import top.ctnstudio.yearecho.world.entity.festival.FestivalChild;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
 import top.ctnstudio.yearecho.registry.EnvelopeMenus;
+import top.ctnstudio.yearecho.client.firework.WorkbenchScreen;
 import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 
 @EventBusSubscriber(modid = YearEcho.MOD_ID, value = Dist.CLIENT)
@@ -19,6 +20,7 @@ public final class FestivalGiftClient {
 	@SubscribeEvent
 	public static void register(RegisterMenuScreensEvent event) {
 		event.register(EnvelopeMenus.RED_ENVELOPE.get(), RedEnvelopeScreen::new);
+		event.register(EnvelopeMenus.WORKBENCH.get(), WorkbenchScreen::new);
 	}
 
 	public static void renderers(EntityRenderersEvent.RegisterRenderers event) {

@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -43,6 +44,7 @@ public class BigRedModel {
 	}
 
 	public static void extract(BigRedFirecracker red, float partial, State state) {
+		state.paper = 0xff000000 | CrackerProgram.paper(red.appearance());
 		state.count = red.size();
 		state.origin = red.getPosition(partial);
 		boolean burning = red.isBurning();
@@ -103,7 +105,7 @@ public class BigRedModel {
 		var a = points[Math.max(0, i - 1)];
 		var b = points[Math.min(state.count - 1, i + 1)];
 		orient(poses, b.x - a.x, b.y - a.y, b.z - a.z, frame);
-		int color = glow ? frame.color() : -1;
+		int color = glow ? frame.color() : state.paper;
 		body.draw(poses, buffers, light, color);
 		float ratio = state.ratios[i];
 		if (ratio > 0) {
@@ -150,6 +152,7 @@ public class BigRedModel {
 
 	public static class State extends EntityRenderState {
 		private int count;
+		private int paper;
 		private Vec3 origin;
 		private final int[] lights = new int[BigRedFirecracker.CAPACITY];
 		private final float[] ratios = new float[BigRedFirecracker.CAPACITY];

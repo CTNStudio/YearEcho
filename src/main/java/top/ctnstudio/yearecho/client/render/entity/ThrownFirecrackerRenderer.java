@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.render.entity;
 
+import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.base.GeoRenderState;
 import top.ctnstudio.yearecho.client.render.geo.PropGeoRenderer;
@@ -48,5 +49,10 @@ public class ThrownFirecrackerRenderer<State extends EntityRenderState & GeoRend
 		public Identifier getTextureResource(GeoRenderState state) {
 			return state.getOrDefaultGeckolibData(MATCH, false) ? MATCH_TEXTURE : super.getTextureResource(state);
 		}
+	}
+
+	@Override
+	public int getRenderColor(ThrownFirecracker entity, Void unused, float partialTick) {
+		return CrackerProgram.tint(entity.getItem());
 	}
 }

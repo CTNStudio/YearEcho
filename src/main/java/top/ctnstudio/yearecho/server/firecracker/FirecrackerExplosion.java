@@ -1,5 +1,9 @@
 package top.ctnstudio.yearecho.server.firecracker;
 
+import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
+import top.ctnstudio.yearecho.world.entity.projectile.firecracker.ThrownFirecracker;
+import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import top.ctnstudio.yearecho.events.FirecrackerWorldEvents;
 import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
 import net.minecraft.world.entity.monster.Creeper;
@@ -62,9 +66,22 @@ public class FirecrackerExplosion {
 		return fuse != null && fuse.isBlastIgnited() ? Style.INSTANT : Style.STANDARD;
 	}
 
+	private static int appearance(@Nullable Entity source) {
+		if (source instanceof BigRedFirecracker red) return red.appearance();
+		if (source instanceof ThrownFirecracker thrown) return CrackerProgram.appearance(thrown.getItem(), 0);
+		if (source instanceof FirecrackerChainEntity chain) return CrackerProgram.appearance(chain.recoveryStack(), chain.getPoppedCount() - 1);
+		if (source instanceof FireworkCarrierEntity carrier) return CrackerProgram.appearance(carrier.recoveryStack(), 0);
+
+		return 0;
+	}
+
 	public static void sendEffect(ServerLevel level, Vec3 pos, Style style) {
+		sendEffect(level, pos, style, 0);
+	}
+
+	public static void sendEffect(ServerLevel level, Vec3 pos, Style style, int appearance) {
 		var chunk = ChunkPos.containing(BlockPos.containing(pos));
-		var effect = new FirecrackerBurstPayload(pos, style);
+		var effect = new FirecrackerBurstPayload(pos, style, appearance);
 		if (!style.isPriming()) {
 			PacketDistributor.sendToPlayersTrackingChunk(level, chunk, effect);
 			return;
@@ -89,8 +106,13 @@ public class FirecrackerExplosion {
 
 	public static void burst(ServerLevel level, Vec3 pos, @Nullable Entity source, @Nullable UUID owner,
 	                         float maxDamage, Style style) {
+		burst(level, pos, source, owner, maxDamage, style, appearance(source));
+	}
+
+	public static void burst(ServerLevel level, Vec3 pos, @Nullable Entity source, @Nullable UUID owner,
+	                         float maxDamage, Style style, int appearance) {
 		burst(level, pos, source, owner, RETREAT_RADIUS / 2.0F, KNOCKBACK_RADIUS,
-				KNOCKBACK_STRENGTH, KNOCKBACK_MIN_LIFT, maxDamage, style, 1.0F);
+				KNOCKBACK_STRENGTH, KNOCKBACK_MIN_LIFT, maxDamage, style, 1.0F, appearance);
 	}
 
 	public static void burstLight(ServerLevel level, Vec3 pos, @Nullable Entity source, @Nullable UUID owner) {
@@ -98,6 +120,10 @@ public class FirecrackerExplosion {
 	}
 
 	public static void burstLight(ServerLevel level, Vec3 pos, @Nullable Entity source, @Nullable UUID owner, Style style) {
+		burstLight(level, pos, source, owner, style, appearance(source));
+	}
+
+	public static void burstLight(ServerLevel level, Vec3 pos, @Nullable Entity source, @Nullable UUID owner, Style style, int appearance) {
 		if (style == Style.STRING_POP || style == Style.STRING_FINALE || style.isChainBurst()) {
 			scareNearby(level, pos, owner);
 			var field = new BlastField(level, pos, SNAP_POWER, 1.0F);
@@ -109,16 +135,16 @@ public class FirecrackerExplosion {
 				}
 			}
 			BlastDamage.pushStringTargets(level, field);
-			sendEffect(level, pos, style);
+			sendEffect(level, pos, style, appearance);
 			return;
 		}
 		if (style == Style.SNAP) {
 			burst(level, pos, source, owner, SNAP_POWER, LIGHT_KNOCKBACK_RADIUS,
-					SNAP_KNOCKBACK, SNAP_LIFT, DAMAGE_SNAP, style, 1.0F);
+					SNAP_KNOCKBACK, SNAP_LIFT, DAMAGE_SNAP, style, 1.0F, appearance);
 			return;
 		}
 		burst(level, pos, source, owner, LIGHT_BLAST_RADIUS, LIGHT_KNOCKBACK_RADIUS,
-				LIGHT_KNOCKBACK_STRENGTH, LIGHT_KNOCKBACK_MIN_LIFT, DAMAGE_LIGHT, style, 1.0F);
+				LIGHT_KNOCKBACK_STRENGTH, LIGHT_KNOCKBACK_MIN_LIFT, DAMAGE_LIGHT, style, 1.0F, appearance);
 	}
 
 	public static BlastField fieldFor(Explosion explosion, ServerLevel level, Vec3 center, float power) {
@@ -126,8 +152,12 @@ public class FirecrackerExplosion {
 	}
 
 	public static void burstLargeCracker(ServerLevel level, Vec3 pos, @Nullable Entity source, @Nullable UUID owner) {
+		burstLargeCracker(level, pos, source, owner, appearance(source));
+	}
+
+	public static void burstLargeCracker(ServerLevel level, Vec3 pos, @Nullable Entity source, @Nullable UUID owner, int appearance) {
 		burst(level, pos, source, owner, RETREAT_RADIUS / 2.0F, KNOCKBACK_RADIUS,
-				KNOCKBACK_STRENGTH, KNOCKBACK_MIN_LIFT, DAMAGE_LARGE_CRACKER, Style.LARGE, 2.0F);
+				KNOCKBACK_STRENGTH, KNOCKBACK_MIN_LIFT, DAMAGE_LARGE_CRACKER, Style.LARGE, 2.0F, appearance);
 	}
 
 	private static void burst(
@@ -138,7 +168,7 @@ public class FirecrackerExplosion {
 			float explosionRadius,
 			double knockbackRadius, double knockbackStrength,
 			double knockbackMinLift, float maxDamage,
-			Style style, float impulseScale) {
+			Style style, float impulseScale, int appearance) {
 		Entity igniter = owner == null ? null : level.getEntity(owner);
 		Entity directSource = source == null ? igniter : source;
 		DamageSource damageSource = level.damageSources().explosion(directSource, igniter);
@@ -177,7 +207,7 @@ public class FirecrackerExplosion {
 		handleUnderwaterBlastFishing(level, pos, damageSource, ownerPlayer);
 		PyroProgress.afterDamage(level, explosion);
 
-		sendEffect(level, pos, style);
+		sendEffect(level, pos, style, appearance);
 	}
 
 	private static void handleUnderwaterBlastFishing(

@@ -30,21 +30,14 @@ final class PaperScrap extends ToolParticle {
 	private int expires = REST_LIFETIME;
 	private float wetness;
 
-	int remaining() { return Math.max(1, expires - age); }
-	void resumeLifetime() { expires = age + REST_LIFETIME; }
-	void resume(int lifetime) {
-		expires = age + lifetime;
-		velocity = Vec3.ZERO;
-		oldTilt = tilt = 0;
-		spin = 0;
+	PaperScrap(Vec3 origin, RandomSource random, int light) {
+		this(origin, random, light, -1);
 	}
 
-	float bend() { return (float)((resting ? .05 : .22 + .12 * Math.sin(phase + age * flutter)) * (1 - wetness)); }
-
-	PaperScrap(Vec3 origin, RandomSource random, int light) {
+	PaperScrap(Vec3 origin, RandomSource random, int light, int tint) {
 		previous = position = origin;
 		this.light = light;
-		color = REDS[random.nextInt(REDS.length)];
+		color = tint < 0 ? REDS[random.nextInt(REDS.length)] : tint;
 		checkOffset = random.nextInt(5);
 		halfWidth = 0.013 + random.nextDouble() * 0.017;
 		halfLength = halfWidth * (1.2 + random.nextDouble() * 1.1);
@@ -57,6 +50,17 @@ final class PaperScrap extends ToolParticle {
 				.add(0, 0.09 + random.nextDouble() * 0.23, 0);
 		spin = random.nextDouble() * 1.5 - 0.75;
 	}
+
+	int remaining() { return Math.max(1, expires - age); }
+	void resumeLifetime() { expires = age + REST_LIFETIME; }
+	void resume(int lifetime) {
+		expires = age + lifetime;
+		velocity = Vec3.ZERO;
+		oldTilt = tilt = 0;
+		spin = 0;
+	}
+
+	float bend() { return (float)((resting ? .05 : .22 + .12 * Math.sin(phase + age * flutter)) * (1 - wetness)); }
 
 	void kick(Vec3 delta, double strength) {
 		resting = false;

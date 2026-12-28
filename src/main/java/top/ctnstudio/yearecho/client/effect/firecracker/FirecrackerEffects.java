@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.effect.firecracker;
 
+import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import org.mesdag.particlestorm.particle.ParticleEmitter;
 import org.mesdag.particlestorm.particle.MolangParticleEngine;
 import net.minecraft.resources.Identifier;
@@ -35,6 +36,10 @@ public class FirecrackerEffects {
 	}
 
 	public static void burst(Level level, Vec3 pos, Style style) {
+		burst(level, pos, style, 0);
+	}
+
+	public static void burst(Level level, Vec3 pos, Style style, int appearance) {
 		if (!level.isClientSide()) {
 			return;
 		}
@@ -44,7 +49,7 @@ public class FirecrackerEffects {
 			FestivalParticles.emit(level, pos, fragments);
 			return;
 		}
-		emitDebris(level, pos, resolved);
+		emitDebris(level, pos, resolved, appearance);
 		switch (resolved) {
 			case MATCH -> burstMatch(level, pos);
 			case SNAP -> burstSnap(level, pos);
@@ -65,7 +70,7 @@ public class FirecrackerEffects {
 		}
 	}
 
-	private static void emitDebris(Level level, Vec3 pos, Style resolved) {
+	private static void emitDebris(Level level, Vec3 pos, Style resolved, int appearance) {
 		if (resolved != Style.LAUNCH && resolved != Style.TUBE_LAUNCH) {
 			int scraps = switch (resolved) {
 				case STANDARD, WATER, INSTANT, LARGE, FIREWORK -> 20;
@@ -74,7 +79,9 @@ public class FirecrackerEffects {
 				case STRING_FINALE, CHAIN_FINALE -> 24;
 				default -> 0;
 			};
-			PaperDebris.burst(level, pos, scraps, resolved.blast());
+			int tint = CrackerProgram.paper(appearance);
+			PaperDebris.burst(level, pos, tint >= 0 && scraps == 0 ? 6 : scraps, resolved.blast(), tint);
+			enhance(level, pos, appearance);
 		}
 	}
 
@@ -229,5 +236,28 @@ public class FirecrackerEffects {
 
 	private static boolean lit(ItemStack stack) {
 		return stack.has(YearEchoDataComponents.FUSE.get()) && !(stack.getItem() instanceof SparklerItem);
+	}
+
+	private static void enhance(Level level, Vec3 pos, int appearance) {
+		int effect = appearance >> 5 & 3;
+		int power = Math.min(4, appearance >>> 8);
+		if (power == 0 && effect == 0) return;
+
+		if (power > 0) {
+			level.playLocalSound(pos.x, pos.y, pos.z, SoundEvents.FIREWORK_ROCKET_BLAST,
+					SoundSource.AMBIENT, 0.35F + power * 0.16F, 1.25F - power * 0.15F, true);
+		}
+		var particle = switch (effect) {
+			case 1 -> ParticleTypes.END_ROD;
+			case 2 -> ParticleTypes.CRIT;
+			case 3 -> ParticleTypes.FIREWORK;
+			default -> ParticleTypes.FLAME;
+		};
+		for (int index = 0; index < 12 + power * 8; index++) {
+			double speed = 0.08 + 0.04 * power;
+			double angle = index * 2.4;
+			level.addParticle(particle, pos.x, pos.y, pos.z, Math.cos(angle) * speed,
+					level.getRandom().nextDouble() * speed, Math.sin(angle) * speed);
+		}
 	}
 }

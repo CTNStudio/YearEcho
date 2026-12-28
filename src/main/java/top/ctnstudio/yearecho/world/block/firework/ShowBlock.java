@@ -13,6 +13,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleMenuProvider;
+import top.ctnstudio.yearecho.world.menu.WorkbenchMenu;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -22,7 +24,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import top.ctnstudio.yearecho.client.firework.WorkbenchScreen;
 import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
 import top.ctnstudio.yearecho.common.gameplay.placement.PropPlacement;
 import top.ctnstudio.yearecho.registry.YearEchoBlocks;
@@ -47,9 +48,10 @@ public class ShowBlock extends Block {
 		var stack = player.getItemInHand(hand);
 		if (level.getBlockState(pos).is(YearEchoBlocks.FIREWORK_WORKBENCH.get())) {
 			if (hand != InteractionHand.MAIN_HAND) return false;
-			if (level.isClientSide()) {
-				if (ShowItems.count(stack) == 0) { player.sendOverlayMessage(Component.translatable("show.yearecho.hold")); }
-				else { WorkbenchScreen.open(pos, stack); }
+
+			if (level instanceof ServerLevel) {
+				player.openMenu(new SimpleMenuProvider((id, inventory, owner) -> new WorkbenchMenu(id, inventory, pos),
+						Component.translatable("block.yearecho.firework_workbench")));
 			}
 			return true;
 		}

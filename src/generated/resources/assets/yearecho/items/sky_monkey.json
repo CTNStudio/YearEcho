@@ -1,6 +1,11 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "yearecho:item/sky_monkey"
+    "model": "yearecho:item/sky_monkey",
+    "tints": [
+      {
+        "type": "yearecho:cracker_paper"
+      }
+    ]
   }
 }

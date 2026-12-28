@@ -11,12 +11,12 @@ import org.jetbrains.annotations.NotNull;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.util.ModStreamCodecs;
 
-import java.util.Objects;
 
-public record FirecrackerBurstPayload(Vec3 position, Style style) implements CustomPacketPayload {
+public record FirecrackerBurstPayload(Vec3 position, Style style, int appearance) implements CustomPacketPayload {
 	public static final StreamCodec<ByteBuf, FirecrackerBurstPayload> STREAM_CODEC = StreamCodec.composite(
 			ModStreamCodecs.VEC3_STREAM_CODEC, FirecrackerBurstPayload::position,
 			ByteBufCodecs.VAR_INT.map(Style::fromId, Style::ordinal), FirecrackerBurstPayload::style,
+			ByteBufCodecs.VAR_INT, FirecrackerBurstPayload::appearance,
 			FirecrackerBurstPayload::new);
 	private static final Type<FirecrackerBurstPayload> TYPE = new Type<>(YearEcho.id("firecracker_burst"));
 	private static final Type<FirecrackerBurstPayload> PRIME_TYPE = new Type<>(YearEcho.id("firecracker_prime"));
@@ -26,8 +26,7 @@ public record FirecrackerBurstPayload(Vec3 position, Style style) implements Cus
 	}
 
 	public FirecrackerBurstPayload(Vec3 position, Style style) {
-		this.position = position;
-		this.style = style == null ? Style.STANDARD : style;
+		this(position, style == null ? Style.STANDARD : style, 0);
 	}
 
 	public FirecrackerBurstPayload(double x, double y, double z) {
@@ -45,23 +44,6 @@ public record FirecrackerBurstPayload(Vec3 position, Style style) implements Cus
 		return style.isPriming() ? PRIME_TYPE : TYPE;
 	}
 
-	@Override
-	public boolean equals(Object other) {
-		if (this == other) {
-			return true;
-		}
-		if (!(other instanceof FirecrackerBurstPayload(Vec3 position1, Style style1))) {
-			return false;
-		}
-		return Objects.equals(position, position1) && style == style1;
-	}
-
-	@Override
-	public @NotNull String toString() {
-		return "FirecrackerBurstPayload[position=" + position + ", style=" + style + "]";
-	}
-
-	// Client debris radius in blocks and speed in blocks per tick.
 	public enum Style {
 		STANDARD,
 		WATER,

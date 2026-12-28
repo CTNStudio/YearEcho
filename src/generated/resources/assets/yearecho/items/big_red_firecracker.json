@@ -1,6 +1,11 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "yearecho:item/big_red_firecracker"
+    "model": "yearecho:item/big_red_firecracker",
+    "tints": [
+      {
+        "type": "yearecho:cracker_paper"
+      }
+    ]
   }
 }

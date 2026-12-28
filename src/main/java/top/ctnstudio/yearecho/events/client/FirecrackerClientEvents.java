@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.events.client;
 
+import top.ctnstudio.yearecho.network.clientbound.WorkbenchRulesPayload;
+import top.ctnstudio.yearecho.common.firework.WorkbenchRules;
 import top.ctnstudio.yearecho.client.instrument.ClientEventHandler;
 import top.ctnstudio.yearecho.world.block.festival.GuzhengStandBlock;
 import top.ctnstudio.yearecho.client.instrument.EnsembleScreen;
@@ -222,10 +224,11 @@ public class FirecrackerClientEvents {
 		RocketChairBloomPayload.register(event, (payload, context) -> RocketChairClient.bloom(payload));
 		GrainSync.register(event, (packet, context) -> GranularPass.snapshot(context.player().level(), packet));
 		GrainMessage.Action.register(event, (packet, context) -> GranularPass.action(context.player().level(), packet));
+		WorkbenchRulesPayload.register(event, (packet, context) -> WorkbenchRules.receive(packet.data()));
 		GuidePayload.register(event, (payload, context) -> FestivalBook.open(payload));
 		HeldTubeLaunchPayload.register(event, (payload, context) -> HeldEffects.launchTube(payload));
 		FirecrackerBurstPayload.register(event, (payload, context) ->
-				FirecrackerEffects.burst(context.player().level(), payload.position(), payload.style()));
+				FirecrackerEffects.burst(context.player().level(), payload.position(), payload.style(), payload.appearance()));
 		FireworkBurstPayload.register(event, (payload, context) ->
 				FireworkEffects.burst(context.player().level(), payload.position(), payload.large(), payload.explosions()));
 		TwoStageBurstPayload.register(event, (payload, context) ->

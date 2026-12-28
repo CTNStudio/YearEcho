@@ -1,5 +1,11 @@
 package top.ctnstudio.yearecho.events.client;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.color.item.ItemTintSource;
+import com.mojang.serialization.MapCodec;
+import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.world.block.firecracker.FuseWireBlock;
 import top.ctnstudio.yearecho.registry.YearEchoBlocks;
@@ -29,5 +35,24 @@ public final class FuseWireColorEvents {
 				return color(state);
 			}
 		}), YearEchoBlocks.GREEN_FUSE.get(), YearEchoBlocks.YELLOW_FUSE.get(), YearEchoBlocks.RED_FUSE.get(), YearEchoBlocks.WHITE_FUSE.get());
+	}
+
+	@SubscribeEvent
+	public static void registerPaper(RegisterColorHandlersEvent.ItemTintSources event) {
+		event.register(YearEcho.id("cracker_paper"), PaperTint.CODEC);
+	}
+
+	public record PaperTint() implements ItemTintSource {
+		public static final MapCodec<PaperTint> CODEC = MapCodec.unit(new PaperTint());
+
+		@Override
+		public int calculate(ItemStack stack, ClientLevel level, LivingEntity entity) {
+			return CrackerProgram.tint(stack);
+		}
+
+		@Override
+		public MapCodec<PaperTint> type() {
+			return CODEC;
+		}
 	}
 }

@@ -1,11 +1,10 @@
 package top.ctnstudio.yearecho.common.firework;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import top.ctnstudio.yearecho.api.firework.FireworkProgram;
-import top.ctnstudio.yearecho.registry.YearEchoBlocks;
+import net.minecraft.server.level.ServerPlayer;
+import top.ctnstudio.yearecho.world.menu.WorkbenchMenu;
 
 import java.util.Objects;
 
@@ -22,18 +21,10 @@ public final class ShowEditing {
 		return result;
 	}
 
-	public static void save(Player player, BlockPos pos, int revision, String data) {
-		var level = player.level();
-		if (!player.isAlive() || !player.mayBuild() || player.isSpectator() || player.isUsingItem()
-				|| player.distanceToSqr(pos.getCenter()) > 36 || !level.hasChunkAt(pos)
-				|| !level.getBlockState(pos).is(YearEchoBlocks.FIREWORK_WORKBENCH.get())) return;
-		ItemStack stack = player.getMainHandItem();
-		int capacity = ShowItems.count(stack);
-		if (capacity == 0 || revision != revision(stack)) return;
-		var program = FireworkProgram.decode(data);
-		if (program == null || program.shots().size() != capacity) return;
-		ShowItems.apply(stack, program);
-		player.getInventory().setChanged();
-		player.containerMenu.broadcastChanges();
+	public static void save(Player player, ShowPayload request) {
+		if (player instanceof ServerPlayer sender && player.containerMenu instanceof WorkbenchMenu menu
+				&& menu.containerId == request.menuId()) {
+			menu.claim(sender, request.revision(), request.data(), request.quick());
+		}
 	}
-}
+ }
