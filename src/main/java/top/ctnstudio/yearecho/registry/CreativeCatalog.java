@@ -45,6 +45,8 @@ class CreativeCatalog {
 				YearEchoItems.CRISPY_PORK.get(), YearEchoItems.JIANFU_PORK.get(), YearEchoItems.ROAST_CHICKEN.get(),
 				YearEchoItems.WHOLE_FISH.get(), YearEchoItems.PORCELAIN_PLATE.get(), YearEchoItems.POON_CHOI.get(), YearEchoItems.RICE_CAKE.get(),
 				YearEchoItems.FRIED_RICE_CAKE.get(),
+				YearEchoItems.YUANXIAO_BOWL.get(),
+				YearEchoItems.TANGYUAN_BOWL.get(),
 				YearEchoItems.RICE_CAKE_WITH_SAUCE.get(),
 				YearEchoItems.FRIED_RICE_CAKE_WITH_SAUCE.get(),
 				YearEchoItems.DRIED_RED_DATE.get(),
