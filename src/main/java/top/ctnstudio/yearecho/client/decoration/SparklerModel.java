@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.client.decoration;
 
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.client.Minecraft;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.world.item.DyeColor;
@@ -90,6 +93,23 @@ public class SparklerModel {
 
 	static Vector3f tubeMouth(PoseStack poses) {
 		return poses.last().pose().transformPosition(new Vector3f(tubeMouth));
+	}
+
+	/** 用掉落物自身的旋转与缩放绘制燃段，火星使用相同矩阵。 */
+	public static boolean drawDrop(ItemEntity drop, PoseStack poses, MultiBufferSource buffers, int light) {
+		ItemStack stack = drop.getItem();
+		if (!(stack.getItem() instanceof SparklerItem) || stack.getCount() != 1) return false;
+
+		poses.pushPose();
+		poses.translate(0, 3.0 / 16, 0);
+		poses.scale(0.5F, 0.5F, 0.5F);
+		Vector3f tip = render(stack, drop.level().getGameTime(), poses, buffers, light);
+		poses.popPose();
+		if (SparklerItem.isLit(stack)) {
+			Vec3 position = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().add(tip.x, tip.y, tip.z);
+			SparklerSparks.follow(drop, HumanoidArm.RIGHT, position);
+		}
+		return true;
 	}
 
 	static Vector3f render(ItemStack stack, long now, PoseStack poses, MultiBufferSource buffers, int light) {

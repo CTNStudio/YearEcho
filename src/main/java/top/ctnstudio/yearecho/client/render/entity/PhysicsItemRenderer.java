@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.client.render.entity;
 
+import top.ctnstudio.yearecho.client.decoration.SparklerModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -50,8 +51,10 @@ public class PhysicsItemRenderer extends EntityRenderer<ItemEntity> {
 		poseStack.translate(0.0, pivotY, 0.0);
 		poseStack.mulPose(EntityContactBoxes.rotation(physicsItem, partialTick));
 		poseStack.scale(1.15F, 1.15F, 1.15F);
-		itemRenderer.renderStatic(stack, ItemDisplayContext.GROUND, packedLight, OverlayTexture.NO_OVERLAY,
-				poseStack, buffer, entity.level(), entity.getId());
+		if (!SparklerModel.drawDrop(entity, poseStack, buffer, packedLight)) {
+			itemRenderer.renderStatic(stack, ItemDisplayContext.GROUND, packedLight, OverlayTexture.NO_OVERLAY,
+					poseStack, buffer, entity.level(), entity.getId());
+		}
 		poseStack.popPose();
 		super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
 	}

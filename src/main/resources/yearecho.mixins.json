@@ -42,6 +42,7 @@
 		"client.PaperExplosionMixin",
 		"client.BasinHeadLayerMixin",
 		"client.HeldArmMixin",
+		"client.SparklerDropMixin",
 		"client.RocketChairCameraMixin",
 		"client.RocketChairLocalPlayerMixin",
 		"client.RocketChairPickMixin",

@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.events.client;
 
+import top.ctnstudio.yearecho.client.decoration.SparklerSparks;
 import top.ctnstudio.yearecho.food.MealEvents;
 import top.ctnstudio.yearecho.network.clientbound.WorkbenchRulesPayload;
 import top.ctnstudio.yearecho.common.firework.WorkbenchRules;
@@ -214,6 +215,7 @@ public class FirecrackerClientEvents {
 		ClientEventHandler.onTick(event);
 		BloomEffects.tick(event);
 		CrossfadeLoopSound.tick();
+		SparklerSparks.tick();
 		PaperDebris.tick();
 	}
 

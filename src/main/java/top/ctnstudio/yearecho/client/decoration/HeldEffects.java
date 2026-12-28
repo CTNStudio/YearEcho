@@ -210,16 +210,17 @@ public class HeldEffects {
 			}
 			return;
 		}
-		if (now % 2 != 0) return;
-
 		if (effect == Effect.FIREWORK_SPARKLER) {
-			IgnitionSparks.emitSparkler(player.level(), position);
-		} else {
+			SparklerSparks.follow(player, arm, position);
+			return;
+		}
+		if (now % 2 == 0) {
 			IgnitionSparks.emit(player.level(), position, effect == Effect.CHAIN);
 		}
 	}
 
 	static void clear() {
+		SparklerSparks.clear();
 		TUBE_MOUTHS.clear();
 		LAST_RECOIL.clear();
 		LAST_EMISSION.clear();

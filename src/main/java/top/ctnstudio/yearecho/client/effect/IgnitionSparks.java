@@ -38,15 +38,6 @@ public class IgnitionSparks {
 		MolangParticleEngine.INSTANCE.addEmitter(new ParticleEmitter(level, position, effect));
 	}
 
-	public static void emitSparkler(Level level, Vec3 position) {
-		if (!level.isClientSide()) {
-			return;
-		}
-		ParticleEmitter emitter = new ParticleEmitter(level, position, ModParticleEffects.IGNITION_SPARK);
-		emitter.getVars().setValue("variable.yearecho_size_reduction", instance -> 0.5F);
-		MolangParticleEngine.INSTANCE.addEmitter(emitter);
-	}
-
 	public static void tick(Entity entity) {
 		boolean particles = (entity.tickCount + entity.getId()) % 2 == 0;
 		if (entity instanceof BigRedFirecracker red) {

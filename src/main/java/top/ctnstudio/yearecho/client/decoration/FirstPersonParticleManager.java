@@ -57,23 +57,15 @@ public class FirstPersonParticleManager {
 		var minecraft = Minecraft.getInstance();
 		long now = player.level().getGameTime();
 		// 挂点按帧更新，只有出生频率按游戏刻限制。
-		if (!sparkler) {
-			INCENSE_TIPS[arm.ordinal()] = worldTip;
+		if (sparkler) {
+			syncEmitter(player, arm, ModParticleEffects.SPARKLER, worldTip, 1.0F, poses, false);
+			return;
 		}
+		INCENSE_TIPS[arm.ordinal()] = worldTip;
 		if (minecraft.isPaused() || LAST_TIP[arm.ordinal()] == now) {
 			return;
 		}
 		LAST_TIP[arm.ordinal()] = now;
-		if (sparkler) {
-			if (now % 2 == 0) {
-				var emitter = new FirstPersonParticleEmitter(player, arm, ModParticleEffects.HAND_IGNITION_SPARK,
-						worldTip, 0.64F, false);
-				emitter.follow(worldTip, poses);
-				emitter.getVars().setValue("variable.yearecho_size_reduction", instance -> 0.5F);
-				MANAGER.addEmitter(emitter);
-			}
-			return;
-		}
 		// 只调用原版工厂，粒子由手部队列独立更新、绘制。
 		var factory = (ParticleEngineAccessor) minecraft.particleEngine;
 		if (now % 6 == 0 && INCENSE.stream().filter(entry -> entry.arm == arm && entry.followPosition).count() < 2) {
@@ -142,7 +134,8 @@ public class FirstPersonParticleManager {
 		LighterHandAnimator.tick(player);
 		long now = player.level().getGameTime();
 		ACTIVE.removeIf(emitter -> {
-			if (now - emitter.lastTouched > 2) {
+			boolean sparkler = emitter.particleId.equals(ModParticleEffects.SPARKLER);
+			if (sparkler ? !SparklerSparks.burning(player, emitter.arm) : now - emitter.lastTouched > 2) {
 				emitter.remove();
 			}
 			return emitter.isRemoved();
