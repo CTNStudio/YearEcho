@@ -15,6 +15,7 @@ import top.ctnstudio.yearecho.registry.YearEchoCriteriaTriggers;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
+import top.ctnstudio.yearecho.registry.HearthRecipes;
 import top.ctnstudio.yearecho.registry.YearEchoRecipeSerializers;
 import top.ctnstudio.yearecho.registry.YearEchoSounds;
 import top.ctnstudio.yearecho.events.FestivalChildAttributes;
@@ -54,6 +55,9 @@ public final class YearEcho {
 		modBus.addListener(SealEnvelopePayload::register);
 		GuzhengMenus.MENUS.register(modBus);
 		YearEchoCriteriaTriggers.TRIGGERS.register(modBus);
+		HearthRecipes.TYPES.register(modBus);
+		HearthRecipes.PUBLIC_TYPES.register(modBus);
+		HearthRecipes.PUBLIC_SERIALIZERS.register(modBus);
 		YearEchoRecipeSerializers.SERIALIZERS.register(modBus);
 		YearEchoCreativeModeTabs.register(modBus);
 		PropPhysicsGameTests.register(modBus);
