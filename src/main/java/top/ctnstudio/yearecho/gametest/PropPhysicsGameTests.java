@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.gametest;
 
+import net.minecraft.nbt.CompoundTag;
 import org.joml.Quaternionf;
 import top.ctnstudio.yearecho.api.physics.BlastField;
 import top.ctnstudio.yearecho.common.collision.OrientedBox;
@@ -327,6 +328,7 @@ public final class PropPhysicsGameTests {
 	public static void propBoundsReadyAfterConstruction(GameTestHelper helper) {
 		var level = helper.getLevel();
 		var basin = new FlyingBasinEntity(YearEchoEntityTypes.FLYING_BASIN.get(), level);
+		verifySavedPose(helper, basin);
 		var shape = EntityContactBoxes.at(basin);
 		helper.assertTrue(shape.halfExtents().equals(new Vec3(7.0 / 16, 3.0 / 16, 7.0 / 16)), "Wrong basin bounds");
 		Vec3 foot = basin.position();
@@ -407,6 +409,49 @@ public final class PropPhysicsGameTests {
 				&& block.getAngVelY() < chainSpin, "The string did not coast under drag");
 		checkRigidForce(helper, origin);
 		helper.succeed();
+	}
+
+	private static void verifySavedPose(GameTestHelper helper, PhysicsPropEntity prop) {
+		PhysicsItemEntity item = new PhysicsItemEntity(YearEchoEntityTypes.PHYSICS_ITEM.get(), helper.getLevel());
+		item.setItem(new ItemStack(Items.STONE));
+		for (float bad : new float[] {0, Float.NaN, Float.POSITIVE_INFINITY}) {
+			CompoundTag saved = TestEntityData.save(item);
+			CompoundTag pose = saved.getCompoundOrEmpty("physics_prop_entity");
+			pose.putFloat("RotW", bad);
+			pose.putFloat("AngVelZ", Float.NaN);
+			TestEntityData.load(item, saved);
+			requirePose(helper, item.getPhysicsRotation(1));
+			helper.assertTrue(item.velocityAtOffset(new Vec3(1, 0, 0)).lengthSqr() == 0, "Invalid item spin");
+
+			prop.setPhysicsRotation(new Quaternionf(0, 0, 0, bad));
+			prop.setAngularVelocity(0, Float.NEGATIVE_INFINITY, 0);
+			requirePose(helper, prop.getPhysicsRotation(1));
+			helper.assertTrue(prop.getAngVelY() == 0 && Double.isFinite(prop.getBoundingBox().minY), "Invalid prop bounds");
+		}
+		Quaternionf valid = new Quaternionf().rotationY(0.75F);
+		prop.setPhysicsRotation(valid);
+		helper.assertTrue(Math.abs(prop.getPhysicsRotation(1).dot(valid)) > 0.99999F, "Valid rotation lost");
+		verifyFixedPose(helper, new FlyingBasinEntity(YearEchoEntityTypes.FLYING_BASIN.get(), helper.getLevel()));
+		prop.setPhysicsRotation(new Quaternionf());
+	}
+
+	private static void verifyFixedPose(GameTestHelper helper, PhysicsPropEntity prop) {
+		for (float w : new float[] {0, Float.NaN, Float.POSITIVE_INFINITY, 2}) {
+			CompoundTag saved = TestEntityData.save(prop);
+			CompoundTag fixed = new CompoundTag();
+			fixed.putFloat("X", w == 2 ? 2 : 0);
+			fixed.putFloat("W", w);
+			saved.getCompoundOrEmpty("physics_prop_entity").put("FixedRotation", fixed);
+			TestEntityData.load(prop, saved);
+			CompoundTag roundTrip = TestEntityData.save(prop);
+			CompoundTag result = roundTrip.getCompoundOrEmpty("physics_prop_entity").getCompoundOrEmpty("FixedRotation");
+			float expected = w == 2 ? (float) Math.sqrt(0.5) : 1;
+			helper.assertTrue(Math.abs(result.getFloatOr("W", 0) - expected) < 1E-6F, "Fixed pose not normalized");
+		}
+	}
+
+	private static void requirePose(GameTestHelper helper, Quaternionf value) {
+		helper.assertTrue(value.isFinite() && Math.abs(value.w - 1) < 1E-6F, "Bad pose did not recover to identity");
 	}
 
 	private static void checkRigidForce(GameTestHelper helper, Vec3 origin) {

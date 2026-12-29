@@ -59,7 +59,11 @@ public class PhysicsItemEntity extends ItemEntity implements IPhysicsBody {
 
 	@Override
 	public void setAngularVelocity(float pitch, float yaw, float roll) {
-		spin.set(pitch, yaw, roll);
+		if (PhysicsPose.finiteSpin(pitch, yaw, roll)) {
+			spin.set(pitch, yaw, roll);
+		} else {
+			spin.zero();
+		}
 	}
 
 	public Vec3 velocityAtOffset(Vec3 arm) {
@@ -162,9 +166,9 @@ public class PhysicsItemEntity extends ItemEntity implements IPhysicsBody {
 	protected void readAdditionalSaveData(ValueInput values) {
 		super.readAdditionalSaveData(values);
 		CompoundTag tag = values.read("physics_prop_entity", CompoundTag.CODEC).orElseGet(CompoundTag::new);
-		spin.set(tag.getFloatOr("AngVelX", 0.0F), tag.getFloatOr("AngVelY", 0.0F), tag.getFloatOr("AngVelZ", 0.0F));
+		setAngularVelocity(tag.getFloatOr("AngVelX", 0.0F), tag.getFloatOr("AngVelY", 0.0F), tag.getFloatOr("AngVelZ", 0.0F));
 		if (tag.contains("RotW")) {
-			rotation.set(tag.getFloatOr("RotX", 0.0F), tag.getFloatOr("RotY", 0.0F), tag.getFloatOr("RotZ", 0.0F), tag.getFloatOr("RotW", 0.0F)).normalize();
+			PhysicsPose.normalize(rotation.set(tag.getFloatOr("RotX", 0.0F), tag.getFloatOr("RotY", 0.0F), tag.getFloatOr("RotZ", 0.0F), tag.getFloatOr("RotW", 0.0F)));
 			previousRotation.set(rotation);
 			entityData.set(ROTATION, new Quaternionf(rotation));
 		}

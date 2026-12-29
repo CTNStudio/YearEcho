@@ -198,6 +198,11 @@ public abstract class PhysicsPropEntity extends Entity implements IPhysicsBody {
 
 	@Override
 	public void setAngularVelocity(float velX, float velY, float velZ) {
+		if (!PhysicsPose.finiteSpin(velX, velY, velZ)) {
+			velX = 0;
+			velY = 0;
+			velZ = 0;
+		}
 		if (isPhysicsSleeping() && hasSpin(velX, velY, velZ)) {
 			wakePhysics();
 		}
@@ -244,7 +249,7 @@ public abstract class PhysicsPropEntity extends Entity implements IPhysicsBody {
 		if (isPhysicsSleeping()) {
 			wakePhysics();
 		}
-		rotation.set(initialRotation).normalize();
+		PhysicsPose.normalize(rotation.set(initialRotation));
 		previousRotation.set(rotation);
 		if (!level().isClientSide()) {
 			syncContactRotation();
@@ -1536,14 +1541,14 @@ public abstract class PhysicsPropEntity extends Entity implements IPhysicsBody {
 					tag.getFloatOr(ROT_Z_TAG, 0.0F)));
 		}
 		fixedRotation = tag.contains(FIXED_ROTATION_TAG)
-				? PhysicsTags.readRotation(tag.getCompoundOrEmpty(FIXED_ROTATION_TAG)).normalize() : null;
+				? PhysicsPose.normalize(PhysicsTags.readRotation(tag.getCompoundOrEmpty(FIXED_ROTATION_TAG))) : null;
 		CompoundTag savedEntityGlue = tag.getCompoundOrEmpty(ENTITY_GLUE_TAG);
 		if (savedEntityGlue.read("Anchor", UUIDUtil.CODEC).isPresent()) {
 			entityGlue = new EntityGlueAnchor(savedEntityGlue);
 			if (savedEntityGlue.contains(CHILD_CONTACT_TAG)) {
 				ropeChildLocalPoint = EntityGlueAnchor.readVector(savedEntityGlue.getCompoundOrEmpty(CHILD_CONTACT_TAG));
 			} else {
-				Quaternionf relativeRotation = PhysicsTags.readRotation(savedEntityGlue.getCompoundOrEmpty("Rotation"));
+				Quaternionf relativeRotation = PhysicsPose.normalize(PhysicsTags.readRotation(savedEntityGlue.getCompoundOrEmpty("Rotation")));
 				Vec3 pivotOffset = EntityGlueAnchor.readVector(savedEntityGlue.getCompoundOrEmpty("PivotOffset"));
 				ropeChildLocalPoint = EntityGlueAnchor.transform(relativeRotation.conjugate(), pivotOffset.scale(-1.0));
 			}
@@ -1560,7 +1565,7 @@ public abstract class PhysicsPropEntity extends Entity implements IPhysicsBody {
 					if (glue.contains("RestOffset") && glue.contains("RestRotation")) {
 						Vec3 hitFromPivot = EntityGlueAnchor.readVector(glue.getCompoundOrEmpty("RestOffset"))
 								.add(EntityGlueAnchor.pivotOffset(this)).scale(-1.0);
-						Quaternionf restRotation = PhysicsTags.readRotation(glue.getCompoundOrEmpty("RestRotation"));
+						Quaternionf restRotation = PhysicsPose.normalize(PhysicsTags.readRotation(glue.getCompoundOrEmpty("RestRotation")));
 						ropeChildLocalPoint = EntityGlueAnchor.transform(restRotation.conjugate(), hitFromPivot);
 					}
 				}
