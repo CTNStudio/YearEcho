@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.events;
 
+import top.ctnstudio.yearecho.common.decoration.PaperEdit;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import top.ctnstudio.yearecho.common.firework.WorkbenchRules;
@@ -328,6 +329,16 @@ public class FirecrackerWorldEvents {
 				|| event.getSource().is(DamageTypes.FIREWORKS))) {
 			PyroProgress.blastDamage(level, player);
 		}
+	}
+
+	@SubscribeEvent
+	public static void leaveDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+		PaperEdit.invalidate(event.getEntity());
+	}
+
+	@SubscribeEvent
+	public static void leaveServer(PlayerEvent.PlayerLoggedOutEvent event) {
+		PaperEdit.invalidate(event.getEntity());
 	}
 
 	@SubscribeEvent

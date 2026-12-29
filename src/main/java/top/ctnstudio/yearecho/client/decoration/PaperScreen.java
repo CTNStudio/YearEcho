@@ -32,6 +32,8 @@ public final class PaperScreen extends Screen {
 	private static final String KEY = "screen.yearecho.paper.";
 	private final BlockPos pos;
 	private final PaperRun run;
+	private final PaperPayload edit;
+	private boolean submitted;
 	private final boolean horizontal;
 	private final Identifier[] paper;
 	private static final int TOP = 54;
@@ -55,6 +57,7 @@ public final class PaperScreen extends Screen {
 		super(run.state.getBlock().getName());
 		this.pos = pos;
 		this.run = run;
+		edit = PaperPayload.open(Minecraft.getInstance().level, pos, run.revision());
 		var tiles = run.tiles;
 		this.horizontal = run.state.is(YearEchoBlocks.COUPLET_BANNER.get());
 		canvas = new PixelCanvas(tiles, horizontal, run.state.is(YearEchoBlocks.DIAMOND_PAINTING.get()));
@@ -68,6 +71,7 @@ public final class PaperScreen extends Screen {
 			}
 			paper[index] = InkTextures.paper(PaperSurface.texture(state));
 		}
+		ClientPacketDistributor.sendToServer(edit);
 	}
 
 	@Override
@@ -293,6 +297,9 @@ public final class PaperScreen extends Screen {
 
 	@Override
 	public void removed() {
+		if (!submitted && Minecraft.getInstance().getConnection() != null) {
+			ClientPacketDistributor.sendToServer(edit.cancel());
+		}
 		for (var preview : previews) { preview.release(); }
 		super.removed();
 	}
@@ -325,12 +332,14 @@ public final class PaperScreen extends Screen {
 				String data = canvas.save(fonts);
 				if (!data.equals(String.join(".", run.tiles))) {
 					var player = Minecraft.getInstance().player;
-					if (player == null || PaperRun.editable(player, pos, run.revision()) == null
+					if (player == null || !edit.dimension().equals(player.level().dimension().identifier())
+							|| PaperRun.editable(player, pos, run.revision()) == null
 							|| Ink.tiles(data).size() != run.tiles.size()) {
 						notice = "save_failed";
 						return;
 					}
-					ClientPacketDistributor.sendToServer(new PaperPayload(pos, run.revision(), data));
+					ClientPacketDistributor.sendToServer(edit.save(data));
+					submitted = true;
 				}
 				onClose();
 			}

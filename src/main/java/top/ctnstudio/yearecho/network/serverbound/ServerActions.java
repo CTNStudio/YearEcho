@@ -12,6 +12,7 @@ public class ServerActions {
 			return;
 		}
 
+		if (input.chairId() != chair.getId() || chair.getFirstPassenger() != player) return;
 		if (input.dismountPressed()) {
 			player.stopRiding();
 			return;

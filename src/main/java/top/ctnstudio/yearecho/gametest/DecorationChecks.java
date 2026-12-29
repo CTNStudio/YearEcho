@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.gametest;
 
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
@@ -185,6 +186,16 @@ class DecorationChecks {
 		List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2),
 				entity -> entity.getItem().is(YearEchoItems.LANTERN_RIDDLE.get()));
 		helper.assertTrue(drops.size() == 1 && ItemStack.matches(drops.get(0).getItem(), original), "Riddle lost or copied");
+	}
+
+	static BlockEntity reload(ServerLevel level, BlockPos pos) {
+		BlockEntity original = level.getBlockEntity(pos);
+		if (original == null) throw new AssertionError("Missing block entity at " + pos);
+		BlockEntity restored = BlockEntity.loadStatic(pos, level.getBlockState(pos),
+				original.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
+		if (restored == null) throw new AssertionError("Could not restore block entity at " + pos);
+		level.setBlockEntity(restored);
+		return restored;
 	}
 
 	private static void checkWard(GameTestHelper helper, ServerPlayer first, ServerPlayer second) {

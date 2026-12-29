@@ -1,5 +1,9 @@
 package top.ctnstudio.yearecho.gametest;
 
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.FriendlyByteBuf;
+import top.ctnstudio.yearecho.common.decoration.PaperPayload;
+import top.ctnstudio.yearecho.common.decoration.PaperEdit;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
@@ -77,17 +81,18 @@ public final class PaperGameTests {
 		PaperRun run = PaperRun.find(level, middle);
 		helper.assertTrue(run != null && run.tiles.size() == 15 && run.start.equals(start), "Canvas extent");
 		String data = String.join(".", Collections.nCopies(15, ink));
-		PaperRun.save(player, middle, run.revision(), data + ".");
-		PaperRun.save(player, middle, run.revision(), data.substring(0, data.lastIndexOf('.') + 1) + "z:AA");
+		checkEditSession(helper, player, middle, run, data);
+		edit(player, middle, run.revision(), data + ".");
+		edit(player, middle, run.revision(), data.substring(0, data.lastIndexOf('.') + 1) + "z:AA");
 		player.setPos(middle.getCenter().add(9, 0, 0));
-		PaperRun.save(player, middle, run.revision(), data);
+		edit(player, middle, run.revision(), data);
 		player.setPos(middle.getCenter());
 		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-		PaperRun.save(player, middle, run.revision(), data);
+		edit(player, middle, run.revision(), data);
 		helper.assertTrue(PaperRun.find(level, middle).tiles.equals(run.tiles), "Rejected edits must not write partial ink");
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(YearEchoItems.WRITING_BRUSH.get()));
-		PaperRun.save(player, middle, run.revision(), data);
-		PaperRun.save(player, middle, run.revision(), ".".repeat(14));
+		edit(player, middle, run.revision(), data);
+		edit(player, middle, run.revision(), ".".repeat(14));
 		helper.assertTrue(PaperRun.find(level, middle).tiles.get(0).equals(ink), "Write or stale edit protection failed");
 		ItemStack picked = new ItemStack(item);
 		helper.assertTrue(PaperRun.copyArtwork((PaperEntity) level.getBlockEntity(middle), picked)
@@ -103,8 +108,10 @@ public final class PaperGameTests {
 		level.removeBlock(middle, false);
 		item.place(placement(player, start, Direction.SOUTH, artwork));
 		helper.assertTrue(PaperRun.find(level, middle).tiles.get(14).equals(ink), "Lost ink on placement");
+		DecorationChecks.reload(helper.getLevel(), middle);
 		PaperRun restored = PaperRun.find(level, middle);
-		PaperRun.save(player, middle, restored.revision(), ".".repeat(14));
+		helper.assertTrue(restored != null && restored.tiles.get(6).equals(ink), "Middle tile lost ink on reload");
+		edit(player, middle, restored.revision(), ".".repeat(14));
 		helper.assertTrue(PaperRun.find(level, middle).tiles.equals(run.tiles), "Clear must preserve the entire blank strip");
 		player.setShiftKeyDown(true);
 		breakPaper(level, middle, player);
@@ -281,6 +288,87 @@ public final class PaperGameTests {
 		helper.succeed();
 	}
 
+	private static PaperPayload transmit(PaperPayload packet) {
+		FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+		try {
+			PaperPayload.CODEC.encode(buffer, packet);
+			PaperPayload received = PaperPayload.CODEC.decode(buffer);
+			if (!received.equals(packet) || buffer.isReadable()) throw new AssertionError("Paper packet changed in transit");
+			return received;
+		} finally {
+			buffer.release();
+		}
+	}
+
+	private static void edit(Player player, BlockPos pos, int revision, String data) {
+		PaperPayload session = PaperPayload.open(player.level(), pos, revision);
+		transmit(session).handle(player);
+		transmit(session.save(data)).handle(player);
+	}
+
+	private static void checkEditSession(GameTestHelper helper, Player player, BlockPos pos, PaperRun run, String data) {
+		Level level = player.level();
+		PaperPayload first = PaperPayload.open(level, pos, run.revision());
+		first.save(data).handle(player);
+		first.handle(player);
+		transmit(first.cancel()).handle(player);
+		first.save(data).handle(player);
+		helper.assertTrue(PaperRun.find(level, pos).tiles.equals(run.tiles), "Missing or canceled session wrote artwork");
+
+		PaperPayload opened = PaperPayload.open(level, pos, run.revision());
+		opened.handle(player);
+		PaperPayload late = opened.save(data);
+		new PaperPayload(pos, run.revision(), Level.NETHER.identifier(), late.session(), late.action(), data).handle(player);
+		helper.assertTrue(PaperRun.find(level, pos).tiles.equals(run.tiles), "Packet changed its opening dimension");
+
+		PaperPayload wrongWorld = PaperPayload.open(level, pos, run.revision());
+		new PaperPayload(pos, run.revision(), Level.NETHER.identifier(), wrongWorld.session(), wrongWorld.action(), "").handle(player);
+		wrongWorld.save(data).handle(player);
+		helper.assertTrue(PaperRun.find(level, pos).tiles.equals(run.tiles), "Wrong dimension opened an editor");
+
+		PaperPayload noBrush = PaperPayload.open(level, pos, run.revision());
+		noBrush.handle(player);
+		ItemStack brush = player.getMainHandItem();
+		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		noBrush.save(data).handle(player);
+		player.setItemInHand(InteractionHand.MAIN_HAND, brush);
+		noBrush.save(data).handle(player);
+		helper.assertTrue(PaperRun.find(level, pos).tiles.equals(run.tiles), "Brush check missing on commit");
+
+		PaperPayload leaving = PaperPayload.open(level, pos, run.revision());
+		leaving.handle(player);
+		PaperEdit.invalidate(player);
+		leaving.handle(player);
+		leaving.save(data).handle(player);
+		helper.assertTrue(PaperRun.find(level, pos).tiles.equals(run.tiles), "Edit survived returning to the same dimension");
+
+		PaperPayload replaced = PaperPayload.open(level, pos, run.revision());
+		replaced.handle(player);
+		DecorationChecks.reload(helper.getLevel(), run.start);
+		replaced.save(data).handle(player);
+		helper.assertTrue(PaperRun.find(level, pos).tiles.equals(run.tiles), "An identical replacement accepted old ink");
+
+		PaperPayload away = PaperPayload.open(level, pos, run.revision());
+		away.handle(player);
+		player.setPos(pos.getCenter().add(9, 0, 0));
+		away.save(data).handle(player);
+		player.setPos(pos.getCenter());
+		away.save(data).handle(player);
+		helper.assertTrue(PaperRun.find(level, pos).tiles.equals(run.tiles), "Expired distance check revived");
+
+		PaperPayload newest = PaperPayload.open(level, pos, run.revision());
+		newest.handle(player);
+		opened.handle(player);
+		opened.cancel().handle(player);
+		late.handle(player);
+		helper.assertTrue(PaperRun.find(level, pos).tiles.equals(run.tiles), "Late edit overwrote current draft");
+		newest.save(data).handle(player);
+		helper.assertTrue(PaperRun.find(level, pos).tiles.equals(Ink.tiles(data)), "Late cancel removed newer session");
+		edit(player, pos, PaperRun.find(level, pos).revision(), ".".repeat(run.tiles.size() - 1));
+		newest.save(data).handle(player);
+		helper.assertTrue(PaperRun.find(level, pos).tiles.equals(run.tiles), "Consumed edit replayed after reset");
+	}
+
 	private static void windowFaces(GameTestHelper helper, Player player) {
 		Level level = helper.getLevel();
 		BlockPos support = helper.absolutePos(new BlockPos(0, 27, 0));
@@ -296,7 +384,7 @@ public final class PaperGameTests {
 		level.setBlock(support.above(), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 18);
 		level.removeBlock(pos, false);
 		item.place(placement(player, pos, Direction.NORTH, paper));
-		PaperEntity attached = (PaperEntity) level.getBlockEntity(pos);
+		PaperEntity attached = (PaperEntity) DecorationChecks.reload(helper.getLevel(), pos);
 		helper.assertTrue(attached != null && level.getBlockState(pos).getRenderShape() == RenderShape.INVISIBLE
 				&& PaperRun.find(level, pos) == null, "Door cutout needs only the moving surface");
 		Direction closed = attached.surface().normal;
@@ -309,6 +397,7 @@ public final class PaperGameTests {
 		for (Block material : List.of(Blocks.STONE, Blocks.GLASS_PANE, Blocks.GLASS)) {
 			level.setBlockAndUpdate(support, material.defaultBlockState());
 			item.place(placement(player, pos, Direction.NORTH, recovered));
+			DecorationChecks.reload(helper.getLevel(), pos);
 			BlockState state = level.getBlockState(pos);
 			helper.assertTrue(state.is(item.getBlock()) && state.getRenderShape() == RenderShape.MODEL
 					&& !state.getValue(PaperBlock.SPECIAL), "Static cutout has a duplicate surface");

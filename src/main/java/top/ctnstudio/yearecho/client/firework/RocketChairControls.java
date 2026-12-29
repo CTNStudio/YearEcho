@@ -34,7 +34,7 @@ class RocketChairControls {
 		mounted = chair;
 		var keys = mc.options;
 		boolean exit = keys.keyShift.isDown();
-		var input = new RocketChairInputPayload(player.getYRot(), viewPitch, keys.keyJump.isDown(), exit);
+		var input = new RocketChairInputPayload(player.getYRot(), viewPitch, keys.keyJump.isDown(), exit, chair.getId());
 		if (!exit) {
 			chair.control(input);
 		}

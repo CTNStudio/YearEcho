@@ -97,11 +97,9 @@ public final class PaperRun {
 		return run != null && run.revision() == revision && run.writable(level, player) ? run : null;
 	}
 
-	public static void save(Player player, BlockPos pos, int revision, String data) {
+	static void save(Player player, PaperRun run, String data) {
 		Level level = player.level();
 		if (level.isClientSide() || data.length() > Ink.MAX_DATA) return;
-		PaperRun run = editable(player, pos, revision);
-		if (run == null) return;
 		List<String> tiles = Ink.tiles(data);
 		if (tiles.size() != run.tiles.size() || tiles.equals(run.tiles)) return;
 		List<PaperEntity> targets = new ArrayList<>(tiles.size());
