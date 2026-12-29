@@ -376,7 +376,7 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 		add(YearEchoItems.LUCKY_MONEY.get(), "小孩压岁钱");
 		add("screen.yearecho.envelope.wish", "写下新年祝福");
 		add("screen.yearecho.envelope.gift", "礼物");
-		add("screen.yearecho.envelope.seal", "点击打包红包");
+		add("screen.yearecho.envelope.seal", "打包红包");
 		add("screen.yearecho.festival_trade", "迎财神 · 节日交易");
 		add("message.yearecho.envelope.wish", "红包祝福「%s」");
 		add("message.yearecho.envelope.visited", "今天已收到回礼，节日交易仍享折扣。");
