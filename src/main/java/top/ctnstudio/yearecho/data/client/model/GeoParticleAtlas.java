@@ -5,10 +5,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.registries.DeferredBlock;
 import top.ctnstudio.yearecho.common.resource.ModGeoResources;
-import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 import java.nio.file.Path;
@@ -25,10 +22,12 @@ public final class GeoParticleAtlas implements DataProvider {
 	@Override
 	public CompletableFuture<?> run(CachedOutput cache) {
 		JsonArray sources = new JsonArray();
-		var held = sprite(ModGeoResources.textureSprite(YearEchoItems.FIRECRACKER_LARGE.getId()).toString());
-		JsonArray items = new JsonArray();
-		items.add(held);
-		return CompletableFuture.allOf(save(cache, atlas, sources), save(cache, atlas.resolveSibling("items.json"), items));
+		for (var item : List.of(YearEchoItems.FIRECRACKER_NORMAL, YearEchoItems.FIREWORK_TUBE_NORMAL,
+				YearEchoItems.FIRECRACKER_TWO_STAGE, YearEchoItems.FIREWORK_TUBE_LARGE,
+				YearEchoItems.FIRECRACKER_MATCH, YearEchoItems.FIRECRACKER_CHAIN)) {
+			sources.add(sprite(ModGeoResources.textureSprite(item.getId()).toString()));
+		}
+		return save(cache, atlas, sources);
 	}
 
 	private static JsonObject sprite(String texture) {
