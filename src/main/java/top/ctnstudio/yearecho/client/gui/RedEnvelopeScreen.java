@@ -68,12 +68,7 @@ public final class RedEnvelopeScreen extends AbstractContainerScreen<RedEnvelope
 	}
 
 	private boolean canEdit(double x, double y) {
-		if (!EnvelopeLayout.WISH.contains(x, y) || !menu.getCarried().isEmpty()) return false;
-		// 祝词区上沿六像素与原图礼格重合。已有礼物时保留原版取物和快速移动。
-		for (int index = 0; index < RedEnvelopeMenu.SLOTS; index++) {
-			if (EnvelopeLayout.gift(index).contains(x, y) && menu.getSlot(index).hasItem()) return false;
-		}
-		return true;
+		return EnvelopeLayout.WISH.contains(x, y) && menu.getCarried().isEmpty();
 	}
 
 	@Override

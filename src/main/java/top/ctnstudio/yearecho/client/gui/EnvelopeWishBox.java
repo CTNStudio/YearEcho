@@ -10,7 +10,7 @@ import net.minecraft.util.FormattedCharSequence;
 import top.ctnstudio.yearecho.world.menu.EnvelopeLayout;
 import top.ctnstudio.yearecho.world.menu.RedEnvelopeMenu;
 
-/** 保留原版字符输入、粘贴与选区操作。绘制区域独立于上方重叠的礼格。 */
+/** 保留原版字符输入、粘贴与选区操作。绘制区域与输入区使用同一边界。 */
 final class EnvelopeWishBox extends EditBox {
 	private final Font face;
 	private int anchor;
@@ -96,7 +96,7 @@ final class EnvelopeWishBox extends EditBox {
 		int offset = 0;
 		int first = firstRow(lines);
 		int cursor = getCursorPosition();
-		graphics.enableScissor(getX(), getY() + 6, getX() + EnvelopeLayout.WISH.width(), getY() + EnvelopeLayout.WISH.height());
+		graphics.enableScissor(getX(), getY(), getX() + EnvelopeLayout.WISH.width(), getY() + EnvelopeLayout.WISH.height());
 		for (int index = 0; index < Math.min(first + 2, lines.size()); index++) {
 			String line = lines.get(index);
 			int end = offset + line.length();

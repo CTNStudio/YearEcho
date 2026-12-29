@@ -8,7 +8,7 @@ public final class EnvelopeLayout {
 	public static final int CLOSED_WIDTH = 102;
 	public static final int CLOSED_HEIGHT = 165;
 	public static final int GOLD = 0xffe79328;
-	public static final Box WISH = new Box(45, 69, 84, 31);
+	public static final Box WISH = new Box(45, 96, 84, 31);
 	public static final Box SEAL = new Box(148, 108, 18, 18);
 	public static final Box OPEN = new Box(44, 34, 14, 14);
 	public static final Box SIGNATURE = new Box(9, 49, 84, 22);
