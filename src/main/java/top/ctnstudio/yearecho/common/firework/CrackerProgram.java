@@ -107,21 +107,26 @@ public record CrackerProgram(int power, String sequence) {
 		if (result.power > power) {
 			cost.add("power", result.power - power);
 		}
-		int[] colors = new int[17];
+		int oldColors = 0;
+		int newColors = 0;
+		boolean changed = false;
 		int[] effects = new int[4];
 		for (int index = offset; index < sequence.length() / 2; index++) {
 			int old = value(index);
 			int next = result.value(index);
-			colors[old & 31]--;
-			colors[next & 31]++;
+			oldColors |= 1 << (old & 31);
+			newColors |= 1 << (next & 31);
+			changed |= (old & 31) != (next & 31);
 			effects[old >> 5]--;
 			effects[next >> 5]++;
 		}
-		for (int dye = 1; dye < colors.length; dye++) {
-			if (colors[dye] > 0) {
-				cost.add("paper", colors[dye]);
-				cost.add("dye." + (dye - 1), colors[dye]);
+		for (int dye = 1; dye <= 16; dye++) {
+			if ((newColors & ~oldColors & (1 << dye)) != 0) {
+				cost.add("dye." + (dye - 1), 1);
 			}
+		}
+		if (changed && (newColors & ~oldColors & ~1) != 0) {
+			cost.add("paper", 1);
 		}
 		for (int effect = 1; effect < effects.length; effect++) {
 			if (effects[effect] > 0) {

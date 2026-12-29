@@ -522,14 +522,16 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 		light(server, closest(center), owner, delay);
 	}
 
-	public void applyStringBlast(ServerLevel server, @Nullable UUID owner, BlastField field, double radius) {
+	public boolean applyStringBlast(ServerLevel server, @Nullable UUID owner, BlastField field, double radius) {
+		boolean ignited = false;
 		applyBlastImpulse(field, radius, 0.5F, 1);
 		double radiusSqr = radius * radius;
 		for (var node : sections) {
 			if (node.pos.distanceToSqr(field.origin()) <= radiusSqr) {
-				light(server, node, owner, POP_INTERVAL);
+				ignited |= light(server, node, owner, POP_INTERVAL);
 			}
 		}
+		return ignited;
 	}
 
 	private Section closest(Vec3 point) {
@@ -551,11 +553,15 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 	}
 
 	boolean light(ServerLevel server, Section node, @Nullable UUID owner, int ticks) {
-		if (isRemoved() || node.burning()) return false;
+		if (isRemoved() || node.burning() || (!node.waxed && FuseExposure.submerged(server, node.bounds()))) {
+			return false;
+		}
 		node.fuseTotalTicks = Math.max(1, ticks);
-		node.fuseDeadline = server.getGameTime() + node.fuseTotalTicks;
+		int left = node.pausedTicks == 0 ? node.fuseTotalTicks : Math.min(node.fuseTotalTicks, node.pausedTicks);
+		node.fuseDeadline = server.getGameTime() + left;
 		node.burnOwner = owner;
-		node.environmentExposed = false;
+		node.environmentExposed = node.pausedTicks > 0 && FuseExposure.exposure(server, node.pos, node.bounds()) > 0;
+		node.pausedTicks = 0;
 		dirty = true;
 		wakePhysics();
 		PyroProgress.entityLit(this, owner);
@@ -564,6 +570,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 	}
 
 	void extinguish(Section node) {
+		node.pausedTicks = Math.max(1, (int) node.remaining(level().getGameTime(), 0));
 		node.fuseTotalTicks = 0;
 		node.fuseDeadline = 0;
 		node.burnOwner = null;
@@ -686,6 +693,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 			if (section(hit.index).burning()) return InteractionResult.PASS;
 			if (level() instanceof ServerLevel server && light(server, section(hit.index), player.getUUID(), INITIAL_DELAY)) {
 				if (IncenseItem.isLit(held)) {
+					PyroProgress.incenseLit(server, this);
 					IncenseItem.litCracker(player);
 				}
 				FuseIgnitionUtil.consumeIgniter(player, hand, held);
@@ -827,6 +835,9 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 			data.put("Pos", newDoubleList(node.pos.x, node.pos.y, node.pos.z));
 			data.put("Prev", newDoubleList(node.prevPos.x, node.prevPos.y, node.prevPos.z));
 			data.putBoolean("Waxed", node.waxed);
+			if (node.pausedTicks > 0) {
+				data.putInt("PausedTicks", node.pausedTicks);
+			}
 			if (node.pinned()) {
 				data.putLong("Pin", node.pinBlock.asLong());
 			}
@@ -865,6 +876,7 @@ public class BigRedFirecracker extends Entity implements ISegmentedBody {
 				node.pinBlock = BlockPos.of(data.getLongOr("Pin", 0));
 			}
 			node.fuseTotalTicks = Math.clamp(data.getIntOr("Total", 0), 0, 255);
+			node.pausedTicks = Math.clamp(data.getIntOr("PausedTicks", 0), 0, 255);
 			node.fuseDeadline = level().getGameTime() + Math.clamp(data.getIntOr("Left", 0), 0, node.fuseTotalTicks);
 			node.environmentExposed = data.getBooleanOr("Exposed", false);
 			if (data.contains("Owner")) {

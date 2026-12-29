@@ -34,7 +34,7 @@ public record FirecrackerBurstPayload(Vec3 position, Style style, int appearance
 	}
 
 	public static void register(RegisterPayloadHandlersEvent event, IPayloadHandler<FirecrackerBurstPayload> handler) {
-		event.registrar("1").playToClient(TYPE, STREAM_CODEC, handler);
+		event.registrar("2").playToClient(TYPE, STREAM_CODEC, handler);
 		event.registrar("1").optional().playToClient(PRIME_TYPE, STREAM_CODEC, handler);
 	}
 

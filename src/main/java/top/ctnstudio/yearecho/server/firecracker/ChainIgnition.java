@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.server.firecracker;
 
+import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -113,7 +114,9 @@ public class ChainIgnition {
 						|| stack.is(YearEchoItems.FIREWORK_TUBE_LARGE.get())) { continue; }
 			}
 			if (entity instanceof BigRedFirecracker red) {
-				red.applyStringBlast(server, owner, field, radius);
+				if (red.applyStringBlast(server, owner, field, radius) && red != source && owner != null) {
+					FestivalAchievements.award(server.getServer().getPlayerList().getPlayer(owner), 9);
+				}
 				continue;
 			}
 			pushFromBigRed(entity, field);

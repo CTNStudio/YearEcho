@@ -64,7 +64,6 @@ public class PlayerInteractionEvents {
 				return;
 			}
 		}
-		FestivalOfferingEvents.offerKitchenGodCandy(event);
 		if (!event.isCanceled()) {
 			FirecrackerWorldEvents.rightClickBlock(event);
 		}

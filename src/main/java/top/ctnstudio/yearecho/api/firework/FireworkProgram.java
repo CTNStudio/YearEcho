@@ -8,7 +8,7 @@ import java.util.StringJoiner;
 
 /** 烟花发射程序。引信和发射间隔以游戏刻为单位，发射序列只读。 */
 public record FireworkProgram(int fuse, int interval, List<Shot> shots) {
-	public static final int MAX_LENGTH = 2048;
+	public static final int MAX_LENGTH = 32767;
 	public static final int MAX_SHOTS = 8;
 	public static final int DEFAULT_INTERVAL = 20;
 	public static final int GOLD = 0xffc338;
@@ -84,9 +84,50 @@ public record FireworkProgram(int fuse, int interval, List<Shot> shots) {
 	/** 单发参数。颜色使用 RGB，渐变色为 -1 时禁用渐变，持续时间以游戏刻为单位。 */
 	public record Shot(Shape shape, int primary, int secondary, int fade, boolean trail, boolean flicker,
 	                   int flight, int speed, int size, int density, int duration, Trigger trigger, Action action,
-	                   long pattern) {
+	                   long pattern, FireworkCanvas canvas, boolean starless, RocketStars stars) {
+		public Shot(Shape shape, int primary, int secondary, int fade, boolean trail, boolean flicker,
+		            int flight, int speed, int size, int density, int duration, Trigger trigger, Action action,
+		            long pattern, FireworkCanvas canvas, boolean starless) {
+			this(shape, primary, secondary, fade, trail, flicker, flight, speed, size, density, duration,
+					trigger, action, pattern, canvas, starless, RocketStars.NONE);
+		}
+
+		public Shot withStars(RocketStars group) {
+			if (group.entries().isEmpty()) return withoutStars();
+			return new Shot(shape, primary, secondary, fade, trail, flicker, flight, speed, size,
+					density, duration, trigger, action, pattern, canvas, false, group);
+		}
+
+		public Shot editedFrom(Shot source) {
+			if (source.starless && shape == source.shape && primary == source.primary && secondary == source.secondary
+					&& fade == source.fade && trail == source.trail && flicker == source.flicker
+					&& action == source.action && pattern == source.pattern && canvas.equals(source.canvas)) return withoutStars();
+			return source.stars.entries().isEmpty() ? this : withStars(source.stars);
+		}
+
+		public Shot(Shape shape, int primary, int secondary, int fade, boolean trail, boolean flicker,
+		            int flight, int speed, int size, int density, int duration, Trigger trigger, Action action,
+		            long pattern) {
+			this(shape, primary, secondary, fade, trail, flicker, flight, speed, size, density, duration,
+					trigger, action, pattern, FireworkCanvas.EMPTY, false);
+		}
+
+		public Shot painted(FireworkCanvas image) {
+			return new Shot(Shape.CUSTOM, primary, secondary, fade, trail, flicker, flight, speed, size,
+					density, duration, trigger, action, 0, image, false, stars);
+		}
+
+		public Shot withoutStars() {
+			return new Shot(shape, primary, secondary, fade, trail, flicker, flight, speed, size,
+					density, duration, trigger, action, pattern, FireworkCanvas.EMPTY, true);
+		}
+
 		/** 检查颜色、飞行等级及效果参数的允许范围。 */
 		public Shot {
+			if (starless && !stars.entries().isEmpty()) throw new IllegalArgumentException("Starless shot has stars");
+			if (!canvas.encode().isEmpty() && (shape != Shape.CUSTOM || starless)) {
+				throw new IllegalArgumentException("Canvas requires a custom bloom");
+			}
 			check(primary, 0, 0xffffff);
 			check(secondary, 0, 0xffffff);
 			check(fade, -1, 0xffffff);
@@ -106,13 +147,16 @@ public record FireworkProgram(int fuse, int interval, List<Shot> shots) {
 		/** 解析一条单发记录，字段无效时抛出 IllegalArgumentException。 */
 		public static Shot decode(String text) {
 			String[] fields = text.split(",", -1);
-			if (fields.length != 14) {
+			if (fields.length < 14 || fields.length > 16) {
 				throw new IllegalArgumentException("Incomplete firework shot");
 			}
 			return new Shot(Shape.valueOf(fields[0]), number(fields[1]), number(fields[2]), number(fields[3]),
 					check(number(fields[4]), 0, 1) == 1, check(number(fields[5]), 0, 1) == 1,
 					number(fields[6]), number(fields[7]), number(fields[8]), number(fields[9]), number(fields[10]),
-					Trigger.valueOf(fields[11]), Action.valueOf(fields[12]), Long.parseUnsignedLong(fields[13], 16));
+					Trigger.valueOf(fields[11]), Action.valueOf(fields[12]), Long.parseUnsignedLong(fields[13], 16),
+					fields.length >= 15 && !fields[14].equals("!") ? FireworkCanvas.decode(fields[14]) : FireworkCanvas.EMPTY,
+					fields.length >= 15 && fields[14].equals("!"),
+					fields.length == 16 ? RocketStars.decode(fields[15]) : RocketStars.NONE);
 		}
 
 		/** 判断当前造型和参数能否使用原版绽放效果。 */
@@ -128,7 +172,9 @@ public record FireworkProgram(int fuse, int interval, List<Shot> shots) {
 		public String encode() {
 			return shape.name() + "," + primary + "," + secondary + "," + fade + "," + (trail ? 1 : 0) + ","
 					+ (flicker ? 1 : 0) + "," + flight + "," + speed + "," + size + "," + density + "," + duration
-					+ "," + trigger.name() + "," + action.name() + "," + Long.toHexString(pattern);
+					+ "," + trigger.name() + "," + action.name() + "," + Long.toHexString(pattern)
+					+ (starless ? ",!" : canvas.encode().isEmpty() && stars.entries().isEmpty() ? "" : "," + canvas.encode())
+					+ (stars.entries().isEmpty() ? "" : "," + stars.encode());
 		}
 	}
 }

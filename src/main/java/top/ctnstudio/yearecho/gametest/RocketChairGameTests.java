@@ -68,6 +68,13 @@ public class RocketChairGameTests {
 		restored.setPos(origin);
 		restored.tick();
 		helper.assertTrue(restored.running() && restored.getDeltaMovement().y > 0, "Water surface blocked thrust");
+		float remaining = restored.fuel();
+		helper.setBlock(base.above(), Blocks.WATER);
+		restored.setPos(origin);
+		restored.setDeltaMovement(Vec3.ZERO);
+		restored.tick();
+		helper.assertTrue(!restored.running() && restored.fuel() == remaining
+				&& restored.mode() != RocketChairEntity.OVERHEAT_SPIN, "Submersion failed to stop thrust or consumed fuel");
 		helper.succeed();
 	}
 
@@ -83,11 +90,25 @@ public class RocketChairGameTests {
 		var tab = YearEchoCreativeModeTabs.MAIN.get();
 		tab.buildContents(new CreativeModeTab.ItemDisplayParameters(level.enabledFeatures(), true, level.registryAccess()));
 		var items = tab.getDisplayItems().stream().map(ItemStack::getItem).toList();
-		helper.assertTrue(Collections.indexOfSubList(items, List.of(YearEchoItems.RED_LANTERN.get(), YearEchoItems.MEDIUM_RED_LANTERN.get(),
-				YearEchoItems.LARGE_RED_LANTERN.get(), YearEchoItems.FESTIVAL_LANTERN.get(), YearEchoItems.MEDIUM_FESTIVAL_LANTERN.get(),
-				YearEchoItems.LARGE_FESTIVAL_LANTERN.get())) >= 0, "Lantern families out of order");
-		helper.assertTrue(Collections.indexOfSubList(items, List.of(YearEchoItems.FIREWORK_RACK.get(), YearEchoItems.OAK_ROCKET_CHAIR.get(),
-				YearEchoItems.BAMBOO_ROCKET_CHAIR.get())) >= 0, "Missing chairs beside firework rack");
+		boolean development = Boolean.getBoolean("yearecho.developmentCatalog");
+		helper.assertTrue(items.size() == (development ? 181 : 57), "Wrong creative catalogue size");
+		helper.assertTrue(Collections.disjoint(items, List.of(YearEchoItems.FESTIVAL_GUIDE.get(),
+				YearEchoItems.LION_DANCE_TOKEN.get(), YearEchoItems.LARGE_TANGYUAN_BOWL.get())), "Retired items in creative tab");
+		if (development) {
+			helper.assertTrue(Collections.indexOfSubList(items, List.of(YearEchoItems.RED_LANTERN.get(), YearEchoItems.MEDIUM_RED_LANTERN.get(),
+					YearEchoItems.LARGE_RED_LANTERN.get(), YearEchoItems.FESTIVAL_LANTERN.get(), YearEchoItems.MEDIUM_FESTIVAL_LANTERN.get(),
+					YearEchoItems.LARGE_FESTIVAL_LANTERN.get())) >= 0, "Lantern families out of order");
+			helper.assertTrue(Collections.indexOfSubList(items, List.of(YearEchoItems.FIREWORK_RACK.get(), YearEchoItems.OAK_ROCKET_CHAIR.get(),
+					YearEchoItems.BAMBOO_ROCKET_CHAIR.get())) >= 0, "Missing chairs beside firework rack");
+		} else {
+			helper.assertTrue(Collections.indexOfSubList(items, List.of(YearEchoItems.RED_LANTERN.get(),
+					YearEchoItems.FESTIVAL_LANTERN.get())) >= 0, "Released lanterns out of order");
+			helper.assertTrue(Collections.disjoint(items, List.of(YearEchoItems.MEDIUM_RED_LANTERN.get(),
+					YearEchoItems.LARGE_RED_LANTERN.get(), YearEchoItems.MEDIUM_FESTIVAL_LANTERN.get(),
+					YearEchoItems.LARGE_FESTIVAL_LANTERN.get(), YearEchoItems.FIREWORK_RACK.get(),
+					YearEchoItems.OAK_ROCKET_CHAIR.get(), YearEchoItems.BAMBOO_ROCKET_CHAIR.get(),
+					YearEchoItems.FIREWORK_BLUEPRINT.get())), "Development items in release tab");
+		}
 		helper.succeed();
 	}
 
@@ -101,7 +122,13 @@ public class RocketChairGameTests {
 		helper.assertTrue(pilot.startRiding(chair, true, true), "Could not mount chair");
 		chair.control(new RocketChairInputPayload(0, 0, true, false));
 		helper.setBlock(base.below(), Blocks.STONE);
-		for (int tick = 0; tick < 12 && !chair.isRemoved(); tick++) { chair.tick(); }
+		for (int tick = 0; tick < 12 && !chair.isRemoved(); tick++) {
+			chair.setDeltaMovement(0, 0, 0);
+			chair.tick();
+		}
+		helper.assertTrue(!chair.isRemoved() && pilot.isPassenger(), "Low-speed contact destroyed the chair");
+		chair.setDeltaMovement(0, 1.5, 0);
+		chair.tick();
 		helper.assertTrue(chair.isRemoved() && !pilot.isPassenger(), "Ceiling collision must destroy the chair");
 		helper.assertTrue(helper.getBlockState(base.above(2)).is(Blocks.STONE), "Collision damaged terrain");
 		helper.succeed();
@@ -131,17 +158,40 @@ public class RocketChairGameTests {
 
 	public static void coastAndRecover(GameTestHelper helper) {
 		var chair = new RocketChairEntity(YearEchoEntityTypes.ROCKET_CHAIR.get(), helper.getLevel());
-		chair.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(1, 100, 1))));
+		var start = helper.absolutePos(new BlockPos(1, 100, 1));
+		// This synchronous flight crosses several chunks without a player ticket following the chair.
+		for (int distance = 0; distance <= 96; distance += 16) {
+			helper.getLevel().getChunkAt(start.south(distance));
+		}
+		chair.setPos(Vec3.atCenterOf(start));
 		chair.place(false, 10);
 		var pilot = helper.makeMockPlayer(GameType.SURVIVAL);
 		helper.assertTrue(pilot.startRiding(chair, true, true) && chair.launch(), "Could not start glide test");
 		chair.control(new RocketChairInputPayload(0, 90, false, false));
-		for (int tick = 0; tick < 30; tick++) { chair.tick(); }
+		for (int tick = 0; tick < 4; tick++) {
+			chair.tick();
+		}
+		helper.assertTrue(!chair.running() && chair.fuel() == 10, "Charge consumed flight time");
+		for (int tick = 0; tick < 29; tick++) {
+			chair.tick();
+		}
+		helper.assertTrue(chair.running() && chair.fuel() > 0, "Engine cut out early");
+		chair.tick();
 		var coast = chair.getDeltaMovement();
-		helper.assertTrue(!chair.running() && coast.z > 0.3, "Fuel exhaustion erased momentum");
+		helper.assertTrue(!chair.running() && chair.fuel() == 0 && coast.z > 0.3, "Fuel exhaustion erased momentum");
 		chair.tick();
 		helper.assertTrue(chair.getDeltaMovement().z > coast.z * 0.996 && chair.getDeltaMovement().y < coast.y, "Expected ballistic coast");
-		for (int tick = 0; tick < 24; tick++) { chair.tick(); }
+		// Check alignment with the actual trajectory before checking the steeper late descent.
+		for (int tick = 1; tick < 25; tick++) {
+			chair.tick();
+		}
+		var descent = chair.getDeltaMovement();
+		var axis = new Vec3(chair.attitude(1).transformPositiveY(new Vector3f()));
+		helper.assertTrue(descent.y < 0 && descent.z > 0 && axis.y < 0 && axis.dot(descent.normalize()) > 0.98,
+				"Chair failed to follow its ballistic descent at 25 ticks");
+		for (int tick = 25; tick < 30; tick++) {
+			chair.tick();
+		}
 		helper.assertTrue(chair.attitude(1).transformPositiveY(new Vector3f()).y < -0.7, "Chair did not tip down");
 		chair.feed(new ItemStack(Items.BLAZE_POWDER), pilot, true);
 		chair.control(new RocketChairInputPayload(0, 0, true, false));

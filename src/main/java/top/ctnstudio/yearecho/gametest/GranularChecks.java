@@ -359,6 +359,16 @@ public final class GranularChecks {
 	private static void checkHandoff(GameTestHelper helper, GrainSnapshot old, GrainSnapshot replacement) {
 		RegionLedger ledger = new RegionLedger();
 		RegionReconciliation client = new RegionReconciliation();
+		record Session(String dimension, long chunk) {}
+		Session origin = new Session("overworld", 7L);
+		long pending = client.beginCapture();
+		helper.assertTrue(!client.finishCapture(pending, origin, new Session("nether", 7L))
+				&& !client.finishCapture(pending, origin, new Session("overworld", 7L))
+				&& !client.finishCapture(pending, origin, null), "Stale world wrote a region");
+		long currentCapture = client.beginCapture();
+		helper.assertTrue(client.finishCapture(currentCapture, origin, origin)
+				&& !client.finishCapture(pending, origin, origin)
+				&& !client.finishCapture(currentCapture, origin, origin), "Late or duplicate readback overwrote new state");
 		RegionLedger.Entry first = ledger.update(7, 1, 0, old);
 		client.received(7, false, null, first.version());
 		helper.assertTrue(!client.replace(7), "Initial fetch discarded new local grains");

@@ -372,6 +372,7 @@ public final class FestivalGameTests {
 		checkStageImpact(helper, player, true);
 		ChainProgressChecks.verify(helper, player);
 		HearthGameTests.verify(helper, player);
+		CreativeSlotChecks.verify(helper, player);
 		var level = helper.getLevel();
 		var pos = helper.absolutePos(new BlockPos(0, 30, 0));
 		level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());

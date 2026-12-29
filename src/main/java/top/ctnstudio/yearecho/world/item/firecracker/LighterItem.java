@@ -24,7 +24,7 @@ import org.jetbrains.annotations.NotNull;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 
 public class LighterItem extends Item {
-	public static final int MAX_DURABILITY = 64;
+	public static final int MAX_DURABILITY = 128;
 
 	public LighterItem(Item.Properties properties) {
 		super(properties.durability(MAX_DURABILITY));
@@ -57,7 +57,7 @@ public class LighterItem extends Item {
 			if (CampfireBlock.canLight(state) || CandleBlock.canLight(state) || CandleCakeBlock.canLight(state)) {
 				level.playSound(player, clickedPos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS,
 						0.85F, level.getRandom().nextFloat() * 0.4F + 0.9F);
-				level.setBlock(clickedPos, state.setValue(BlockStateProperties.LIT, true), Block.UPDATE_ALL_IMMEDIATE);
+				if (!level.setBlock(clickedPos, state.setValue(BlockStateProperties.LIT, true), Block.UPDATE_ALL_IMMEDIATE)) return InteractionResult.FAIL;
 				level.gameEvent(player, GameEvent.BLOCK_CHANGE, clickedPos);
 			} else {
 				if (!(stack.getItem() instanceof LighterItem)) return InteractionResult.PASS;
@@ -66,7 +66,7 @@ public class LighterItem extends Item {
 				level.playSound(player, firePos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS,
 						0.85F, level.getRandom().nextFloat() * 0.4F + 0.9F);
 				BlockState fireState = BaseFireBlock.getState(level, firePos);
-				level.setBlock(firePos, fireState, Block.UPDATE_ALL_IMMEDIATE);
+				if (!level.setBlock(firePos, fireState, Block.UPDATE_ALL_IMMEDIATE)) return InteractionResult.FAIL;
 				level.gameEvent(player, GameEvent.BLOCK_PLACE, clickedPos);
 				if (player instanceof ServerPlayer serverPlayer) {
 					CriteriaTriggers.PLACED_BLOCK.trigger(serverPlayer, firePos, stack);

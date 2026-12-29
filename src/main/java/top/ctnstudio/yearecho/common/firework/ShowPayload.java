@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.common.firework;
 
+import top.ctnstudio.yearecho.api.firework.FireworkProgram;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -15,7 +16,7 @@ public record ShowPayload(int menuId, int revision, boolean quick, String data) 
 	private static final StreamCodec<ByteBuf, ShowPayload> CODEC = StreamCodec.composite(
 			ByteBufCodecs.INT, ShowPayload::menuId, ByteBufCodecs.INT, ShowPayload::revision,
 			ByteBufCodecs.BOOL, ShowPayload::quick,
-			ByteBufCodecs.stringUtf8(2048), ShowPayload::data, ShowPayload::new);
+			ByteBufCodecs.stringUtf8(FireworkProgram.MAX_LENGTH), ShowPayload::data, ShowPayload::new);
 
 	@SubscribeEvent
 	public static void register(RegisterPayloadHandlersEvent event) {

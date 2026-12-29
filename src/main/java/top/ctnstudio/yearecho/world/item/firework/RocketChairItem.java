@@ -39,7 +39,7 @@ public class RocketChairItem extends Item implements GeoItem {
 	}
 
 	private static float fuel(ItemStack stack) {
-		return stack.getOrDefault(YearEchoDataComponents.ROCKET_CHAIR_FUEL.get(), 0F);
+		return stack.getOrDefault(YearEchoDataComponents.ROCKET_CHAIR_FUEL.get(), 50F);
 	}
 
 	@Override

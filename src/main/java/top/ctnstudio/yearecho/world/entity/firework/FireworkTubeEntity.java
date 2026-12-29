@@ -12,6 +12,7 @@ import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import net.minecraft.server.level.ServerPlayer;
+import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import top.ctnstudio.yearecho.world.entity.festival.NianBeast;
 import java.util.Comparator;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -27,6 +28,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -201,7 +203,7 @@ public class FireworkTubeEntity extends FireworkCarrierEntity implements GeoEnti
 		if (FuseIgnitionUtil.isIgniter(stack)) {
 			if (isSpentTube()) return InteractionResult.PASS;
 			if (level() instanceof ServerLevel server) {
-				ignite(player.getUUID());
+				if (!igniteInOrder(player.getUUID())) return InteractionResult.PASS;
 				FuseIgnitionUtil.consumeIgniter(player, hand, stack);
 				YearEchoSounds.ignite(server, this);
 			}
@@ -290,7 +292,7 @@ public class FireworkTubeEntity extends FireworkCarrierEntity implements GeoEnti
 			Vec3 movement = getDeltaMovement();
 			int deadline = MAX_FLIGHT_TICKS + flightDurationBonusTicks(10);
 			if (shot == null) {
-				movement = FireworkFlightUtil.accelerate(isSkyMonkey() ? movement.normalize() : flightDirection(), movement, ACCELERATION, MAX_SPEED);
+				movement = FireworkFlightUtil.accelerate(movement.normalize(), movement, ACCELERATION, MAX_SPEED);
 			} else {
 				deadline = shot.trigger() == FireworkProgram.Trigger.TIMER ? (shot.flight() + 1) * 10 : 120;
 				movement = switch (shot.trigger()) {
@@ -300,9 +302,17 @@ public class FireworkTubeEntity extends FireworkCarrierEntity implements GeoEnti
 				};
 			}
 			setDeltaMovement(movement);
+			Vec3 start = position();
 			boolean carrying = moveInFlight(server, movement);
+			if (!carrying && (horizontalCollision || verticalCollision)) {
+				Vec3 moved = position().subtract(start);
+				setDeltaMovement(Math.abs(moved.x - movement.x) > 1E-5 ? -movement.x : movement.x,
+						Math.abs(moved.y - movement.y) > 1E-5 ? -movement.y : movement.y,
+						Math.abs(moved.z - movement.z) > 1E-5 ? -movement.z : movement.z);
+				hurtMarked = true;
+			}
 			setFlightTicks(getFlightTicks() + 1);
-			boolean triggered = shot != null && switch (shot.trigger()) {
+			boolean triggered = hitsLiving(server, start) || shot != null && switch (shot.trigger()) {
 				case APEX -> getDeltaMovement().y <= 0.0;
 				case IMPACT -> !carrying && (horizontalCollision || verticalCollision);
 				case TIMER -> false;
@@ -344,7 +354,22 @@ public class FireworkTubeEntity extends FireworkCarrierEntity implements GeoEnti
 		return hit;
 	}
 
+	private boolean hitsLiving(ServerLevel server, Vec3 start) {
+		if (!isSkyMonkey()) return false;
+		Vec3 end = getBoundingBox().getCenter();
+		Vec3 from = start.add(end.subtract(position()));
+		return !server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().expandTowards(start.subtract(position())),
+				target -> target.isAlive() && !target.isSpectator() && (getFlightTicks() > 2 || !target.getUUID().equals(ownerUuid))
+						&& (target.getBoundingBox().intersects(getBoundingBox())
+						|| target.getBoundingBox().inflate(getBbWidth() / 2).clip(from, end).isPresent())).isEmpty();
+	}
+
 	private void launch(ServerLevel server) {
+		if (isSkyMonkey() && ownerUuid != null && server.getEntity(ownerUuid) instanceof ServerPlayer operator) {
+			FestivalAchievements.award(operator, 21);
+		}
+		completeRackShot(server);
+		recordLaunch(server, ownerUuid);
 		sendLaunchVisual(server, position());
 		detachGlue();
 		releaseRack();

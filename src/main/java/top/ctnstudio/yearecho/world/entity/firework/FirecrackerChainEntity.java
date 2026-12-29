@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.world.entity.firework;
 
+import top.ctnstudio.yearecho.util.server.firecracker.FuseInventory;
+import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import top.ctnstudio.yearecho.server.firecracker.FirecrackerScheduler;
 import com.geckolib.animatable.GeoEntity;
@@ -124,6 +126,13 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		if (fuse == null) {
 			return;
 		}
+		if (fuse.wasEnvironmentExposed()) {
+			int full = FirecrackerChainItem.remaining(stack) * STRING_POP_INTERVAL_TICKS;
+			long now = FuseState.now(server);
+			var resumed = new FuseState(fuse.id(), full, Math.min(fuse.deadline(), now + full), fuse.owner());
+			FuseInventory.write(stack, resumed.withEnvironmentExposed(true));
+			return;
+		}
 		int duration = (FirecrackerChainItem.remaining(stack) - 1) * STRING_POP_INTERVAL_TICKS;
 		stack.set(YearEchoDataComponents.FUSE.get(), new FuseState(fuse.id(), Math.max(1, duration),
 				FuseState.now(server) + duration, fuse.owner()));
@@ -160,7 +169,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 			return false;
 		}
 		int initialPops = fuse.duration() / STRING_POP_INTERVAL_TICKS;
-		return initialPops >= FirecrackerChainItem.remaining(stack) && initialPops < STRING_CRACKER_COUNT;
+		return initialPops >= FirecrackerChainItem.remaining(stack) && initialPops <= STRING_CRACKER_COUNT;
 	}
 
 	public static boolean tickHeld(ServerLevel server, Player player, ItemStack stack, long now) {
@@ -284,20 +293,25 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 	}
 
 	public void ignite(ServerLevel server, @Nullable UUID owner) {
-		if (isRemoved() || isBurning()) {
+		if (isRemoved() || isBurning() || !FuseExposure.canLight(this, entityData.get(ITEM))) {
 			return;
 		}
 
-		environmentExposed = false;
+		ItemStack item = recoveryStack();
+		int saved = FuseExposure.takeRemaining(item);
+		if (saved > 0) {
+			setItem(item);
+		}
+		environmentExposed = saved > 0 && FuseExposure.exposure(server, position(), getBoundingBox()) > 0;
 		this.burnOwner = owner;
 		YearEchoSounds.ignite(server, this);
 		entityData.set(BURNING, true);
 		PyroProgress.entityLit(this, burnOwner);
-		schedulePop(STRING_POP_INTERVAL_TICKS);
+		schedulePop(saved == 0 ? STRING_POP_INTERVAL_TICKS : 1 + (saved - 1) % STRING_POP_INTERVAL_TICKS);
 	}
 
 	public void igniteFromWire(ServerLevel server, @Nullable UUID owner) {
-		if (isRemoved() || isBurning()) {
+		if (isRemoved() || isBurning() || !FuseExposure.canLight(this, entityData.get(ITEM))) {
 			return;
 		}
 		ignite(server, owner);
@@ -310,7 +324,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 
 	@Override
 	public void armChainFuse(ServerLevel server, @Nullable UUID owner, long targetTick) {
-		if (isRemoved() || isBurning()) {
+		if (isRemoved() || isBurning() || !FuseExposure.canLight(this, entityData.get(ITEM))) {
 			return;
 		}
 		if (owner != null) {
@@ -417,6 +431,10 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 			return false;
 		}
 
+		ItemStack paused = recoveryStack();
+		int laterPops = STRING_CRACKER_COUNT - getPoppedCount() - 1;
+		FuseExposure.saveRemaining(paused, laterPops * STRING_POP_INTERVAL_TICKS + Math.max(1, nextPopDelay));
+		setItem(paused);
 		entityData.set(BURNING, false);
 		return true;
 	}
@@ -452,11 +470,19 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 	}
 
 	private void passFire(ServerLevel server) {
-		if (resolveRopeAnchor(server) instanceof FirecrackerChainEntity next && !next.isBurning()) {
-			PyroProgress.relayString(server, this, burnOwner, () -> next.ignite(server, burnOwner));
-			// 同一刻尚未更新的上一挂也从下一刻开始倒计时。
-			next.chainTriggerTick = FuseState.now(server) + 1;
+		PyroProgress.completedString(server, this, burnOwner);
+		if (resolveRopeAnchor(server) instanceof FirecrackerChainEntity parent) {
+			relay(server, parent);
 		}
+		if (PropTicks.ropeChild(this, FirecrackerChainEntity.class) instanceof FirecrackerChainEntity child) {
+			relay(server, child);
+		}
+	}
+
+	private void relay(ServerLevel server, FirecrackerChainEntity next) {
+		if (next.isBurning() || next.isRemoved()) return;
+		PyroProgress.relayString(server, this, burnOwner, () -> next.ignite(server, burnOwner));
+		next.chainTriggerTick = FuseState.now(server) + 1;
 	}
 
 	@Override
@@ -488,11 +514,14 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 		if (waxing.consumesAction()) {
 			return waxing;
 		}
-		if (FuseIgnitionUtil.isIgniter(stack)) {
+		if (FuseIgnitionUtil.isIgniter(stack) && FuseExposure.canLight(this, item)) {
 			if (level() instanceof ServerLevel server) {
 				if (IncenseItem.isLit(stack)) { IncenseItem.litCracker(player); }
 				FuseIgnitionUtil.consumeIgniter(player, hand, stack);
 				ignite(server, player.getUUID());
+				if (isBurning() && IncenseItem.isLit(stack)) {
+					PyroProgress.incenseLit(server, this);
+				}
 			}
 			return InteractionResult.SUCCESS;
 		}

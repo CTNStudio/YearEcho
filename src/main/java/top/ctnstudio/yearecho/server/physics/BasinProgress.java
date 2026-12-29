@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.server.physics;
 
+import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import top.ctnstudio.yearecho.api.physics.PhysicsWorld;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -58,12 +59,16 @@ public class BasinProgress {
 	public static Flight launched(FlyingBasinEntity basin, BlastField field, @Nullable UUID launcher) {
 		var box = EntityContactBoxes.at(basin);
 		Vec3 offset = field.origin().subtract(box.center());
-		boolean underneath = !basin.isBucket() && box.axisY().y < -0.5 && offset.y <= 0.0
+		boolean underneath = box.axisY().y < -0.5 && offset.y <= 0.0
 				&& Math.abs(offset.dot(box.axisX())) <= box.halfExtents().x
 				&& Math.abs(offset.dot(box.axisZ())) <= box.halfExtents().z;
 		boolean device = IGNITERS.containsKey(field) || field.origin().equals(TNT.get(basin.level()));
 		UUID igniter = IGNITERS.get(field);
-		return new Flight(igniter != null ? igniter : launcher, basin.getY(), underneath, device);
+		UUID owner = igniter != null ? igniter : launcher;
+		if (underneath && owner != null && basin.getDeltaMovement().y > 0 && basin.level() instanceof ServerLevel level) {
+			FestivalAchievements.award(level.getServer().getPlayerList().getPlayer(owner), 16);
+		}
+		return new Flight(owner, basin.getY(), underneath, device && !basin.isBucket());
 	}
 
 	private static boolean standing(ServerPlayer player, FlyingBasinEntity basin) {
@@ -97,8 +102,9 @@ public class BasinProgress {
 			return;
 		}
 		if (!player.onGround() && !player.isInWater()) {
-			if (player.getY() > ride.startY + 0.1) {
+			if (!ride.rose && player.getY() > ride.startY + 0.1) {
 				ride.rose = true;
+				FestivalAchievements.award(player, 17);
 			}
 			return;
 		}

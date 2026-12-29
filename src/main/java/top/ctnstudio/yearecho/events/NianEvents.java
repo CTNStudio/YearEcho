@@ -1,5 +1,8 @@
 package top.ctnstudio.yearecho.events;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.state.BlockState;
+import top.ctnstudio.yearecho.world.block.crop.IngredientCropBlock;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -124,24 +127,44 @@ public final class NianEvents {
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void harvest(BlockDropsEvent event) {
+		if (event.getState().getBlock() instanceof IngredientCropBlock) return;
 		if (!(event.getBreaker() instanceof ServerPlayer player) || player.isCreative()) return;
-		var state = event.getState();
-		boolean wart = state.is(Blocks.NETHER_WART) && state.getValue(NetherWartBlock.AGE) == NetherWartBlock.MAX_AGE;
-		if (!wart && (!(state.getBlock() instanceof CropBlock crop) || !crop.isMaxAge(state))) return;
+
+		Item reward = harvestReward(event.getState());
+		if (reward == null) return;
+
 		var pos = event.getPos();
 		ServerLevel level = player.level();
 		if (level.getEntitiesOfClass(NianBeast.class, new AABB(pos).inflate(48), beast -> beast.snowingAt(pos)).isEmpty()) return;
-		// Vanilla crops use binomial_with_bonus_count. Two additional trials leave the original tool and drops intact.
+
+		int count = bonusCount(level, reward == Items.NETHER_WART);
+		if (count > 0) {
+			event.getDrops().add(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(reward, count)));
+		}
+	}
+
+	private static Item harvestReward(BlockState state) {
+		if (state.is(Blocks.NETHER_WART)) {
+			return state.getValue(NetherWartBlock.AGE) == NetherWartBlock.MAX_AGE ? Items.NETHER_WART : null;
+		}
+		if (!(state.getBlock() instanceof CropBlock crop) || !crop.isMaxAge(state)) return null;
+
+		if (state.is(Blocks.WHEAT)) return Items.WHEAT_SEEDS;
+		if (state.is(Blocks.BEETROOTS)) return Items.BEETROOT_SEEDS;
+		if (state.is(Blocks.CARROTS)) return Items.CARROT;
+		if (state.is(Blocks.POTATOES)) return Items.POTATO;
+		return null;
+	}
+
+	private static int bonusCount(ServerLevel level, boolean wart) {
+		if (wart) return level.getRandom().nextInt(3);
+
 		int count = 0;
-		if (wart) {
-			count = level.getRandom().nextInt(3);
-		} else {
-			for (int i = 0; i < 2; i++) {
-				if (level.getRandom().nextFloat() < 0.5714286F) { count++; }
+		for (int i = 0; i < 2; i++) {
+			if (level.getRandom().nextFloat() < 0.5714286F) {
+				count++;
 			}
 		}
-		if (count == 0) return;
-		var seed = state.is(Blocks.WHEAT) ? Items.WHEAT_SEEDS : state.is(Blocks.BEETROOTS) ? Items.BEETROOT_SEEDS : state.getBlock().asItem();
-		event.getDrops().add(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(seed, count)));
+		return count;
 	}
 }

@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.projectile.firecracker;
 
+import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
 import top.ctnstudio.yearecho.util.firecracker.FirecrackerAdhesion;
@@ -64,6 +65,9 @@ public class ThrownFirecracker extends PhysicsPropEntity implements BowProjectil
 	private final AnimatableInstanceCache animatableCache = GeckoLibUtil.createInstanceCache(this);
 	@Nullable
 	private UUID ownerUuid;
+	private UUID placedBy;
+	private boolean bowShot;
+	private long landedAt = Long.MIN_VALUE;
 	private boolean queued;
 
 	public ThrownFirecracker(EntityType<? extends ThrownFirecracker> type, Level level) {
@@ -149,7 +153,36 @@ public class ThrownFirecracker extends PhysicsPropEntity implements BowProjectil
 		return null;
 	}
 
+	public void shotFromBow() {
+		bowShot = true;
+	}
+
+	public void awardBurst(ServerLevel level) {
+		if (ownerUuid == null) return;
+		var player = level.getServer().getPlayerList().getPlayer(ownerUuid);
+		if (ropeAnchorId() != null && level.getEntity(ropeAnchorId()) instanceof net.minecraft.world.entity.LivingEntity) {
+			FestivalAchievements.award(player, 11);
+		}
+		if (FirecrackerWaterproof.hasCoating(getItem()) && level.isRainingAt(blockPosition())) {
+			FestivalAchievements.award(player, 13);
+		}
+		if (bowShot) {
+			FestivalAchievements.award(player, 5);
+		}
+		long now = level.getGameTime();
+		if (isMatchCracker() && landedAt != Long.MIN_VALUE && now >= landedAt && now - landedAt <= 4) {
+			FestivalAchievements.award(player, 2);
+		}
+	}
+
+	public @Nullable UUID placer() {
+		return placedBy;
+	}
+
 	public void setOwner(@Nullable Entity owner) {
+		if (owner instanceof Player && placedBy == null) {
+			placedBy = owner.getUUID();
+		}
 		ownerUuid = owner != null ? owner.getUUID() : null;
 	}
 
@@ -198,6 +231,9 @@ public class ThrownFirecracker extends PhysicsPropEntity implements BowProjectil
 	@Override
 	protected boolean onGroundContact(AABB bounds) {
 		if (!isAirborne() || !(level() instanceof ServerLevel server)) return false;
+		if (landedAt == Long.MIN_VALUE) {
+			landedAt = server.getGameTime();
+		}
 		var foot = new Vec3(bounds.getCenter().x, bounds.minY, bounds.getCenter().z);
 		if (!PotTransfer.atMouth(server, foot, getItem(), getOwner())) return false;
 		discard();
@@ -242,12 +278,17 @@ public class ThrownFirecracker extends PhysicsPropEntity implements BowProjectil
 				burst(server, position, blastOwner);
 				return;
 			}
-			if (!isLit() && FuseIgnitionUtil.isTouchingFireHazard(server, this)) {
+			if (!isLit() && FuseExposure.canLight(this, getItem()) && FuseIgnitionUtil.isTouchingFireHazard(server, this)) {
 				ItemStack lit = getItem().copyWithCount(1);
-				lit.set(YearEchoDataComponents.FUSE.get(), FuseState.ignite(server, ownerUuid, fuseDuration()));
+				lit.set(YearEchoDataComponents.FUSE.get(), FuseExposure.ignite(server, lit, ownerUuid, fuseDuration()));
 				setItem(lit);
 				YearEchoSounds.ignite(server, this);
 				PyroProgress.lit(server, ownerUuid);
+			}
+			if (ropeAnchorId() != null && server.getEntity(ropeAnchorId()) instanceof net.minecraft.server.level.ServerPlayer wearer
+					&& wearer.isInWater() && isLit()) {
+				detachGlue();
+				FestivalAchievements.award(wearer, 12);
 			}
 			FuseExposure.tickThrown(server, this);
 			checkFuse(server);
@@ -289,11 +330,12 @@ public class ThrownFirecracker extends PhysicsPropEntity implements BowProjectil
 					coated -> setItem(coated
 							? FirecrackerWaterproof.applyCoating(getItem()) : FirecrackerWaterproof.removeCoating(getItem())));
 		}
-		if (!isLit() && isMatchCracker() && !player.isShiftKeyDown()) {
+		if (!isLit() && isMatchCracker() && !player.isShiftKeyDown() && FuseExposure.canLight(this, getItem())) {
 			if (level() instanceof ServerLevel server) {
 				ItemStack lit = getItem().copyWithCount(1);
-				lit.set(YearEchoDataComponents.FUSE.get(), FuseState.ignite(server, player.getUUID(), FuseState.MATCH_CRACKER_DURATION));
+				lit.set(YearEchoDataComponents.FUSE.get(), FuseExposure.ignite(server, lit, player.getUUID(), FuseState.MATCH_CRACKER_DURATION));
 				setItem(lit);
+				PyroProgress.handLit(server, lit, false);
 				ownerUuid = player.getUUID();
 				YearEchoSounds.ignite(server, this);
 				PyroProgress.lit(server, ownerUuid);
@@ -302,13 +344,14 @@ public class ThrownFirecracker extends PhysicsPropEntity implements BowProjectil
 			return InteractionResult.SUCCESS;
 		}
 
-		if (!isLit() && FuseIgnitionUtil.isIgniter(held)) {
+		if (!isLit() && FuseIgnitionUtil.isIgniter(held) && FuseExposure.canLight(this, getItem())) {
 			if (level() instanceof ServerLevel server) {
 				ItemStack lit = getItem().copyWithCount(1);
-				lit.set(YearEchoDataComponents.FUSE.get(), FuseState.ignite(server, player.getUUID(), fuseDuration()));
+				lit.set(YearEchoDataComponents.FUSE.get(), FuseExposure.ignite(server, lit, player.getUUID(), fuseDuration()));
 				setItem(lit);
+				PyroProgress.handLit(server, lit, false);
 				ownerUuid = player.getUUID();
-				if (IncenseItem.isLit(held)) { IncenseItem.litCracker(player); }
+				if (IncenseItem.isLit(held)) { IncenseItem.litCracker(player, lit); }
 				FuseIgnitionUtil.consumeIgniter(player, hand, held);
 				YearEchoSounds.ignite(server, this);
 				PyroProgress.lit(server, ownerUuid);
@@ -351,6 +394,11 @@ public class ThrownFirecracker extends PhysicsPropEntity implements BowProjectil
 	protected void addAdditionalSaveData(ValueOutput values) {
 		super.addAdditionalSaveData(values);
 		CompoundTag tag = new CompoundTag();
+		tag.putBoolean("BowShot", bowShot);
+		if (placedBy != null) {
+			tag.store("PlacedBy", UUIDUtil.CODEC, placedBy);
+		}
+		tag.putLong("LandedAt", landedAt);
 		ItemStack stack = getItem();
 		if (!stack.isEmpty()) {
 			values.store(ITEM_TAG, ItemStack.CODEC, stack);
@@ -366,6 +414,9 @@ public class ThrownFirecracker extends PhysicsPropEntity implements BowProjectil
 		super.readAdditionalSaveData(values);
 		CompoundTag tag = values.read("thrown_firecracker", CompoundTag.CODEC).orElseGet(CompoundTag::new);
 		values.read(ITEM_TAG, ItemStack.CODEC).ifPresent(this::setItem);
+		placedBy = tag.read("PlacedBy", UUIDUtil.CODEC).orElse(null);
+		bowShot = tag.getBooleanOr("BowShot", false);
+		landedAt = tag.getLongOr("LandedAt", Long.MIN_VALUE);
 		ownerUuid = tag.read(OWNER_TAG, UUIDUtil.CODEC).orElse(null);
 	}
 

@@ -3,6 +3,8 @@ package top.ctnstudio.yearecho.client.firework;
 import top.ctnstudio.yearecho.client.gui.FestivalWidgets.Tile;
 import top.ctnstudio.yearecho.client.gui.FestivalWidgets;
 import top.ctnstudio.yearecho.common.firework.WorkbenchCost;
+import top.ctnstudio.yearecho.common.firework.WorkshopSupply;
+import top.ctnstudio.yearecho.api.firework.FireworkCanvas;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.world.item.firecracker.FirecrackerChainItem;
 import top.ctnstudio.yearecho.client.decoration.CrackerPreview;
@@ -11,6 +13,8 @@ import java.nio.file.Path;
 import java.nio.file.Files;
 import java.io.IOException;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -30,6 +34,7 @@ import top.ctnstudio.yearecho.common.firework.ShowItems;
 import top.ctnstudio.yearecho.common.firework.ShowPayload;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -63,6 +68,13 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 	private int fuse;
 	private int interval;
 	private long pattern;
+	private int product;
+	private int batches = 1;
+	private CanvasEditor editor;
+	private boolean naming;
+	private String blueprintName = "";
+	private long playing;
+	private int playingIndex;
 	private Shot copy;
 	private Shot preview;
 
@@ -80,8 +92,16 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 		}
 	}
 
+	private ItemStack baseItem() {
+		var input = menu.getSlot(0).getItem();
+		return input.isEmpty() ? WorkshopSupply.product(product, batches) : input;
+	}
+
 	private void resetInput() {
-		ItemStack stack = menu.getSlot(0).getItem();
+		ItemStack stack = menu.getSlot(0).getItem().isEmpty() ? WorkshopSupply.product(inventory, product, batches) : baseItem();
+		naming = false;
+		editor = null;
+		playing = 0;
 		revision = menu.revision();
 		quote = null;
 		lastOrder = "";
@@ -104,11 +124,32 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 			selected = first;
 		}
 		initial = ShowItems.count(stack) > 0 ? WorkbenchOrder.original(stack) : new FireworkProgram(1, 20, List.of(Shot.festival()));
-		slots.addAll(initial.shots());
-		fuse = initial.fuse();
-		interval = initial.interval();
+		var plan = FireworkProgram.decode(ShowItems.data(menu.blueprint()));
+		if (plan != null && menu.getSlot(0).getItem().isEmpty() && (cracker != null || plan.shots().size() != initial.shots().size())) {
+			product = switch (plan.shots().size()) {
+				case 4 -> 1;
+				case 8 -> 2;
+				case 1 -> 3;
+				default -> 0;
+			};
+			batches = 1;
+			cracker = null;
+			baseline = null;
+			initial = WorkbenchOrder.original(WorkshopSupply.product(inventory, product, batches));
+		}
+		if (plan != null && cracker == null && plan.shots().size() == initial.shots().size()) {
+			slots.addAll(plan.shots());
+		} else {
+			slots.addAll(initial.shots());
+		}
+		fuse = plan != null && plan.shots().size() == slots.size() ? plan.fuse() : initial.fuse();
+		interval = plan != null && plan.shots().size() == slots.size() ? plan.interval() : initial.interval();
 		load(slots.get(0));
 		shapePage = values[0] / 9;
+		if (ShowItems.count(stack) == 6) {
+			fuse = 16;
+			interval = 20;
+		}
 	}
 
 	private void reportPresetError() {
@@ -117,6 +158,10 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 	}
 
 	private void store() {
+		if (new FireworkProgram(fuse, interval, slots).encode().length() > FireworkProgram.MAX_LENGTH) {
+			reportPresetError();
+			return;
+		}
 		var program = new FireworkProgram(fuse, interval, slots);
 		try {
 			Files.createDirectories(PRESET_PATH.getParent());
@@ -150,7 +195,12 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 	private void update() {
 		load(new Shot(Shape.values()[values[0]], values[1], values[2], values[3], values[4] == 1, values[5] == 1,
 				values[6], values[7], values[8], values[9], values[10], FireworkProgram.Trigger.values()[values[11]],
-				FireworkProgram.Action.values()[values[12]], pattern));
+				FireworkProgram.Action.values()[values[12]], pattern,
+				values[0] == Shape.CUSTOM.ordinal() ? preview.canvas() : FireworkCanvas.EMPTY, false).editedFrom(preview));
+	}
+
+	private String canvasLabel(String key, String fallback) {
+		return Component.translatableWithFallback("show.yearecho.canvas_" + key, fallback).getString();
 	}
 
 	private String label(String key) { return Component.translatable("show.yearecho." + key).getString(); }
@@ -236,8 +286,16 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 		int space = span - right - 7;
 		graphics.fill(0, 0, width, height, 0x86000000);
 		tile(graphics, Tile.PANEL, 0, 0, span, panelHeight());
-		text(graphics, title.getString(), 8, 6, divider() - 8, FestivalWidgets.INK, false);
-		String caption = cracker != null ? menu.getSlot(0).getItem().getHoverName().getString() : label("shot") + " " + (selected + 1) + " / " + slots.size() + "   " + shape(preview.shape());
+		if (editor != null || naming) {
+			for (var slot : menu.slots) {
+				tile(graphics, Tile.SLOT, slot.x - 1, slot.y - 1, 18, 18);
+			}
+			editorPanel(graphics);
+			return;
+		}
+		advancePreview();
+		productControls(graphics);
+		String caption = cracker != null ? baseItem().getHoverName().getString() : label("shot") + " " + (selected + 1) + " / " + slots.size() + "   " + shape(preview.shape());
 		text(graphics, noticeTicks > 0 ? notice : caption, right, 6, space - 22, FestivalWidgets.INK, false);
 		button(graphics, span - 22, 3, 15, 13, "×", false, this::onClose);
 		for (int index = 0; index < 4; index++) {
@@ -263,6 +321,33 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 		if (!hint.isEmpty()) { graphics.setTooltipForNextFrame(font, Component.literal(hint), mouseX, mouseY); }
 	}
 
+	private void advancePreview() {
+		if (playing != 0 && System.nanoTime() - playing >= interval * 50_000_000L) {
+			if (++playingIndex < slots.size()) {
+				select(playingIndex);
+				start = playing = System.nanoTime();
+			} else {
+				playing = 0;
+			}
+		}
+	}
+
+	private void productControls(GuiGraphicsExtractor graphics) {
+		if (menu.getSlot(0).getItem().isEmpty()) {
+			button(graphics, 6, 3, 76, 13, baseItem().getHoverName().getString(), false, () -> {
+				product = (product + 1) % WorkshopSupply.TYPES;
+				batches = 1;
+				resetInput();
+			});
+			button(graphics, 83, 3, 13, 13, "-", false, batches > 1 ? () -> batches-- : null);
+			text(graphics, Integer.toString(batches), 96, 6, 14, FestivalWidgets.INK, true);
+			var next = WorkshopSupply.product(product, batches + 1);
+			button(graphics, 110, 3, 13, 13, "+", false, next.getCount() <= next.getMaxStackSize() ? () -> batches++ : null);
+		} else {
+			text(graphics, title.getString(), 8, 6, divider() - 8, FestivalWidgets.INK, false);
+		}
+	}
+
 	private double phase() {
 		return frozen ? stopped : ((System.nanoTime() - start) / 50_000_000.0 % preview.duration()) / preview.duration();
 	}
@@ -272,9 +357,8 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 		int originX = left() + previewLeft();
 		int originY = top() + previewTop();
 		FestivalWidgets.sky(graphics, left() + 7, originY, divider() - 10, side);
-		boolean grid = preview.shape() == Shape.CUSTOM && tab == 0;
-		if (grid) { drawPattern(graphics, originX, originY, side); }
-		else { drawBloom(graphics, originX, originY, side); }
+		boolean grid = preview.shape() == Shape.CUSTOM && tab == 0 && preview.canvas().encode().isEmpty();
+		if (grid) { drawPattern(graphics, originX, originY, side); } else { drawBloom(graphics, originX, originY, side); }
 		drawPlayback(graphics, grid);
 	}
 
@@ -292,7 +376,7 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 	private void drawBloom(GuiGraphicsExtractor graphics, int originX, int originY, int side) {
 		double time = phase();
 		graphics.enableScissor(originX + 2, originY + 2, originX + side - 2, originY + side - 2);
-		for (int index = 0; index < BloomPattern.pointCount(preview); index++) {
+		for (int index = 0; index < Math.max(BloomPattern.pointCount(preview), preview.canvas().size()); index++) {
 			if (!BloomPattern.visible(preview, index, time)) continue;
 			for (int tail = preview.trail() ? 2 : 0; tail >= 0; tail--) {
 				double moment = Math.max(0, time - tail * 0.04);
@@ -313,8 +397,7 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 		button(graphics, 7, bottom() - 23, span / 2 - 1, 18, label(grid ? "erase" : frozen ? "resume" : "pause"), false, () -> {
 			if (grid) { pattern = 0; update(); }
 			else {
-				if (frozen) { start = System.nanoTime() - (long)(stopped * preview.duration() * 50_000_000); frozen = false; }
-				else { stopped = phase(); frozen = true; }
+				if (frozen) { start = System.nanoTime() - (long)(stopped * preview.duration() * 50_000_000); frozen = false; } else { stopped = phase(); frozen = true; }
 			}
 		});
 		button(graphics, 7 + span / 2, bottom() - 23, span / 2, 18, label(grid ? "view" : "replay"), false, () -> {
@@ -443,15 +526,7 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 
 	private void sequence(GuiGraphicsExtractor graphics) {
 		int count = cracker == null ? slots.size() : cracker.sequence().length() / 2;
-		int begin = selected / 8 * 8;
-		for (int index = begin; index < Math.min(count, begin + 8); index++) {
-			int target = index;
-			int x = 6 + (index - begin) * 17;
-			button(graphics, x, 118, 17, 18, Integer.toString(index + 1), selected == index,
-					index < first ? null : () -> select(target));
-			int color = cracker == null ? slots.get(index).primary() : paperColor(cracker.value(index));
-			graphics.fill(left() + x + 2, top() + 132, left() + x + 15, top() + 135, 0xff000000 | color);
-		}
+		shotButtons(graphics, count);
 		button(graphics, 143, 118, 14, 18, "<", false, selected > first ? () -> move(-1) : null);
 		button(graphics, 158, 118, 14, 18, ">", false, selected + 1 < count ? () -> move(1) : null);
 		button(graphics, 173, 118, 31, 18, label("copy"), false, () -> {
@@ -489,6 +564,29 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 			}
 			notifyUser("filled");
 		});
+	}
+
+	private void shotButtons(GuiGraphicsExtractor graphics, int count) {
+		int begin = selected / 8 * 8;
+		for (int index = begin; index < Math.min(count, begin + 8); index++) {
+			int target = index;
+			int x = 6 + (index - begin) * 17;
+			button(graphics, x, 118, 17, 18, Integer.toString(index + 1), selected == index,
+					index < first ? null : () -> select(target));
+			int color = cracker == null ? slots.get(index).primary() : paperColor(cracker.value(index));
+			if (cracker == null && slots.size() == 6) {
+				var shot = slots.get(index);
+				int length = Math.max(shot.density(), shot.canvas().size());
+				for (int point = 0; point < length; point += Math.max(1, length / 160)) {
+					if (!BloomPattern.visible(shot, point, 0.75)) continue;
+					var dot = BloomPattern.point(shot, point, 0.75);
+					int col = left() + x + 8 + (int) Math.round(dot.x * 5 / shot.size());
+					int row = top() + 126 - (int) Math.round(dot.y * 5 / shot.size());
+					graphics.fill(col, row, col + 1, row + 1, 0xff000000 | BloomPattern.color(shot, point, 0.75));
+				}
+			}
+			graphics.fill(left() + x + 2, top() + 132, left() + x + 15, top() + 135, 0xff000000 | color);
+		}
 	}
 
 	private void select(int target) {
@@ -545,7 +643,7 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 			}
 		} else {
 			if (model == null) {
-				model = new CrackerPreview(Minecraft.getInstance().getResourceManager(), menu.getSlot(0).getItem());
+				model = new CrackerPreview(Minecraft.getInstance().getResourceManager(), baseItem());
 			}
 			model.render(graphics, cracker, angle, center, y);
 		}
@@ -589,7 +687,7 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 	}
 
 	private void strength(GuiGraphicsExtractor graphics, int right, int span) {
-		boolean large = menu.getSlot(0).getItem().is(YearEchoItems.FIRECRACKER_LARGE.get());
+		boolean large = baseItem().is(YearEchoItems.FIRECRACKER_LARGE.get());
 		text(graphics, label(large ? "power" : "noPower"), right, 43, span, FestivalWidgets.INK, true);
 		for (int index = 0; index <= 4; index++) {
 			int power = index;
@@ -605,29 +703,151 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 		}
 	}
 
+	private void editorPanel(GuiGraphicsExtractor graphics) {
+		if (naming) {
+			text(graphics, canvasLabel("name", "图纸名称"), 12, 15, 280, FestivalWidgets.INK, false);
+			text(graphics, blueprintName + "_", 12, 36, 296, FestivalWidgets.INK, false);
+			String data = "save:" + blueprintName + ":" + new FireworkProgram(fuse, interval, slots).encode();
+			boolean fits = data.length() <= FireworkProgram.MAX_LENGTH;
+			text(graphics, fits ? canvasLabel("cost", "保存消耗 1 张纸，原物及原图保留") : canvasLabel("limit", "图案超限，请减少笔画或颜色"), 12, 58, 296, FestivalWidgets.INK, false);
+			button(graphics, 12, 80, 100, 18, Component.translatable("gui.cancel").getString(), false, () -> naming = false);
+			button(graphics, 120, 80, 100, 18, Component.translatable("gui.done").getString(), false, !fits || blueprintName.isBlank() ? null : () -> {
+				ClientPacketDistributor.sendToServer(new ShowPayload(menu.containerId, revision, false, data));
+				naming = false;
+			});
+			return;
+		}
+		int x = left() + 6;
+		int y = top() + 6;
+		graphics.fill(x, y, x + 128, y + 128, 0xff15223b);
+		for (int i = 0; i < editor.pixels.length; i++) {
+			int ink = editor.pixels[i];
+			if (ink == 0) continue;
+			int col = x + i % 128;
+			int row = y + i / 128;
+			graphics.fill(col, row, col + 1, row + 1, 0xff000000 | WorkbenchCost.color(ink - 1));
+		}
+		for (int i = 0; i < 16; i++) {
+			int dye = i;
+			int col = 140 + i % 8 * 21;
+			int row = 5 + i / 8 * 17;
+			button(graphics, col, row, 20, 16, "", editor.ink == i + 1, () -> editor.ink = dye + 1);
+			graphics.fill(left() + col + 4, top() + row + 4, left() + col + 16, top() + row + 12,
+					0xff000000 | WorkbenchCost.color(i));
+		}
+		button(graphics, 140, 41, 84, 15, canvasLabel("pen", "画笔 ") + editor.brush, false, () -> editor.brush = editor.brush == 7 ? 1 : editor.brush + 2);
+		button(graphics, 225, 41, 82, 15, canvasLabel("clear", "清空"), false, () -> Arrays.fill(editor.pixels, (byte) 0));
+		text(graphics, canvasLabel("text", "文字 ") + editor.text + "_", 140, 60, 167, FestivalWidgets.INK, false);
+		String[] titles = {canvasLabel("h", "横排"), canvasLabel("v", "竖排"), canvasLabel("box", "方阵"), canvasLabel("shots", "逐发")};
+		for (int i = 0; i < titles.length; i++) {
+			int layout = i;
+			boolean valid = !editor.text.isBlank() && (i < 3 || editor.text.codePointCount(0, editor.text.length()) <= slots.size());
+			button(graphics, 140 + i * 42, 74, 41, 16, titles[i], false, valid ? () -> stamp(layout) : null);
+		}
+		text(graphics, canvasLabel("hint", "左绘右擦，直接键入文字"), 140, 95, 167, FestivalWidgets.INK, false);
+		button(graphics, 140, 111, 82, 18, Component.translatable("gui.cancel").getString(), false, () -> editor = null);
+		button(graphics, 224, 111, 83, 18, Component.translatable("gui.done").getString(), false, () -> {
+			load(preview.painted(editor.snapshot()));
+			editor = null;
+			tab = 1;
+		});
+	}
+
+	private void stamp(int layout) {
+		if (layout != 3) {
+			editor.stamp(editor.text, layout);
+			return;
+		}
+		int index = 0;
+		for (int code : editor.text.codePoints().toArray()) {
+			editor.stamp(Character.toString(code), 0);
+			slots.set(index, slots.get(index).painted(editor.snapshot()));
+			index++;
+		}
+		selected = 0;
+		load(slots.get(0));
+		tab = 1;
+		editor = null;
+	}
+
+	@Override
+	public boolean charTyped(CharacterEvent event) {
+		if (editor == null && !naming) return super.charTyped(event);
+		String value = event.codepointAsString();
+		if (value.equals(":") || value.chars().anyMatch(Character::isISOControl)) return true;
+		if (naming && blueprintName.length() + value.length() <= 32) {
+			blueprintName += value;
+		}
+		if (editor != null && editor.text.length() + value.length() <= 32) {
+			editor.text += value;
+		}
+		return true;
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (editor == null && !naming) return super.keyPressed(event);
+		int key = event.key();
+		if (key == 256) {
+			editor = null;
+			naming = false;
+		} else {
+			if (key == 259) {
+				String value = naming ? blueprintName : editor.text;
+				if (!value.isEmpty()) {
+					value = value.substring(0, value.offsetByCodePoints(value.length(), -1));
+				}
+				if (naming) {
+					blueprintName = value;
+				} else {
+					editor.text = value;
+				}
+			}
+		}
+		return true;
+	}
+
 	private void materials(GuiGraphicsExtractor graphics) {
-		text(graphics, inventory.getDisplayName().getString(), 7, 141, 160, FestivalWidgets.INK, false);
+		if (cracker == null) {
+			button(graphics, 7, 138, 46, 13, "128×128", false, () -> editor = new CanvasEditor(preview));
+			button(graphics, 54, 138, 53, 13, canvasLabel("save", "存图纸"), false, () -> naming = true);
+			button(graphics, 108, 138, 55, 13, playing == 0 ? canvasLabel("all", "整套试放") : canvasLabel("stop", "停止"), playing != 0, () -> {
+				if (playing != 0) {
+					playing = 0;
+					return;
+				}
+				playingIndex = 0;
+				select(0);
+				tab = 1;
+				frozen = false;
+				start = playing = System.nanoTime();
+			});
+		}
 		text(graphics, label("materials"), 177, 141, 93, FestivalWidgets.INK, false);
 		for (var slot : menu.slots) {
 			tile(graphics, Tile.SLOT, slot.x - 1, slot.y - 1, 18, 18);
 		}
-		text(graphics, label("input"), 174, 212, 29, FestivalWidgets.INK, true);
+		text(graphics, canvasLabel("plan", "图"), 181, 197, 14, FestivalWidgets.INK, true);
+		text(graphics, canvasLabel("edit", "改"), 208, 197, 14, FestivalWidgets.INK, true);
 		text(graphics, "→", 224, 212, 17, FestivalWidgets.INK, true);
 		text(graphics, label("output"), 243, 212, 41, FestivalWidgets.INK, true);
 		tile(graphics, Tile.SLOT, 287, 207, 18, 18);
 		ItemStack stack = menu.getSlot(0).getItem();
-		if (stack.isEmpty()) {
-			text(graphics, label("empty"), 176, 171, 135, FestivalWidgets.INK, true);
+		String plan = cracker == null ? new FireworkProgram(fuse, interval, slots).encode() : cracker.encode();
+		String encoded = stack.isEmpty() ? "make:" + product + ":" + batches + ":" + plan : plan;
+		if (encoded.length() > FireworkProgram.MAX_LENGTH) {
+			text(graphics, canvasLabel("limit", "图案超限，请减少笔画或颜色"), 174, 170, 138, 0xffae1919, true);
 			return;
 		}
-		String encoded = cracker == null ? new FireworkProgram(fuse, interval, slots).encode() : cracker.encode();
-		if (!encoded.equals(lastOrder) || prices != WorkbenchRules.client()) {
+		if (stack.isEmpty() || !encoded.equals(lastOrder) || prices != WorkbenchRules.client()) {
 			prices = WorkbenchRules.client();
 			lastOrder = encoded;
-			quote = WorkbenchOrder.quote(stack, encoded, prices);
-			materialPage = 0;
+			quote = WorkshopSupply.quote(inventory, stack, encoded, prices);
 		}
-		if (quote == null) return;
+		if (quote == null) {
+			text(graphics, label("missing"), 174, 170, 138, 0xffae1919, true);
+			return;
+		}
 
 		boolean enough = drawPrice(graphics);
 		graphics.item(quote.result(), left() + 288, top() + 208);
@@ -697,6 +917,12 @@ public class WorkbenchScreen extends AbstractContainerScreen<WorkbenchMenu> {
 	}
 
 	private boolean pixel(int across, int down) {
+		if (editor != null) {
+			if (across < 6 || across >= 134 || down < 6 || down >= 134) return false;
+			editor.paint(across - 6, down - 6, erasing);
+			return true;
+		}
+		if (naming || !preview.canvas().encode().isEmpty()) return false;
 		if (tab != 0 || preview.shape() != Shape.CUSTOM) return false;
 		int side = previewSize();
 		int size = (side - 8) / 8;

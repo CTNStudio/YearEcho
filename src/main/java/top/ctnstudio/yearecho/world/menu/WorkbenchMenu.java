@@ -10,13 +10,23 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import top.ctnstudio.yearecho.common.firework.ShowEditing;
 import top.ctnstudio.yearecho.common.firework.WorkbenchOrder;
 import top.ctnstudio.yearecho.common.firework.WorkbenchRules;
+import top.ctnstudio.yearecho.common.firework.WorkshopSupply;
+import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.registry.EnvelopeMenus;
 import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 public class WorkbenchMenu extends AbstractContainerMenu {
+	// Vanilla reuses menu ids after 100 opens. Give each server menu its own synced revision prefix.
+	private static final AtomicInteger NEXT_SESSION = new AtomicInteger();
+	private final DataSlot session = DataSlot.standalone();
+	private final Level openedIn;
+	private boolean closed;
 	private final SimpleContainer input;
 	private final DataSlot generation = DataSlot.standalone();
 	private final BlockPos position;
@@ -29,9 +39,14 @@ public class WorkbenchMenu extends AbstractContainerMenu {
 	public WorkbenchMenu(int id, Inventory inventory, BlockPos position) {
 		super(EnvelopeMenus.WORKBENCH.get(), id);
 		this.inventory = inventory;
+		this.openedIn = inventory.player.level();
+		if (inventory.player instanceof ServerPlayer) {
+			session.set(1 + Math.floorMod(NEXT_SESSION.getAndIncrement(), 32767));
+		}
+		addDataSlot(session);
 		this.position = position.immutable();
 		addDataSlot(generation);
-		input = new SimpleContainer(1) {
+		input = new SimpleContainer(2) {
 			@Override
 			public void setChanged() {
 				super.setChanged();
@@ -43,12 +58,18 @@ public class WorkbenchMenu extends AbstractContainerMenu {
 		addSlot(new Slot(input, 0, 204, 208) {
 			@Override
 			public int getMaxStackSize() {
-				return 1;
+				return 64;
 			}
 
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return WorkbenchOrder.accepts(stack);
+			}
+		});
+		addSlot(new Slot(input, 1, 177, 208) {
+			@Override
+			public boolean mayPlace(ItemStack stack) {
+				return stack.is(YearEchoItems.FIREWORK_BLUEPRINT.get());
 			}
 		});
 		for (int row = 0; row < 4; row++) {
@@ -59,13 +80,19 @@ public class WorkbenchMenu extends AbstractContainerMenu {
 		}
 	}
 
+	public ItemStack blueprint() {
+		return input.getItem(1);
+	}
+
 	public int revision() {
-		return 31 * ShowEditing.revision(input.getItem(0)) + generation.get();
+		int contents = 31 * ShowEditing.revision(input.getItem(0)) + 37 * ShowEditing.revision(blueprint());
+		return contents + (session.get() << 16) + generation.get();
 	}
 
 	@Override
 	public boolean stillValid(Player player) {
-		if (inventory.player != player || !player.isAlive() || player.isSpectator() || !player.mayBuild()) return false;
+		if (closed || inventory.player != player || player.level() != openedIn) return false;
+		if (!player.isAlive() || player.isSpectator() || !player.mayBuild()) return false;
 		if (!(player.level() instanceof ServerLevel level)) return true;
 
 		return player.distanceToSqr(position.getCenter()) <= 36 && level.hasChunkAt(position)
@@ -74,16 +101,28 @@ public class WorkbenchMenu extends AbstractContainerMenu {
 
 	public void claim(ServerPlayer player, int revision, String data, boolean quick) {
 		if (player.containerMenu != this || !stillValid(player) || player.isUsingItem() || !getCarried().isEmpty()
-				|| input.isEmpty() || revision != revision()) return;
+				|| revision != revision()) return;
 
 		var rules = WorkbenchRules.current(((ServerLevel) player.level()).getServer().getResourceManager());
-		var order = WorkbenchOrder.quote(input.getItem(0), data, rules);
+		boolean saving = data.startsWith("save:");
+		var order = saving ? WorkshopSupply.save(player, blueprint(), input.getItem(0), data)
+				: WorkshopSupply.quote(inventory, input.getItem(0), data, rules);
 		if (order == null) return;
 
+		if (!saving) {
+			var original = input.getItem(0);
+			if (original.isEmpty() && data.startsWith("make:")) {
+				String[] fields = data.split(":", 4);
+				original = WorkshopSupply.product(inventory, Integer.parseInt(fields[1]), Integer.parseInt(fields[2]));
+			}
+			WorkshopSupply.credit(player, order.result(), blueprint(), original);
+		}
 		ItemStack[] after = order.plan(inventory, player.getAbilities().instabuild, quick);
 		if (after == null) return;
 
-		input.removeItemNoUpdate(0);
+		if (!saving) {
+			input.removeItemNoUpdate(0);
+		}
 		input.setChanged();
 		for (int slot = 0; slot < after.length; slot++) {
 			if (!ItemStack.matches(inventory.getItem(slot), after[slot])) {
@@ -99,19 +138,20 @@ public class WorkbenchMenu extends AbstractContainerMenu {
 
 	@Override
 	public ItemStack quickMoveStack(Player player, int index) {
-		if (index < 0 || index >= slots.size() || !stillValid(player)) return ItemStack.EMPTY;
+		if (player.containerMenu != this || index < 0 || index >= slots.size() || !stillValid(player)) return ItemStack.EMPTY;
 
 		Slot source = getSlot(index);
 		ItemStack stack = source.getItem();
 		if (stack.isEmpty() || !source.mayPickup(player)) return ItemStack.EMPTY;
 
 		ItemStack before = stack.copy();
-		if (index == 0) {
-			if (!moveItemStackTo(stack, 1, slots.size(), true)) return ItemStack.EMPTY;
+		if (index < 2) {
+			if (!moveItemStackTo(stack, 2, slots.size(), true)) return ItemStack.EMPTY;
 		} else {
-			if (!input.isEmpty() || !WorkbenchOrder.accepts(stack)) return ItemStack.EMPTY;
+			int target = stack.is(YearEchoItems.FIREWORK_BLUEPRINT.get()) ? 1 : 0;
+			if (!input.getItem(target).isEmpty() || !getSlot(target).mayPlace(stack)) return ItemStack.EMPTY;
 
-			input.setItem(0, stack.split(1));
+			input.setItem(target, stack.split(stack.getCount()));
 		}
 		if (stack.isEmpty()) {
 			source.set(ItemStack.EMPTY);
@@ -124,6 +164,8 @@ public class WorkbenchMenu extends AbstractContainerMenu {
 
 	@Override
 	public void removed(Player player) {
+		if (closed || inventory.player != player) return;
+		closed = true;
 		super.removed(player);
 		if (player instanceof ServerPlayer) {
 			clearContainer(player, input);

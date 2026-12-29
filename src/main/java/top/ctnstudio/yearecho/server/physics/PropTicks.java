@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.server.physics;
 
+import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.api.physics.PhysicsWorld;
 import top.ctnstudio.yearecho.api.physics.PhysicsEntities;
 import net.minecraft.server.level.ServerLevel;
@@ -50,21 +51,26 @@ public class PropTicks {
 	}
 
 	public static boolean hasRopeChild(PhysicsPropEntity parent, Class<? extends PhysicsPropEntity> type) {
+		return ropeChild(parent, type) != null;
+	}
+
+	/** 从物理索引取仍挂在本实体上的子挂，不扫描世界。 */
+	public static @Nullable PhysicsPropEntity ropeChild(PhysicsPropEntity parent, Class<? extends PhysicsPropEntity> type) {
 		if (!(parent.level() instanceof ServerLevel level)) {
-			return false;
+			return null;
 		}
 		Participants participants = LEVELS.get(level);
 		if (participants == null) {
-			return false;
+			return null;
 		}
 
 		for (UUID id : participants.children.getOrDefault(parent.getUUID(), Set.of())) {
 			if (PhysicsWorld.find(level, id) instanceof PhysicsPropEntity child && type.isInstance(child)
 					&& child.isAlive() && child.isGluedTo(parent)) {
-				return true;
+				return child;
 			}
 		}
-		return false;
+		return null;
 	}
 
 	public static void track(ServerLevel level, PhysicsPropEntity prop) {

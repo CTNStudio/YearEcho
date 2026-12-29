@@ -1,7 +1,10 @@
 package top.ctnstudio.yearecho.world.item.decoration;
 
+import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
+import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import top.ctnstudio.yearecho.world.block.decoration.ClusterLantern;
 import top.ctnstudio.yearecho.world.block.decoration.FestivalFixture;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.world.item.firecracker.SparklerItem;
@@ -51,8 +54,11 @@ public class IncenseItem extends BlockItem {
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		InteractionHand igniter = FuseIgnitionUtil.findIgnitionHand(player, hand);
 		if (igniter == null || !lightInHand(level, player, hand)) return InteractionResult.PASS;
-		if (!level.isClientSide()) { FuseIgnitionUtil.consumeIgniter(player, igniter, player.getItemInHand(igniter)); }
-		return InteractionResult.SUCCESS;
+		if (!level.isClientSide()) { if (isLit(player.getItemInHand(igniter)) && player instanceof ServerPlayer server) {
+				FestivalAchievements.award(server, 28);
+			}
+			FuseIgnitionUtil.consumeIgniter(player, igniter, player.getItemInHand(igniter)); }
+		return InteractionResult.SUCCESS.heldItemTransformedTo(player.getItemInHand(hand));
 	}
 
 	private static boolean lightInHand(Level level, Player player, InteractionHand hand) {
@@ -72,14 +78,14 @@ public class IncenseItem extends BlockItem {
 		if (!(state.getBlock() instanceof FestivalFixture) || player.isSpectator() || !player.mayBuild()
 				|| !level.mayInteract(player, pos)) return false;
 		ItemStack held = player.getItemInHand(hand);
-		if (LanternRiddleItem.interactAtLantern(state, player, held)) return true;
+		if (LanternRiddleItem.interactAtLantern(state, player, held, pos)) return true;
 		if (state.getBlock() instanceof ClusterLantern lantern) {
-			if (player.isShiftKeyDown() && !held.isEmpty()) return false;
+			if (player.isShiftKeyDown() || !held.isEmpty()) return false;
 			if (!level.isClientSide()) { lantern.toggle(level, pos, state); }
 			return true;
 		}
 		if (state.getBlock() instanceof FestivalFixture.Lantern) {
-			if (player.isShiftKeyDown() && !held.isEmpty()) return false;
+			if (player.isShiftKeyDown() || !held.isEmpty()) return false;
 			if (!level.isClientSide()) { level.setBlockAndUpdate(pos, state.cycle(FestivalFixture.LIT)); }
 			return true;
 		}
@@ -92,8 +98,12 @@ public class IncenseItem extends BlockItem {
 		if (!source && FuseIgnitionUtil.isIgniter(held)
 				&& (!burner || state.getValue(FestivalFixture.COUNT) > 0)) {
 			if (!level.isClientSide() && level.setBlockAndUpdate(pos, state.setValue(FestivalFixture.LIT, true))) {
+				if (isLit(held) && player instanceof ServerPlayer server) {
+					FestivalAchievements.award(server, 28);
+				}
 				FuseIgnitionUtil.consumeIgniter(player, hand, held);
 				if (burner && state.getValue(FestivalFixture.COUNT) == 3 && player instanceof ServerPlayer server) {
+					FestivalAchievements.award(server, 29);
 					FestivalProgress.trigger(server, "three_incense_lit");
 				}
 			}
@@ -106,6 +116,7 @@ public class IncenseItem extends BlockItem {
 				if (level.setBlockAndUpdate(pos, next)) {
 					if (!player.getAbilities().instabuild) { held.shrink(1); }
 					if (next.getValue(FestivalFixture.COUNT) == 3 && isSource(next) && player instanceof ServerPlayer server) {
+						FestivalAchievements.award(server, 29);
 						FestivalProgress.trigger(server, "three_incense_lit");
 					}
 				}
@@ -113,15 +124,30 @@ public class IncenseItem extends BlockItem {
 			return true;
 		}
 		if (!source) return burner && FuseIgnitionUtil.isIgniter(held);
-		if (held.getItem() instanceof IncenseItem) return lightInHand(level, player, hand);
+		if (held.getItem() instanceof IncenseItem) return passFlame(level, player, hand);
 		boolean ignited = held.getItem() instanceof SparklerItem
 				? SparklerItem.light(level, player, hand) : FirecrackerItem.igniteStack(held, player);
 		if (ignited) {
-			if (FirecrackerItem.canLight(held)) { litCracker(player); }
+			if (FirecrackerItem.canLight(held)) { litCracker(player, held); }
 			player.containerMenu.broadcastChanges();
 			return true;
 		}
 		return false;
+	}
+
+	private static boolean passFlame(Level level, Player player, InteractionHand hand) {
+		if (!lightInHand(level, player, hand)) return false;
+		if (player instanceof ServerPlayer server) {
+			FestivalAchievements.award(server, 28);
+		}
+		return true;
+	}
+
+	public static void litCracker(Player player, ItemStack stack) {
+		if (player.level() instanceof ServerLevel server) {
+			PyroProgress.handLit(server, stack, true);
+		}
+		litCracker(player);
 	}
 
 	public static void litCracker(Player player) {

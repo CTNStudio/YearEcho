@@ -169,6 +169,7 @@ public class BigRedPhysics {
 		boolean waxed;
 		boolean environmentExposed;
 		int fuseTotalTicks;
+		int pausedTicks;
 		long fuseDeadline;
 		@Nullable UUID burnOwner;
 		boolean grounded;

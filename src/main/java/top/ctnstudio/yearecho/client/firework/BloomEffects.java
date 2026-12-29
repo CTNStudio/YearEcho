@@ -35,6 +35,7 @@ public final class BloomEffects {
 	private final Vec3 center;
 	private final Vec3 right;
 	private final Vec3 forward;
+	private final Vec3 up;
 	private final Shot shot;
 	private int age;
 	private boolean compact;
@@ -46,13 +47,19 @@ public final class BloomEffects {
 		var eye = Minecraft.getInstance().gameRenderer.getMainCamera().position();
 		var delta = eye.subtract(center);
 		forward = delta.horizontalDistanceSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : new Vec3(delta.x, 0, delta.z).normalize();
-		right = new Vec3(-forward.z, 0, forward.x);
+		right = new Vec3(forward.z, 0, -forward.x);
+		up = shot.canvas().size() == 0 || delta.lengthSqr() < 1.0E-6
+				? new Vec3(0, 1, 0) : delta.normalize().cross(right).normalize();
 	}
 
 	public static void physical(Entity rocket, ItemStack stack) {
-		FirecrackerEffects.rocketBurst(rocket.level(), rocket.position());
+		var payload = ShowItems.inherited(stack);
+		if (payload != null && !payload.explosions().isEmpty()) {
+			FirecrackerEffects.rocketBurst(rocket.level(), rocket.position());
+		}
 		rocket.level().playLocalSound(rocket.getX(), rocket.getY(), rocket.getZ(),
 				YearEchoSounds.burst(ShowItems.soundCue(stack)), SoundSource.AMBIENT, 1, 1, true);
+		if (payload == null || payload.explosions().isEmpty()) return;
 		var program = FireworkProgram.decode(ShowItems.data(stack));
 		if (program != null && !program.shot(0).usesVanillaBloom()) {
 			start(rocket, stack, program.shot(0));
@@ -62,9 +69,6 @@ public final class BloomEffects {
 		var movement = rocket.getDeltaMovement();
 		var explosions = fireworks == null ? List.<FireworkExplosion>of() : fireworks.explosions();
 		boolean compact = stack.is(YearEchoItems.SKY_MONKEY.get());
-		if (compact && explosions.isEmpty()) {
-			explosions = ShowItems.effects(Shot.festival()).explosions();
-		}
 		stars((ClientLevel) rocket.level(), rocket.position(), movement, explosions, compact);
 	}
 
@@ -101,12 +105,13 @@ public final class BloomEffects {
 
 	private boolean draw(int budget) {
 		double time = (double)++age / shot.duration();
-		int stride = Math.max(1, (shot.density() + budget - 1) / budget);
-		for (int index = age % stride; index < shot.density(); index += stride) {
+		int samples = Math.max(shot.density(), shot.canvas().size());
+		int stride = Math.max(1, (samples + budget - 1) / budget);
+		for (int index = age % stride; index < samples; index += stride) {
 			if (!BloomPattern.visible(shot, index, time)) continue;
 			Vec3 point = BloomPattern.point(shot, index, time);
 			if (compact) { point = point.scale(1.0 / 3); }
-			Vec3 pos = center.add(right.scale(point.x)).add(0, point.y, 0).add(forward.scale(point.z));
+			Vec3 pos = center.add(right.scale(point.x)).add(up.scale(point.y)).add(forward.scale(point.z));
 			int color = BloomPattern.color(shot, index, time);
 			var spark = Minecraft.getInstance().particleEngine.createParticle(ParticleTypes.FIREWORK, pos.x, pos.y, pos.z, 0, 0, 0);
 			if (compact && spark instanceof CompactSpark particle) { particle.yearEcho$compact(); }

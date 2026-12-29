@@ -58,7 +58,7 @@ public class FirecrackerTrajectoryPreview {
 		Vec3 start = player.getEyePosition(partialTick).add(0.0, -0.1, 0.0);
 		Vec3 movement = player.getKnownMovement();
 		Vec3 velocity = player.getViewVector(partialTick)
-				.scale(FirecrackerTrajectoryUtil.throwSpeed(chargeTicks))
+				.scale(FirecrackerItem.throwSpeed(player.getUseItem(), chargeTicks))
 				.add(movement.x, player.onGround() ? 0.0 : movement.y, movement.z);
 
 		Trajectory trajectory = simulate(level, player, start, velocity, maxSteps, fuseLimited);

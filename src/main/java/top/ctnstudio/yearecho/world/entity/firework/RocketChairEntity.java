@@ -9,6 +9,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
@@ -38,7 +39,6 @@ import top.ctnstudio.yearecho.api.firework.FireworkProgram;
 import top.ctnstudio.yearecho.common.firework.ShowItems;
 import top.ctnstudio.yearecho.network.clientbound.RocketChairBloomPayload;
 import top.ctnstudio.yearecho.network.serverbound.RocketChairInputPayload;
-import top.ctnstudio.yearecho.registry.YearEchoCriteriaTriggers;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.registry.YearEchoSounds;
@@ -56,6 +56,7 @@ public class RocketChairEntity extends FestivalGeoEntity {
 	private static final EntityDataAccessor<Vector3fc> ATTITUDE = SynchedEntityData.defineId(RocketChairEntity.class, EntityDataSerializers.VECTOR3);
 	private static final EntityDataAccessor<Quaternionfc> ROTATION = SynchedEntityData.defineId(RocketChairEntity.class, EntityDataSerializers.QUATERNION);
 	public static final byte IDLE = 0, CHARGE = 1, CRUISE = 2, POWDER = 3, ROCKET = 4, OVERHEAT_SPIN = 5, OVERHEAT_FALL = 6;
+	private ServerPlayer spinRider;
 	private final RocketChairEngine<ItemStack> engine = new RocketChairEngine<>();
 	private ItemStack memory = ItemStack.EMPTY;
 	private boolean ignitionHeld;
@@ -117,8 +118,8 @@ public class RocketChairEntity extends FestivalGeoEntity {
 
 	@Override
 	public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
-		// Landing damage is based on impact velocity, including after a successful pull-up.
-		return false;
+		if (running() || engine.spin() > 0 || isInWater()) return false;
+		return super.causeFallDamage(distance, multiplier, source);
 	}
 
 	@Override
@@ -188,6 +189,9 @@ public class RocketChairEntity extends FestivalGeoEntity {
 
 	@Override
 	public InteractionResult interact(Player player, InteractionHand hand, Vec3 hitPosition) {
+		if (isRemoved() || !player.isAlive() || player.isSpectator() || player.level() != level()) {
+			return InteractionResult.PASS;
+		}
 		var stack = player.getItemInHand(hand);
 		if (FuseIgnitionUtil.isIgniter(stack)) {
 			if (!launch()) { return InteractionResult.FAIL; }
@@ -261,12 +265,11 @@ public class RocketChairEntity extends FestivalGeoEntity {
 	}
 
 	public boolean launch() {
-		if (running() || mode() == CHARGE || fuel() <= 0 || isUnderWater() || mode() >= OVERHEAT_SPIN) {
+		if (running() || mode() == CHARGE || fuel() <= 0 || submerged() || mode() >= OVERHEAT_SPIN) {
 			return false;
 		}
 		if (!level().isClientSide()) {
 			charge = 5;
-			engine.burn();
 			entityData.set(FUEL, (float) engine.fuel());
 			entityData.set(MODE, CHARGE);
 			playSound(YearEchoSounds.ROCKET_CHAIR_IGNITION.get(), 1, 1);
@@ -285,8 +288,20 @@ public class RocketChairEntity extends FestivalGeoEntity {
 	}
 
 	@Override
+	protected void addPassenger(Entity passenger) {
+		super.addPassenger(passenger);
+		if (passenger instanceof Player pilot && getFirstPassenger() == pilot) {
+			// Another player can ignite the chair before the new rider sends their first steering packet.
+			aimYaw = pilot.getYRot();
+			aimPitch = pilot.getXRot();
+			ignitionHeld = false;
+		}
+	}
+
+	@Override
 	protected void removePassenger(Entity passenger) {
 		super.removePassenger(passenger);
+		spinRider = null;
 		ignitionHeld = false;
 		if (!level().isClientSide() && passenger instanceof Player && (running() || charge > 0)) {
 			charge = 0;
@@ -370,8 +385,13 @@ public class RocketChairEntity extends FestivalGeoEntity {
 		boolean powered = running() || engine.spin() > 0 && engine.fuel() > 0;
 		fly(powered, engine.speed());
 		if (isRemoved()) return;
-		engine.advance(powered || charge > 0, item -> bloom(item, false));
-		if (engine.fuel() <= 0 || isUnderWater()) {
+		boolean wet = submerged();
+		if (wet && (powered || engine.spin() > 0 || charge > 0)) {
+			engine.thermalTick(false, false, bamboo(), false, true, 1);
+			spinRider = null;
+		}
+		engine.advance(powered && !wet, item -> bloom(item, false));
+		if (engine.fuel() <= 0 || wet) {
 			entityData.set(RUNNING, false);
 			charge = 0;
 		}
@@ -379,8 +399,15 @@ public class RocketChairEntity extends FestivalGeoEntity {
 		entityData.set(FUEL, (float) engine.fuel());
 	}
 
+	private boolean submerged() {
+		var eye = BlockPos.containing(getX(), getEyeY(), getZ());
+		if (!level().hasChunkAt(eye)) return false;
+		var fluid = level().getFluidState(eye);
+		return fluid.is(FluidTags.WATER) && getEyeY() < eye.getY() + fluid.getHeight(level(), eye);
+	}
+
 	private void updateCharge() {
-		if (isUnderWater() || engine.fuel() <= 0 || engine.locked()) {
+		if (submerged() || engine.fuel() <= 0 || engine.locked()) {
 			charge = 0;
 			entityData.set(RUNNING, false);
 		} else {
@@ -394,8 +421,11 @@ public class RocketChairEntity extends FestivalGeoEntity {
 	private void updateHeat(ServerLevel level) {
 		boolean automatic = !(getFirstPassenger() instanceof Player);
 		float environment = engine.heat() > 0 || running() ? cooling(level) : 1;
-		if (charge == 0 && engine.thermalTick(running(), automatic, bamboo(), level.dimension() == Level.NETHER, isUnderWater(), environment)) {
+		if (charge == 0 && engine.thermalTick(running(), automatic, bamboo(), level.dimension() == Level.NETHER, submerged(), environment)) {
 			blowout(level);
+		}
+		if (engine.spin() == RocketChairEngine.SPIN_TICKS && getFirstPassenger() instanceof ServerPlayer pilot) {
+			spinRider = pilot;
 		}
 		if (engine.locked()) {
 			entityData.set(RUNNING, false);
@@ -550,7 +580,7 @@ public class RocketChairEntity extends FestivalGeoEntity {
 	private void fly(boolean powered, double speed) {
 		var level = level();
 		Vec3 motion = getDeltaMovement();
-		if (isInWater() && (!powered || isUnderWater())) {
+		if (isInWater() && (!powered || submerged())) {
 			motion = motion.scale(0.8).add(0, 0.04, 0);
 		} else {
 			if (powered) {
@@ -561,6 +591,9 @@ public class RocketChairEntity extends FestivalGeoEntity {
 				motion = onGround() ? motion.scale(0.86) : motion.multiply(glide, 0.985, glide);
 				motion = motion.add(0, -0.055, 0);
 			}
+		}
+		if (powered || engine.spin() > 0) {
+			resetFallDistance();
 		}
 		setDeltaMovement(motion);
 		int steps = Math.max(1, Mth.ceil(motion.length() / 0.45));
@@ -574,10 +607,12 @@ public class RocketChairEntity extends FestivalGeoEntity {
 			if (!isInWater() && level.getFluidState(blockPosition()).is(FluidTags.WATER)) {
 				updateFluidInteraction();
 			}
-			if (verticalCollision || horizontalCollision || isUnderWater()) { break; }
+			if (verticalCollision || horizontalCollision || submerged()) { break; }
 		}
 		if (!horizontalCollision && !verticalCollision) return;
+		if (isInWater()) return;
 		if (powered || engine.spin() > 0) {
+			if (ChairLanding.deflect(this, motion)) return;
 			if (level instanceof ServerLevel server) {
 				entityData.set(RUNNING, false);
 				blowoutEffects(server);
@@ -635,7 +670,10 @@ public class RocketChairEntity extends FestivalGeoEntity {
 		yawRate = random.nextFloat() * 24 - 12;
 		rollRate = random.nextFloat() * 16 + 10;
 		setDeltaMovement(getDeltaMovement().scale(0.45));
-		if (getFirstPassenger() instanceof ServerPlayer player) { YearEchoCriteriaTriggers.festival("wan_hu_firework").trigger(player); }
+		if (spinRider != null && getFirstPassenger() == spinRider) {
+			FestivalAchievements.award(spinRider, 26);
+		}
+		spinRider = null;
 		if (isVehicle()) { getFirstPassenger().hurtServer(level, damageSources().generic(), 1); }
 	}
 

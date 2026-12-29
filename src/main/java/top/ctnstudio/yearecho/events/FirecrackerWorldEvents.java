@@ -1,6 +1,11 @@
 package top.ctnstudio.yearecho.events;
 
 import top.ctnstudio.yearecho.common.decoration.PaperEdit;
+import top.ctnstudio.yearecho.server.firecracker.FuseExposure;
+import top.ctnstudio.yearecho.server.firecracker.BlastFishing;
+import top.ctnstudio.yearecho.world.entity.firework.PlacedSparkler;
+import top.ctnstudio.yearecho.world.item.firework.LongFireworkTubeItem;
+import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import top.ctnstudio.yearecho.common.firework.WorkbenchRules;
@@ -53,6 +58,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
+import net.neoforged.neoforge.event.entity.living.LivingGetProjectileEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -107,6 +113,16 @@ public class FirecrackerWorldEvents {
 	private static final float BOW_LAUNCH_MULTIPLIER = 2.6F;
 
 	@SubscribeEvent
+	public static void bowAmmo(LivingGetProjectileEvent event) {
+		if (!(event.getEntity() instanceof Player player) || !(event.getProjectileWeaponItemStack().getItem() instanceof BowItem)) return;
+
+		ItemStack offhand = player.getOffhandItem();
+		if (FirecrackerItem.isThrowable(offhand) || offhand.getItem() instanceof SnapCrackerItem) {
+			event.setProjectileItemStack(offhand);
+		}
+	}
+
+	@SubscribeEvent
 	public static void arrowLoose(ArrowLooseEvent event) {
 		Player player = event.getEntity();
 		ItemStack offhand = player.getOffhandItem();
@@ -116,12 +132,12 @@ public class FirecrackerWorldEvents {
 			return;
 		}
 
+		event.setCanceled(true);
 		float power = BowItem.getPowerForTime(event.getCharge());
 		if (power < MIN_BOW_POWER) {
 			return;
 		}
 
-		event.setCanceled(true);
 		Level level = event.getLevel();
 		if (!(level instanceof ServerLevel server)) {
 			return;
@@ -141,14 +157,14 @@ public class FirecrackerWorldEvents {
 				.lookupOrThrow(Registries.ENCHANTMENT)
 				.getOrThrow(Enchantments.FLAME);
 		boolean flameShot = false;
-		if (!ammo.has(YearEchoDataComponents.FUSE.get())) {
+		if (!ammo.has(YearEchoDataComponents.FUSE.get()) && FuseExposure.canLight(player, ammo)) {
 			if (FirecrackerItem.isMatchCracker(ammo)) {
 				ammo.set(YearEchoDataComponents.FUSE.get(),
-						FuseState.ignite(server, player.getUUID(), FuseState.MATCH_CRACKER_DURATION));
+						FuseExposure.ignite(server, ammo, player.getUUID(), FuseState.MATCH_CRACKER_DURATION));
 			} else {
 				if (EnchantmentHelper.getItemEnchantmentLevel(flame, bow) > 0) {
 					flameShot = ammo.is(YearEchoItems.FIRECRACKER_NORMAL.get());
-					ammo.set(YearEchoDataComponents.FUSE.get(), FuseState.ignite(server, player.getUUID()));
+					ammo.set(YearEchoDataComponents.FUSE.get(), FuseExposure.ignite(server, ammo, player.getUUID(), FuseState.STANDARD_DURATION));
 				}
 			}
 			if (ammo.has(YearEchoDataComponents.FUSE.get())) { YearEchoSounds.ignite(server, player); }
@@ -159,6 +175,12 @@ public class FirecrackerWorldEvents {
 	private static <T extends Entity & BowProjectile> boolean launchArrow(ServerLevel server, Player player,
 			ItemStack ammo, float power, T projectile) {
 		projectile.setOwner(player);
+		if (projectile instanceof ThrownSnapCracker snap) {
+			snap.shotFromBow();
+		}
+		if (projectile instanceof ThrownFirecracker thrown) {
+			thrown.shotFromBow();
+		}
 		projectile.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
 		projectile.setItem(ammo);
 		projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, power * BOW_LAUNCH_MULTIPLIER, 0.5F);
@@ -197,9 +219,15 @@ public class FirecrackerWorldEvents {
 			}
 			return;
 		}
-		if (ShowBlock.interact(event.getLevel(), event.getPos(), event.getEntity(), event.getHand())) {
+		if (PlacedSparkler.use(event.getLevel(), event.getEntity(), event.getHand(), event.getPos(), event.getHitVec().getDirection())
+				|| ShowBlock.interact(event.getLevel(), event.getPos(), event.getEntity(), event.getHand())) {
 			event.setCanceled(true);
 			event.setCancellationResult(InteractionResult.SUCCESS);
+			return;
+		}
+		if (event.getItemStack().is(YearEchoItems.PAPER_CUT.get())
+				&& event.getLevel().getBlockState(event.getPos()).getBlock() instanceof DoorBlock) {
+			event.setUseBlock(TriState.FALSE);
 			return;
 		}
 		if (event.getItemStack().getItem() instanceof PaperItem paper) {
@@ -211,7 +239,8 @@ public class FirecrackerWorldEvents {
 				return;
 			}
 		}
-		if (IncenseItem.interact(event.getLevel(), event.getPos(), event.getEntity(), event.getHand())) {
+		if (LongFireworkTubeItem.lightPair(event.getLevel(), event.getEntity(), event.getPos())
+				|| IncenseItem.interact(event.getLevel(), event.getPos(), event.getEntity(), event.getHand())) {
 			event.setCanceled(true);
 			event.setCancellationResult(InteractionResult.SUCCESS);
 			return;
@@ -343,7 +372,10 @@ public class FirecrackerWorldEvents {
 
 	@SubscribeEvent
 	public static void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-		if (event.getEntity() instanceof ServerPlayer player) { PyroProgress.claim(player); }
+		if (event.getEntity() instanceof ServerPlayer player) {
+			PyroProgress.claim(player);
+			FestivalAchievements.login(player);
+		}
 	}
 
 	@SubscribeEvent
@@ -358,6 +390,8 @@ public class FirecrackerWorldEvents {
 
 	public static void itemTicked(EntityTickEvent.Post event) {
 		EntityMotion.afterEntityTick(event.getEntity());
+		PlacedSparkler.tick(event.getEntity());
+		BlastFishing.tick(event.getEntity());
 		if (event.getEntity() instanceof PrimedTnt tnt && tnt.level() instanceof ServerLevel server
 				&& BasinContacts.hasProps(server)) {
 			FlyingBasinEntity.updateTntBasins(server, tnt);

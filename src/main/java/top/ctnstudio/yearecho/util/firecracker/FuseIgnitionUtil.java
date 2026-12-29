@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.util.firecracker;
 
+import top.ctnstudio.yearecho.server.firecracker.FuseExposure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
@@ -106,6 +107,12 @@ public final class FuseIgnitionUtil {
 
 	public static boolean canIgnite(ItemStack target, ItemStack source) {
 		if (target.getItem() instanceof SnapCrackerItem || ShowItems.isSpentTube(target)) return false;
+		if (source.getItem() instanceof LongFireworkTubeItem && source.has(YearEchoDataComponents.FUSE.get())) {
+			return target.getItem() instanceof LongFireworkTubeItem && !target.has(YearEchoDataComponents.FUSE.get());
+		}
+		if (SparklerItem.isLit(source)) {
+			return target.getItem() instanceof SparklerItem && !SparklerItem.isLit(target);
+		}
 		if (IncenseItem.isLit(source)) {
 			return FirecrackerItem.canLight(target) || target.getItem() instanceof SparklerItem
 					|| target.getItem() instanceof LongFireworkTubeItem || target.getItem() instanceof IncenseItem;
@@ -145,9 +152,12 @@ public final class FuseIgnitionUtil {
 			InteractionHand hand,
 			ItemStack stack,
 			int duration) {
+		if (!FuseExposure.canLight(player, stack)) {
+			return true;
+		}
 		ItemStack lit = stack.copyWithCount(1);
 		FuseState fuse = stack.getItem() instanceof SparklerItem ? SparklerItem.resume(lit, server, player)
-				: FuseState.ignite(server, player.getUUID(), duration);
+				: FuseExposure.ignite(server, lit, player.getUUID(), duration);
 		lit.set(YearEchoDataComponents.FUSE.get(), fuse);
 		if (stack.getCount() > 1 && !canReturnRemainder(player.getInventory(), stack)) {
 			if (lit.is(YearEchoItems.FIRECRACKER_CHAIN.get())) {
@@ -166,7 +176,10 @@ public final class FuseIgnitionUtil {
 			FirecrackerChainEntity.startHeld(server, player, lit);
 			returnUnlitRemainder(player.getInventory(), stack);
 		}
-		if (FirecrackerItem.canLight(lit)) { PyroProgress.lit(server, player.getUUID()); }
+		if (FirecrackerItem.canLight(lit)) {
+			PyroProgress.handLit(server, lit, false);
+			PyroProgress.lit(server, player.getUUID());
+		}
 		YearEchoSounds.ignite(server, player);
 		return false;
 	}

@@ -156,8 +156,9 @@ public class FirecrackerExplosion {
 	}
 
 	public static void burstLargeCracker(ServerLevel level, Vec3 pos, @Nullable Entity source, @Nullable UUID owner, int appearance) {
-		burst(level, pos, source, owner, RETREAT_RADIUS / 2.0F, KNOCKBACK_RADIUS,
-				KNOCKBACK_STRENGTH, KNOCKBACK_MIN_LIFT, DAMAGE_LARGE_CRACKER, Style.LARGE, 2.0F, appearance);
+		float scale = 1.25F + 0.125F * Math.min(4, appearance >>> 8);
+		burst(level, pos, source, owner, RETREAT_RADIUS * scale / 2.0F, KNOCKBACK_RADIUS * scale,
+				KNOCKBACK_STRENGTH * scale, KNOCKBACK_MIN_LIFT, DAMAGE_LARGE_CRACKER, Style.LARGE, 2.0F * scale, appearance);
 	}
 
 	private static void burst(
@@ -181,17 +182,24 @@ public class FirecrackerExplosion {
 		PyroProgress.exploded(level, explosion, source, owner);
 		level.gameEvent(directSource, GameEvent.EXPLODE, pos);
 
-		double scanRadius = Math.max(RETREAT_RADIUS, knockbackRadius);
+		boolean inWater = level.getFluidState(BlockPos.containing(pos)).is(FluidTags.WATER);
+		boolean fishing = inWater && switch (style) {
+			case STANDARD, LARGE, MATCH, INSTANT, SNAP -> true;
+			default -> false;
+		};
+		double scanRadius = Math.max(RETREAT_RADIUS, fishing ? knockbackRadius * 2 : knockbackRadius);
 		// 背包爆炸没有投掷实体，不能把负责伤害归属的点燃者排除在外。
 		List<Entity> affected = level.getEntities(source, new AABB(pos, pos).inflate(scanRadius),
-				entity -> canRetreat(entity, pos) || BlastDamage.canKnockback(entity, pos, knockbackRadius));
+				entity -> canRetreat(entity, pos) || BlastDamage.canKnockback(entity, pos, knockbackRadius)
+						|| fishing && entity instanceof AbstractFish);
 		var fragile = new ArrayList<BlockPos>();
 		FragileBlocks.collect(level, pos, explosionRadius, igniter, fragile);
 		EventHooks.onExplosionDetonate(level, explosion, affected, fragile);
 		boolean shattered = FragileBlocks.shatter(level, fragile, directSource);
 
-		boolean inWater = level.getFluidState(BlockPos.containing(pos)).is(FluidTags.WATER);
+
 		for (Entity entity : affected) {
+			if (fishing && entity instanceof AbstractFish) continue;
 			if (entity instanceof LivingEntity living && living.level() == level
 					&& BlastDamage.canKnockback(living, pos, knockbackRadius)) {
 				BlastDamage.applyBlastImpact(level, explosion, living, explosion.field, damageSource, knockbackRadius, knockbackStrength,
@@ -204,39 +212,13 @@ public class FirecrackerExplosion {
 
 		ServerPlayer ownerPlayer = owner == null ? null : level.getServer().getPlayerList().getPlayer(owner);
 		if (shattered && ownerPlayer != null) { YearEchoCriteriaTriggers.SHATTER_FRAGILE.get().trigger(ownerPlayer); }
-		handleUnderwaterBlastFishing(level, pos, damageSource, ownerPlayer);
+		if (fishing) {
+			UUID placer = source instanceof ThrownFirecracker thrown ? thrown.placer() : null;
+			BlastFishing.apply(level, affected, pos, damageSource, owner, placer, knockbackRadius, maxDamage);
+		}
 		PyroProgress.afterDamage(level, explosion);
 
 		sendEffect(level, pos, style, appearance);
-	}
-
-	private static void handleUnderwaterBlastFishing(
-			ServerLevel level,
-			Vec3 pos,
-			DamageSource damageSource,
-			@Nullable ServerPlayer ownerPlayer) {
-		if (!level.getFluidState(BlockPos.containing(pos)).is(FluidTags.WATER)) {
-			return;
-		}
-
-		level.sendParticles(ParticleTypes.BUBBLE, pos.x, pos.y, pos.z, 24, 0.8, 0.5, 0.8, 0.15);
-		level.sendParticles(ParticleTypes.SPLASH, pos.x, pos.y + 0.3, pos.z, 20, 0.9, 0.4, 0.9, 0.2);
-
-		List<AbstractFish> fishes = level.getEntitiesOfClass(AbstractFish.class,
-				new AABB(pos, pos).inflate(BlastDamage.BLAST_FISHING_RADIUS),
-				fish -> fish.isAlive() && fish.distanceToSqr(pos) <= BlastDamage.BLAST_FISHING_RADIUS * BlastDamage.BLAST_FISHING_RADIUS);
-		boolean hitAny = false;
-		for (AbstractFish fish : fishes) {
-			if (hurt(level, fish, damageSource, BlastDamage.BLAST_FISHING_DAMAGE)) {
-				hitAny = true;
-			}
-			fish.push(0.0, 0.45, 0.0);
-			fish.hurtMarked = true;
-		}
-
-		if (hitAny && ownerPlayer != null) {
-			YearEchoCriteriaTriggers.BLAST_FISHING.get().trigger(ownerPlayer);
-		}
 	}
 
 	public static void scareNearby(ServerLevel level, Vec3 pos, UUID owner) {

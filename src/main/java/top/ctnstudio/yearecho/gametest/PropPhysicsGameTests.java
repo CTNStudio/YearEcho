@@ -102,6 +102,8 @@ public final class PropPhysicsGameTests {
 		FUNCTIONS.register("vanilla_projectile_impact", () -> SnapCrackerGameTests::vanillaProjectileImpact);
 		FUNCTIONS.register("firework_fixtures", () -> SalvoChecks::fixtures);
 		FUNCTIONS.register("new_physical_forms", () -> FestivalGameTests::newPhysicalForms);
+		FUNCTIONS.register("multiplayer_reconnect", () -> MultiplayerChecks::multiplayerReconnect);
+		FUNCTIONS.register("firework_multiplayer", () -> FireworkMultiplayerChecks::fireworkMultiplayer);
 		FUNCTIONS.register("string_bursts", () -> SalvoChecks::stringBursts);
 		FUNCTIONS.register("physics_item_ejection", () -> PhysicsItemGameTests::physicsItemEjection);
 		FUNCTIONS.register("granular_basins", () -> GranularChecks::granularBasins);

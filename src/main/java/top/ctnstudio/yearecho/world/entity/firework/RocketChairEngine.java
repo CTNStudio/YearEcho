@@ -104,6 +104,7 @@ public class RocketChairEngine<T> {
 		if (submerged) {
 			spin = 0;
 			heat = Math.max(0, heat - 1);
+			rockets.clear();
 		} else {
 			if (spin > 0) {
 				if (--spin > 0) return false;

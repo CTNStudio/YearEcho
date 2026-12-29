@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.world.block.crop;
 
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.bus.api.EventPriority;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -35,6 +37,7 @@ public class IngredientCrops {
 		BLOCKS.register(modBus);
 		FEATURES.register("ingredient_plants", IngredientFeature::new);
 		FEATURES.register(modBus);
+		NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, IngredientCrops::spruceDrops);
 	}
 
 	private static DeferredBlock<IngredientCropBlock> crop(String name, Kind kind) {

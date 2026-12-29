@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.events.client;
 
+import top.ctnstudio.yearecho.client.gui.DecorationDialogScreen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -20,6 +21,7 @@ public final class FestivalGiftClient {
 	@SubscribeEvent
 	public static void register(RegisterMenuScreensEvent event) {
 		event.register(EnvelopeMenus.RED_ENVELOPE.get(), RedEnvelopeScreen::new);
+		event.register(EnvelopeMenus.DECORATION_DIALOG.get(), DecorationDialogScreen::new);
 		event.register(EnvelopeMenus.WORKBENCH.get(), WorkbenchScreen::new);
 	}
 

@@ -9,6 +9,7 @@ import top.ctnstudio.yearecho.api.physics.IPhysicsBody;
 import top.ctnstudio.yearecho.common.collision.OrientedBox;
 import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
 import top.ctnstudio.yearecho.world.entity.firework.FirecrackerChainEntity;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkCarrierEntity;
 import top.ctnstudio.yearecho.world.entity.firework.FireworkTubeEntity;
 import top.ctnstudio.yearecho.world.entity.firework.LargeFireworkTubeEntity;
 import top.ctnstudio.yearecho.world.entity.firework.TwoStageFirecrackerEntity;
@@ -219,6 +220,10 @@ public class EntityContactBoxes {
 	}
 
 	public static <Body extends Entity & IPhysicsBody> Vec3 localToWorldPosition(Body prop, Vec3 local, float partialTick) {
+		if (prop instanceof FireworkCarrierEntity carrier && carrier.rackScale() != 1.0F) {
+			// The pivot already comes from the scaled bounds. Locators are still in model units.
+			local = local.scale(carrier.rackScale());
+		}
 		return transformPosition(local, position(prop, partialTick), pivotY(prop), rotation(prop, partialTick));
 	}
 
@@ -245,19 +250,27 @@ public class EntityContactBoxes {
 		}
 		if (prop instanceof FireworkTubeEntity carrier) {
 			if (carrier.isSkyMonkey()) return YearEchoEntityTypes.SKY_MONKEY_BOUNDS;
-			return carrier.isLongTube() ? YearEchoEntityTypes.FIREWORK_TUBE_LONG_BOUNDS : carrier.isRocket()
-							? YearEchoEntityTypes.FIREWORK_ROCKET_BOUNDS : YearEchoEntityTypes.FIREWORK_TUBE_NORMAL_BOUNDS;
+			if (carrier.isRocket()) return YearEchoEntityTypes.FIREWORK_ROCKET_BOUNDS;
+			return rackBounds(carrier, carrier.isLongTube() ? YearEchoEntityTypes.FIREWORK_TUBE_LONG_BOUNDS
+					: YearEchoEntityTypes.FIREWORK_TUBE_NORMAL_BOUNDS);
 		}
 		if (prop instanceof TwoStageFirecrackerEntity ignored) {
 			return YearEchoEntityTypes.FIRECRACKER_TWO_STAGE_BOUNDS;
 		}
-		if (prop instanceof LargeFireworkTubeEntity ignored) {
-			return YearEchoEntityTypes.FIREWORK_TUBE_LARGE_BOUNDS;
+		if (prop instanceof LargeFireworkTubeEntity carrier) {
+			return rackBounds(carrier, YearEchoEntityTypes.FIREWORK_TUBE_LARGE_BOUNDS);
 		}
 		if (prop instanceof PhysicsItemEntity ignored) {
 			return YearEchoEntityTypes.PHYSICS_ITEM_BOUNDS;
 		}
 		return null;
+	}
+
+	private static AABB rackBounds(FireworkCarrierEntity carrier, AABB bounds) {
+		float scale = carrier.rackScale();
+		if (scale == 1.0F) return bounds;
+		return new AABB(bounds.minX * scale, bounds.minY * scale, bounds.minZ * scale,
+				bounds.maxX * scale, bounds.maxY * scale, bounds.maxZ * scale);
 	}
 
 	private static OrientedBox orientedBox(Vec3 center, Vec3 halfExtents, Quaternionf rotation) {

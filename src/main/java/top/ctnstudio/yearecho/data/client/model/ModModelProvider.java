@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.data.client.model;
 
+import top.ctnstudio.yearecho.world.block.crop.IngredientCropBlock;
 import top.ctnstudio.yearecho.events.client.FuseWireColorEvents.PaperTint;
 import top.ctnstudio.yearecho.events.client.FuseWireColorEvents.Wrapped;
 import top.ctnstudio.yearecho.world.block.festival.RuralHearthBlock;
@@ -57,13 +58,15 @@ public final class ModModelProvider extends ModelProvider {
 	@Override
 	protected Stream<? extends Holder<Block>> getKnownBlocks() {
 		return super.getKnownBlocks().filter(holder -> !(holder.value() instanceof PaperBlock)
-				&& !(holder.value() instanceof WindowCutout));
+				&& !(holder.value() instanceof WindowCutout)
+				&& !(holder.value() instanceof IngredientCropBlock));
 	}
 
 	@Override
 	protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
 		for (var block : List.of(YearEchoBlocks.FIREWORK_RACK, YearEchoBlocks.FIREWORK_WORKBENCH)) {
-			simpleBlock(blockModels, block.get(), blockModel(block));
+			blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block.get(),
+					BlockModelGenerators.plainVariant(blockModel(block))).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
 		}
 		registerKitchen(blockModels);
 		registerFestivalBlocks(blockModels);
@@ -294,8 +297,13 @@ public final class ModModelProvider extends ModelProvider {
 		if (item == YearEchoItems.FIREWORK_RACK.get() || item == YearEchoItems.FIREWORK_WORKBENCH.get()) {
 			return parentModel(YearEcho.id("block/" + path));
 		}
+		ModelInstance food = foodModel(path);
+		return food != null ? food : specialModel(item, model, path);
+	}
+
+	private static ModelInstance foodModel(String path) {
 		switch (path) {
-			case "dried_red_date", "dumplings",
+			case "porcelain_plate", "dried_red_date", "dumplings",
 					"dumpling_plate",
 					"ciba",
 					"large_tangyuan_bowl",
@@ -352,19 +360,30 @@ public final class ModModelProvider extends ModelProvider {
 				return parentModel(YearEcho.id("block/food/rural_hearth_covered"));
 			}
 		}
+		return null;
+	}
+
+	private static ModelInstance specialModel(Item item, Identifier model, String path) {
 		if (item instanceof top.ctnstudio.yearecho.common.item.instrument.InstrumentItem) {
 			return parentModel(YearEcho.id("festival/instrument/" + path));
 		}
+		if (item == YearEchoItems.FIREWORK_BLUEPRINT.get()) return flatIcon(Identifier.withDefaultNamespace("item/paper"));
+		if (item == YearEchoItems.RAW_DUMPLING.get()) return flatIcon(YearEcho.id("item/dumpling"));
+		if (item == YearEchoItems.TEA_CUTTING.get()) return parentModel(Identifier.withDefaultNamespace("block/azalea"));
+		if (item == YearEchoItems.TEA_LEAF.get()) return flatIcon(Identifier.withDefaultNamespace("item/kelp"));
 		if (item == YearEchoItems.GOLDEN_SNAKE_SCORE.get()) return flatIcon(YearEcho.id("item/ensemble_score"));
 
 		if (item == YearEchoItems.DUSTPAN.get() || item == YearEchoItems.GRAIN_SHOVEL.get()) {
 			String folder = item == YearEchoItems.GRAIN_SHOVEL.get() ? "festival/" : "block/";
 			return parentModel(YearEcho.id(folder + path));
 		}
-		if (item == YearEchoItems.PORCELAIN_PLATE.get()) return flatIcon(YearEcho.id("item/food/porcelain_plate"));
 		if (item == YearEchoItems.WHOLE_FISH.get()) return flatIcon(model);
 		if (isLantern(item)) return fixtureItem(path.replaceFirst("^(medium|large)_", ""));
 		if (item == YearEchoItems.BROOM.get() || item == YearEchoItems.INCENSE_BURNER.get()) return fixtureItem(path);
+		return defaultModel(item, model, path);
+	}
+
+	private static ModelInstance defaultModel(Item item, Identifier model, String path) {
 		Identifier icon = model.withPath("item/" + ModGeoResources.path(path));
 		String texture = "/assets/" + model.getNamespace() + "/textures/" + icon.getPath() + ".png";
 		Identifier sprite = ModModelProvider.class.getResource(texture) == null ? PLACEHOLDER : icon;

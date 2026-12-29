@@ -27,10 +27,10 @@ class CreativeCatalog {
 			YearEchoItems.CANDIED_SWEET_POTATO.get(), YearEchoItems.LANGFANG_PORK_GARLIC_SCAPES.get(), YearEchoItems.BAODING_BRAISED_CHICKEN.get(),
 			YearEchoItems.CRISPY_PORK.get(), YearEchoItems.JIANFU_PORK.get(), YearEchoItems.ROAST_CHICKEN.get(),
 			YearEchoItems.WHOLE_FISH.get(), YearEchoItems.POON_CHOI.get(), YearEchoItems.RICE_CAKE.get(),
-			YearEchoItems.FESTIVAL_GUIDE.get(), YearEchoItems.RED_PAPER.get(), YearEchoItems.WRITING_BRUSH.get(),
+			YearEchoItems.RED_PAPER.get(), YearEchoItems.WRITING_BRUSH.get(),
 			YearEchoItems.GUZHENG.get(), YearEchoItems.SHEET_MUSIC.get(), YearEchoItems.RED_ENVELOPE.get(),
 			YearEchoItems.COPPER_COIN.get(), YearEchoItems.GOLD_INGOT_SYCEE.get(), YearEchoItems.LUCKY_MONEY.get(),
-			YearEchoItems.LION_DANCE_TOKEN.get(), YearEchoItems.FIREWORK_SPARKLER.get());
+			YearEchoItems.FIREWORK_SPARKLER.get());
 	private static final Map<Item, Section> BY_ITEM = new LinkedHashMap<>();
 
 	static {
@@ -40,7 +40,7 @@ class CreativeCatalog {
 				YearEchoItems.BIG_RED_FIRECRACKER.get(), YearEchoItems.FIREWORK_TUBE_NORMAL.get(), YearEchoItems.FIREWORK_TUBE_LARGE.get(),
 				YearEchoItems.FIREWORK_TUBE_LONG.get());
 		YearEchoItems.SPARKLERS.values().forEach(entry -> add(Section.FIREWORKS, entry.get()));
-		add(Section.FIREWORKS, YearEchoItems.SKY_MONKEY.get(), Items.FIREWORK_ROCKET,
+		add(Section.FIREWORKS, YearEchoItems.SKY_MONKEY.get(), YearEchoItems.FIREWORK_BLUEPRINT.get(), Items.FIREWORK_ROCKET,
 				YearEchoItems.FIREWORK_RACK.get(), YearEchoItems.OAK_ROCKET_CHAIR.get(), YearEchoItems.BAMBOO_ROCKET_CHAIR.get(),
 				YearEchoItems.FIREWORK_WORKBENCH.get(), YearEchoItems.GREEN_FUSE.get(),
 				YearEchoItems.YELLOW_FUSE.get(), YearEchoItems.RED_FUSE.get(), YearEchoItems.WHITE_FUSE.get(), YearEchoItems.LIGHTER.get(),
@@ -56,13 +56,13 @@ class CreativeCatalog {
 		add(Section.FOOD,
 				YearEchoItems.GLUTINOUS_RICE.get(), YearEchoItems.GARLIC_SCAPES.get(), YearEchoItems.GARLIC.get(),
 				YearEchoItems.CORN.get(), YearEchoItems.GINGER.get(), YearEchoItems.PINE_NUTS.get(),
-				YearEchoItems.SALT.get(), YearEchoItems.SOY_SAUCE.get(), YearEchoItems.VINEGAR.get(),
+				YearEchoItems.TEA_CUTTING.get(), YearEchoItems.TEA_LEAF.get(), YearEchoItems.SALT.get(), YearEchoItems.SOY_SAUCE.get(), YearEchoItems.VINEGAR.get(),
 				YearEchoItems.COOKING_OIL.get(), YearEchoItems.FERMENTED_TOFU.get(), YearEchoItems.SAUCE.get(),
 				YearEchoItems.ROLLING_PIN.get(), YearEchoItems.CLEAVER.get(), YearEchoItems.PICKLING_JAR.get(),
 				YearEchoItems.GRILL.get(), YearEchoItems.DEEP_FRYER.get(), YearEchoItems.WOK.get(),
 				YearEchoItems.CLAY_POT.get(), YearEchoItems.PORCELAIN_BOWL.get(), YearEchoItems.RURAL_HEARTH.get(),
 				YearEchoItems.LABA_PORRIDGE.get(), YearEchoItems.LABA_GARLIC.get(), YearEchoItems.KITCHEN_GOD_CANDY.get(),
-				YearEchoItems.DUMPLING.get(), YearEchoItems.CANDY.get(), YearEchoItems.RED_DATE.get(), YearEchoItems.TANGYUAN.get(),
+				YearEchoItems.RAW_DUMPLING.get(), YearEchoItems.DUMPLING.get(), YearEchoItems.CANDY.get(), YearEchoItems.RED_DATE.get(), YearEchoItems.TANGYUAN.get(),
 				YearEchoItems.YUANXIAO.get(), YearEchoItems.GRANDMAS_PICKLED_GREENS.get(),
 				YearEchoItems.BEIJING_SAUCE_PORK.get(), YearEchoItems.PINE_NUT_CORN.get(), YearEchoItems.GINGER_COLA.get(),
 				YearEchoItems.BRAISED_LIONS_HEAD.get(), YearEchoItems.CANDIED_SWEET_POTATO.get(),
@@ -73,7 +73,6 @@ class CreativeCatalog {
 				YearEchoItems.DRIED_RED_DATE.get(),
 				YearEchoItems.DUMPLING_PLATE.get(),
 				YearEchoItems.CIBA.get(),
-				YearEchoItems.LARGE_TANGYUAN_BOWL.get(),
 				YearEchoItems.PULUO.get(),
 				YearEchoItems.PITIER_MANGDA.get(),
 				YearEchoItems.PITIER_MANGDA_SET.get(),
@@ -121,13 +120,13 @@ class CreativeCatalog {
 				YearEchoItems.FRIED_RICE_CAKE_WITH_SAUCE.get());
 		add(Section.OTHER,
 				YearEchoItems.GRAIN_SHOVEL.get(), YearEchoItems.DUSTPAN.get(),
-				YearEchoItems.BROOM.get(), YearEchoItems.FESTIVAL_GUIDE.get(), YearEchoItems.RED_PAPER.get(),
+				YearEchoItems.BROOM.get(), YearEchoItems.RED_PAPER.get(),
 				YearEchoItems.WRITING_BRUSH.get(), YearEchoItems.GUZHENG.get(), YearEchoItems.DIZI.get(),
 				YearEchoItems.SUONA.get(), YearEchoItems.ERHU.get(), YearEchoItems.DALUO.get(),
 				YearEchoItems.XIAOLUO.get(), YearEchoItems.NAOBO.get(), YearEchoItems.SHEET_MUSIC.get(),
 				YearEchoItems.ENSEMBLE_SCORE.get(), YearEchoItems.GOLDEN_SNAKE_SCORE.get(),
 				YearEchoItems.RED_ENVELOPE.get(), YearEchoItems.COPPER_COIN.get(), YearEchoItems.GOLD_INGOT_SYCEE.get(),
-				YearEchoItems.LUCKY_MONEY.get(), YearEchoItems.LION_DANCE_TOKEN.get(),
+				YearEchoItems.LUCKY_MONEY.get(),
 				YearEchoItems.LANTERN_RIDDLE.get(), YearEchoItems.IRON_FLOWER.get(), YearEchoItems.DRAGON_DANCE.get(),
 				YearEchoItems.LION_DANCE.get());
 	}

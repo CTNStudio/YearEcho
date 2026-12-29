@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.sounds.SoundEvents;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -18,9 +19,12 @@ import top.ctnstudio.yearecho.world.menu.WorkbenchMenu;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
+import top.ctnstudio.yearecho.world.entity.firework.FireworkRack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -29,18 +33,37 @@ import top.ctnstudio.yearecho.common.gameplay.placement.PropPlacement;
 import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.util.firecracker.FuseIgnitionUtil;
 
-public class ShowBlock extends Block {
+public class ShowBlock extends HorizontalDirectionalBlock {
 	private static final MapCodec<ShowBlock> CODEC = simpleCodec(ShowBlock::new);
 	private static final VoxelShape RACK = box(0, 0, 3, 16, 9, 13);
+	private static final VoxelShape SIDE_RACK = box(3, 0, 0, 13, 9, 16);
 
-	public ShowBlock(Properties properties) { super(properties); }
+	public ShowBlock(Properties properties) {
+		super(properties);
+		registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
+	}
 
 	@Override
-	protected MapCodec<? extends Block> codec() { return CODEC; }
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+		builder.add(FACING);
+	}
+
+	@Override
+	public BlockState getStateForPlacement(BlockPlaceContext context) {
+		return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+	}
+
+	@Override
+	protected MapCodec<ShowBlock> codec() {
+		return CODEC;
+	}
 
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return state.is(YearEchoBlocks.FIREWORK_RACK.get()) ? RACK : super.getShape(state, level, pos, context);
+		if (!state.is(YearEchoBlocks.FIREWORK_RACK.get())) {
+			return super.getShape(state, level, pos, context);
+		}
+		return state.getValue(FACING).getAxis() == Direction.Axis.X ? SIDE_RACK : RACK;
 	}
 
 	public static boolean interact(Level level, BlockPos pos, Player player, InteractionHand hand) {
@@ -57,7 +80,9 @@ public class ShowBlock extends Block {
 		}
 		if (!level.getBlockState(pos).is(YearEchoBlocks.FIREWORK_RACK.get())) return false;
 		if (!(level instanceof ServerLevel server)) return true;
-		for (var holder : server.getEntitiesOfClass(FireworkCarrierEntity.class, new AABB(pos).inflate(2))) {
+		var loads = FireworkRack.loads(server, pos);
+		if (!loads.isEmpty() && ShowItems.count(stack) == 0) {
+			var holder = FireworkRack.aimed(player, loads);
 			if (holder.onRack(pos)) {
 				if (!player.isShiftKeyDown() && hand == InteractionHand.MAIN_HAND && stack.isEmpty() && FuseIgnitionUtil.isIgniter(player.getOffhandItem())) {
 					holder.interact(player, InteractionHand.OFF_HAND, Vec3.ZERO);
@@ -77,7 +102,7 @@ public class ShowBlock extends Block {
 		if (!(PropPlacement.create(server, stack, player) instanceof FireworkCarrierEntity holder)) {
 			return;
 		}
-		holder.mount(pos, new Vec3(0, 1, 0));
+		if (!FireworkRack.install(server, pos, player, holder)) return;
 		var fuse = stack.getItem() instanceof LongFireworkTubeItem ? stack.get(YearEchoDataComponents.FUSE.get()) : null;
 		if (fuse != null && holder instanceof FireworkTubeEntity tube) {
 			tube.ignite(fuse.owner());

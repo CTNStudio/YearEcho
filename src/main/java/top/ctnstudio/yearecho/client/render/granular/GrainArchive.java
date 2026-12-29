@@ -316,7 +316,7 @@ class GrainArchive {
 	}
 
 	class Capture {
-		private final long generation = reconciliation.generation();
+		private final long generation = reconciliation.beginCapture();
 		final long time = level.getGameTime();
 		private final Long2ObjectOpenHashMap<Histogram> ground = new Long2ObjectOpenHashMap<>();
 		private final Map<Integer, Histogram> cargo = new HashMap<>();
@@ -374,9 +374,10 @@ class GrainArchive {
 		}
 
 		void finish() {
-			if (!reconciliation.accepts(generation)) return;
-			var player = Minecraft.getInstance().player;
-			if (player == null) return;
+			var client = Minecraft.getInstance();
+			var player = client.player;
+			if (player == null || client.level != level
+					|| !reconciliation.finishCapture(generation, level, player.level())) return;
 
 			reportCargo(player);
 			if (!ready()) return;

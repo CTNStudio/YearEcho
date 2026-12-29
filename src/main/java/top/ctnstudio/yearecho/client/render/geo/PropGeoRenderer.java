@@ -55,7 +55,8 @@ public abstract class PropGeoRenderer<Prop extends PhysicsPropEntity & GeoAnimat
 					tube instanceof TwoStageFirecrackerEntity ? -1 : tube instanceof FireworkTubeEntity rocket && rocket.isSkyMonkey() ? -2 : tube.fuseRemainingRatio(partialTick)));
 		}
 		double offset = entity instanceof FlyingBasinEntity basin ? EntityContactBoxes.basinOffsetZ(basin) : 0;
-		float scale = entity instanceof FlyingBasinEntity basin ? EntityContactBoxes.basinScale(basin) : 1;
+		float scale = entity instanceof FlyingBasinEntity basin ? EntityContactBoxes.basinScale(basin)
+				: entity instanceof FireworkCarrierEntity carrier ? carrier.rackScale() : 1;
 		state.addGeckolibData(POSE, new Pose(EntityContactBoxes.pivotY(entity), offset, scale,
 				new Quaternionf(EntityContactBoxes.rotation(entity, partialTick))));
 	}

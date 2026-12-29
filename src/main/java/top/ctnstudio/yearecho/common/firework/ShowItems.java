@@ -18,6 +18,8 @@ import java.util.ArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.item.ItemStack;
@@ -26,6 +28,8 @@ import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.phys.Vec3;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram;
+import top.ctnstudio.yearecho.api.firework.RocketStars;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram.Shot;
 import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
@@ -74,16 +78,40 @@ public final class ShowItems {
 	}
 
 	public static void progress(ItemStack stack, int index) {
-		if (index == 0) { stack.remove(YearEchoDataComponents.SALVO_INDEX.get()); }
-		else { stack.set(YearEchoDataComponents.SALVO_INDEX.get(), index); }
+		if (index == 0) { stack.remove(YearEchoDataComponents.SALVO_INDEX.get()); } else { stack.set(YearEchoDataComponents.SALVO_INDEX.get(), index); }
 	}
 
 	public static void write(ItemStack stack, String data) {
-		if (data == null || data.isEmpty()) { stack.remove(YearEchoDataComponents.SHOW.get()); }
-		else { stack.set(YearEchoDataComponents.SHOW.get(), data); }
+		if (data == null || data.isEmpty()) { stack.remove(YearEchoDataComponents.SHOW.get()); } else { stack.set(YearEchoDataComponents.SHOW.get(), data); }
+	}
+
+	public static Shot tubeShot(ItemStack rocket) {
+		var stored = FireworkProgram.decode(data(rocket));
+		var shot = stored == null ? initial(rocket) : stored.shot(0);
+		var source = inherited(rocket);
+		if (source == null || source.explosions().isEmpty()) return shot.withoutStars();
+		var group = new ArrayList<RocketStars.Star>();
+		for (var star : source.explosions()) {
+			group.add(new RocketStars.Star(star.shape().ordinal(), star.colors(), star.fadeColors(),
+					star.hasTrail(), star.hasTwinkle()));
+		}
+		return shot.withStars(new RocketStars(group));
+	}
+
+	private static Fireworks restored(Shot shot) {
+		var effects = new ArrayList<FireworkExplosion>();
+		for (var original : shot.stars().entries()) {
+			var star = effects.isEmpty() ? original.edited(shot) : original;
+			var shape = FireworkExplosion.Shape.values()[star.shape()];
+			effects.add(new FireworkExplosion(shape, new IntArrayList(star.colors()), new IntArrayList(star.fade()),
+					star.trail(), star.twinkle()));
+		}
+		return new Fireworks(shot.flight(), effects);
 	}
 
 	public static Fireworks effects(Shot shot) {
+		if (shot.starless()) return new Fireworks(shot.flight(), List.of());
+		if (!shot.stars().entries().isEmpty()) return restored(shot);
 		int index = shot.shape().ordinal();
 		var shape = FireworkExplosion.Shape.values()[index < 5 ? index : 0];
 		var colors = IntList.of(shot.primary(), shot.secondary());
@@ -97,7 +125,8 @@ public final class ShowItems {
 
 	private static void apply(ItemStack stack, FireworkProgram program, Fireworks original) {
 		Fireworks effects = effects(program.shot(0));
-		if (original != null && original.explosions().size() > 1) {
+		if (program.shot(0).stars().entries().isEmpty() && !effects.explosions().isEmpty()
+				&& original != null && original.explosions().size() > 1) {
 			var stars = new ArrayList<>(original.explosions());
 			stars.set(0, effects.explosions().get(0));
 			effects = new Fireworks(effects.flightDuration(), stars);
@@ -108,12 +137,12 @@ public final class ShowItems {
 
 	public static Shot initial(ItemStack stack) {
 		var fireworks = inherited(stack);
-		if (fireworks == null) return Shot.festival();
+		if (fireworks == null) return count(stack) == 1 ? Shot.festival().withoutStars() : Shot.festival();
 		if (fireworks.explosions().isEmpty()) {
 			Shot fallback = Shot.festival();
 			return new Shot(fallback.shape(), fallback.primary(), fallback.secondary(), fallback.fade(), fallback.trail(),
 					fallback.flicker(), Math.min(3, Math.max(1, fireworks.flightDuration())), fallback.speed(), fallback.size(),
-					fallback.density(), fallback.duration(), fallback.trigger(), fallback.action(), fallback.pattern());
+					fallback.density(), fallback.duration(), fallback.trigger(), fallback.action(), fallback.pattern()).withoutStars();
 		}
 		var first = fireworks.explosions().get(0);
 		int index = first.shape().ordinal();
@@ -146,6 +175,9 @@ public final class ShowItems {
 		if (tube != null) { PyroProgress.launched(level, rocket, tube, last); }
 		if (heldHand != null && owner != null) {
 			PyroProgress.heldShot(level, rocket, owner);
+			if (owner instanceof ServerPlayer player) {
+				FestivalAchievements.tubeShot(player, heldHand);
+			}
 			PacketDistributor.sendToPlayersTrackingEntityAndSelf(owner,
 					new HeldTubeLaunchPayload(owner.getId(), heldHand == InteractionHand.OFF_HAND));
 		} else {
@@ -164,7 +196,7 @@ public final class ShowItems {
 			Fireworks inherited, @Nullable FireworkProgram program, int index, int offset) {
 		var payload = new ItemStack(Items.FIREWORK_ROCKET);
 		if (program != null) {
-			apply(payload, new FireworkProgram(1, program.interval(), List.of(program.shot(index))), inherited);
+			apply(payload, new FireworkProgram(1, program.interval(), List.of(program.shot(index))), offset == 12 ? null : inherited);
 		} else {
 			payload.set(DataComponents.FIREWORKS, inherited == null ? effects(Shot.festival()) : inherited);
 		}

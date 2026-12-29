@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.server.firecracker;
 
+import top.ctnstudio.yearecho.world.item.firework.LongFireworkTubeItem;
 import top.ctnstudio.yearecho.world.entity.firecracker.BigRedFirecracker;
 import java.util.function.Consumer;
 import top.ctnstudio.yearecho.world.blockentity.firecracker.FuseWireBlockEntity;
@@ -21,6 +22,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import java.util.UUID;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -37,6 +39,63 @@ public final class FuseExposure {
 	private static final double CONTACT_EPSILON = 1.0E-6;
 	private static final float WATER_CHANCE = 0.70F;
 	private static final float POWDER_SNOW_CHANCE = 0.30F;
+
+	public static boolean canLight(Entity holder, ItemStack stack) {
+		return FirecrackerWaterproof.isWaterproof(stack) || !submerged(holder);
+	}
+
+	public static boolean submerged(Entity entity) {
+		return submerged(entity.level(), entity.getBoundingBox());
+	}
+
+	public static boolean submerged(net.minecraft.world.level.Level level, AABB bounds) {
+		AABB box = bounds.deflate(CONTACT_EPSILON);
+		for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ),
+				BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
+			if (!level.hasChunkAt(pos)) {
+				continue;
+			}
+			FluidState fluid = level.getFluidState(pos);
+			if (fluid.is(FluidTags.WATER) && pos.getY() + fluid.getHeight(level, pos) > box.minY) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public static void pause(ItemStack stack, long now) {
+		if (stack.getItem() instanceof SparklerItem) {
+			SparklerItem.extinguish(stack, now);
+			return;
+		}
+		FuseState fuse = vulnerableFuse(stack);
+		if (fuse != null && !fuse.isDue(now)) {
+			saveRemaining(stack, fuse.remaining(now));
+			stack.remove(YearEchoDataComponents.FUSE.get());
+		}
+	}
+
+	public static void saveRemaining(ItemStack stack, int ticks) {
+		stack.set(YearEchoDataComponents.FUSE_REMAINING.get(), ticks);
+	}
+
+	public static int takeRemaining(ItemStack stack) {
+		Integer saved = stack.get(YearEchoDataComponents.FUSE_REMAINING.get());
+		if (saved == null) {
+			return 0;
+		}
+		stack.remove(YearEchoDataComponents.FUSE_REMAINING.get());
+		return Math.max(1, saved);
+	}
+
+	public static FuseState ignite(ServerLevel level, ItemStack stack, @Nullable UUID owner, int duration) {
+		FuseState fresh = FuseState.ignite(level, owner, duration);
+		int saved = takeRemaining(stack);
+		if (saved == 0) {
+			return fresh;
+		}
+		return fresh.withRemaining(FuseState.now(level), Math.min(saved, duration)).withEnvironmentExposed(true);
+	}
 
 	public static boolean tickStack(ServerLevel level, ItemStack stack, Player player) {
 		FuseState fuse = vulnerableFuse(stack);
@@ -64,7 +123,7 @@ public final class FuseExposure {
 			if (FirecrackerItem.canLight(stack)) {
 				weatherDud(level, fuse, point, chance);
 			}
-			SparklerItem.extinguish(updated, FuseState.now(level));
+			pause(updated, FuseState.now(level));
 		} else {
 			updated.set(YearEchoDataComponents.FUSE.get(), fuse.withEnvironmentExposed(exposed));
 		}
@@ -221,12 +280,12 @@ public final class FuseExposure {
 		if (vulnerableFuse(stack) == null || !roll(level, WATER_CHANCE, point)) {
 			return false;
 		}
-		SparklerItem.extinguish(stack, FuseState.now(level));
+		pause(stack, FuseState.now(level));
 		return true;
 	}
 
 	private static FuseState vulnerableFuse(ItemStack stack) {
-		return (FirecrackerItem.canLight(stack) || stack.getItem() instanceof SparklerItem)
+		return (FirecrackerItem.canLight(stack) || stack.getItem() instanceof LongFireworkTubeItem || stack.getItem() instanceof SparklerItem)
 				&& !FirecrackerWaterproof.isWaterproof(stack)
 				? stack.get(YearEchoDataComponents.FUSE.get()) : null;
 	}

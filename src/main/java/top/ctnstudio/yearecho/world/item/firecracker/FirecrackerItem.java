@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.world.item.firecracker;
 
+import top.ctnstudio.yearecho.server.firecracker.FuseExposure;
+import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -68,12 +70,13 @@ public class FirecrackerItem extends FirecrackerPropItem {
 	}
 
 	public static boolean igniteStack(ItemStack stack, Player player) {
-		if (!canLight(stack) || stack.has(YearEchoDataComponents.FUSE.get())) return false;
+		if (!canLight(stack) || !FuseExposure.canLight(player, stack) || stack.has(YearEchoDataComponents.FUSE.get())) return false;
 		int duration = isMatchCracker(stack) ? FuseState.MATCH_CRACKER_DURATION : FuseState.STANDARD_DURATION;
 		if (player.level() instanceof ServerLevel server) {
-			stack.set(YearEchoDataComponents.FUSE.get(), FuseState.ignite(server, player.getUUID(), duration));
+			stack.set(YearEchoDataComponents.FUSE.get(), FuseExposure.ignite(server, stack, player.getUUID(), duration));
 			FirecrackerChainEntity.startHeld(server, player, stack);
 			YearEchoSounds.ignite(server, player);
+			PyroProgress.handLit(server, stack, false);
 			PyroProgress.lit(server, player.getUUID());
 		} else {
 			if (player.getAbilities().instabuild) {
@@ -94,10 +97,10 @@ public class FirecrackerItem extends FirecrackerPropItem {
 		}
 		if (player.level() instanceof ServerLevel server) {
 			if (slot.getItem() == stack && (slot.container instanceof BlockEntity || slot.container instanceof CompoundContainer)) {
-				PyroProgress.containerRoute(server, stack);
+				PyroProgress.containerRoute(server, stack, false);
 			}
 			if (IncenseItem.isLit(source)) {
-				IncenseItem.litCracker(player);
+				IncenseItem.litCracker(player, stack);
 			}
 			consumeGuiIgniter(player, source);
 			notifyGuiContainer(server, slot.container, player);
@@ -144,6 +147,12 @@ public class FirecrackerItem extends FirecrackerPropItem {
 		}
 	}
 
+	public static float throwSpeed(ItemStack stack, float chargeTicks) {
+		float ticks = isMatchCracker(stack) ? chargeTicks * 2 : chargeTicks;
+		float speed = FirecrackerTrajectoryUtil.throwSpeed(ticks);
+		return stack.is(YearEchoItems.FIRECRACKER_LARGE.get()) ? speed * 0.8F : speed;
+	}
+
 	public static float throwSpeed(int chargeTicks) {
 		return FirecrackerTrajectoryUtil.throwSpeed(chargeTicks);
 	}
@@ -161,8 +170,8 @@ public class FirecrackerItem extends FirecrackerPropItem {
 			return InteractionResult.CONSUME;
 		}
 		ItemStack igniter = ignitionHand == null ? ItemStack.EMPTY : player.getItemInHand(ignitionHand);
-		if (IncenseItem.isLit(igniter) && igniteStack(stack, player)) {
-			IncenseItem.litCracker(player);
+		if (!match && IncenseItem.isLit(igniter) && igniteStack(stack, player)) {
+			IncenseItem.litCracker(player, stack);
 			player.containerMenu.broadcastChanges();
 			return InteractionResult.SUCCESS;
 		}
@@ -175,7 +184,11 @@ public class FirecrackerItem extends FirecrackerPropItem {
 				FuseIgnitionUtil.consumeIgniter(player, ignitionHand, igniter);
 			}
 		}
-		return InteractionResult.SUCCESS;
+		if (match && (level.isClientSide() || FuseStackUtil.explosiveFuse(player.getItemInHand(hand)) != null)) {
+			player.startUsingItem(hand);
+			return InteractionResult.CONSUME;
+		}
+		return InteractionResult.SUCCESS.heldItemTransformedTo(player.getItemInHand(hand));
 	}
 
 	@Override
@@ -216,7 +229,7 @@ public class FirecrackerItem extends FirecrackerPropItem {
 		thrown.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
 		thrown.setItem(stack.copyWithCount(1));
 		thrown.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F,
-				FirecrackerTrajectoryUtil.throwSpeed(USE_TICKS - timeLeft), 0.0F);
+				throwSpeed(stack, USE_TICKS - timeLeft), 0.0F);
 
 		if (server.addFreshEntity(thrown)) {
 			PyroProgress.lateThrow(server, stack, thrown, player.getUUID());

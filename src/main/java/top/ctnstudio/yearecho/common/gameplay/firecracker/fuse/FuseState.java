@@ -38,7 +38,8 @@ public class FuseState {
 		this(id, duration, deadline, owner, false, false);
 	}
 
-	private FuseState(UUID id, int duration, long deadline, @Nullable UUID owner, boolean environmentExposed, boolean blastIgnited) {
+	/** 从存档或协商过版本的网络流重建完整引信状态。 */
+	public FuseState(UUID id, int duration, long deadline, @Nullable UUID owner, boolean environmentExposed, boolean blastIgnited) {
 		this.id = id;
 		this.duration = duration;
 		this.deadline = deadline;

@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.gametest;
 
+import net.minecraft.world.item.Items;
+import top.ctnstudio.yearecho.util.server.firecracker.FuseInventory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -325,9 +327,87 @@ class ChainProgressChecks {
 			level.setBlockAndUpdate(pos.above(), Blocks.HOPPER.defaultBlockState());
 			detonateAfterMove(helper, player, (HopperBlockEntity) level.getBlockEntity(pos.above()), pos);
 			helper.assertTrue(completed(player, 15), "A lit cracker transferred from a hopper into a barrel did not count");
+			for (int count : new int[]{1, 3}) {
+				checkSplitRoute(level, player, pos, count, true);
+				checkSplitRoute(level, player, pos, count, false);
+			}
 		} finally {
 			level.removeBlock(pos.above(), false);
 			level.removeBlock(from, false);
+		}
+	}
+
+	static void checkSplitRoute(ServerLevel level, ServerPlayer player, BlockPos pos, int count, boolean sameId) {
+		level.removeBlock(pos.above(), false);
+		level.setBlockAndUpdate(pos.above(), Blocks.HOPPER.defaultBlockState());
+		HopperBlockEntity hopper = (HopperBlockEntity) level.getBlockEntity(pos.above());
+		Container target = (Container) level.getBlockEntity(pos);
+		ItemStack lit = new ItemStack(YearEchoItems.FIRECRACKER_NORMAL.get());
+		if (!FirecrackerItem.igniteStack(lit, player)) throw new AssertionError("Missing split route fuse");
+		FuseState original = FuseStackUtil.explosiveFuse(lit);
+		if (original == null) throw new AssertionError("Missing source fuse");
+
+		ItemStack previous = lit.copyWithCount(lit.getMaxStackSize());
+		if (!sameId) {
+			FuseInventory.write(previous, original.withNewId());
+		}
+		hopper.setItem(0, lit.copyWithCount(count));
+		try {
+			target.setItem(0, previous.copy());
+			for (int i = 1; i < target.getContainerSize(); i++) {
+				target.setItem(i, new ItemStack(Items.STONE, 64));
+			}
+			HopperBlockEntity.pushItemsTick(level, pos.above(), hopper.getBlockState(), hopper);
+			if (!ItemStack.matches(hopper.getItem(0), lit.copyWithCount(count)) || !ItemStack.matches(previous, target.getItem(0))) {
+				throw new AssertionError("Rejected hopper changed a fuse");
+			}
+			target.setItem(1, ItemStack.EMPTY);
+			HopperBlockEntity.pushItemsTick(level, pos.above(), hopper.getBlockState(), hopper);
+			FuseState moved = FuseStackUtil.explosiveFuse(target.getItem(1));
+			FuseState prior = FuseStackUtil.explosiveFuse(previous);
+			FuseState rest = FuseStackUtil.explosiveFuse(hopper.getItem(0));
+			if (prior == null || moved == null || target.getItem(1).getCount() != 1 || !ItemStack.matches(previous, target.getItem(0))
+					|| hopper.getItem(0).getCount() != count - 1 || prior.id().equals(moved.id())
+					|| original.id().equals(moved.id()) == (count > 1 || sameId)
+					|| original.deadline() != moved.deadline() || !player.getUUID().equals(moved.owner())) {
+				throw new AssertionError("Hopper split changed fuse identity or time");
+			}
+			if (count > 1 && (rest == null || rest.id().equals(prior.id()) || rest.id().equals(moved.id())
+					|| rest.id().equals(original.id()) == sameId || original.deadline() != rest.deadline()
+					|| !player.getUUID().equals(rest.owner()))) throw new AssertionError("Wrong remaining fuse");
+			checkDue(target, hopper, count, original.deadline());
+		} finally {
+			target.clearContent();
+			hopper.clearContent();
+		}
+	}
+
+	// 使用生产扣量和去重入口；计数回调代替爆炸效果，避免在人工放大的同号用例中连锁引爆。
+	private static void checkDue(Container target, Container source, int count, long deadline) {
+		Set<UUID> consumed = new HashSet<>();
+		List<UUID> triggers = new ArrayList<>();
+		ItemStack repeat = target.getItem(1).copy();
+		checkOneDue(target, 0, target.getItem(0).getMaxStackSize(), deadline, consumed, triggers);
+		checkOneDue(target, 1, 1, deadline, consumed, triggers);
+		if (count > 1) {
+			checkOneDue(source, 0, count - 1, deadline, consumed, triggers);
+		}
+		int expected = count > 1 ? 3 : 2;
+		FuseStackUtil.consume(repeat, FuseStackUtil.explosiveFuse(repeat), deadline, consumed,
+				ignored -> {}, fuse -> triggers.add(fuse.id()));
+		if (triggers.size() != expected || consumed.size() != expected) throw new AssertionError("Duplicate fuse triggered twice");
+	}
+
+	private static void checkOneDue(Container box, int slot, int expected, long deadline,
+			Set<UUID> consumed, List<UUID> triggers) {
+		ItemStack stack = box.getItem(slot);
+		FuseState fuse = FuseStackUtil.explosiveFuse(stack);
+		if (stack.getCount() != expected || fuse == null || fuse.deadline() != deadline) throw new AssertionError("Wrong fuse due");
+		int before = triggers.size();
+		boolean fired = FuseStackUtil.consume(stack, fuse, deadline, consumed, rest -> box.setItem(slot, rest),
+				trigger -> triggers.add(trigger.id()));
+		if (!fired || !box.getItem(slot).isEmpty() || triggers.size() != before + 1 || !triggers.get(before).equals(fuse.id())) {
+			throw new AssertionError("Lost stack trigger");
 		}
 	}
 

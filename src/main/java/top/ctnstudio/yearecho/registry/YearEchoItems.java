@@ -123,6 +123,7 @@ public class YearEchoItems {
 	public static final DeferredItem<GrainTool> GRAIN_SHOVEL = ITEMS.registerItem("grain_shovel", GrainTool::new, properties -> properties.stacksTo(1));
 	public static final DeferredItem<GrainTool> DUSTPAN = ITEMS.registerItem("dustpan", GrainTool::new, properties -> properties.stacksTo(1));
 	public static final DeferredItem<Item> RED_PAPER = ITEMS.registerSimpleItem("red_paper");
+	public static final DeferredItem<Item> FIREWORK_BLUEPRINT = ITEMS.registerSimpleItem("firework_blueprint");
 	public static final DeferredItem<Item> TEA_LEAF = ITEMS.registerSimpleItem("tea_leaf");
 	public static final DeferredItem<Item> TEA_CUTTING = ITEMS.registerItem("tea_cutting",
 			props -> IngredientCrops.seed(IngredientCrops.TEA.get(), props));

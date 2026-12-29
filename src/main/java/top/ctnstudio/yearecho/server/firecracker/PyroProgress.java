@@ -1,5 +1,10 @@
 package top.ctnstudio.yearecho.server.firecracker;
 
+import top.ctnstudio.yearecho.registry.YearEchoItems;
+import net.minecraft.world.level.block.state.properties.RedstoneSide;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.ChestBlock;
+import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -61,6 +66,7 @@ public final class PyroProgress extends SavedData {
 	private static final class Chain {
 		int activations;
 		int bursts;
+		UUID ignition = UUID.randomUUID();
 		final Set<BlockPos> containers = new HashSet<>();
 	}
 
@@ -72,6 +78,11 @@ public final class PyroProgress extends SavedData {
 		boolean counted;
 		boolean fromBlast;
 		boolean routed;
+		boolean hopper;
+		boolean handNormal;
+		boolean byIncense;
+		UUID branch;
+		boolean fork;
 		boolean cracker = true;
 		UUID thrower;
 		UUID projectile;
@@ -169,7 +180,20 @@ public final class PyroProgress extends SavedData {
 		PyroProgress state = edit(level);
 		Ignition parent = state.parent;
 		int length = parent == null || parent.fromBlast ? 1 : parent.length + 1;
-		state.wires.put(pos.immutable(), new Ignition(level, owner, parent, length));
+		Ignition wire = new Ignition(level, owner, parent, length);
+		if (parent != null && length > 1) {
+			wire.branch = parent.fork ? UUID.randomUUID() : parent.branch;
+		}
+		if (level.getBlockEntity(pos) instanceof FuseWireBlockEntity block) {
+			int arms = 0;
+			for (Direction side : Direction.Plane.HORIZONTAL) {
+				if (block.sideFor(side) != RedstoneSide.NONE) {
+					arms++;
+				}
+			}
+			wire.fork = arms >= (length == 1 ? 2 : 3);
+		}
+		state.wires.put(pos.immutable(), wire);
 	}
 
 	public static void advanceWire(ServerLevel level, BlockPos pos, UUID owner, Runnable action) {
@@ -194,6 +218,9 @@ public final class PyroProgress extends SavedData {
 		int length = parent == null || parent.fromBlast ? 0 : parent.length;
 		Ignition device = new Ignition(level, owner, parent, length);
 		device.fromBlast = parent != null && parent.fromBlast;
+		if (length > 0) {
+			device.branch = parent.branch;
+		}
 		if (length > 0 && ++device.chain.activations == 3) { award(level, owner, "fuse_chain"); }
 		lit(level, owner);
 		return device;
@@ -226,6 +253,23 @@ public final class PyroProgress extends SavedData {
 		state.setDirty();
 	}
 
+	public static void handLit(ServerLevel level, ItemStack stack, boolean incense) {
+		FuseState fuse = FuseStackUtil.explosiveFuse(stack);
+		if (fuse == null || fuse.owner() == null) return;
+
+		Ignition device = edit(level).devices.computeIfAbsent(fuse.id(), key -> new Ignition(level, fuse.owner(), null, 0));
+		device.handNormal = stack.is(YearEchoItems.FIRECRACKER_NORMAL.get());
+		device.byIncense |= incense;
+	}
+
+	public static void incenseLit(ServerLevel level, Entity source) {
+		Ignition device = state(level).devices.get(source.getUUID());
+		if (device != null) {
+			device.byIncense = true;
+			state(level).setDirty();
+		}
+	}
+
 	public static void lateThrow(ServerLevel level, ItemStack stack, ThrownFirecracker thrown, UUID thrower) {
 		FuseState fuse = FuseStackUtil.explosiveFuse(stack);
 		if (fuse == null) return;
@@ -237,10 +281,16 @@ public final class PyroProgress extends SavedData {
 	}
 
 	public static void containerRoute(ServerLevel level, ItemStack stack) {
+		containerRoute(level, stack, true);
+	}
+
+	/** 手动点燃容器里的一组时保留旧统计，但不记作漏斗转运。 */
+	public static void containerRoute(ServerLevel level, ItemStack stack, boolean hopper) {
 		FuseState fuse = FuseStackUtil.explosiveFuse(stack);
 		if (fuse == null || fuse.owner() == null || !stack.is(YearEchoItemTags.FIRECRACKERS)) return;
 		Ignition device = edit(level).devices.computeIfAbsent(fuse.id(), key -> new Ignition(level, fuse.owner(), null, 0));
 		device.routed = true;
+		device.hopper |= hopper;
 	}
 
 	public static void settle(ServerLevel level, FuseState fuse, boolean cracker, @Nullable BlockPos container, Runnable action) {
@@ -250,6 +300,12 @@ public final class PyroProgress extends SavedData {
 		device.thrower = null;
 		propagate(level, device, action);
 		if (container == null || !device.counted) return;
+		if (cracker && level.getBlockState(container).getBlock() instanceof ChestBlock) {
+			FestivalAchievements.award(player(level, device.owner), 14);
+		}
+		if (cracker && device.hopper) {
+			FestivalAchievements.award(player(level, device.owner), 15);
+		}
 		if (device.routed) { award(level, device.owner, "hopper_or_gui_chest_prank"); }
 		if (device.fromBlast && device.chain.containers.size() < 3
 				&& device.chain.containers.add(container.immutable()) && device.chain.containers.size() == 3) {
@@ -259,6 +315,12 @@ public final class PyroProgress extends SavedData {
 
 	public static void stringPop(ServerLevel level, Entity entity, UUID owner) {
 		count(level, device(level, entity, owner), false);
+	}
+
+	/** 最后一响才计入同一火源的接力。 */
+	public static void completedString(ServerLevel level, Entity source, @Nullable UUID owner) {
+		Ignition device = device(level, source, owner);
+		FestivalAchievements.relay(player(level, device.owner), device.chain.ignition, source.getUUID());
 	}
 
 	public static void relayString(ServerLevel level, Entity source, UUID owner, Runnable action) {
@@ -279,8 +341,19 @@ public final class PyroProgress extends SavedData {
 	public static void exploded(ServerLevel level, Explosion explosion, Entity source, UUID owner) {
 		Ignition device = device(level, source, owner);
 		state(level).blasts.put(explosion, device);
+		if (source instanceof ThrownFirecracker thrown) {
+			thrown.awardBurst(level);
+		}
 		boolean aerial = source instanceof TwoStageFirecrackerEntity stage && stage.getFlightTicks() > 0 && !stage.onGround();
-		if (source instanceof TwoStageFirecrackerEntity stage) { stage.awardSlimePlacement(level); }
+		if (source instanceof TwoStageFirecrackerEntity stage) {
+			stage.awardSlimePlacement(level);
+			if (stage.hitSideways()) {
+				FestivalAchievements.award(player(level, owner), 7);
+			}
+		}
+		if (aerial) {
+			FestivalAchievements.secondBurst(player(level, owner), source.getUUID());
+		}
 		count(level, device, aerial);
 	}
 
@@ -323,6 +396,15 @@ public final class PyroProgress extends SavedData {
 		PyroProgress state = edit(level);
 		if (device.owner == null) return;
 		ServerPlayer owner = player(level, device.owner);
+		if (device.handNormal) {
+			FestivalAchievements.award(owner, 1);
+		}
+		if (device.byIncense) {
+			FestivalAchievements.award(owner, 27);
+		}
+		if (device.cracker && device.branch != null) {
+			FestivalAchievements.branch(owner, device.chain.ignition, device.branch);
+		}
 		if (owner == null) { state.defer(device.owner, "burst"); }
 		else { FestivalProgress.burst(owner); }
 		if (device.cracker) { award(level, device.owner, "string_and_bamboo"); }
@@ -400,6 +482,11 @@ public final class PyroProgress extends SavedData {
 			tag.putBoolean("Counted", entry.counted);
 			tag.putBoolean("Blast", entry.fromBlast);
 			tag.putBoolean("Routed", entry.routed);
+			tag.putBoolean("Hopper", entry.hopper);
+			tag.putBoolean("HandNormal", entry.handNormal);
+			tag.putBoolean("ByIncense", entry.byIncense);
+			tag.putBoolean("Fork", entry.fork);
+			putId(tag, "Branch", entry.branch);
 			tag.putBoolean("Cracker", entry.cracker);
 			tag.putInt("Pending", entry.pending);
 			tag.putBoolean("Last", entry.lastLaunched);
@@ -409,6 +496,7 @@ public final class PyroProgress extends SavedData {
 		chains.forEach((chain, index) -> {
 			CompoundTag tag = new CompoundTag();
 			tag.putInt("Id", index);
+			putId(tag, "Ignition", chain.ignition);
 			tag.putInt("Activations", chain.activations);
 			tag.putInt("Bursts", chain.bursts);
 			tag.putLongArray("Containers", chain.containers.stream().mapToLong(BlockPos::asLong).toArray());
@@ -473,6 +561,10 @@ public final class PyroProgress extends SavedData {
 		for (Tag element : root.getListOrEmpty("Chains")) {
 			CompoundTag tag = (CompoundTag) element;
 			Chain chain = new Chain();
+			UUID ignition = id(tag, "Ignition");
+			if (ignition != null) {
+				chain.ignition = ignition;
+			}
 			chain.activations = tag.getIntOr("Activations", 0);
 			chain.bursts = tag.getIntOr("Bursts", 0);
 			for (long pos : tag.getLongArray("Containers").orElseGet(() -> new long[0])) { chain.containers.add(BlockPos.of(pos)); }
@@ -492,6 +584,11 @@ public final class PyroProgress extends SavedData {
 			ignition.fromBlast = tag.getBooleanOr("Blast", false);
 			ignition.routed = tag.getBooleanOr("Routed", false);
 			ignition.cracker = tag.getBooleanOr("Cracker", false);
+			ignition.branch = id(tag, "Branch");
+			ignition.fork = tag.getBooleanOr("Fork", false);
+			ignition.hopper = tag.getBooleanOr("Hopper", false);
+			ignition.byIncense = tag.getBooleanOr("ByIncense", false);
+			ignition.handNormal = tag.getBooleanOr("HandNormal", false);
 			ignition.thrower = id(tag, "Thrower");
 			ignition.projectile = id(tag, "Projectile");
 			ignition.pending = tag.getIntOr("Pending", 0);

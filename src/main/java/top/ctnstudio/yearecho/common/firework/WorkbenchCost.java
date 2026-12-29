@@ -33,6 +33,12 @@ public class WorkbenchCost {
 			WorkbenchCost part = pairs[Integer.bitCount(mask) - 1][chosen[mask]];
 			part.counts.forEach(total::add);
 		}
+		int added = palette(result) & ~palette(original);
+		for (int dye = 0; dye < COLORS.length; dye++) {
+			if ((added & (1 << dye)) != 0) {
+				total.add("dye." + dye, 1);
+			}
+		}
 		return total;
 	}
 
@@ -57,28 +63,20 @@ public class WorkbenchCost {
 
 	private static WorkbenchCost changes(Shot before, Shot after) {
 		WorkbenchCost cost = new WorkbenchCost();
-		if (after.shape() == Shape.CUSTOM && (before.shape() != Shape.CUSTOM || before.pattern() != after.pattern())) {
-			cost.add("custom", 1);
-			if (before.primary() == after.primary()) {
-				cost.dye(after.primary());
-			}
+		if (after.starless()) return cost;
+		if (!after.stars().equals(before.stars()) && after.stars().entries().size() > 1) {
+			cost.add("action", after.stars().entries().size() - 1);
 		}
-		if (after.shape() != Shape.CUSTOM && before.shape() != after.shape()) {
+		if (after.shape() == Shape.CUSTOM && (before.starless() || before.shape() != Shape.CUSTOM)) {
+			cost.add("custom", 1);
+		}
+		if (after.shape() != Shape.CUSTOM && (before.starless() || before.shape() != after.shape())) {
 			cost.add("shape." + after.shape().name().toLowerCase(java.util.Locale.ROOT), 1);
 		}
-		if (before.primary() != after.primary()) {
-			cost.dye(after.primary());
-		}
-		if (before.secondary() != after.secondary()) {
-			cost.dye(after.secondary());
-		}
-		if (after.fade() >= 0 && before.fade() != after.fade()) {
-			cost.dye(after.fade());
-		}
-		if (after.trail() && !before.trail()) {
+		if (after.trail() && (!before.trail() || before.starless())) {
 			cost.add("trail", 1);
 		}
-		if (after.flicker() && !before.flicker()) {
+		if (after.flicker() && (!before.flicker() || before.starless())) {
 			cost.add("flicker", 1);
 		}
 		if (after.action() != Action.BLOOM && after.action() != before.action()) {
@@ -91,7 +89,35 @@ public class WorkbenchCost {
 		return COLORS[dye];
 	}
 
-	private void dye(int rgb) {
+	private static int palette(FireworkProgram program) {
+		int mask = 0;
+		for (Shot shot : program.shots()) {
+			if (shot.starless()) continue;
+			for (int index = 0; index < shot.stars().entries().size(); index++) {
+				var star = shot.stars().entries().get(index);
+				if (index == 0) {
+					star = star.edited(shot);
+				}
+				for (int color : star.colors()) {
+					mask |= dye(color & 0xffffff);
+				}
+				for (int color : star.fade()) {
+					mask |= dye(color & 0xffffff);
+				}
+			}
+			if (shot.shape() == Shape.CUSTOM && !shot.canvas().encode().isEmpty()) {
+				mask |= shot.canvas().colors();
+			} else {
+				mask |= dye(shot.primary()) | dye(shot.secondary());
+			}
+			if (shot.fade() >= 0) {
+				mask |= dye(shot.fade());
+			}
+		}
+		return mask;
+	}
+
+	private static int dye(int rgb) {
 		int best = Integer.MAX_VALUE;
 		int dye = 0;
 		for (int index = 0; index < COLORS.length; index++) {
@@ -104,7 +130,7 @@ public class WorkbenchCost {
 				dye = index;
 			}
 		}
-		add("dye." + dye, 1);
+		return 1 << dye;
 	}
 
 	private int units() {

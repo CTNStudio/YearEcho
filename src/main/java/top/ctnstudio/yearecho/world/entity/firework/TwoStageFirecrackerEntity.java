@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.firework;
 
+import top.ctnstudio.yearecho.server.firecracker.FuseExposure;
 import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
 import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
 import top.ctnstudio.yearecho.common.resource.FireworkLocators;
@@ -36,6 +37,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -80,6 +83,7 @@ public class TwoStageFirecrackerEntity extends FireworkCarrierEntity implements 
 	@Nullable
 	private UUID ownerUuid;
 	private UUID slimePlacer;
+	private boolean sidewaysImpact;
 
 	public TwoStageFirecrackerEntity(EntityType<? extends TwoStageFirecrackerEntity> type, Level level) {
 		super(type, level);
@@ -212,8 +216,11 @@ public class TwoStageFirecrackerEntity extends FireworkCarrierEntity implements 
 		ItemStack stack = player.getItemInHand(hand);
 		if (FuseIgnitionUtil.isIgniter(stack)) {
 			if (level() instanceof ServerLevel server) {
-				ignite(player.getUUID());
-				if (IncenseItem.isLit(stack)) { IncenseItem.litCracker(player); }
+				if (!igniteInOrder(player.getUUID())) {
+					return InteractionResult.PASS;
+				}
+				if (IncenseItem.isLit(stack)) { PyroProgress.incenseLit(server, this);
+					IncenseItem.litCracker(player); }
 				FuseIgnitionUtil.consumeIgniter(player, hand, stack);
 				YearEchoSounds.ignite(server, this);
 			}
@@ -264,7 +271,7 @@ public class TwoStageFirecrackerEntity extends FireworkCarrierEntity implements 
 			if (isChainDetonationScheduled()) {
 				return;
 			}
-			if (!isIgnited() && FuseIgnitionUtil.isTouchingFireHazard(server, this)) {
+			if (!isIgnited() && (isWaterproof() || !FuseExposure.submerged(this)) && FuseIgnitionUtil.isTouchingFireHazard(server, this)) {
 				ignite(ownerUuid);
 				YearEchoSounds.ignite(server, this);
 			}
@@ -295,14 +302,47 @@ public class TwoStageFirecrackerEntity extends FireworkCarrierEntity implements 
 
 		if (level() instanceof ServerLevel server) {
 			setDeltaMovement(FireworkFlightUtil.accelerate(flightDirection(), getDeltaMovement(), ACCELERATION, MAX_SPEED));
+			AABB start = getBoundingBox();
 			boolean caughtBasin = moveInFlight(server, getDeltaMovement());
 			int nextFlight = getFlightTicks() + 1;
 			setFlightTicks(nextFlight);
 			int maxFlight = MAX_FLIGHT_TICKS + flightDurationBonusTicks(6);
-			if (nextFlight >= maxFlight || ((horizontalCollision || verticalCollision) && !caughtBasin)) {
+			if (hitLiving(server, start) || nextFlight >= maxFlight || ((horizontalCollision || verticalCollision) && !caughtBasin)) {
 				detonateAerial(server);
 			}
 		}
+	}
+
+	// Sweep only the actual displacement after block and basin collision resolution.
+	private boolean hitLiving(ServerLevel level, AABB start) {
+		Vec3 from = start.getCenter();
+		Vec3 to = getBoundingBox().getCenter();
+		Vec3 motion = to.subtract(from);
+		if (motion.lengthSqr() < 1.0E-8) {
+			return false;
+		}
+		Vec3 first = null;
+		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, start.expandTowards(motion))) {
+			if (!target.isAlive() || target.isSpectator() || !target.isPickable()
+					|| (target.getUUID().equals(ownerUuid) && getFlightTicks() == 1 && target.getBoundingBox().intersects(start))) {
+				continue;
+			}
+			AABB expanded = target.getBoundingBox().inflate(start.getXsize() / 2, start.getYsize() / 2, start.getZsize() / 2);
+			Vec3 contact = expanded.contains(from) ? from : expanded.clip(from, to).orElse(null);
+			if (contact != null && (first == null || from.distanceToSqr(contact) < from.distanceToSqr(first))) {
+				first = contact;
+			}
+		}
+		if (first == null) {
+			return false;
+		}
+		setPos(position().add(first.subtract(to)));
+		sidewaysImpact = motion.horizontalDistanceSqr() > motion.y * motion.y;
+		return true;
+	}
+
+	public boolean hitSideways() {
+		return sidewaysImpact;
 	}
 
 	private void launchGroundStage(ServerLevel server) {

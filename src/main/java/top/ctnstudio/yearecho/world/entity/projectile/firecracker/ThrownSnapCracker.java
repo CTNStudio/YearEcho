@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.projectile.firecracker;
 
+import top.ctnstudio.yearecho.server.firecracker.BlastFishing;
 import top.ctnstudio.yearecho.common.firework.CrackerProgram;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -9,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.fish.AbstractFish;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
@@ -31,7 +33,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import top.ctnstudio.yearecho.api.firecracker.IChainIgnitable;
 import top.ctnstudio.yearecho.api.physics.BlastField;
-import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
+import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
 import top.ctnstudio.yearecho.network.clientbound.FirecrackerBurstPayload.Style;
 import top.ctnstudio.yearecho.registry.YearEchoCriteriaTriggers;
@@ -52,6 +54,8 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 	private static final long UNSET_CHAIN_DETONATE_TICK = Long.MIN_VALUE;
 	private static final String CHAIN_DETONATE_TICK_TAG = "ChainDetonateTick";
 	private @Nullable Vec3 launchPoint;
+	private boolean handThrown;
+	private boolean bowShot;
 	private Vec3 stepVelocity = Vec3.ZERO;
 	private long chainDetonateTick = UNSET_CHAIN_DETONATE_TICK;
 
@@ -67,6 +71,14 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 		super(YearEchoEntityTypes.FIRECRACKER_SNAP.get(), x, y, z, level, stack);
 	}
 
+	public void thrownByHand() {
+		handThrown = true;
+	}
+
+	public void shotFromBow() {
+		bowShot = true;
+	}
+
 	@Override
 	public void onAddedToLevel() {
 		super.onAddedToLevel();
@@ -79,6 +91,8 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 	public void addAdditionalSaveData(ValueOutput values) {
 		super.addAdditionalSaveData(values);
 		var tag = new CompoundTag();
+		tag.putBoolean("HandThrown", handThrown);
+		tag.putBoolean("BowShot", bowShot);
 		if (launchPoint != null) {
 			tag.putDouble("LaunchX", launchPoint.x);
 			tag.putDouble("LaunchY", launchPoint.y);
@@ -94,6 +108,8 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 	public void readAdditionalSaveData(ValueInput values) {
 		super.readAdditionalSaveData(values);
 		var tag = values.read("firecracker_snap", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+		handThrown = tag.getBooleanOr("HandThrown", false);
+		bowShot = tag.getBooleanOr("BowShot", false);
 		launchPoint = tag.getDouble("LaunchX").isPresent() && tag.getDouble("LaunchY").isPresent() && tag.getDouble("LaunchZ").isPresent()
 				? new Vec3(tag.getDoubleOr("LaunchX", 0), tag.getDoubleOr("LaunchY", 0), tag.getDoubleOr("LaunchZ", 0)) : null;
 		chainDetonateTick = tag.getLongOr(CHAIN_DETONATE_TICK_TAG, UNSET_CHAIN_DETONATE_TICK);
@@ -121,7 +137,7 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 		if (!isRemoved() && level() instanceof ServerLevel server && chainDetonateTick != UNSET_CHAIN_DETONATE_TICK) {
 			if (FuseState.now(server) >= chainDetonateTick) {
 				chainDetonateTick = UNSET_CHAIN_DETONATE_TICK;
-				detonate(server, position());
+				detonate(server, position(), null);
 				discard();
 			}
 			return;
@@ -132,7 +148,7 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 			super.applyGravity();
 		}
 		if (!isRemoved() && level() instanceof ServerLevel server && FuseIgnitionUtil.isInLavaHazard(server, this)) {
-			detonate(server, position());
+			detonate(server, position(), null);
 			discard();
 		}
 	}
@@ -167,11 +183,6 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 			return;
 		}
 		boolean potHit = hit instanceof BlockHitResult block && level().getBlockState(block.getBlockPos()).is(Blocks.DECORATED_POT);
-		if (hit instanceof EntityHitResult direct && direct.getEntity() instanceof LivingEntity
-				&& launchPoint != null && launchPoint.distanceToSqr(hit.getLocation()) >= 625.0
-				&& getOwner() instanceof ServerPlayer shooter) {
-			FestivalProgress.trigger(shooter, "long_range_snap_hit");
-		}
 		super.onHit(hit);
 		if (!(level() instanceof ServerLevel server) || isRemoved()) {
 			return;
@@ -180,11 +191,11 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 				&& getOwner() instanceof ServerPlayer player) {
 			YearEchoCriteriaTriggers.SHATTER_FRAGILE.get().trigger(player);
 		}
-		detonate(server, hit.getLocation());
+		detonate(server, hit.getLocation(), hit instanceof EntityHitResult direct ? direct.getEntity() : null);
 		discard();
 	}
 
-	private void detonate(ServerLevel server, Vec3 impact) {
+	private void detonate(ServerLevel server, Vec3 impact, @Nullable Entity direct) {
 		Entity owner = getOwner();
 		DamageSource damageSource = server.damageSources().explosion(this, owner);
 		ServerExplosion explosion = new ServerExplosion(server, this, damageSource, null, impact, FirecrackerExplosion.SNAP_POWER, false, Explosion.BlockInteraction.KEEP);
@@ -193,32 +204,62 @@ public class ThrownSnapCracker extends ThrowableItemProjectile implements BowPro
 			return;
 		}
 
-		PyroProgress.exploded(server, explosion, this, owner == null ? null : owner.getUUID());
+		UUID ownerId = owner == null ? null : owner.getUUID();
+		PyroProgress.exploded(server, explosion, this, ownerId);
+		awardThrow(owner, direct);
 		server.gameEvent(this, GameEvent.EXPLODE, impact);
 
-		List<Entity> affected = server.getEntities(this, new AABB(impact, impact).inflate(BLAST_RADIUS),
-				entity -> entity instanceof LivingEntity && entity.isAlive() && !entity.isSpectator()
-						&& entity.distanceToSqr(impact) <= BLAST_RADIUS * BLAST_RADIUS);
+		boolean water = server.getFluidState(net.minecraft.core.BlockPos.containing(impact)).is(net.minecraft.tags.FluidTags.WATER);
+		double scan = water ? BLAST_RADIUS * 2 : BLAST_RADIUS;
+		List<Entity> affected = affectedEntities(server, impact, water, scan);
 		var fragile = new ArrayList<BlockPos>();
 		FragileBlocks.collect(server, impact, FirecrackerExplosion.SNAP_POWER, owner, fragile);
 		EventHooks.onExplosionDetonate(server, explosion, affected, fragile);
 		boolean shattered = FragileBlocks.shatter(server, fragile, this);
 
 		BlastField field = new BlastField(server, impact, FirecrackerExplosion.SNAP_POWER, 1.0F);
+		if (water) {
+			BlastFishing.apply(server, affected, impact, damageSource, ownerId, null,
+					BLAST_RADIUS, FirecrackerExplosion.DAMAGE_SNAP);
+		}
 		for (Entity entity : affected) {
+			if (water && entity instanceof AbstractFish) continue;
 			if (entity instanceof LivingEntity living && living.isAlive() && !living.isSpectator()) {
 				applyBlast(server, explosion, damageSource, field, impact, living);
 			}
 		}
 		FirecrackerExplosion.sendEffect(server, impact, Style.SNAP, CrackerProgram.appearance(getItem(), 0));
 		PyroProgress.afterDamage(server, explosion);
-		FirecrackerExplosion.scareNearby(server, impact, owner == null ? null : owner.getUUID());
+		FirecrackerExplosion.scareNearby(server, impact, ownerId);
 		if (owner instanceof ServerPlayer serverPlayer) {
 			if (shattered) {
 				YearEchoCriteriaTriggers.SHATTER_FRAGILE.get().trigger(serverPlayer);
 			}
 			YearEchoCriteriaTriggers.SNAP_POP.get().trigger(serverPlayer);
 		}
+	}
+
+	private void awardThrow(@Nullable Entity owner, @Nullable Entity direct) {
+		if (!(owner instanceof ServerPlayer shooter)) return;
+
+		if (bowShot) {
+			FestivalAchievements.award(shooter, 5);
+			return;
+		}
+		if (handThrown) {
+			FestivalAchievements.award(shooter, 3);
+			if (launchPoint != null && direct instanceof LivingEntity target) {
+				FestivalAchievements.snapHit(shooter, launchPoint, target);
+			}
+		}
+	}
+
+	private List<Entity> affectedEntities(ServerLevel server, Vec3 impact, boolean water, double scan) {
+		return server.getEntities(this, new AABB(impact, impact).inflate(scan), entity -> {
+			if (!(entity instanceof LivingEntity) || !entity.isAlive() || entity.isSpectator()) return false;
+			double radius = water && entity instanceof AbstractFish ? scan : BLAST_RADIUS;
+			return entity.distanceToSqr(impact) <= radius * radius;
+		});
 	}
 
 	private void applyBlast(ServerLevel server, Explosion explosion, DamageSource damageSource,

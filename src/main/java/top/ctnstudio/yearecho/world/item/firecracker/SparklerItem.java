@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.item.firecracker;
 
+import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import net.minecraft.world.item.DyeColor;
 import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.common.gameplay.firecracker.fuse.FuseState;
@@ -65,6 +66,7 @@ public class SparklerItem extends Item {
 		if (level instanceof ServerLevel server) {
 			if (FuseIgnitionUtil.igniteInHand(server, player, hand, stack, BURN_DURATION)) return false;
 			if (player instanceof ServerPlayer serverPlayer) {
+				FestivalAchievements.award(serverPlayer, 20);
 				YearEchoCriteriaTriggers.SPARKLER_NIGHT.get().trigger(serverPlayer);
 				FestivalProgress.checkGreenNewYear(serverPlayer);
 			}
@@ -94,6 +96,6 @@ public class SparklerItem extends Item {
 			FuseIgnitionUtil.consumeIgniter(player, ignitionHand, player.getItemInHand(ignitionHand));
 		}
 
-		return InteractionResult.SUCCESS;
+		return InteractionResult.SUCCESS.heldItemTransformedTo(player.getItemInHand(hand));
 	}
 }

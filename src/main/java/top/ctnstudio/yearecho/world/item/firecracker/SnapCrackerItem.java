@@ -8,6 +8,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,22 +28,34 @@ public class SnapCrackerItem extends Item implements ProjectileItem {
 
 	@Override
 	public @NotNull InteractionResult use(Level level, Player player, @NotNull InteractionHand hand) {
-		ItemStack stack = player.getItemInHand(hand);
+		player.startUsingItem(hand);
+		return InteractionResult.CONSUME;
+	}
+
+	@Override
+	public int getUseDuration(ItemStack stack, LivingEntity user) {
+		return FirecrackerItem.USE_TICKS;
+	}
+
+	@Override
+	public boolean releaseUsing(ItemStack stack, Level level, LivingEntity user, int timeLeft) {
+		if (level.isClientSide() || !(user instanceof Player player) || player.getUseItem() != stack) {
+			return false;
+		}
+
+		ThrownSnapCracker projectile = new ThrownSnapCracker(level, player, stack.copyWithCount(1));
+		projectile.thrownByHand();
+		float ticks = net.minecraft.util.Mth.clamp(FirecrackerItem.USE_TICKS - timeLeft, 0, FirecrackerItem.FULL_CHARGE_TICKS);
+		float speed = THROW_SPEED * (1 + ticks / (2 * FirecrackerItem.FULL_CHARGE_TICKS));
+		projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, speed, THROW_INACCURACY);
+		if (!level.addFreshEntity(projectile)) return false;
+
 		level.playSound(null, player.getX(), player.getY(), player.getZ(),
 				SoundEvents.SNOWBALL_THROW, SoundSource.NEUTRAL,
 				0.5F, 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
-
-		if (!level.isClientSide()) {
-			ThrownSnapCracker projectile = new ThrownSnapCracker(level, player, stack);
-			projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F,
-					THROW_SPEED, THROW_INACCURACY);
-			if (!level.addFreshEntity(projectile)) {
-				return InteractionResult.FAIL;
-			}
-			FuseIgnitionUtil.consumeLaunched(player, stack);
-		}
+		FuseIgnitionUtil.consumeLaunched(player, stack);
 		player.awardStat(Stats.ITEM_USED.get(this));
-		return InteractionResult.SUCCESS;
+		return true;
 	}
 
 	@Override

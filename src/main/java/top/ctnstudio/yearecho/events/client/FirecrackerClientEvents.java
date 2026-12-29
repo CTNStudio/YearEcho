@@ -269,7 +269,7 @@ public class FirecrackerClientEvents {
 	private static void appendItemState(ItemTooltipEvent event) {
 		var stack = event.getItemStack();
 		if (stack.getItem() instanceof RocketChairItem) {
-			float fuel = stack.getOrDefault(YearEchoDataComponents.ROCKET_CHAIR_FUEL.get(), 0F);
+			float fuel = stack.getOrDefault(YearEchoDataComponents.ROCKET_CHAIR_FUEL.get(), 50F);
 			int capacity = RocketChairEngine.CAPACITY_SECONDS;
 			event.getToolTip().add(Component.translatable("tooltip.yearecho.rocket_chair.fuel", (int) Math.ceil(fuel * capacity / 100), capacity));
 		}

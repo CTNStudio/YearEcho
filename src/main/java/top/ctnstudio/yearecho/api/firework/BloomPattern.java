@@ -1,6 +1,7 @@
 package top.ctnstudio.yearecho.api.firework;
 
 import net.minecraft.world.phys.Vec3;
+import top.ctnstudio.yearecho.common.firework.WorkbenchCost;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram.Shape;
 import top.ctnstudio.yearecho.api.firework.FireworkProgram.Shot;
 
@@ -90,13 +91,16 @@ public final class BloomPattern {
 					(13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle)) / 16, 0);
 			case SMILE -> ray = index % 4 < 2 ? ring : index % 4 == 2 ? new Vec3((index % 8 < 4 ? -0.36 : 0.36), 0.3, 0)
 					: new Vec3(ring.x * 0.63, -0.1 - Math.abs(ring.y) * 0.5, 0);
-			case CUSTOM -> ray = glyph(shot.pattern(), index);
+			case CUSTOM -> ray = customPoint(shot, index);
 		}
 		return new Ray(ray, gravity);
 	}
 
 	public static int color(Shot shot, int index, double age) {
 		int base = index % 2 == 0 ? shot.primary() : shot.secondary();
+		if (shot.shape() == Shape.CUSTOM && shot.canvas().size() > 0) {
+			base = WorkbenchCost.color(shot.canvas().dye(index));
+		}
 		if (shot.shape() == Shape.GOLD_WILLOW || shot.shape() == Shape.CROWN) { base = index % 2 == 0 ? FireworkProgram.GOLD : base; }
 		int end = shot.fade() < 0 ? base : shot.fade();
 		if (shot.shape() == Shape.COLOR_PEONY) {
@@ -112,7 +116,7 @@ public final class BloomPattern {
 	}
 
 	public static boolean visible(Shot shot, int index, double age) {
-		if (shot.action() == FireworkProgram.Action.ECHO && index % 2 == 1 && age < 0.35) return false;
+		if (shot.starless() || shot.action() == FireworkProgram.Action.ECHO && index % 2 == 1 && age < 0.35) return false;
 		return !(shot.flicker() || shot.shape() == Shape.GLITTER_WILLOW) || age < 0.4 || (index + (int)(age * 24)) % 3 != 0;
 	}
 
@@ -175,6 +179,12 @@ public final class BloomPattern {
 		if (!star) return new Vec3(FACE_WIDTH[index] / 5.0, FACE_HEIGHT[index] / 5.0, 0);
 		double angle = index * Math.PI / 5.0;
 		return new Vec3(Math.sin(angle), Math.cos(angle), 0).scale(index % 2 == 0 ? 1 : 0.40);
+	}
+
+	private static Vec3 customPoint(Shot shot, int index) {
+		if (shot.canvas().size() == 0) return glyph(shot.pattern(), index);
+		int cell = shot.canvas().cell(index);
+		return new Vec3((cell % 128 - 63.5) / 63.5, (63.5 - cell / 128) / 63.5, 0);
 	}
 
 	private static Vec3 glyph(long pattern, int index) {

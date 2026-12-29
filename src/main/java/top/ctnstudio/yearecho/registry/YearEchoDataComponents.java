@@ -1,6 +1,7 @@
 package top.ctnstudio.yearecho.registry;
 
 import top.ctnstudio.yearecho.food.KitchenContents;
+import top.ctnstudio.yearecho.api.firework.FireworkProgram;
 import top.ctnstudio.yearecho.util.ModStreamCodecs;
 import top.ctnstudio.yearecho.common.decoration.Ink;
 import com.mojang.serialization.Codec;
@@ -65,7 +66,7 @@ public class YearEchoDataComponents {
 					.networkSynchronized(ByteBufCodecs.BOOL));
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> SHOW =
 			COMPONENTS.registerComponentType("show", builder -> builder.persistent(Codec.STRING)
-					.networkSynchronized(ByteBufCodecs.stringUtf8(2048)));
+					.networkSynchronized(ByteBufCodecs.stringUtf8(FireworkProgram.MAX_LENGTH)));
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> ROCKET_CHAIR_FUEL =
 			COMPONENTS.registerComponentType("rocket_chair_fuel", builder -> builder.persistent(Codec.floatRange(0, 100))
 					.networkSynchronized(ByteBufCodecs.FLOAT));
@@ -91,6 +92,9 @@ public class YearEchoDataComponents {
 
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> SPARKLER_REMAINING =
 			COMPONENTS.registerComponentType("sparkler_remaining", builder -> builder
+					.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> FUSE_REMAINING =
+			COMPONENTS.registerComponentType("fuse_remaining", builder -> builder
 					.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> INCENSE_LIT =

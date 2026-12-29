@@ -159,7 +159,7 @@ public class LargeFireworkTubeEntity extends FireworkCarrierEntity implements Ge
 				return InteractionResult.PASS;
 			}
 			if (level() instanceof ServerLevel server) {
-				ignite(player.getUUID());
+				if (!igniteInOrder(player.getUUID())) return InteractionResult.PASS;
 				FuseIgnitionUtil.consumeIgniter(player, hand, stack);
 				YearEchoSounds.ignite(server, this);
 			}

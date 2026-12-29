@@ -1,26 +1,18 @@
 package top.ctnstudio.yearecho.mixin.container;
 
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import top.ctnstudio.yearecho.server.firecracker.PyroProgress;
-import com.llamalad7.mixinextras.sugar.Local;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.VanillaInventoryCodeHooks;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import top.ctnstudio.yearecho.server.firecracker.HopperTransfer;
 
-@Mixin(VanillaInventoryCodeHooks.class)
+/** 原版与处理器均从漏斗分出实际待投单件。只有当前输出中的源漏斗会登记。 */
+@Mixin(HopperBlockEntity.class)
 public abstract class HopperHandlerMixin {
-	@Inject(method = "insertHook", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
-			target = "Lnet/neoforged/neoforge/transfer/transaction/Transaction;commit()V"))
-	private static void yearEcho$trackInsert(HopperBlockEntity hopper, ResourceHandler<ItemResource> handler,
-			CallbackInfoReturnable<Boolean> result, @Local(name = "insertStack") ItemStack inserted) {
-		if (hopper.getLevel() instanceof ServerLevel level) {
-			PyroProgress.containerRoute(level, inserted);
-		}
+	@Inject(method = "removeItem", at = @At("RETURN"))
+	private void yearEcho$removed(int slot, int amount, CallbackInfoReturnable<ItemStack> result) {
+		HopperTransfer.removed((HopperBlockEntity) (Object) this, slot, result.getReturnValue());
 	}
 }

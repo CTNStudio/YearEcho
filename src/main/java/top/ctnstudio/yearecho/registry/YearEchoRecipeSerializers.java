@@ -3,6 +3,9 @@ package top.ctnstudio.yearecho.registry;
 import top.ctnstudio.yearecho.common.recipe.WindowCutoutRecipe;
 import top.ctnstudio.yearecho.common.recipe.VinegarRecipe;
 import top.ctnstudio.yearecho.common.recipe.DumplingRecipe;
+import top.ctnstudio.yearecho.common.recipe.SparklerDyeRecipe;
+import top.ctnstudio.yearecho.common.recipe.BlueprintCopyRecipe;
+import top.ctnstudio.yearecho.common.recipe.LongTubeRecipe;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.StreamCodec;
@@ -35,6 +38,12 @@ public class YearEchoRecipeSerializers {
 			SERIALIZERS.register("vinegar", () -> stateless(new VinegarRecipe()));
 	public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<DumplingRecipe>> RAW_DUMPLING =
 			SERIALIZERS.register("raw_dumpling", () -> stateless(new DumplingRecipe()));
+	public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<SparklerDyeRecipe>> SPARKLER_DYE =
+			SERIALIZERS.register("sparkler_dye", () -> stateless(new SparklerDyeRecipe()));
+	public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<BlueprintCopyRecipe>> BLUEPRINT_COPY =
+			SERIALIZERS.register("blueprint_copy", () -> stateless(new BlueprintCopyRecipe()));
+	public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<LongTubeRecipe>> LONG_TUBE =
+			SERIALIZERS.register("long_tube", () -> stateless(new LongTubeRecipe()));
 	public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<WaxingRecipe>> WAXING =
 			SERIALIZERS.register("waxing", () -> stateless(new WaxingRecipe()));
 	public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<UnwaxingRecipe>> UNWAXING =

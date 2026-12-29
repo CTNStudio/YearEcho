@@ -15,7 +15,19 @@ public class RegionReconciliation {
 		generation++;
 	}
 
-	/** 启动异步采样时记录批次。 */
+	/** 新采样取代先前仍在排队的读回。 */
+	public long beginCapture() {
+		return ++generation;
+	}
+
+	/** 同维度重登后世界实例也已更换，不能仅比较维度或区块编号。每次只允许结算一次。 */
+	public boolean finishCapture(long captured, Object sourceLevel, Object currentLevel) {
+		if (sourceLevel == null || sourceLevel != currentLevel || !accepts(captured)) return false;
+		generation++;
+		return true;
+	}
+
+	/** 读取当前代次，不发起采样。 */
 	public long generation() {
 		return generation;
 	}

@@ -47,8 +47,7 @@ class OperationHints {
 			Map.entry(YearEchoItems.LIGHTER.get(), List.of("lighter")),
 			Map.entry(YearEchoItems.WRITING_BRUSH.get(), List.of("brush")),
 			Map.entry(YearEchoItems.LUCKY_MONEY.get(), List.of("open")),
-			Map.entry(YearEchoItems.LANTERN_RIDDLE.get(), List.of("riddle")),
-			Map.entry(YearEchoItems.KITCHEN_GOD_CANDY.get(), List.of("offer")));
+			Map.entry(YearEchoItems.LANTERN_RIDDLE.get(), List.of("riddle")));
 
 	static void append(ItemStack stack, List<Component> lines, boolean lit, BooleanSupplier details) {
 		if (lit) {
@@ -79,7 +78,7 @@ class OperationHints {
 			line(lines, "wire");
 		}
 		if (stack.is(YearEchoItems.RED_ENVELOPE.get())) {
-			line(lines, RedEnvelopeItem.sealed(stack) ? "open" : "envelope");
+			line(lines, RedEnvelopeItem.sealed(stack) ? "gift" : "envelope");
 		}
 		if (stack.is(YearEchoItems.INCENSE.get())) {
 			line(lines, IncenseItem.isLit(stack) ? "incense" : "ignite");
