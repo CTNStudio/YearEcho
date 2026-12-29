@@ -38,7 +38,7 @@ public final class PaperModels implements DataProvider {
 			tasks.add(special(cache, variants, "special=true", name, name + (strip ? "_1" : "")));
 			for (int index = 0; index < (strip ? 3 : 4); index++) {
 				String model = name + "_" + index;
-				JsonObject paper = faceModel(BLOCK + (strip ? model : name), strip ? 0 : index * 90, false);
+				JsonObject paper = sharedFace(model, BLOCK + (strip ? model : name), strip ? 0 : index * 90, false);
 				tasks.add(DataProvider.saveStable(cache, paper, assets.resolve("models/block/" + model + ".json")));
 				for (Direction face : Direction.values()) {
 					if (strip && face.getAxis().isVertical()) continue;
@@ -60,7 +60,7 @@ public final class PaperModels implements DataProvider {
 				tasks.add(special(cache, variants, key + ",special=true", texture, texture));
 				for (boolean flipped : List.of(false, true)) {
 					String model = texture + (flipped ? "_flipped" : "");
-					tasks.add(DataProvider.saveStable(cache, faceModel(BLOCK + texture, 0, flipped), assets.resolve("models/block/" + model + ".json")));
+					tasks.add(DataProvider.saveStable(cache, sharedFace(model, BLOCK + texture, 0, flipped), assets.resolve("models/block/" + model + ".json")));
 					for (Direction face : Direction.Plane.HORIZONTAL) {
 						variants.add(key + ",special=false,flipped=" + flipped + ",facing=" + face.getSerializedName(), variant(model, face));
 					}
@@ -114,6 +114,20 @@ public final class PaperModels implements DataProvider {
 			case SOUTH -> {}
 		}
 		return variant;
+	}
+
+	private static JsonObject sharedFace(String name, String texture, int turn, boolean flipped) {
+		String base = flipped ? "caishen_print_lower_flipped" : "fu_" + turn / 90;
+		if (base.equals(name)) {
+			return faceModel(texture, turn, flipped);
+		}
+		// The parent face samples #particle. Each child supplies its own sheet or print half.
+		JsonObject model = new JsonObject();
+		model.addProperty("parent", BLOCK + base);
+		JsonObject textures = new JsonObject();
+		textures.addProperty("particle", texture);
+		model.add("textures", textures);
+		return model;
 	}
 
 	private static JsonObject faceModel(String texture, int turn, boolean flipped) {
