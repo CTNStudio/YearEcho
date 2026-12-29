@@ -3,8 +3,7 @@
   "category": "misc",
   "ingredients": [
     "yearecho:red_paper",
-    "minecraft:paper",
-    "minecraft:rotten_flesh"
+    "minecraft:ink_sac"
   ],
   "result": {
     "id": "yearecho:zhong_kui_print"

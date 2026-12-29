@@ -1,10 +1,15 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    "minecraft:smoker",
-    "yearecho:red_paper",
-    "minecraft:brick"
+  "key": {
+    "B": "minecraft:brick",
+    "D": "yearecho:porcelain_plate",
+    "P": "yearecho:red_paper"
+  },
+  "pattern": [
+    " P ",
+    " D ",
+    "BBB"
   ],
   "result": {
     "id": "yearecho:kitchen_god_altar"

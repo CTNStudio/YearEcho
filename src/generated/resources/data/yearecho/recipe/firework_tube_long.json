@@ -1,15 +1,3 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    "minecraft:paper",
-    "minecraft:paper",
-    "minecraft:paper",
-    "#c:dyes/red",
-    "#c:dyes/yellow",
-    "#c:gunpowders"
-  ],
-  "result": {
-    "id": "yearecho:firework_tube_long"
-  }
+  "type": "yearecho:long_tube"
 }

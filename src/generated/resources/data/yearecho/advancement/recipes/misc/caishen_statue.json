@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "yearecho:caishen_print"
+            "items": "minecraft:gold_block"
           }
         ]
       },

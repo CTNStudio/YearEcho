@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "minecraft:crafting_table",
-    "minecraft:paper",
+    "yearecho:red_paper",
     "minecraft:firework_rocket"
   ],
   "result": {

@@ -4,7 +4,7 @@
   "ingredients": [
     "minecraft:stick",
     "minecraft:stick",
-    "minecraft:iron_ingot"
+    "#minecraft:planks"
   ],
   "result": {
     "id": "yearecho:firework_rack"

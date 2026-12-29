@@ -1,10 +1,13 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    "yearecho:caishen_print",
-    "minecraft:gold_ingot",
-    "minecraft:stone"
+  "key": {
+    "G": "minecraft:gold_block",
+    "S": "minecraft:stone"
+  },
+  "pattern": [
+    " G ",
+    "SSS"
   ],
   "result": {
     "id": "yearecho:caishen_statue"

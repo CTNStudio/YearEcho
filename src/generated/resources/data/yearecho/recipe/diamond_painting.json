@@ -2,8 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "yearecho:red_paper",
-    "minecraft:paper"
+    "yearecho:red_paper"
   ],
   "result": {
     "id": "yearecho:diamond_painting"

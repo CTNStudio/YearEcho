@@ -1,15 +1,15 @@
 package top.ctnstudio.yearecho.data.server.recipe;
 
-import net.minecraft.core.component.DataComponentPatch;
-import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
+import top.ctnstudio.yearecho.common.recipe.WindowCutoutRecipe;
+import top.ctnstudio.yearecho.common.recipe.LongTubeRecipe;
+import top.ctnstudio.yearecho.common.recipe.BlueprintCopyRecipe;
+import top.ctnstudio.yearecho.common.recipe.SparklerDyeRecipe;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
@@ -45,13 +45,13 @@ public final class ModRecipeProvider extends RecipeProvider {
 		shapeless(RecipeCategory.MISC, YearEchoItems.FIREWORK_RACK.get())
 				.requires(Items.STICK)
 				.requires(Items.STICK)
-				.requires(Items.IRON_INGOT)
-				.unlockedBy("has_material", has(Items.IRON_INGOT))
+				.requires(ItemTags.PLANKS)
+				.unlockedBy("has_material", has(ItemTags.PLANKS))
 				.save(output);
 
 		shapeless(RecipeCategory.MISC, YearEchoItems.FIREWORK_WORKBENCH.get())
 				.requires(Items.CRAFTING_TABLE)
-				.requires(Items.PAPER)
+				.requires(YearEchoItems.RED_PAPER.get())
 				.requires(Items.FIREWORK_ROCKET)
 				.unlockedBy("has_material", has(Items.FIREWORK_ROCKET))
 				.save(output);
@@ -60,7 +60,6 @@ public final class ModRecipeProvider extends RecipeProvider {
 		buildDirectionalRecipes();
 		buildFuseRecipes();
 		fireworkTube(YearEchoItems.FIREWORK_TUBE_NORMAL.get(), 2, 1);
-		fireworkTube(YearEchoItems.FIREWORK_TUBE_LONG.get(), 3, 1);
 		fireworkTube(YearEchoItems.FIREWORK_TUBE_LARGE.get(), 4, 2);
 		rocketChair(YearEchoItems.OAK_ROCKET_CHAIR.get(), Items.OAK_PLANKS);
 		rocketChair(YearEchoItems.BAMBOO_ROCKET_CHAIR.get(), Items.BAMBOO);
@@ -83,18 +82,6 @@ public final class ModRecipeProvider extends RecipeProvider {
 				.unlockedBy("has_gunpowder", has(Tags.Items.GUNPOWDERS))
 				.save(output);
 
-		var fresh = DataComponentIngredient.of(DataComponentPatch.builder()
-				.remove(YearEchoDataComponents.FUSE.get())
-				.remove(YearEchoDataComponents.SPARKLER_REMAINING.get())
-				.build(), YearEchoItems.FIREWORK_SPARKLER.get());
-		YearEchoItems.SPARKLERS.forEach((color, entry) -> {
-			if (entry == YearEchoItems.FIREWORK_SPARKLER) return;
-			shapeless(RecipeCategory.MISC, entry.get())
-					.requires(fresh)
-					.requires(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(color.getName() + "_dye")))
-					.unlockedBy("has_sparkler", has(YearEchoItems.FIREWORK_SPARKLER.get()))
-					.save(output);
-		});
 
 		shaped(RecipeCategory.MISC, YearEchoItems.IRON_BASIN.get())
 				.pattern("P P")
@@ -107,9 +94,9 @@ public final class ModRecipeProvider extends RecipeProvider {
 				.pattern("III").pattern(" I ").pattern(" S ").define('I', Items.IRON_INGOT).define('S', Items.STICK)
 				.unlockedBy("has_iron", has(Items.IRON_INGOT)).save(output);
 		shaped(RecipeCategory.TOOLS, YearEchoItems.DUSTPAN.get())
-				.pattern(" S ").pattern("I I").pattern("WWW").define('I', Items.IRON_NUGGET)
-				.define('S', Items.STICK).define('W', Items.OAK_SLAB)
-				.unlockedBy("has_slab", has(Items.OAK_SLAB)).save(output);
+				.pattern("S S").pattern("WWW")
+				.define('S', Items.STICK).define('W', ItemTags.PLANKS)
+				.unlockedBy("has_planks", has(ItemTags.PLANKS)).save(output);
 		shaped(RecipeCategory.DECORATIONS, YearEchoItems.TRASH_BIN.get())
 				.pattern("I I").pattern("I I").pattern("WWW").define('I', Items.IRON_INGOT).define('W', Items.OAK_SLAB)
 				.unlockedBy("has_iron", has(Items.IRON_INGOT)).save(output);
@@ -123,6 +110,14 @@ public final class ModRecipeProvider extends RecipeProvider {
 				.unlockedBy("has_wheat", has(Items.WHEAT))
 				.save(output);
 
+		SpecialRecipeBuilder.special(SparklerDyeRecipe::new)
+				.save(output, YearEcho.id("sparkler_dye").toString());
+		SpecialRecipeBuilder.special(WindowCutoutRecipe::new)
+				.save(output, YearEcho.id("paper_cut").toString());
+		SpecialRecipeBuilder.special(BlueprintCopyRecipe::new)
+				.save(output, YearEcho.id("blueprint_copy").toString());
+		SpecialRecipeBuilder.special(LongTubeRecipe::new)
+				.save(output, YearEcho.id("firework_tube_long").toString());
 		SpecialRecipeBuilder.special(StickyFirecrackerRecipe::new)
 				.save(output, YearEcho.id("sticky_firecracker").toString());
 		SpecialRecipeBuilder.special(SkyMonkeyRecipe::new)
@@ -257,44 +252,28 @@ public final class ModRecipeProvider extends RecipeProvider {
 	}
 
 	private void buildFestivalPrepRecipes() {
-		shapeless(RecipeCategory.FOOD, YearEchoItems.LABA_PORRIDGE.get())
-				.requires(Tags.Items.CROPS_WHEAT)
-				.requires(Tags.Items.CROPS_BEETROOT)
-				.requires(Items.BOWL)
-				.unlockedBy("has_bowl", has(Items.BOWL))
-				.save(output);
-
-		shapeless(RecipeCategory.FOOD, YearEchoItems.LABA_GARLIC.get())
-				.requires(Items.ALLIUM)
-				.requires(Items.SUGAR)
-				.requires(Items.GLASS_BOTTLE)
-				.unlockedBy("has_allium", has(Items.ALLIUM))
-				.save(output);
-
-		shapeless(RecipeCategory.MISC, YearEchoItems.KITCHEN_GOD_CANDY.get())
-				.requires(Tags.Items.CROPS_WHEAT)
-				.requires(Items.SUGAR)
-				.unlockedBy("has_sugar", has(Items.SUGAR))
-				.save(output);
-
-		shapeless(RecipeCategory.MISC, YearEchoItems.FESTIVAL_GUIDE.get())
-				.requires(Items.BOOK)
-				.requires(Tags.Items.DYES_RED)
-				.unlockedBy("has_book", has(Items.BOOK))
-				.save(output);
-
 		festivalRecipe(YearEchoItems.RED_PAPER.get(), 1, Items.PAPER, Items.RED_DYE);
-		festivalRecipe(YearEchoItems.WRITING_BRUSH.get(), 1, Items.BAMBOO, Items.FEATHER, Items.INK_SAC);
-		festivalRecipe(YearEchoItems.VERTICAL_COUPLET.get(), 2, YearEchoItems.RED_PAPER.get(), YearEchoItems.RED_PAPER.get(), Items.INK_SAC);
-		festivalRecipe(YearEchoItems.COUPLET_BANNER.get(), 1, YearEchoItems.RED_PAPER.get(), YearEchoItems.RED_PAPER.get(), Items.GOLD_NUGGET);
-		festivalRecipe(YearEchoItems.FU.get(), 1, YearEchoItems.RED_PAPER.get(), Items.INK_SAC);
-		festivalRecipe(YearEchoItems.DIAMOND_PAINTING.get(), 1, YearEchoItems.RED_PAPER.get(), Items.PAPER);
-		festivalRecipe(YearEchoItems.PAPER_CUT.get(), 1, YearEchoItems.RED_PAPER.get(), Items.RED_DYE);
-		festivalRecipe(YearEchoItems.QIN_QIONG_PRINT.get(), 1, YearEchoItems.RED_PAPER.get(), Items.PAPER, Items.IRON_NUGGET);
-		festivalRecipe(YearEchoItems.YUCHI_GONG_PRINT.get(), 1, YearEchoItems.RED_PAPER.get(), Items.PAPER, Items.CHARCOAL);
-		festivalRecipe(YearEchoItems.ZHONG_KUI_PRINT.get(), 1, YearEchoItems.RED_PAPER.get(), Items.PAPER, Items.ROTTEN_FLESH);
-		festivalRecipe(YearEchoItems.CAISHEN_PRINT.get(), 1, YearEchoItems.RED_PAPER.get(), Items.PAPER, Items.GOLD_NUGGET);
-		festivalRecipe(YearEchoItems.RED_LANTERN.get(), 1, YearEchoItems.RED_PAPER.get(), Items.TORCH, Items.STRING);
+		shaped(RecipeCategory.MISC, YearEchoItems.WRITING_BRUSH.get(), 1)
+				.pattern("F").pattern("S")
+				.define('F', Items.FEATHER)
+				.define('S', Items.STICK)
+				.unlockedBy("has_material", has(Items.FEATHER)).save(output);
+		shaped(RecipeCategory.MISC, YearEchoItems.VERTICAL_COUPLET.get(), 2)
+				.pattern("P").pattern("P")
+				.define('P', YearEchoItems.RED_PAPER.get())
+				.unlockedBy("has_material", has(YearEchoItems.RED_PAPER.get())).save(output);
+		shaped(RecipeCategory.MISC, YearEchoItems.COUPLET_BANNER.get(), 2)
+				.pattern("PP")
+				.define('P', YearEchoItems.RED_PAPER.get())
+				.unlockedBy("has_material", has(YearEchoItems.RED_PAPER.get())).save(output);
+		festivalRecipe(YearEchoItems.FU.get(), 1, YearEchoItems.DIAMOND_PAINTING.get(), Items.INK_SAC);
+		festivalRecipe(YearEchoItems.DIAMOND_PAINTING.get(), 1, YearEchoItems.RED_PAPER.get());
+		festivalRecipe(YearEchoItems.ZHONG_KUI_PRINT.get(), 1, YearEchoItems.RED_PAPER.get(), Items.INK_SAC);
+		shaped(RecipeCategory.MISC, YearEchoItems.RED_LANTERN.get(), 1)
+				.pattern(" P ").pattern("PTP").pattern(" P ")
+				.define('P', YearEchoItems.RED_PAPER.get())
+				.define('T', Items.TORCH)
+				.unlockedBy("has_material", has(YearEchoItems.RED_PAPER.get())).save(output);
 		festivalRecipe(YearEchoItems.FESTIVAL_LANTERN.get(), 1, YearEchoItems.RED_PAPER.get(), Items.GLOWSTONE_DUST, Items.STRING);
 		festivalRecipe(YearEchoItems.MEDIUM_RED_LANTERN.get(), 1, YearEchoItems.RED_LANTERN.get(), YearEchoItems.RED_LANTERN.get(), Items.BAMBOO);
 		festivalRecipe(YearEchoItems.LARGE_RED_LANTERN.get(), 1, YearEchoItems.MEDIUM_RED_LANTERN.get(), YearEchoItems.RED_LANTERN.get(), Items.BAMBOO);
@@ -307,36 +286,29 @@ public final class ModRecipeProvider extends RecipeProvider {
 				.unlockedBy("has_material", has(Items.STICK))
 				.save(output);
 		festivalRecipe(YearEchoItems.INCENSE_BURNER.get(), 1, Items.BRICK, Items.BRICK, Items.BOWL);
-		festivalRecipe(YearEchoItems.KITCHEN_GOD_ALTAR.get(), 1, Items.SMOKER, YearEchoItems.RED_PAPER.get(), Items.BRICK);
-		festivalRecipe(YearEchoItems.CAISHEN_STATUE.get(), 1, YearEchoItems.CAISHEN_PRINT.get(), Items.GOLD_INGOT, Items.STONE);
+		shaped(RecipeCategory.MISC, YearEchoItems.KITCHEN_GOD_ALTAR.get(), 1)
+				.pattern(" P ").pattern(" D ").pattern("BBB")
+				.define('P', YearEchoItems.RED_PAPER.get())
+				.define('D', YearEchoItems.PORCELAIN_PLATE.get())
+				.define('B', Items.BRICK)
+				.unlockedBy("has_material", has(YearEchoItems.RED_PAPER.get())).save(output);
+		shaped(RecipeCategory.MISC, YearEchoItems.CAISHEN_STATUE.get(), 1)
+				.pattern(" G ").pattern("SSS")
+				.define('G', Items.GOLD_BLOCK)
+				.define('S', Items.STONE)
+				.unlockedBy("has_material", has(Items.GOLD_BLOCK)).save(output);
 		festivalRecipe(YearEchoItems.GUZHENG.get(), 1, Items.STRING, Items.STRING, Items.STRING, Items.OAK_SLAB, Items.BAMBOO);
 		festivalRecipe(YearEchoItems.GUZHENG_STAND.get(), 1, Items.OAK_SLAB, Items.STICK, Items.STICK);
 		festivalRecipe(YearEchoItems.RED_ENVELOPE.get(), 1, YearEchoItems.RED_PAPER.get(), Items.GOLD_NUGGET);
-		festivalRecipe(YearEchoItems.COPPER_COIN.get(), 4, Items.COPPER_INGOT, Items.IRON_NUGGET);
 		festivalRecipe(YearEchoItems.GOLD_INGOT_SYCEE.get(), 1, Items.GOLD_INGOT, Items.GOLD_INGOT, Items.GOLD_NUGGET);
 		festivalRecipe(YearEchoItems.LANTERN_RIDDLE.get(), 1, Items.PAPER, Items.INK_SAC, Items.STRING);
 		festivalRecipe(YearEchoItems.IRON_FLOWER.get(), 1, Items.IRON_NUGGET, Items.BLAZE_POWDER, Items.STICK);
 		festivalRecipe(YearEchoItems.DRAGON_DANCE.get(), 1, YearEchoItems.RED_PAPER.get(), Items.BAMBOO, Items.STRING, Items.GOLD_NUGGET);
 		festivalRecipe(YearEchoItems.LION_DANCE.get(), 1, YearEchoItems.RED_PAPER.get(), Items.BAMBOO, Items.STRING, Items.RED_DYE);
-		festivalRecipe(YearEchoItems.WHOLE_FISH.get(), 1, Items.COOKED_COD, Items.CARROT, Items.BOWL);
-		festivalRecipe(YearEchoItems.POON_CHOI.get(), 1, Items.COOKED_PORKCHOP, Items.COOKED_CHICKEN, Items.CARROT, Items.BOWL);
-		festivalRecipe(YearEchoItems.RICE_CAKE.get(), 1, Items.WHEAT, Items.WHEAT, Items.SUGAR, Items.BOWL);
-		festivalRecipe(YearEchoItems.DUMPLING.get(), 3, Items.WHEAT, Items.PORKCHOP, Items.CARROT);
 		festivalRecipe(YearEchoItems.CANDY.get(), 2, Items.SUGAR, Items.HONEY_BOTTLE);
 		festivalRecipe(YearEchoItems.RED_DATE.get(), 2, Items.SWEET_BERRIES, Items.SUGAR);
 		festivalRecipe(YearEchoItems.TANGYUAN.get(), 1, Items.WHEAT, Items.SUGAR, Items.BOWL);
 		festivalRecipe(YearEchoItems.YUANXIAO.get(), 1, Items.WHEAT, Items.SUGAR, Items.COCOA_BEANS);
-		festivalRecipe(YearEchoItems.BEIJING_SAUCE_PORK.get(), 1, Items.COOKED_PORKCHOP, Items.COCOA_BEANS, Items.ALLIUM);
-		festivalRecipe(YearEchoItems.PINE_NUT_CORN.get(), 1, Items.WHEAT, Items.PUMPKIN_SEEDS, Items.CARROT);
-		festivalRecipe(YearEchoItems.GINGER_COLA.get(), 1, Items.GLASS_BOTTLE, Items.SUGAR, Items.COCOA_BEANS, Items.CARROT);
-		festivalRecipe(YearEchoItems.BRAISED_LIONS_HEAD.get(), 1, Items.COOKED_PORKCHOP, Items.WHEAT, Items.BEETROOT);
-		festivalRecipe(YearEchoItems.CANDIED_SWEET_POTATO.get(), 1, Items.BAKED_POTATO, Items.SUGAR, Items.HONEY_BOTTLE);
-		festivalRecipe(YearEchoItems.GRANDMAS_PICKLED_GREENS.get(), 1, Items.DRIED_KELP, Items.BEETROOT, Items.BOWL);
-		festivalRecipe(YearEchoItems.LANGFANG_PORK_GARLIC_SCAPES.get(), 1, Items.COOKED_PORKCHOP, Items.ALLIUM, Items.CARROT);
-		festivalRecipe(YearEchoItems.BAODING_BRAISED_CHICKEN.get(), 1, Items.COOKED_CHICKEN, Items.COCOA_BEANS, Items.ALLIUM);
-		festivalRecipe(YearEchoItems.CRISPY_PORK.get(), 1, Items.COOKED_PORKCHOP, Items.WHEAT, Items.EGG);
-		festivalRecipe(YearEchoItems.JIANFU_PORK.get(), 1, Items.COOKED_PORKCHOP, Items.BROWN_MUSHROOM, Items.SUGAR);
-		festivalRecipe(YearEchoItems.ROAST_CHICKEN.get(), 1, Items.COOKED_CHICKEN, Items.HONEY_BOTTLE);
 	}
 
 	public static final class Runner extends RecipeProvider.Runner {

@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:smoker"
+            "items": "yearecho:red_paper"
           }
         ]
       },

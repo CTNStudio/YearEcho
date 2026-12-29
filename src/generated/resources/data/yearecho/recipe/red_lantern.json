@@ -1,10 +1,14 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    "yearecho:red_paper",
-    "minecraft:torch",
-    "minecraft:string"
+  "key": {
+    "P": "yearecho:red_paper",
+    "T": "minecraft:torch"
+  },
+  "pattern": [
+    " P ",
+    "PTP",
+    " P "
   ],
   "result": {
     "id": "yearecho:red_lantern"
