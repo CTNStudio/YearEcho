@@ -14,7 +14,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 import org.joml.Matrix4f;
-import top.ctnstudio.yearecho.client.effect.firecracker.PaperDebris;
 import top.ctnstudio.yearecho.client.granular.GrainOptions;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainClear;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainMessage;
@@ -119,7 +118,7 @@ class GrainWorld {
 			nextObservation = now + 6;
 		}
 		fallback.observe(capture);
-		PaperDebris.observe(level, (p, life) -> capture.sample(p.x, p.y, p.z, Blocks.AIR.defaultBlockState(), 1, life, 0, false));
+		// 纸屑随原粒子转移，容器快照只保存雪沙等可持久化物料。
 		capture.finish();
 		capture = null;
 		observed = false;

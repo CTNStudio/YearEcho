@@ -26,7 +26,7 @@ public record SweepPath(Vec3 center, Vec3 forward, double radius, boolean gather
 	public boolean valid(Player player, float partial) {
 		boolean paired = gather && player.getOffhandItem().is(YearEchoItems.DUSTPAN.get());
 		double reach = paired ? 1.65 : player.blockInteractionRange() + .25;
-		return player.isShiftKeyDown() == gather && player.getPosition(partial).distanceToSqr(center) <= reach * reach
+		return gathers(player) == gather && player.getPosition(partial).distanceToSqr(center) <= reach * reach
 				&& (player.getMainHandItem().is(YearEchoItems.BROOM.get()) || player.getOffhandItem().is(YearEchoItems.BROOM.get()));
 	}
 
@@ -49,7 +49,7 @@ public record SweepPath(Vec3 center, Vec3 forward, double radius, boolean gather
 			Vec3 at = point.add(side.scale((2*i + 1)*half - reach));
 			Vec3 support = SweepPath.floor(level, at);
 			if (support == null || area.strength(support) == 0) continue;
-			Vec3 force = tangent.scale(.075 + radius * .018);
+			Vec3 force = forward.add(tangent.scale(.55)).normalize().scale(.075 + radius * .018);
 			if (gather) {
 				Vec3 toPan = pan().subtract(at).multiply(1, 0, 1);
 				force = toPan.normalize().scale(Math.min(.12, toPan.length() * .32));
@@ -59,8 +59,14 @@ public record SweepPath(Vec3 center, Vec3 forward, double radius, boolean gather
 		}
 	}
 
+	/** 只有主手扫把配合副手簸箕时，潜行才切换为向脚边收拢。 */
+	public static boolean gathers(Player player) {
+		return player.isShiftKeyDown() && player.getMainHandItem().is(YearEchoItems.BROOM.get())
+				&& player.getOffhandItem().is(YearEchoItems.DUSTPAN.get());
+	}
+
 	public static Vec3 target(Player player, Vec3 aim, float partial) {
-		if (!player.isShiftKeyDown() || !player.getOffhandItem().is(YearEchoItems.DUSTPAN.get())) return aim;
+		if (!gathers(player)) return aim;
 		Vec3 feet = player.getPosition(partial);
 		Vec3 offset = aim.subtract(feet).multiply(1, 0, 1);
 		if (offset.lengthSqr() <= 1.44 && Math.abs(aim.y - feet.y) <= .56) return aim;

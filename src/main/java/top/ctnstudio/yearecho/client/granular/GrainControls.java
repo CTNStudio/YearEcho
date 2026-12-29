@@ -64,7 +64,7 @@ public final class GrainControls {
 		float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(true);
 		var path = GranularPass.stroke(player);
 		if (path == null) { path = new SweepPath(SweepPath.target(player, hit.getLocation(), partial), Vec3.directionFromRotation(0, player.getYRot()),
-				GrainTool.radius(tool), player.isShiftKeyDown(), player.getMainArm() == HumanoidArm.LEFT); }
+				GrainTool.radius(tool), SweepPath.gathers(player), player.getMainArm() == HumanoidArm.LEFT); }
 		Vec3 relative = path.center().subtract(camera);
 		var area = new SweepArea(client.level, path.center(), path.radius(), player.getYRot(), path.gather());
 		poses.translate(relative.x, relative.y, relative.z);

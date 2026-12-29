@@ -4,12 +4,14 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import top.ctnstudio.yearecho.network.clientbound.BlastProfile;
 import net.minecraft.client.Minecraft;
 import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
+import top.ctnstudio.yearecho.client.decoration.LanternMotion;
 import top.ctnstudio.yearecho.client.render.granular.GranularPass;
 import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -67,6 +69,7 @@ public final class PaperDebris {
 		Minecraft client = Minecraft.getInstance();
 		if (level != client.level || client.player == null) return;
 		GranularPass.blast(level, origin, blast);
+		LanternMotion.burst(level, origin);
 		if (count == 0 && SCRAPS.isEmpty()) return;
 		if (client.player.distanceToSqr(origin) > range * range) return;
 		if (world != level) {
@@ -154,6 +157,7 @@ public final class PaperDebris {
 			}
 			boolean resting = scrap.resting;
 			for (Contact contact : contacts) {
+				if (contact.runner() && !scrap.liftedByRunner()) continue;
 				if (scrap.contact(contact.bounds(), contact.movement())) break;
 			}
 			if (resting && !scrap.resting) { slots--; }
@@ -168,7 +172,8 @@ public final class PaperDebris {
 			if (movement.lengthSqr() > 16) continue; // Ignore teleports.
 			AABB bounds = entity.getBoundingBox().inflate(0.08);
 			if (bounds.expandTowards(movement.scale(-1)).intersects(padded)) {
-				contacts.add(new Contact(bounds, movement));
+				if (entity instanceof Player && !entity.isSprinting()) continue;
+				contacts.add(new Contact(bounds, movement, entity instanceof Player));
 			}
 		}
 		return contacts;
@@ -190,7 +195,9 @@ public final class PaperDebris {
 	public static void observe(Level level, BiPredicate<Vec3, Integer> inside) {
 		if (level != world) return;
 		for (var scrap : SCRAPS) {
-			if (!scrap.hidden() && scrap.drawScale(0) >= 1 && inside.test(scrap.position, scrap.remaining())) { scrap.resumeLifetime(); }
+			if (!scrap.hidden() && scrap.drawScale(0) >= 1) {
+				inside.test(scrap.position, scrap.remaining());
+			}
 		}
 	}
 
@@ -207,5 +214,5 @@ public final class PaperDebris {
 		return level == world ? SCRAPS : List.of();
 	}
 
-	private record Contact(AABB bounds, Vec3 movement) {}
+	private record Contact(AABB bounds, Vec3 movement, boolean runner) {}
 }

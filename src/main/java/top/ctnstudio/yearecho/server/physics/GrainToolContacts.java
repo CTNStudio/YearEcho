@@ -4,6 +4,8 @@ import top.ctnstudio.yearecho.api.physics.PhysicsWorld;
 import top.ctnstudio.yearecho.api.physics.PhysicsEntities;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
@@ -98,6 +100,11 @@ public class GrainToolContacts {
 		List<Surface> surfaces = new ArrayList<>();
 		if (stroke != null) {
 			brush(level, stroke, strokeAge++, surfaces);
+			// 此处只有刷毛，后续追加的簸箕侧壁不能冒充玩家清扫。
+			if (player instanceof ServerPlayer serverPlayer && !surfaces.isEmpty()) {
+				AABB bounds = boundsOf(surfaces);
+				FestivalAchievements.sweep(serverPlayer, point -> bounds.contains(point) && touchesPaper(surfaces, point));
+			}
 		}
 		for (InteractionHand hand : InteractionHand.values()) {
 			Pan old = pans.remove(hand);
@@ -119,11 +126,16 @@ public class GrainToolContacts {
 		pushNearby(level, player, surfaces);
 	}
 
-	private void pushNearby(ServerLevel level, Player player, List<Surface> surfaces) {
+	private static AABB boundsOf(List<Surface> surfaces) {
 		AABB bounds = surfaces.get(0).box.bounds();
 		for (int i = 1; i < surfaces.size(); i++) {
 			bounds = bounds.minmax(surfaces.get(i).box.bounds());
 		}
+		return bounds;
+	}
+
+	private void pushNearby(ServerLevel level, Player player, List<Surface> surfaces) {
+		AABB bounds = boundsOf(surfaces);
 		for (Entity body : PhysicsWorld.entities(level, player, bounds.inflate(EntityContactBoxes.BROAD_PHASE_MARGIN),
 				entity -> entity instanceof PhysicsPropEntity || entity instanceof PhysicsItemEntity)) {
 			if (!body.isAlive() || body.isPassenger() || body.noPhysics) {
@@ -134,6 +146,18 @@ public class GrainToolContacts {
 			}
 			push(level, player, body, surfaces);
 		}
+	}
+
+	private static boolean touchesPaper(List<Surface> surfaces, Vec3 point) {
+		for (Surface surface : surfaces) {
+			OrientedBox box = surface.box();
+			if (!box.bounds().contains(point)) continue;
+			Vec3 offset = point.subtract(box.center());
+			Vec3 half = box.halfExtents();
+			if (Math.abs(offset.dot(box.axisX())) <= half.x && Math.abs(offset.dot(box.axisY())) <= half.y
+					&& Math.abs(offset.dot(box.axisZ())) <= half.z) return true;
+		}
+		return false;
 	}
 
 	private static void brush(ServerLevel level, SweepPath path, int age, List<Surface> surfaces) {

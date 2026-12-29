@@ -148,7 +148,7 @@ public class GrainTool extends Item {
 					|| !Block.canSupportCenter(level, pos, Direction.UP)) return InteractionResult.FAIL;
 			if (level instanceof ServerLevel server) {
 				if (!server.setBlockAndUpdate(at, YearEchoBlocks.DUSTPAN.get().defaultBlockState()
-						.setValue(GrainBlock.FACING, player.getDirection()))) return InteractionResult.FAIL;
+						.setValue(GrainBlock.FACING, player.getDirection().getOpposite()))) return InteractionResult.FAIL;
 				if (!(server.getBlockEntity(at) instanceof GrainCell)) {
 					server.removeBlock(at, false);
 					return InteractionResult.FAIL;
@@ -176,7 +176,7 @@ public class GrainTool extends Item {
 				var hit = player.pick(player.blockInteractionRange(), 1, false);
 				if (hit.getType() != HitResult.Type.BLOCK) return;
 				Vec3 at = SweepPath.target(player, hit.getLocation(), 1);
-				boolean gather = player.isShiftKeyDown();
+				boolean gather = SweepPath.gathers(player);
 				boolean reverse = gather ? player.getMainArm() == HumanoidArm.LEFT : (elapsed / STROKE_TICKS & 1) != 0;
 				GrainToolContacts.start(player, new SweepPath(at, Vec3.directionFromRotation(0, player.getYRot()),
 						radius(stack), gather, reverse));

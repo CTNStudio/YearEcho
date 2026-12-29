@@ -17,7 +17,7 @@ public final class SweepArea {
 	private final Level level;
 
 	public SweepArea(Player player, Vec3 center, double radius) {
-		this(player.level(), center, radius, player.getYRot(), player.isShiftKeyDown());
+		this(player.level(), center, radius, player.getYRot(), SweepPath.gathers(player));
 	}
 
 	public SweepArea(Level level, Vec3 center, double radius, float yaw, boolean gather) {

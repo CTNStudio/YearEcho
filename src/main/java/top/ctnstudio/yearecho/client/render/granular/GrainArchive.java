@@ -16,7 +16,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import top.ctnstudio.yearecho.client.effect.firecracker.PaperDebris;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSnapshot;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSync;
 import top.ctnstudio.yearecho.world.item.granular.GrainTool;
@@ -230,17 +229,15 @@ class GrainArchive {
 				continue;
 			}
 			for (var bin : vessel.cargo().bins()) {
+				// 旧容器没有记录纸屑的爆炸时间，重载后不可按新粒子重新计时。
+				if (bin.paper()) continue;
 				var inside = vessel.inside();
 				int left = bin.amount();
 				while (left > 0) {
 					int count = Math.min(16, left);
 					var at = vessel.world(new Vec3((level.getRandom().nextDouble() * 2 - 1) * (inside.x - .12),
 							(bin.cell() - 1.5) * inside.y * .42, (level.getRandom().nextDouble() * 2 - 1) * (inside.z - .12)));
-					if (bin.paper()) {
-						PaperDebris.restore(level, at, count, 1200);
-					} else {
-						world.resume(at, bin.state(), count);
-					}
+					world.resume(at, bin.state(), count);
 					left -= count;
 				}
 			}

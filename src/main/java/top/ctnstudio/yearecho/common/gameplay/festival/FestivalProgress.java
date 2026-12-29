@@ -1,7 +1,5 @@
 package top.ctnstudio.yearecho.common.gameplay.festival;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.player.Player;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.registry.YearEchoCriteriaTriggers;
 import net.minecraft.advancements.AdvancementHolder;
@@ -12,25 +10,23 @@ public final class FestivalProgress {
 	public static final Identifier LABA_PREP = YearEcho.id("laba_prep");
 	public static final Identifier KITCHEN_GOD_BLESSING = YearEcho.id("kitchen_god_blessing");
 
+	/** 供旧档和测试只读查询，不能作为新版解锁前置条件。 */
 	public static boolean hasCompleted(ServerPlayer player, Identifier id) {
 		AdvancementHolder advancement = player.level().getServer().getAdvancements().get(id);
 		return advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone();
 	}
 
-	private static final String BURST = YearEcho.MOD_ID + ":burst";
-
+	/** 兼容旧点火入口，不再把点火与年兽主线绑定。 */
 	public static void ignited(ServerPlayer player) {
-		if (player != null) { NianEncounter.ignite(player); }
+		// 旧事件没有提供实际爆炸结果，不能用来判定新版开门红。
 	}
 
+	/** 兼容旧档的延迟爆响事件，不再写入永久的绿色过年标识。 */
 	public static void burst(ServerPlayer player) {
-		if (player == null) return;
-		CompoundTag data = player.getPersistentData();
-		CompoundTag saved = data.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
-		saved.putBoolean(BURST, true);
-		data.put(Player.PERSISTED_NBT_TAG, saved);
+		// 历史事件没有来源凭据，不转入新版进度。
 	}
 
+	/** 保留外部数据包使用的旧触发器。内置留档条目不再监听这些事件。 */
 	public static void trigger(ServerPlayer player, String event) {
 		if (player == null) return;
 		if (KITCHEN_GOD_BLESSING.getPath().equals(event)) {
@@ -38,25 +34,15 @@ public final class FestivalProgress {
 			return;
 		}
 		YearEchoCriteriaTriggers.festival(event).trigger(player);
-		if (event.equals("hang_lantern") || event.equals("decorate_home")) { checkGreenNewYear(player); }
 	}
 
+	/** 旧仙女棒调用方保留此签名，不再检查主线条件。 */
 	public static void checkGreenNewYear(ServerPlayer player) {
-		if (!player.getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG).getBooleanOr(BURST, false)
-				&& hasCompleted(player, YearEcho.id("lantern_and_couplet"))
-				&& hasCompleted(player, YearEcho.id("sparkler_night"))) {
-			trigger(player, "green_new_year");
-		}
+		// 新版没有绿色过年总成就。
 	}
 
+	/** 兼容旧手册载荷页码，固定返回历史首页，不读取玩家进度。 */
 	public static String guidePage(ServerPlayer player) {
-		if (hasCompleted(player, YearEcho.id("lantern_festival_finale"))) return "reunion";
-		if (!hasCompleted(player, LABA_PREP)) return "prepare";
-		if (!hasCompleted(player, KITCHEN_GOD_BLESSING)) return "offer";
-		if (!hasCompleted(player, YearEcho.id("lantern_and_couplet"))) return "decorate";
-		if (!hasCompleted(player, YearEcho.id("door_god_ward"))) return "ward";
-		if (!hasCompleted(player, YearEcho.id("reunion_dumpling_luck"))) return "feast";
-		if (!hasCompleted(player, YearEcho.id("red_envelope_visit"))) return "visit";
-		return "finale";
+		return "prepare";
 	}
 }

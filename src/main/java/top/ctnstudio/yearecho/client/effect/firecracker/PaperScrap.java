@@ -16,7 +16,7 @@ import top.ctnstudio.yearecho.client.render.granular.ToolParticle;
 import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 
 final class PaperScrap extends ToolParticle {
-	private static final int REST_LIFETIME = 60 * 20;
+	private static final int LIFETIME = 60 * 20;
 	private static final int[] REDS = {0xe72c1e, 0xc41b18, 0xd92418, 0xfb4932, 0xa71412};
 	final int color;
 	final double halfWidth, halfLength, lift;
@@ -27,7 +27,7 @@ final class PaperScrap extends ToolParticle {
 	int light;
 	private int age;
 	private int nextContact;
-	private int expires = REST_LIFETIME;
+	private int expires = LIFETIME;
 	private float wetness;
 
 	PaperScrap(Vec3 origin, RandomSource random, int light) {
@@ -52,9 +52,8 @@ final class PaperScrap extends ToolParticle {
 	}
 
 	int remaining() { return Math.max(1, expires - age); }
-	void resumeLifetime() { expires = age + REST_LIFETIME; }
 	void resume(int lifetime) {
-		expires = age + lifetime;
+		expires = Math.min(LIFETIME, Math.max(0, lifetime));
 		velocity = Vec3.ZERO;
 		oldTilt = tilt = 0;
 		spin = 0;
@@ -67,6 +66,11 @@ final class PaperScrap extends ToolParticle {
 		strength *= 1 - .8 * wetness;
 		velocity = velocity.add(delta.normalize().scale(strength)).add(0, strength * 0.8, 0);
 		spin = Math.copySign(2.5 * strength, Math.sin(phase));
+	}
+
+	// 用每片已有的随机偏移稳定抽样，避免跑过一帧就掀起整片地面。
+	boolean liftedByRunner() {
+		return !resting || checkOffset == 0;
 	}
 
 	boolean contact(AABB bounds, Vec3 movement) {
@@ -93,9 +97,10 @@ final class PaperScrap extends ToolParticle {
 
 	// Return true when the client can discard this scrap.
 	boolean tick(Level level) {
-		if (hidden()) return false;
+		// 收纳和扬起均不暂停从爆炸开始的寿命。
 		age++;
 		if (expired() || age >= expires) return true;
+		if (hidden()) return false;
 		previous = position;
 		oldYaw = yaw;
 		oldTilt = tilt;
