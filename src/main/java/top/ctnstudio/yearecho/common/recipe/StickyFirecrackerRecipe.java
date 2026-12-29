@@ -20,26 +20,14 @@ public final class StickyFirecrackerRecipe extends CustomRecipe {
 
 	@Override
 	public @NotNull ItemStack assemble(CraftingInput input) {
-		return FirecrackerAdhesion.apply(target(input));
+		ItemStack batch = target(input);
+		if (batch.isEmpty()) return ItemStack.EMPTY;
+		return FirecrackerAdhesion.apply(batch).copyWithCount(batch.getCount());
 	}
 
 	private static ItemStack target(CraftingInput input) {
-		ItemStack target = ItemStack.EMPTY;
-		boolean hasSlime = false;
-		for (int slot = 0; slot < input.size(); slot++) {
-			ItemStack stack = input.getItem(slot);
-			if (stack.isEmpty()) continue;
-			if (!hasSlime && stack.is(Tags.Items.SLIME_BALLS)) {
-				hasSlime = true;
-			} else {
-				if (target.isEmpty() && stack.is(YearEchoItemTags.STICKY_TARGETS) && !FirecrackerAdhesion.isSticky(stack)) {
-					target = stack;
-				} else {
-					return ItemStack.EMPTY;
-				}
-			}
-		}
-		return hasSlime ? target : ItemStack.EMPTY;
+		return FirecrackerBatch.collect(input, stack -> stack.is(Tags.Items.SLIME_BALLS),
+				stack -> stack.is(YearEchoItemTags.STICKY_TARGETS) && !FirecrackerAdhesion.isSticky(stack));
 	}
 
 	@Override

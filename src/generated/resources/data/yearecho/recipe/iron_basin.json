@@ -6,9 +6,10 @@
   },
   "pattern": [
     "P P",
-    "PPP"
+    " P "
   ],
   "result": {
+    "count": 1,
     "id": "yearecho:iron_basin"
   }
 }

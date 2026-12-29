@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "yearecho:green_fuse_7"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_white_fuse": {
+      "conditions": {
+        "items": [
+          {
+            "items": "yearecho:white_fuse"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_white_fuse"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "yearecho:green_fuse_7"
+    ]
+  }
+}

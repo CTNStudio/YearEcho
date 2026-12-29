@@ -1,13 +1,16 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    "minecraft:paper",
-    "#c:dyes/red",
-    "#c:dyes/yellow",
-    "#c:gunpowders"
+  "key": {
+    "G": "#c:gunpowders",
+    "P": "yearecho:red_paper"
+  },
+  "pattern": [
+    "P",
+    "G"
   ],
   "result": {
+    "count": 4,
     "id": "yearecho:firecracker_normal"
   }
 }

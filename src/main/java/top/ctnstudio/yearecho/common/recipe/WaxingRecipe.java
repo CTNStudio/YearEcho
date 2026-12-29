@@ -15,61 +15,19 @@ public final class WaxingRecipe extends CustomRecipe {
 
 	@Override
 	public boolean matches(CraftingInput input, @NotNull Level level) {
-		boolean hasHoneycomb = false;
-		boolean hasTarget = false;
-		for (int slot = 0; slot < input.size(); slot++) {
-			ItemStack stack = input.getItem(slot);
-			if (stack.isEmpty()) {
-				continue;
-			}
-			if (stack.is(Items.HONEYCOMB)) {
-				if (hasHoneycomb) {
-					return false;
-				}
-				hasHoneycomb = true;
-			} else {
-				if (stack.is(YearEchoItemTags.WAXABLE_ITEMS) && !FirecrackerWaterproof.hasCoating(stack)) {
-					if (hasTarget) {
-						return false;
-					}
-					hasTarget = true;
-				} else {
-					return false;
-				}
-			}
-		}
-		return hasHoneycomb && hasTarget;
+		return !target(input).isEmpty();
 	}
 
 	@Override
 	public @NotNull ItemStack assemble(CraftingInput input) {
-		boolean hasHoneycomb = false;
-		ItemStack target = ItemStack.EMPTY;
-		for (int slot = 0; slot < input.size(); slot++) {
-			ItemStack stack = input.getItem(slot);
-			if (stack.isEmpty()) {
-				continue;
-			}
-			if (stack.is(Items.HONEYCOMB)) {
-				if (hasHoneycomb) {
-					return ItemStack.EMPTY;
-				}
-				hasHoneycomb = true;
-			} else {
-				if (stack.is(YearEchoItemTags.WAXABLE_ITEMS) && !FirecrackerWaterproof.hasCoating(stack)) {
-					if (!target.isEmpty()) {
-						return ItemStack.EMPTY;
-					}
-					target = stack;
-				} else {
-					return ItemStack.EMPTY;
-				}
-			}
-		}
-		if (!hasHoneycomb || target.isEmpty()) {
-			return ItemStack.EMPTY;
-		}
-		return FirecrackerWaterproof.applyCoating(target);
+		ItemStack batch = target(input);
+		if (batch.isEmpty()) return ItemStack.EMPTY;
+		return FirecrackerWaterproof.applyCoating(batch).copyWithCount(batch.getCount());
+	}
+
+	private static ItemStack target(CraftingInput input) {
+		return FirecrackerBatch.collect(input, stack -> stack.is(Items.HONEYCOMB),
+				stack -> stack.is(YearEchoItemTags.WAXABLE_ITEMS) && !FirecrackerWaterproof.hasCoating(stack));
 	}
 
 	@Override

@@ -1,18 +1,17 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    "minecraft:paper",
-    "yearecho:firecracker_normal",
-    "yearecho:firecracker_normal",
-    "yearecho:firecracker_normal",
-    "yearecho:firecracker_normal",
-    "yearecho:firecracker_normal",
-    "yearecho:firecracker_normal",
-    "yearecho:firecracker_normal",
-    "yearecho:firecracker_normal"
+  "key": {
+    "F": "yearecho:firecracker_normal",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "FFF",
+    "FSF",
+    "FFF"
   ],
   "result": {
+    "count": 1,
     "id": "yearecho:big_red_firecracker"
   }
 }

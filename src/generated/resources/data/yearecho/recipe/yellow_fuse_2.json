@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "yearecho:yellow_fuse",
+  "ingredients": [
+    "yearecho:white_fuse",
+    "yearecho:white_fuse",
+    "minecraft:yellow_dye"
+  ],
+  "result": {
+    "count": 2,
+    "id": "yearecho:yellow_fuse"
+  }
+}

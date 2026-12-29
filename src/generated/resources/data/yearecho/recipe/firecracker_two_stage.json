@@ -3,13 +3,15 @@
   "category": "misc",
   "key": {
     "G": "#c:gunpowders",
-    "P": "minecraft:paper"
+    "P": "yearecho:red_paper"
   },
   "pattern": [
-    "PG",
-    "PG"
+    "G",
+    "P",
+    "G"
   ],
   "result": {
+    "count": 4,
     "id": "yearecho:firecracker_two_stage"
   }
 }
