@@ -130,7 +130,7 @@ final class FixtureMesh {
 		}
 	}
 
-	private static float[] uv(JsonElement mapping, Direction direction, Vector3f size) {
+	static float[] uv(JsonElement mapping, Direction direction, Vector3f size) {
 		if (mapping.isJsonObject()) {
 			var face = mapping.getAsJsonObject().getAsJsonObject(direction.getSerializedName());
 			if (face == null) return null;

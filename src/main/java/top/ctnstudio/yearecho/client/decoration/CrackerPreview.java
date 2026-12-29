@@ -28,8 +28,7 @@ public class CrackerPreview {
 
 	public CrackerPreview(ResourceManager resources, ItemStack stack) {
 		String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-		boolean chain = name.equals("firecracker_chain");
-		first = chain ? FirecrackerChainItem.popped(stack) : 0;
+		first = name.equals("firecracker_chain") ? FirecrackerChainItem.popped(stack) : 0;
 		var texture = switch (name) {
 			case "big_red_firecracker" -> ModGeoResources.texture("firecracker_normal");
 			case "firecracker_snap" -> YearEcho.id("textures/item/firecracker/snap.png");
@@ -43,12 +42,16 @@ public class CrackerPreview {
 			include(mesh, 0);
 			return;
 		}
-		Identifier geometry = name.equals("big_red_firecracker")
-				? YearEcho.id("geo/entity/firecracker/big_red_section.geo.json") : YearEcho.id("geckolib/models/entity/" + ModGeoResources.path(name.equals("firecracker_match") ? "firecracker_normal" : name) + ".json");
-		bake(FixtureMesh.geometry(resources, geometry), texture, chain);
+		if (name.equals("big_red_firecracker")) {
+			bake(BigRedModel.section(resources), texture, name);
+			return;
+		}
+		var geometry = YearEcho.id("geckolib/models/entity/" + ModGeoResources.path(name.equals("firecracker_match") ? "firecracker_normal" : name) + ".json");
+		bake(FixtureMesh.geometry(resources, geometry), texture, name);
 	}
 
-	private void bake(JsonObject geometry, Identifier texture, boolean chain) {
+	private void bake(JsonObject geometry, Identifier texture, String item) {
+		boolean chain = item.equals("firecracker_chain");
 		Map<String, JsonObject> bones = new HashMap<>();
 		for (var element : geometry.getAsJsonArray("bones")) {
 			var bone = element.getAsJsonObject();
@@ -59,6 +62,8 @@ public class CrackerPreview {
 			if (!bone.has("cubes")) continue;
 
 			String group = entry.getKey();
+			// Only adjacent Big Red sections have a connecting cord.
+			if (item.equals("big_red_firecracker") && group.equals("cord")) continue;
 			int index = group.startsWith("cracker_") ? Integer.parseInt(group.substring(8)) - 1 : 0;
 			boolean wrap = chain ? group.startsWith("cracker_") : group.equals("body");
 			if (wrap && index < first) continue;

@@ -77,6 +77,8 @@ public final class FixtureChecks {
 		checkHeadwear();
 		checkSounds();
 		checkSparkler();
+		checkServingModels();
+		checkRedSection();
 		checkCameraModes();
 		checkFixtureModels();
 		checkBrush();
@@ -456,6 +458,42 @@ public final class FixtureChecks {
 		}
 	}
 
+	private static JsonObject checkRedSection() throws IOException {
+		var frame = read("geo/entity/firecracker/big_red_section.geo").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+		var cracker = read("geckolib/models/entity/firecracker/normal").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+		var red = BigRedModel.section(frame, cracker);
+		if (red.getAsJsonArray("bones").size() != 4 || !red.equals(BigRedModel.section(red, cracker))
+				|| !FixtureMesh.locator(red, "fuse", "spark").equals(FixtureMesh.locator(cracker, "fuse", "spark"))) {
+			throw new AssertionError("Missing or repeated Big Red section bones");
+		}
+		return red;
+	}
+
+	private static void checkServingModels() throws IOException {
+		var full = read("models/block/festival/poon_choi_4");
+		for (int count : new int[]{4, 1, 3, 2, 4}) {
+			if (count < 4) {
+				var route = read("models/block/festival/poon_choi_" + count);
+				if (route.get("servings").getAsInt() != count
+						|| !route.getAsJsonArray("parts").get(0).getAsString().equals("block/festival/poon_choi_4")) {
+					throw new AssertionError("Incorrect basin model route: " + count);
+				}
+			}
+			var parts = FixtureElements.servings(full, count);
+			if (parts.size() != 11 + count * 8) throw new AssertionError("Missing basin parts: " + count);
+			double level = 1.6 + count * 0.48;
+			for (var entry : parts) {
+				var part = entry.getAsJsonObject();
+				if (!part.has("portion")) continue;
+				boolean broth = part.get("portion").getAsInt() == 0;
+				double y = part.getAsJsonArray(broth ? "to" : "from").get(1).getAsDouble();
+				if (broth ? Math.abs(y - level) > 1E-5 : y < level - 1E-5) {
+					throw new AssertionError("Incorrect basin level: " + count);
+				}
+			}
+		}
+	}
+
 	private static void checkSparkler() throws IOException {
 		var camera = new Quaternionf().rotationYXZ(1.7F, -0.8F, 0);
 		var hand = new Vector3f(0.2F, -0.4F, -0.6F);
@@ -469,7 +507,14 @@ public final class FixtureChecks {
 			boolean incense = name.equals("incense");
 			var model = read("fixtures/held_" + (incense ? "incense" : "sparkler") + ".geo");
 			var rod = new SparklerModel(model.getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject(), name);
-			var parts = read("models/festival/" + name).getAsJsonArray("elements");
+			var route = read("models/festival/" + name);
+			if (!route.get("fixture").getAsString().equals(incense ? "held_incense" : "held_sparkler")) {
+				throw new AssertionError("Unexpected rod source: " + name);
+			}
+			var parts = FixtureElements.fixture(route, model.getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject());
+			if (parts.size() != (incense ? 1 : name.endsWith("_lit") ? 3 : 2)) {
+				throw new AssertionError("Unexpected held parts: " + name);
+			}
 			var part = parts.get(incense ? 0 : 1).getAsJsonObject();
 			float base = (part.getAsJsonArray("from").get(1).getAsFloat() - 8) / 16;
 			float top = (part.getAsJsonArray("to").get(1).getAsFloat() - 8) / 16;

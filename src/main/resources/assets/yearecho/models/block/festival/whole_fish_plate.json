@@ -3,108 +3,11 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "fish": "yearecho:block/whole_fish",
-    "particle": "#fish"
+    "particle": "#fish",
+    "plate": "#fish"
   },
-  "elements": [
-    {
-      "from": [
-        3.99,
-        -0.01,
-        3.99
-      ],
-      "to": [
-        12.01,
-        1.01,
-        12.01
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            2,
-            5,
-            4,
-            5.25
-          ],
-          "texture": "#fish"
-        },
-        "east": {
-          "uv": [
-            2,
-            5,
-            4,
-            5.25
-          ],
-          "texture": "#fish"
-        },
-        "south": {
-          "uv": [
-            2,
-            5,
-            4,
-            5.25
-          ],
-          "texture": "#fish"
-        },
-        "west": {
-          "uv": [
-            2,
-            5,
-            4,
-            5.25
-          ],
-          "texture": "#fish"
-        },
-        "up": {
-          "uv": [
-            4,
-            5,
-            2,
-            3
-          ],
-          "texture": "#fish"
-        },
-        "down": {
-          "uv": [
-            6,
-            3,
-            4,
-            5
-          ],
-          "texture": "#fish"
-        }
-      }
-    },
-    {
-      "from": [
-        2,
-        0.99,
-        2
-      ],
-      "to": [
-        14,
-        0.99,
-        14
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            6,
-            3,
-            3,
-            0
-          ],
-          "texture": "#fish"
-        },
-        "down": {
-          "uv": [
-            6,
-            0,
-            3,
-            3
-          ],
-          "texture": "#fish"
-        }
-      }
-    }
+  "loader": "yearecho:fixture",
+  "parts": [
+    "block/food/porcelain_plate"
   ]
 }

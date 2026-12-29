@@ -2,16 +2,15 @@ package top.ctnstudio.yearecho.client.render.blockentity;
 
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.RenderPassInfo;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import com.geckolib.renderer.GeoBlockRenderer;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.client.render.geo.SimpleGeoModel;
-import top.ctnstudio.yearecho.world.block.festival.FeastBlock;
 import top.ctnstudio.yearecho.world.block.festival.WholeFishBlock;
 import top.ctnstudio.yearecho.world.blockentity.festival.WholeFishBlockEntity;
 
@@ -35,15 +34,15 @@ public class WholeFishBlockEntityRenderer<R extends BlockEntityRenderState & Geo
 		pass.poseStack().mulPose(Axis.YP.rotationDegrees(-45F * rotation));
 	}
 
+	@Override
+	public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots snapshots) {
+		super.adjustModelBonesForRender(pass, snapshots);
+		ServingBones.apply(pass.renderState().getGeckolibData(FISH), pass, snapshots);
+	}
+
 	private static class FishModel extends SimpleGeoModel<WholeFishBlockEntity> {
 		private FishModel() {
-			super(YearEcho.id("block/whole_fish_4"), YearEcho.id("textures/block/whole_fish.png"), EMPTY_ANIMATION);
-		}
-
-		@Override
-		public Identifier getModelResource(GeoRenderState state) {
-			int servings = state.getGeckolibData(FISH).getValue(FeastBlock.SERVINGS);
-			return YearEcho.id("block/whole_fish_" + servings);
+			super(YearEcho.id("block/whole_fish"), YearEcho.id("textures/block/whole_fish.png"), EMPTY_ANIMATION);
 		}
 	}
 }

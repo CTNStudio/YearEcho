@@ -39,8 +39,27 @@ public class BigRedModel {
 		angle = FixtureMesh.vector(base, "rotation").z;
 	}
 
+	static JsonObject section(ResourceManager resources) {
+		var section = FixtureMesh.geometry(resources, YearEcho.id("geo/entity/firecracker/big_red_section.geo.json"));
+		var cracker = FixtureMesh.geometry(resources, YearEcho.id("geckolib/models/entity/firecracker/normal.json"));
+		return section(section, cracker);
+	}
+
+	// A pack may supply a complete section. Keep its pivot, cord and any overridden bones.
+	static JsonObject section(JsonObject section, JsonObject cracker) {
+		var result = section.deepCopy();
+		var bones = result.getAsJsonArray("bones");
+		for (var entry : cracker.getAsJsonArray("bones")) {
+			String name = entry.getAsJsonObject().get("name").getAsString();
+			if (bones.asList().stream().noneMatch(bone -> bone.getAsJsonObject().get("name").getAsString().equals(name))) {
+				bones.add(entry.deepCopy());
+			}
+		}
+		return result;
+	}
+
 	public static void reload(ResourceManager resources) {
-		model = new BigRedModel(FixtureMesh.geometry(resources, YearEcho.id("geo/entity/firecracker/big_red_section.geo.json")));
+		model = new BigRedModel(section(resources));
 	}
 
 	public static void extract(BigRedFirecracker red, float partial, State state) {
