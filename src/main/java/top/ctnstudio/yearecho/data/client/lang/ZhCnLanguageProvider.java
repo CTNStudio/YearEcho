@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.data.client.lang;
 
+import top.ctnstudio.yearecho.common.advancement.FestivalCatalogue;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 import top.ctnstudio.yearecho.YearEcho;
@@ -20,6 +21,59 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 
 	@Override
 	protected void addTranslations() {
+		add("item.yearecho.tea_cutting", "茶枝");
+		add("block.yearecho.glutinous_rice_crop", "糯稻");
+		add("block.yearecho.tea_bush", "茶树");
+		add("block.yearecho.garlic_crop", "蒜苗");
+		add("block.yearecho.corn_crop", "玉米植株");
+		add("block.yearecho.ginger_crop", "姜苗");
+		add("tooltip.yearecho.controls.gift", "%1$s玩家赠送，对空预览");
+		add("show.yearecho.canvas_name", "图纸名称");
+		add("show.yearecho.canvas_cost", "保存消耗1张纸，原物及原图保留");
+		add("show.yearecho.canvas_limit", "图案超限，请减少笔画或颜色");
+		add("show.yearecho.canvas_save", "存图纸");
+		add("show.yearecho.canvas_all", "整套试放");
+		add("show.yearecho.canvas_stop", "停止");
+		add("show.yearecho.canvas_pen", "画笔");
+		add("show.yearecho.canvas_clear", "清空");
+		add("show.yearecho.canvas_text", "文字");
+		add("show.yearecho.canvas_h", "横排");
+		add("show.yearecho.canvas_v", "竖排");
+		add("show.yearecho.canvas_box", "方阵");
+		add("show.yearecho.canvas_shots", "逐发");
+		add("show.yearecho.canvas_hint", "左绘右擦，直接键入文字");
+		add("show.yearecho.canvas_edit", "改");
+		add("show.yearecho.canvas_plan", "图");
+		FestivalCatalogue.translations(this::add, true);
+		add("item.yearecho.firework_blueprint", "烟花图纸");
+		add("item.yearecho.raw_dumpling", "生饺子");
+		add("item.yearecho.tea_leaf", "茶叶");
+		add("message.yearecho.hearth.invalid", "食材搭配不对");
+		add("message.yearecho.hearth.water", "水量不足");
+		add("message.yearecho.hearth.fuel", "请先添柴或煤");
+		add("message.yearecho.hearth.seconds", "剩余 %s 秒");
+		add("message.yearecho.hearth.vessel", "请用 %s 盛取");
+		add("screen.yearecho.decoration.write", "编写灯谜（勾选正确答案）");
+		add("screen.yearecho.decoration.guess", "猜灯谜");
+		add("screen.yearecho.decoration.door", "选择门神");
+		add("screen.yearecho.decoration.offer", "收到红包");
+		add("screen.yearecho.decoration.open", "红包");
+		add("screen.yearecho.decoration.accept", "接受");
+		add("screen.yearecho.decoration.decline", "拒收");
+		add("screen.yearecho.decoration.unwrap", "拆红包");
+		add("screen.yearecho.decoration.clue", "谜面");
+		add("screen.yearecho.decoration.option", "选项");
+		add("screen.yearecho.decoration.save", "保存灯谜");
+		add("screen.yearecho.decoration.from", "%s 想送你一个红包");
+		add("screen.yearecho.decoration.signature", "署名 %s");
+		add("screen.yearecho.decoration.retry", "再猜一次");
+		add("screen.yearecho.decoration.invalid", "请填写谜面和四个不同选项");
+		add("screen.yearecho.envelope.preset", "贺词");
+		add("screen.yearecho.envelope.wish_0", "新春快乐");
+		add("screen.yearecho.envelope.wish_1", "恭喜发财");
+		add("screen.yearecho.envelope.wish_2", "岁岁平安");
+		add("message.yearecho.envelope.full", "请先腾出背包空间");
+		add("message.yearecho.riddle.solved", "你已答对过这道题");
 		add("key.category.yearecho.instrument", "新春乐器");
 		add("editor.yearecho.changed", "乐谱物品已变动，请重新打开。");
 		add("editor.yearecho.delete", "删除");
@@ -476,7 +530,6 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 		add("tooltip.yearecho.controls.match", "%1$s擦燃，长按松手投出");
 		add("tooltip.yearecho.controls.match_ground", "地上空手%1$s擦燃，潜行收回");
 		add("tooltip.yearecho.controls.more", "按住 %s 查看操作");
-		add("tooltip.yearecho.controls.offer", "%1$s烟熏炉祭灶");
 		add("tooltip.yearecho.controls.open", "%1$s拆开红包");
 		add("tooltip.yearecho.controls.pan", "进入簸箕的散料和碎纸会消失");
 		add("tooltip.yearecho.controls.pan_use", "副手配扫把，潜行放下，空手取回");
@@ -487,7 +540,7 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 		add("tooltip.yearecho.controls.pull", "%1$s起铺，走动牵引，再按%1$s结束");
 		add("tooltip.yearecho.controls.rack", "%1$s装入烟花，空手%1$s取下");
 		add("tooltip.yearecho.controls.radius", "Ctrl + 滚轮调范围");
-		add("tooltip.yearecho.controls.riddle", "%1$s换答案，%2$s + %1$s作答");
+		add("tooltip.yearecho.controls.riddle", "对空%1$s出题或猜题，挂灯后%2$s空手%1$s猜题");
 		add("tooltip.yearecho.controls.ride", "%1$s乘坐，%4$s启动，视角控制方向");
 		add("tooltip.yearecho.controls.rocket", "%2$s + %1$s放地上，装上烟花架可固定");
 		add("tooltip.yearecho.controls.sample", "副手放雪、沙、沙砾或混凝土粉末");
@@ -712,7 +765,7 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 		add("message.yearecho.riddle.clue_1", "灯谜：白皮包馅弯月牙，除夕锅里翻浪花。");
 		add("message.yearecho.riddle.clue_2", "灯谜：糯米做成小月亮，正月十五甜汤藏。");
 		add("message.yearecho.riddle.clue_3", "灯谜：红纸裹身一条辫，辫子冒火响彻天。");
-		add("message.yearecho.riddle.controls", "右键换答案，潜行右键作答。限时一分钟。");
+		add("message.yearecho.riddle.controls", "填写谜面和四个选项，勾选正确答案。");
 		add("message.yearecho.riddle.choice", "谜底选了「%s」 · 潜行右键作答");
 		add("message.yearecho.riddle.correct", "猜对了！谜底就是「%s」。");
 		add("message.yearecho.riddle.retry", "「%s」猜错了，右键再选。");

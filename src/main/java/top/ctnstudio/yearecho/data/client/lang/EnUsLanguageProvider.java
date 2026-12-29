@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.data.client.lang;
 
+import top.ctnstudio.yearecho.common.advancement.FestivalCatalogue;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 import top.ctnstudio.yearecho.YearEcho;
@@ -20,6 +21,59 @@ public class EnUsLanguageProvider extends LanguageProvider {
 
 	@Override
 	protected void addTranslations() {
+		add("item.yearecho.tea_cutting", "Tea Cutting");
+		add("block.yearecho.glutinous_rice_crop", "Glutinous Rice Plant");
+		add("block.yearecho.tea_bush", "Tea Bush");
+		add("block.yearecho.garlic_crop", "Garlic Plant");
+		add("block.yearecho.corn_crop", "Corn Plant");
+		add("block.yearecho.ginger_crop", "Ginger Plant");
+		add("tooltip.yearecho.controls.gift", "%1$s a player to give, or the air to preview");
+		add("show.yearecho.canvas_name", "Blueprint Name");
+		add("show.yearecho.canvas_cost", "Saving uses one sheet of paper. Your item and original blueprint are kept.");
+		add("show.yearecho.canvas_limit", "Pattern too large. Use fewer strokes or colors.");
+		add("show.yearecho.canvas_save", "Save Blueprint");
+		add("show.yearecho.canvas_all", "Preview All");
+		add("show.yearecho.canvas_stop", "Stop");
+		add("show.yearecho.canvas_pen", "Pen");
+		add("show.yearecho.canvas_clear", "Clear");
+		add("show.yearecho.canvas_text", "Text");
+		add("show.yearecho.canvas_h", "Row");
+		add("show.yearecho.canvas_v", "Column");
+		add("show.yearecho.canvas_box", "Grid");
+		add("show.yearecho.canvas_shots", "One per Shot");
+		add("show.yearecho.canvas_hint", "Left to draw, right to erase. Type to enter text.");
+		add("show.yearecho.canvas_edit", "Edit");
+		add("show.yearecho.canvas_plan", "Plan");
+		FestivalCatalogue.translations(this::add, false);
+		add("item.yearecho.firework_blueprint", "Firework Blueprint");
+		add("item.yearecho.raw_dumpling", "Raw Dumpling");
+		add("item.yearecho.tea_leaf", "Tea Leaves");
+		add("message.yearecho.hearth.invalid", "These ingredients do not go together");
+		add("message.yearecho.hearth.water", "Not enough water");
+		add("message.yearecho.hearth.fuel", "Add firewood or coal first");
+		add("message.yearecho.hearth.seconds", "%s seconds remaining");
+		add("message.yearecho.hearth.vessel", "Serve with %s");
+		add("screen.yearecho.decoration.write", "Write a riddle (select the correct answer)");
+		add("screen.yearecho.decoration.guess", "Solve the Riddle");
+		add("screen.yearecho.decoration.door", "Choose a Door Guardian");
+		add("screen.yearecho.decoration.offer", "Red Envelope Received");
+		add("screen.yearecho.decoration.open", "Red Envelope");
+		add("screen.yearecho.decoration.accept", "Accept");
+		add("screen.yearecho.decoration.decline", "Decline");
+		add("screen.yearecho.decoration.unwrap", "Open");
+		add("screen.yearecho.decoration.clue", "Clue");
+		add("screen.yearecho.decoration.option", "Option");
+		add("screen.yearecho.decoration.save", "Save Riddle");
+		add("screen.yearecho.decoration.from", "%s wants to give you a red envelope");
+		add("screen.yearecho.decoration.signature", "Signed by %s");
+		add("screen.yearecho.decoration.retry", "Guess Again");
+		add("screen.yearecho.decoration.invalid", "Enter a clue and four different answers");
+		add("screen.yearecho.envelope.preset", "Greetings");
+		add("screen.yearecho.envelope.wish_0", "Happy New Year");
+		add("screen.yearecho.envelope.wish_1", "Wishing You Prosperity");
+		add("screen.yearecho.envelope.wish_2", "Peace Every Year");
+		add("message.yearecho.envelope.full", "Make room in your inventory first");
+		add("message.yearecho.riddle.solved", "You have already solved this riddle");
 		add("key.category.yearecho.instrument", "Xinchun Instruments");
 		add("editor.yearecho.changed", "The sheet changed. Open it again.");
 		add("editor.yearecho.delete", "Delete");
@@ -476,7 +530,6 @@ public class EnUsLanguageProvider extends LanguageProvider {
 		add("tooltip.yearecho.controls.match", "%1$s to strike · Hold and release to throw");
 		add("tooltip.yearecho.controls.match_ground", "On ground: empty hand %1$s to strike · Sneak to collect");
 		add("tooltip.yearecho.controls.more", "Hold %s for controls");
-		add("tooltip.yearecho.controls.offer", "%1$s on a smoker to make an offering");
 		add("tooltip.yearecho.controls.open", "%1$s to open");
 		add("tooltip.yearecho.controls.pan", "Grains and scraps vanish inside");
 		add("tooltip.yearecho.controls.pan_use", "Offhand with broom · Sneak to place · Empty hand to collect");
@@ -487,7 +540,7 @@ public class EnUsLanguageProvider extends LanguageProvider {
 		add("tooltip.yearecho.controls.pull", "%1$s to start · Walk to unroll · %1$s to finish");
 		add("tooltip.yearecho.controls.rack", "%1$s to mount · Empty hand + %1$s to unload");
 		add("tooltip.yearecho.controls.radius", "Ctrl + scroll to adjust range");
-		add("tooltip.yearecho.controls.riddle", "%1$s to cycle answers · %2$s + %1$s to submit");
+		add("tooltip.yearecho.controls.riddle", "%1$s in the air to write or guess. On a lantern, %2$s + %1$s with an empty hand");
 		add("tooltip.yearecho.controls.ride", "%1$s to ride · %4$s to launch · Look to steer");
 		add("tooltip.yearecho.controls.rocket", "%2$s + %1$s to place loose · Use a rack to secure");
 		add("tooltip.yearecho.controls.sample", "Offhand: snow, sand, gravel or concrete powder");
@@ -712,7 +765,7 @@ public class EnUsLanguageProvider extends LanguageProvider {
 		add("message.yearecho.riddle.clue_1", "Riddle: A pale crescent with a hidden filling, I tumble in boiling water on New Year’s Eve.");
 		add("message.yearecho.riddle.clue_2", "Riddle: A little moon of sticky rice, I float in sweet soup at the Lantern Festival.");
 		add("message.yearecho.riddle.clue_3", "Riddle: I wear red paper and a single braid. Light my braid and I shout to the sky.");
-		add("message.yearecho.riddle.controls", "Use to cycle answers. Sneak and use to submit within one minute.");
+		add("message.yearecho.riddle.controls", "Enter a clue and four options, then mark the correct answer.");
 		add("message.yearecho.riddle.choice", "Selected %s · Sneak and use to answer");
 		add("message.yearecho.riddle.correct", "Correct! The answer is %s.");
 		add("message.yearecho.riddle.retry", "%s is incorrect. Use to choose another answer.");
