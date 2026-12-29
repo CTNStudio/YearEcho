@@ -3,13 +3,16 @@ package top.ctnstudio.yearecho.client.render.blockentity;
 import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.RenderPassInfo;
 import net.minecraft.world.level.block.state.BlockState;
+import top.ctnstudio.yearecho.client.decoration.FixtureElements;
 import top.ctnstudio.yearecho.world.block.festival.FeastBlock;
+import top.ctnstudio.yearecho.world.block.festival.WholeFishBlock;
 
 final class ServingBones {
 	private ServingBones() {}
 
 	static void apply(BlockState block, RenderPassInfo<?> pass, BoneSnapshots snapshots) {
-		int count = block.getValue(((FeastBlock) block.getBlock()).portions());
+		FeastBlock dishBlock = (FeastBlock) block.getBlock();
+		int count = FixtureElements.servingStage(dishBlock instanceof WholeFishBlock, block.getValue(dishBlock.portions()));
 		for (var bone : pass.model().topLevelBones()) {
 			snapshots.get(bone).skipRender(hidden(bone.name(), count));
 		}

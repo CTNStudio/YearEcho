@@ -12,6 +12,11 @@ import top.ctnstudio.yearecho.YearEcho;
 public final class FixtureElements {
 	private FixtureElements() {}
 
+	// One serving is now a complete fish. Legacy counts 2–4 still name their original stages.
+	public static int servingStage(boolean wholeFish, int servings) {
+		return wholeFish && servings == 1 ? 4 : servings;
+	}
+
 	public static JsonObject resolve(JsonObject route, ResourceManager resources) {
 		JsonObject model = route.deepCopy();
 		model.remove("loader");

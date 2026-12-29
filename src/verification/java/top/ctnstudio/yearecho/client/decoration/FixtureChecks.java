@@ -470,6 +470,15 @@ public final class FixtureChecks {
 	}
 
 	private static void checkServingModels() throws IOException {
+		if (FixtureElements.servingStage(true, 1) != 4) {
+			throw new AssertionError("A freshly plated whole fish must show all four sections");
+		}
+		for (int servings = 1; servings <= 20; servings++) {
+			if (FixtureElements.servingStage(false, servings) != servings
+					|| (servings > 1 && servings <= 4 && FixtureElements.servingStage(true, servings) != servings)) {
+				throw new AssertionError("Unexpected serving stage at " + servings);
+			}
+		}
 		var full = read("models/block/festival/poon_choi_4");
 		for (int count : new int[]{4, 1, 3, 2, 4}) {
 			if (count < 4) {
