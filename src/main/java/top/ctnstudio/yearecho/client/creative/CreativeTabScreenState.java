@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CreativeTabScreenState {
-	static final int BANNER_ROWS = 2;
+	static final int BANNER_ROWS = 1;
 	final List<Banner> banners = new ArrayList<>();
 	private int rows;
 

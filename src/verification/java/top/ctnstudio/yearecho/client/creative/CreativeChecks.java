@@ -28,7 +28,8 @@ public final class CreativeChecks {
 			try (var stream = CreativeChecks.class.getResourceAsStream(path)) {
 				check(stream != null, "Missing banner " + id);
 				var banner = ImageIO.read(stream);
-				check(banner.getWidth() == 162 && banner.getHeight() == 36, "Wrong banner dimensions " + id);
+				check(banner.getWidth() == CreativeTabBannerUtil.WIDTH && banner.getHeight() == 18
+						&& banner.getHeight() == CreativeTabScreenState.BANNER_ROWS * CreativeTabBannerUtil.ROW_HEIGHT, "Wrong banner dimensions " + id);
 			}
 		}
 	}
@@ -38,13 +39,17 @@ public final class CreativeChecks {
 				.group(YearEcho.id("food"), Component.literal("Food"), 0, YearEcho.id("textures/gui/creative/food.png"), true, stack -> true)
 				.build().groups().get(0);
 		var state = new CreativeTabScreenState();
-		state.banners.add(new CreativeTabScreenState.Banner(3, group));
-		check(!state.isBannerSlot(26, 0) && state.isBannerSlot(27, 0) && state.isBannerSlot(44, 0),
-				"Banner must cover exactly the last two visible rows");
-		check(!state.isBannerSlot(45, 0) && !state.isBannerSlot(-1, 0), "Banner captured hotbar or outside click");
+		for (int row = 0; row < CreativeTabBannerUtil.VISIBLE_ROWS; row++) {
+			state.banners.clear();
+			state.banners.add(new CreativeTabScreenState.Banner(row, group));
+			for (int slot = -1; slot <= CreativeTabBannerUtil.VISIBLE_SLOTS; slot++) {
+				boolean onBanner = slot >= row * 9 && slot < (row + 1) * 9;
+				check(state.isBannerSlot(slot, 0) == onBanner, "Wrong banner hit area " + row + "/" + slot);
+			}
+		}
 		check(CreativeTabBannerUtil.firstRow(0.5F, 13) == 7, "Scroll must round to nearest row");
 		state.clear();
-		check(!state.isBannerSlot(27, 0), "Banner survived tab change");
+		check(!state.isBannerSlot(36, 0), "Banner survived tab change");
 	}
 
 	private static void checkModels() throws IOException {
