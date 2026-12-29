@@ -6,8 +6,31 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 class CreativeCatalog {
+	// 仅开发客户端启用完整目录。正式开放时逐项加入，包括每个独立注册的颜色。
+	private static final boolean DEVELOPMENT = Boolean.getBoolean("yearecho.developmentCatalog");
+	private static final Set<Item> COMPLETED = Set.of(
+			YearEchoItems.FIRECRACKER_NORMAL.get(), YearEchoItems.FIRECRACKER_MATCH.get(), YearEchoItems.FIRECRACKER_SNAP.get(),
+			YearEchoItems.FIRECRACKER_TWO_STAGE.get(), YearEchoItems.FIRECRACKER_CHAIN.get(), YearEchoItems.BIG_RED_FIRECRACKER.get(),
+			YearEchoItems.FIREWORK_TUBE_NORMAL.get(), YearEchoItems.FIREWORK_TUBE_LARGE.get(), YearEchoItems.LIGHTER.get(),
+			YearEchoItems.IRON_BASIN.get(), YearEchoItems.RED_LANTERN.get(), YearEchoItems.FESTIVAL_LANTERN.get(),
+			YearEchoItems.PAPER_CUT.get(), YearEchoItems.VERTICAL_COUPLET.get(), YearEchoItems.COUPLET_BANNER.get(),
+			YearEchoItems.FU.get(), YearEchoItems.QIN_QIONG_PRINT.get(), YearEchoItems.YUCHI_GONG_PRINT.get(),
+			YearEchoItems.ZHONG_KUI_PRINT.get(), YearEchoItems.CAISHEN_PRINT.get(), YearEchoItems.KITCHEN_GOD_ALTAR.get(),
+			YearEchoItems.CAISHEN_STATUE.get(), YearEchoItems.GUZHENG_STAND.get(), YearEchoItems.LABA_PORRIDGE.get(),
+			YearEchoItems.LABA_GARLIC.get(), YearEchoItems.KITCHEN_GOD_CANDY.get(), YearEchoItems.DUMPLING.get(),
+			YearEchoItems.CANDY.get(), YearEchoItems.RED_DATE.get(), YearEchoItems.TANGYUAN.get(),
+			YearEchoItems.YUANXIAO.get(), YearEchoItems.GRANDMAS_PICKLED_GREENS.get(), YearEchoItems.BEIJING_SAUCE_PORK.get(),
+			YearEchoItems.PINE_NUT_CORN.get(), YearEchoItems.GINGER_COLA.get(), YearEchoItems.BRAISED_LIONS_HEAD.get(),
+			YearEchoItems.CANDIED_SWEET_POTATO.get(), YearEchoItems.LANGFANG_PORK_GARLIC_SCAPES.get(), YearEchoItems.BAODING_BRAISED_CHICKEN.get(),
+			YearEchoItems.CRISPY_PORK.get(), YearEchoItems.JIANFU_PORK.get(), YearEchoItems.ROAST_CHICKEN.get(),
+			YearEchoItems.WHOLE_FISH.get(), YearEchoItems.POON_CHOI.get(), YearEchoItems.RICE_CAKE.get(),
+			YearEchoItems.FESTIVAL_GUIDE.get(), YearEchoItems.RED_PAPER.get(), YearEchoItems.WRITING_BRUSH.get(),
+			YearEchoItems.GUZHENG.get(), YearEchoItems.SHEET_MUSIC.get(), YearEchoItems.RED_ENVELOPE.get(),
+			YearEchoItems.COPPER_COIN.get(), YearEchoItems.GOLD_INGOT_SYCEE.get(), YearEchoItems.LUCKY_MONEY.get(),
+			YearEchoItems.LION_DANCE_TOKEN.get(), YearEchoItems.FIREWORK_SPARKLER.get());
 	private static final Map<Item, Section> BY_ITEM = new LinkedHashMap<>();
 
 	static {
@@ -112,7 +135,9 @@ class CreativeCatalog {
 	static void display(CreativeModeTab.Output output) {
 		for (Item item : BY_ITEM.keySet()) {
 			if (item != Items.FIREWORK_ROCKET) {
-				output.accept(item);
+				if (DEVELOPMENT || COMPLETED.contains(item)) {
+					output.accept(item);
+				}
 				continue;
 			}
 			for (int flight = 1; flight <= 3; flight++) {

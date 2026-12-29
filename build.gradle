@@ -134,6 +134,7 @@ neoForge {
     }
     runs {
         client {
+            systemProperty 'yearecho.developmentCatalog', 'true'
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
