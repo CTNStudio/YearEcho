@@ -1,0 +1,12 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:bone",
+    "minecraft:porkchop",
+    "minecraft:beetroot"
+  ],
+  "result": "yearecho:chili_bone_set",
+  "count": 1,
+  "time": 700,
+  "water": 100
+}

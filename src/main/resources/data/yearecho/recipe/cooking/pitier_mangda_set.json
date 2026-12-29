@@ -1,0 +1,13 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:wheat",
+    "minecraft:mutton",
+    "yearecho:garlic"
+  ],
+  "result": "yearecho:pitier_mangda_set",
+  "count": 1,
+  "time": 600,
+  "water": 100
+}

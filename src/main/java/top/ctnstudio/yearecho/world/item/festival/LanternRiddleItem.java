@@ -1,8 +1,10 @@
 package top.ctnstudio.yearecho.world.item.festival;
 
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import java.util.function.BooleanSupplier;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -25,7 +27,8 @@ import top.ctnstudio.yearecho.world.menu.DecorationDialogMenu;
 
 public class LanternRiddleItem extends Item {
 	public static final BooleanProperty HANGING = BooleanProperty.create("has_riddle");
-	private static final String RIDDLE = "yearecho_riddle";
+	static final String RIDDLE = "yearecho_riddle";
+	private static final String PAPER = "yearecho_riddle_paper";
 
 	public LanternRiddleItem(Properties properties) {
 		super(properties);
@@ -35,12 +38,16 @@ public class LanternRiddleItem extends Item {
 		return data.getStringOr(RIDDLE, "");
 	}
 
+	public static boolean written(ItemStack stack) {
+		return stack.getItem() instanceof LanternRiddleItem && stack.has(YearEchoDataComponents.PRIVATE_PAPER.get());
+	}
+
 	private static String read(ItemStack stack) {
-		return encoded(stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag());
+		return encoded(stack.getOrDefault(YearEchoDataComponents.PRIVATE_PAPER.get(), CustomData.EMPTY).copyTag());
 	}
 
 	private static void save(ItemStack stack, String value) {
-		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(RIDDLE, value));
+		CustomData.update(YearEchoDataComponents.PRIVATE_PAPER.get(), stack, tag -> tag.putString(RIDDLE, value));
 	}
 
 	@Override
@@ -72,26 +79,35 @@ public class LanternRiddleItem extends Item {
 
 		BlockPos anchor = state.getBlock() instanceof ClusterLantern cluster ? cluster.anchor(pos, state) : pos;
 		if (!(player.level().getBlockEntity(anchor) instanceof FestivalFixture.Display display)) return false;
-		if (!(player instanceof ServerPlayer server) || player.isSpectator()) return true;
+		if (!(player instanceof ServerPlayer server) || player.isSpectator() || !server.isAlive()
+				|| server.hasDisconnected() || display.isRemoved() || server.distanceToSqr(pos.getCenter()) > 64) return true;
 		String value = encoded(display.getPersistentData());
 		if (hang) {
 			LanternRiddle paper = LanternRiddle.read(read(held));
-			if (paper == null || !value.isEmpty() || !player.mayBuild() || !player.level().mayInteract(player, anchor)) return true;
+			if (paper == null || !value.isEmpty() || !player.mayBuild() || !player.level().mayInteract(player, anchor)
+					|| player.getMainHandItem() != held && player.getOffhandItem() != held) return true;
 			BlockState root = display.getBlockState();
-			if (!root.hasProperty(HANGING) || !player.level().setBlock(anchor, root.setValue(HANGING, true), Block.UPDATE_CLIENTS)) {
+			Tag stored = ItemStack.CODEC.encodeStart(player.level().registryAccess().createSerializationContext(NbtOps.INSTANCE),
+					held.copyWithCount(1)).result().orElse(null);
+			if (stored == null) return true;
+			if (!root.hasProperty(HANGING) || root.getValue(HANGING)
+					|| !player.level().setBlock(anchor, root.setValue(HANGING, true), Block.UPDATE_CLIENTS)) {
 				return true;
 			}
+			display.getPersistentData().put(PAPER, stored);
 			display.getPersistentData().putString(RIDDLE, paper.encode());
 			display.setChanged();
 			held.shrink(1);
-			if (state.getValue(FestivalFixture.LIT) && paper.author().equals(server.getUUID())) {
+			if (root.getValue(FestivalFixture.LIT) && paper.author().equals(server.getUUID())) {
 				FestivalAchievements.award(server, 37);
 			}
 		} else {
 			LanternRiddle paper = LanternRiddle.read(value);
 			if (paper != null) {
 				guess(server, paper, () -> !display.isRemoved() && server.level() == display.getLevel()
-						&& player.distanceToSqr(pos.getCenter()) <= 64 && encoded(display.getPersistentData()).equals(value));
+						&& player.distanceToSqr(pos.getCenter()) <= 64 && server.level().hasChunkAt(anchor)
+						&& server.level().getBlockEntity(anchor) == display && display.getBlockState().getValue(HANGING)
+						&& encoded(display.getPersistentData()).equals(value));
 			}
 		}
 		return true;
@@ -103,10 +119,20 @@ public class LanternRiddleItem extends Item {
 		if (level == null || level.isClientSide()) return;
 		String value = encoded(display.getPersistentData());
 		if (value.isEmpty()) return;
-		display.getPersistentData().remove(RIDDLE);
-		ItemStack paper = new ItemStack(YearEchoItems.LANTERN_RIDDLE.get());
-		save(paper, value);
-		Block.popResource(level, display.getBlockPos(), paper);
+		CompoundTag data = display.getPersistentData();
+		// 旧存档只存谜题，新存档还保留原纸的自定义名称等物品数据。
+		ItemStack paper = ItemStack.EMPTY;
+		if (data.contains(PAPER)) {
+			paper = ItemStack.CODEC.parse(level.registryAccess().createSerializationContext(NbtOps.INSTANCE),
+					data.getCompoundOrEmpty(PAPER)).result().orElse(ItemStack.EMPTY);
+		}
+		if (!paper.is(YearEchoItems.LANTERN_RIDDLE.get()) || !value.equals(read(paper))) {
+			paper = new ItemStack(YearEchoItems.LANTERN_RIDDLE.get());
+			save(paper, value);
+		}
+		data.remove(PAPER);
+		data.remove(RIDDLE);
+		Block.popResource(level, display.getBlockPos(), paper.copyWithCount(1));
 	}
 
 	private static void guess(ServerPlayer player, LanternRiddle paper, BooleanSupplier valid) {

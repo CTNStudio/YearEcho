@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "yearecho:porcelain_bowl",
+    "yearecho:tangyuan",
+    "yearecho:tangyuan",
+    "yearecho:tangyuan",
+    "yearecho:tangyuan",
+    "yearecho:tangyuan",
+    "yearecho:tangyuan"
+  ],
+  "result": {
+    "id": "yearecho:tangyuan_bowl",
+    "count": 1
+  }
+}

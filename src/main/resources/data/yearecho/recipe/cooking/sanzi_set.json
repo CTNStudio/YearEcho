@@ -1,0 +1,12 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:sugar",
+    "minecraft:egg"
+  ],
+  "result": "yearecho:sanzi_set",
+  "count": 1,
+  "time": 400,
+  "water": 0
+}

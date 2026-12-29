@@ -1,0 +1,12 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:turtle_scute",
+    "minecraft:chicken",
+    "yearecho:ginger"
+  ],
+  "result": "yearecho:guifeng_soup",
+  "count": 1,
+  "time": 800,
+  "water": 100
+}

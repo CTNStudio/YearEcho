@@ -1,0 +1,13 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "yearecho:glutinous_rice",
+    "yearecho:glutinous_rice",
+    "minecraft:sugar",
+    "minecraft:egg"
+  ],
+  "result": "yearecho:fried_rice_cake",
+  "count": 1,
+  "time": 500,
+  "water": 0
+}

@@ -1,19 +1,22 @@
 package top.ctnstudio.yearecho.world.item.festival;
 
-import net.minecraft.network.chat.Component;
-import top.ctnstudio.yearecho.food.Meal;
-import top.ctnstudio.yearecho.food.MealEffects;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.level.Level;
-import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
+import top.ctnstudio.yearecho.food.DumplingStack;
+import top.ctnstudio.yearecho.food.Dumplings;
+import top.ctnstudio.yearecho.food.Meal;
+import top.ctnstudio.yearecho.food.MealEffects;
+import top.ctnstudio.yearecho.food.MealServing;
+import top.ctnstudio.yearecho.food.TableDish;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 public class ReunionFoodItem extends Item {
@@ -23,42 +26,37 @@ public class ReunionFoodItem extends Item {
 
 	@Override
 	public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
+		TableDish dish = TableDish.of(this);
+		if (dish != null && user instanceof ServerPlayer diner) {
+			ItemStack rest = dish.serve(stack, diner);
+			if (rest.isEmpty()) {
+				rest = new ItemStack(dish.vessel());
+			}
+			return ItemUtils.createFilledResult(stack, diner, rest);
+		}
+		ItemStack single = this == YearEchoItems.DUMPLING.get() && user instanceof ServerPlayer eater
+				? DumplingStack.select(stack, eater) : stack.copyWithCount(1);
 		int before = user instanceof Player eater ? eater.getFoodData().getFoodLevel() : 0;
+		int originalCount = stack.getCount();
 		ItemStack remaining = super.finishUsingItem(stack, level, user);
+		if (remaining == stack && remaining.getCount() < originalCount) {
+			DumplingStack.compact(remaining);
+		}
 		if (user instanceof ServerPlayer player) {
-			MealEffects.consume(player, Meal.of(this), before);
 			if (this == YearEchoItems.DUMPLING.get()) {
-				giveFortune(player);
-				FestivalProgress.trigger(player, "dumpling_luck");
-			} else {
-				if (this == YearEchoItems.TANGYUAN.get() || this == YearEchoItems.YUANXIAO.get()) {
-					FestivalProgress.trigger(player, "eat_yuanxiao");
-				}
+				Dumplings.eat(player, single);
+			}
+			Meal meal = Meal.of(this);
+			MealEffects.consume(player, meal, before);
+			MealServing.extra(player, single);
+			if ((meal == Meal.WANHUA_TEA || meal == Meal.BABAO_TEA || meal == Meal.CHONG_TEA)
+					&& !player.getAbilities().instabuild) {
+				ItemStack bowl = new ItemStack(YearEchoItems.PORCELAIN_BOWL.get());
+				if (remaining.isEmpty()) return bowl;
+				player.getInventory().placeItemBackInInventory(bowl);
 			}
 		}
 		return remaining;
-	}
-
-	private static void giveFortune(ServerPlayer player) {
-		Item prize;
-		MobEffectInstance blessing;
-		switch (player.getRandom().nextInt(3)) {
-			case 0 -> {
-				prize = YearEchoItems.COPPER_COIN.get();
-				blessing = new MobEffectInstance(MobEffects.LUCK, 1200);
-			}
-			case 1 -> {
-				prize = YearEchoItems.CANDY.get();
-				blessing = new MobEffectInstance(MobEffects.SPEED, 600);
-			}
-			default -> {
-				prize = YearEchoItems.RED_DATE.get();
-				blessing = new MobEffectInstance(MobEffects.REGENERATION, 200);
-			}
-		}
-		player.addEffect(blessing);
-		player.sendOverlayMessage(Component.translatable("message.yearecho.dumpling.fortune",
-				prize.getDefaultInstance().getHoverName(), Component.translatable(blessing.getDescriptionId())));
 	}
 
 	@Override
@@ -74,5 +72,10 @@ public class ReunionFoodItem extends Item {
 			MealEffects.startBun(diner, player.getItemInHand(hand));
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	@Override
+	public boolean overrideStackedOnOther(ItemStack stack, Slot slot, ClickAction action, Player player) {
+		return DumplingStack.click(stack, slot, action, player) || super.overrideStackedOnOther(stack, slot, action, player);
 	}
 }

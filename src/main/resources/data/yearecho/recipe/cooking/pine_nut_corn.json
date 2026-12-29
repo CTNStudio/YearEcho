@@ -1,0 +1,11 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "yearecho:pine_nuts",
+    "yearecho:corn"
+  ],
+  "result": "yearecho:pine_nut_corn",
+  "count": 1,
+  "time": 300,
+  "water": 0
+}

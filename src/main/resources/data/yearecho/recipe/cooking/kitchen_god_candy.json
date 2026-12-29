@@ -1,0 +1,11 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:sugar"
+  ],
+  "result": "yearecho:kitchen_god_candy",
+  "count": 1,
+  "time": 400,
+  "water": 0
+}

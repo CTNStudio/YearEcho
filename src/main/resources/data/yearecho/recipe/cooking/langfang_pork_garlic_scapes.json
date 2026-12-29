@@ -1,0 +1,11 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:porkchop",
+    "yearecho:garlic_scapes"
+  ],
+  "result": "yearecho:langfang_pork_garlic_scapes",
+  "count": 1,
+  "time": 500,
+  "water": 0
+}

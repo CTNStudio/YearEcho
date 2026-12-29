@@ -1,0 +1,11 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "yearecho:glutinous_rice",
+    "yearecho:glutinous_rice"
+  ],
+  "result": "yearecho:ciba",
+  "count": 1,
+  "time": 400,
+  "water": 100
+}

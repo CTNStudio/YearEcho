@@ -1,0 +1,11 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:porkchop",
+    "minecraft:wheat"
+  ],
+  "result": "yearecho:crispy_pork",
+  "count": 1,
+  "time": 400,
+  "water": 0
+}

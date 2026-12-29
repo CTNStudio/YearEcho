@@ -107,7 +107,7 @@ public class YearEchoBlocks {
 			id -> new KitchenBlock(blockProperties(0.5F, SoundType.GLASS).setId(ResourceKey.create(Registries.BLOCK, id))
 					.pushReaction(PushReaction.DESTROY)));
 	public static final DeferredBlock<Block> PORCELAIN_BOWL = BLOCKS.register("porcelain_bowl",
-			id -> new KitchenBlock(blockProperties(0.5F, SoundType.GLASS).setId(ResourceKey.create(Registries.BLOCK, id))
+			id -> new PorcelainPlateBlock.Bowl(blockProperties(0.5F, SoundType.GLASS).setId(ResourceKey.create(Registries.BLOCK, id))
 					.pushReaction(PushReaction.DESTROY)));
 	public static final DeferredBlock<Block> RURAL_HEARTH = BLOCKS.register("rural_hearth",
 			id -> new RuralHearthBlock(blockProperties(2.5F, SoundType.STONE).setId(ResourceKey.create(Registries.BLOCK, id))

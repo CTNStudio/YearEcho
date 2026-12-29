@@ -1,0 +1,14 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:beetroot",
+    "minecraft:pumpkin",
+    "minecraft:apple",
+    "minecraft:sugar"
+  ],
+  "result": "yearecho:laba_porridge",
+  "count": 1,
+  "time": 600,
+  "water": 100
+}

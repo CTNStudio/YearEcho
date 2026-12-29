@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "yearecho:porcelain_bowl",
+    "yearecho:yuanxiao",
+    "yearecho:yuanxiao",
+    "yearecho:yuanxiao"
+  ],
+  "result": {
+    "id": "yearecho:yuanxiao_bowl",
+    "count": 1
+  }
+}

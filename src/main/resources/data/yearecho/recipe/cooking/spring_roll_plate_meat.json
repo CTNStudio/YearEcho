@@ -1,0 +1,12 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:carrot",
+    "minecraft:porkchop"
+  ],
+  "result": "yearecho:spring_roll_plate",
+  "count": 1,
+  "time": 400,
+  "water": 0
+}

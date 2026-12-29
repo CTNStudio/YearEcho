@@ -1,0 +1,13 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:porkchop",
+    "minecraft:chicken",
+    "minecraft:carrot",
+    "minecraft:kelp"
+  ],
+  "result": "yearecho:poon_choi",
+  "count": 1,
+  "time": 800,
+  "water": 100
+}

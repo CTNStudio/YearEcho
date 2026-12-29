@@ -1,14 +1,15 @@
 package top.ctnstudio.yearecho.world.block.festival;
 
 import com.mojang.serialization.MapCodec;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -17,11 +18,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
+import org.jetbrains.annotations.Nullable;
+import top.ctnstudio.yearecho.food.KitchenData;
+import top.ctnstudio.yearecho.food.MealServing;
 import top.ctnstudio.yearecho.registry.YearEchoBlocks;
+import top.ctnstudio.yearecho.world.blockentity.festival.ServingBlockEntity;
 
 public class FeastBlock extends TablewareBlock {
 	public static final IntegerProperty SERVINGS = IntegerProperty.create("servings", 1, 4);
@@ -66,40 +72,42 @@ public class FeastBlock extends TablewareBlock {
 		if (player.isSpectator() || level.getBlockState(pos) != state) {
 			return InteractionResult.PASS;
 		}
-		boolean riceCake = top.ctnstudio.yearecho.food.Meal.of(asItem()) == top.ctnstudio.yearecho.food.Meal.RICE_CAKE;
-		if (!player.canEat(player.hasEffect(top.ctnstudio.yearecho.food.MealBuff.CHILI))) {
-			return InteractionResult.CONSUME;
-		}
+		if (!player.getMainHandItem().isEmpty() || !level.mayInteract(player, pos)) return InteractionResult.PASS;
+		if (level.isClientSide()) return InteractionResult.SUCCESS;
 
 		int remaining = state.getValue(portions()) - 1;
-		BlockState replacement = afterServing(state, remaining);
-		if (!level.setBlockAndUpdate(pos, replacement)) {
-			return InteractionResult.PASS;
-		}
-
-		if (riceCake) {
-			top.ctnstudio.yearecho.food.Meal.RICE_CAKE.serve(player);
-		} else {
-			player.getFoodData().eat(4, 0.6F);
-		}
-		if (level.isClientSide()) {
-			return InteractionResult.SUCCESS;
-		}
-
+		if (!level.setBlockAndUpdate(pos, afterServing(state, remaining))) return InteractionResult.PASS;
+		MealServing.serve(player, asItem());
 		level.gameEvent(player, GameEvent.EAT, pos);
-		if (remaining == 0) {
-			level.gameEvent(player, GameEvent.BLOCK_DESTROY, pos);
-		}
 		level.playSound(null, pos, SoundEvents.PLAYER_BURP, SoundSource.PLAYERS, 0.45F, 1.2F);
-		for (Player guest : level.players()) {
-			if (!riceCake && guest.isAlive() && !guest.isSpectator() && pos.closerToCenterThan(guest.position(), 5)) {
-				guest.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200));
-			}
-		}
-		if (player instanceof ServerPlayer diner) {
-			FestivalProgress.trigger(diner, "share_feast");
-		}
 		return InteractionResult.SUCCESS;
+	}
+
+	@Override
+	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+		super.setPlacedBy(level, pos, state, placer, stack);
+		if (level.isClientSide()) return;
+		int count = KitchenData.servings(stack, capacity());
+		if (state.getValue(portions()) != count) {
+			level.setBlockAndUpdate(pos, state.setValue(portions(), count));
+		}
+		if (level.getBlockEntity(pos) instanceof ServingBlockEntity entity) {
+			entity.remember(stack);
+		}
+	}
+
+	@Override
+	public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+		List<ItemStack> drops = super.getDrops(state, params);
+		int count = state.getValue(portions());
+		ItemStack stored = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof ServingBlockEntity entity
+				? entity.serving() : ItemStack.EMPTY;
+		if (count == capacity() && (stored.isEmpty() || drops.isEmpty())) return drops;
+		ItemStack result = stored.is(asItem()) ? stored : new ItemStack(asItem());
+		if (count < capacity()) {
+			KitchenData.portions(result, count);
+		}
+		return new ArrayList<>(List.of(result));
 	}
 
 	private BlockState afterServing(BlockState state, int remaining) {
@@ -107,7 +115,7 @@ public class FeastBlock extends TablewareBlock {
 		if (state.is(YearEchoBlocks.LABA_PORRIDGE.get()) || state.is(YearEchoBlocks.LABA_GARLIC.get())) {
 			return YearEchoBlocks.PORCELAIN_BOWL.get().defaultBlockState();
 		}
-		return state.getBlock() instanceof ServingBlock || state.is(YearEchoBlocks.WHOLE_FISH.get())
+		return state.is(YearEchoBlocks.POON_CHOI.get()) || state.getBlock() instanceof ServingBlock || state.is(YearEchoBlocks.WHOLE_FISH.get())
 				? YearEchoBlocks.PORCELAIN_PLATE.get().defaultBlockState() : Blocks.AIR.defaultBlockState();
 	}
 }

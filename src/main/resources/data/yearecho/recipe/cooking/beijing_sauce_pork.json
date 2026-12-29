@@ -1,0 +1,12 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:porkchop",
+    "minecraft:sugar_cane",
+    "minecraft:wheat"
+  ],
+  "result": "yearecho:beijing_sauce_pork",
+  "count": 1,
+  "time": 500,
+  "water": 0
+}

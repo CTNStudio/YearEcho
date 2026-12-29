@@ -1,0 +1,12 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:beetroot",
+    "yearecho:garlic",
+    "minecraft:carrot"
+  ],
+  "result": "yearecho:grandmas_pickled_greens",
+  "count": 1,
+  "time": 400,
+  "water": 0
+}

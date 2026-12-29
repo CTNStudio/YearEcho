@@ -67,7 +67,7 @@ public class YearEchoBlockEntityTypes {
 					YearEchoBlocks.LABA_PORRIDGE.get()));
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PorcelainPlateBlockEntity>> PORCELAIN_PLATE =
 			BLOCK_ENTITIES.register("porcelain_plate", () -> new BlockEntityType<>(PorcelainPlateBlockEntity::new,
-					YearEchoBlocks.PORCELAIN_PLATE.get()));
+					YearEchoBlocks.PORCELAIN_PLATE.get(), YearEchoBlocks.PORCELAIN_BOWL.get()));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FuseWireBlockEntity>> FUSE_WIRE =
 			BLOCK_ENTITIES.register("fuse_wire", () ->
@@ -80,7 +80,7 @@ public class YearEchoBlockEntityTypes {
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PaperEntity>> PAPER =
 			BLOCK_ENTITIES.register("paper", () ->
 					new BlockEntityType<>(PaperEntity::new,
-							YearEchoBlocks.FU.get(), YearEchoBlocks.DIAMOND_PAINTING.get(),
+							YearEchoBlocks.FU.get(), YearEchoBlocks.DIAMOND_PAINTING.get(), YearEchoBlocks.PAPER_CUT.get(),
 							YearEchoBlocks.QIN_QIONG_PRINT.get(), YearEchoBlocks.YUCHI_GONG_PRINT.get(),
 							YearEchoBlocks.ZHONG_KUI_PRINT.get(), YearEchoBlocks.CAISHEN_PRINT.get(),
 							YearEchoBlocks.VERTICAL_COUPLET.get(),

@@ -1,0 +1,12 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:chicken",
+    "yearecho:garlic",
+    "minecraft:sugar"
+  ],
+  "result": "yearecho:baoding_braised_chicken",
+  "count": 1,
+  "time": 700,
+  "water": 100
+}

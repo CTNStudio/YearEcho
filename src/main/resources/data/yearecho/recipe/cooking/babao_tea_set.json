@@ -1,0 +1,16 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "yearecho:tea_leaf",
+    "yearecho:red_date",
+    "minecraft:sugar",
+    "minecraft:apple",
+    "minecraft:sweet_berries",
+    "minecraft:pumpkin_seeds",
+    "minecraft:sunflower"
+  ],
+  "result": "yearecho:babao_tea_set",
+  "count": 1,
+  "time": 400,
+  "water": 100
+}

@@ -1,0 +1,12 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:porkchop",
+    "minecraft:beetroot",
+    "yearecho:ginger"
+  ],
+  "result": "yearecho:xueguan_soup",
+  "count": 1,
+  "time": 600,
+  "water": 100
+}

@@ -1,0 +1,11 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "yearecho:tea_leaf",
+    "#minecraft:leaves"
+  ],
+  "result": "yearecho:chong_tea_set",
+  "count": 1,
+  "time": 400,
+  "water": 100
+}

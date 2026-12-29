@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.world.block.decoration;
 
+import top.ctnstudio.yearecho.world.item.festival.LanternRiddleItem;
+import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import top.ctnstudio.yearecho.world.item.decoration.IncenseItem;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -31,7 +33,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
-import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.registry.YearEchoBlockEntityTypes;
 
@@ -49,14 +50,17 @@ public abstract class FestivalFixture extends Block implements EntityBlock {
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
 		if (placer instanceof ServerPlayer player && (state.is(YearEchoBlocks.RED_LANTERN.get())
 				|| state.is(YearEchoBlocks.MEDIUM_RED_LANTERN.get()) || state.is(YearEchoBlocks.LARGE_RED_LANTERN.get()))) {
-			FestivalProgress.trigger(player, "hang_lantern");
+			if (state.getValue(LIT)) {
+				FestivalAchievements.award(player, 36);
+			}
 		}
 	}
 
 	public static int light(BlockState state) {
 		if (!state.getValue(LIT)) return 0;
 		if (state.hasProperty(COUNT)) return state.getValue(COUNT) * 5;
-		return state.hasProperty(POWERED) ? 15 : 5;
+		if (state.getBlock() instanceof ClusterLantern cluster) return cluster.size == 2 ? 13 : 15;
+		return state.hasProperty(POWERED) ? 11 : 5;
 	}
 
 	@Override
@@ -92,6 +96,12 @@ public abstract class FestivalFixture extends Block implements EntityBlock {
 	}
 
 	public static class Display extends BlockEntity {
+		@Override
+		public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+			LanternRiddleItem.drop(this);
+			super.preRemoveSideEffects(pos, state);
+		}
+
 		public Display(BlockPos pos, BlockState state) {
 			super(YearEchoBlockEntityTypes.FESTIVAL_FIXTURE.get(), pos, state);
 		}
@@ -110,7 +120,7 @@ public abstract class FestivalFixture extends Block implements EntityBlock {
 
 		public Lantern(Properties properties) {
 			super(properties);
-			registerDefaultState(defaultBlockState().setValue(POWERED, false));
+			registerDefaultState(defaultBlockState().setValue(POWERED, false).setValue(LanternRiddleItem.HANGING, false));
 		}
 
 		@Override
@@ -120,7 +130,7 @@ public abstract class FestivalFixture extends Block implements EntityBlock {
 
 		@Override
 		protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-			builder.add(BlockStateProperties.HORIZONTAL_FACING, LIT, POWERED);
+			builder.add(BlockStateProperties.HORIZONTAL_FACING, LIT, POWERED, LanternRiddleItem.HANGING);
 		}
 
 		@Override
@@ -129,7 +139,7 @@ public abstract class FestivalFixture extends Block implements EntityBlock {
 			boolean powered = context.getLevel().hasNeighborSignal(context.getClickedPos());
 			BlockState state = defaultBlockState()
 					.setValue(BlockStateProperties.HORIZONTAL_FACING, context.getHorizontalDirection().getOpposite())
-					.setValue(POWERED, powered).setValue(LIT, powered);
+					.setValue(POWERED, powered).setValue(LIT, true);
 			return canSurvive(state, context.getLevel(), context.getClickedPos()) ? state : null;
 		}
 
@@ -168,6 +178,16 @@ public abstract class FestivalFixture extends Block implements EntityBlock {
 		public Burner(Properties properties) {
 			super(properties);
 			registerDefaultState(defaultBlockState().setValue(COUNT, 0));
+		}
+
+		@Override
+		public boolean isSignalSource(BlockState state) {
+			return true;
+		}
+
+		@Override
+		public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+			return light(state);
 		}
 
 		@Override

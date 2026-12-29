@@ -1,0 +1,11 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:egg"
+  ],
+  "result": "yearecho:youxiang_set",
+  "count": 1,
+  "time": 400,
+  "water": 0
+}

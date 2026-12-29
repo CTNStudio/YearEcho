@@ -1,0 +1,13 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:porkchop",
+    "minecraft:porkchop",
+    "yearecho:ginger",
+    "yearecho:garlic"
+  ],
+  "result": "yearecho:man_meat_set",
+  "count": 1,
+  "time": 800,
+  "water": 100
+}

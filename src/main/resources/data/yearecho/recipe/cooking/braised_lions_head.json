@@ -1,0 +1,12 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:porkchop",
+    "minecraft:egg",
+    "minecraft:wheat"
+  ],
+  "result": "yearecho:braised_lions_head",
+  "count": 1,
+  "time": 600,
+  "water": 100
+}

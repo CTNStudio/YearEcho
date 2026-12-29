@@ -1,0 +1,12 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:beef",
+    "minecraft:beetroot"
+  ],
+  "result": "yearecho:lanman",
+  "count": 1,
+  "time": 600,
+  "water": 100
+}

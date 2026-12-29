@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.registry;
 
+import top.ctnstudio.yearecho.food.KitchenContents;
 import top.ctnstudio.yearecho.util.ModStreamCodecs;
 import top.ctnstudio.yearecho.common.decoration.Ink;
 import com.mojang.serialization.Codec;
@@ -14,6 +15,10 @@ import net.minecraft.network.syncher.EntityDataSerializer;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemContainerContents;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -35,6 +40,20 @@ public class YearEchoDataComponents {
 	public static final DeferredRegister.DataComponents COMPONENTS =
 			DeferredRegister.createDataComponents(Objects.requireNonNull(Registries.DATA_COMPONENT_TYPE), YearEcho.MOD_ID);
 
+	// 服务端保留真实馅料。物品同步只发占位，不能通过物品组件预览盲馅。
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> PRIVATE_PAPER =
+			COMPONENTS.registerComponentType("private_paper", builder -> builder.persistent(CustomData.CODEC)
+					.networkSynchronized(ByteBufCodecs.BOOL.map(ignored -> CustomData.EMPTY, contents -> false)));
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> ENVELOPE_GIFTS =
+			COMPONENTS.registerComponentType("envelope_gifts", builder -> builder.persistent(ItemContainerContents.CODEC)
+					.networkSynchronized(ByteBufCodecs.BOOL.map(ignored -> ItemContainerContents.EMPTY, contents -> false)));
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> DUMPLING_MAKER =
+			COMPONENTS.registerComponentType("dumpling_maker", builder -> builder.persistent(Codec.STRING)
+					.networkSynchronized(ByteBufCodecs.BOOL.map(ignored -> "", maker -> false)));
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<KitchenContents>> DUMPLING_CONTENTS =
+			COMPONENTS.registerComponentType("dumpling_contents", builder -> builder.persistent(
+					ItemStack.CODEC.listOf().xmap(KitchenContents::new, KitchenContents::copies))
+					.networkSynchronized(ByteBufCodecs.BOOL.map(ignored -> KitchenContents.EMPTY, contents -> false)));
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompoundTag>> SCORE =
 			COMPONENTS.registerComponentType("instrument_score", builder -> builder.persistent(CompoundTag.CODEC)
 					.networkSynchronized(ByteBufCodecs.COMPOUND_TAG));

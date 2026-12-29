@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.item.festival;
 
+import top.ctnstudio.yearecho.registry.YearEchoDataComponents;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
@@ -27,9 +28,9 @@ import top.ctnstudio.yearecho.world.menu.DecorationDialogMenu;
 import top.ctnstudio.yearecho.world.menu.RedEnvelopeMenu;
 
 public class RedEnvelopeItem extends Item {
-	private static final String AUTHOR = "yearecho_sender";
-	private static final String NAME = "yearecho_signature";
-	private static final String WISH = "yearecho_wish";
+	static final String AUTHOR = "yearecho_sender";
+	static final String NAME = "yearecho_signature";
+	static final String WISH = "yearecho_wish";
 
 	public RedEnvelopeItem(Properties properties) {
 		super(properties.component(DataComponents.TOOLTIP_DISPLAY,
@@ -60,7 +61,8 @@ public class RedEnvelopeItem extends Item {
 	}
 
 	public static boolean sealed(ItemStack stack) {
-		return stack.has(DataComponents.CONTAINER);
+		return stack.is(YearEchoItems.RED_ENVELOPE.get()) && (stack.has(DataComponents.CONTAINER)
+				|| stack.has(YearEchoDataComponents.ENVELOPE_GIFTS.get()));
 	}
 
 	public static ItemStack gift(ItemStack stack) {
@@ -72,7 +74,8 @@ public class RedEnvelopeItem extends Item {
 	public static List<ItemStack> gifts(ItemStack stack) {
 		if (!stack.is(YearEchoItems.RED_ENVELOPE.get()) || !sealed(stack)) return List.of();
 		List<ItemStack> result = new ArrayList<>();
-		ItemContainerContents contents = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+		ItemContainerContents contents = stack.getOrDefault(YearEchoDataComponents.ENVELOPE_GIFTS.get(),
+				stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY));
 		if (contents.getSlots() > RedEnvelopeMenu.SLOTS) return List.of();
 		for (int slot = 0; slot < contents.getSlots(); slot++) {
 			ItemStack item = contents.getStackInSlot(slot).copy();
@@ -94,7 +97,7 @@ public class RedEnvelopeItem extends Item {
 	public static ItemStack seal(ItemStack blank, List<ItemStack> gifts, String wish, Player sender) {
 		ItemStack sealed = pack(blank, gifts, wish);
 		if (sealed.isEmpty()) return ItemStack.EMPTY;
-		CustomData.update(DataComponents.CUSTOM_DATA, sealed, tag -> {
+		CustomData.update(YearEchoDataComponents.PRIVATE_PAPER.get(), sealed, tag -> {
 			tag.putString(AUTHOR, sender.getUUID().toString());
 			tag.putString(NAME, sender.getName().getString());
 		});
@@ -107,15 +110,20 @@ public class RedEnvelopeItem extends Item {
 		}
 		ItemStack sealed = blank.copyWithCount(1);
 		sealed.set(DataComponents.MAX_STACK_SIZE, 1);
-		sealed.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(gifts));
-		CustomData.update(DataComponents.CUSTOM_DATA, sealed, tag -> tag.putString(WISH, wish));
+		// 原版组件只作封口外观标记，物品流不携带任何一格礼物。
+		sealed.set(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+		sealed.set(YearEchoDataComponents.ENVELOPE_GIFTS.get(), ItemContainerContents.fromItems(gifts));
+		CustomData.update(YearEchoDataComponents.PRIVATE_PAPER.get(), sealed, tag -> tag.putString(WISH, wish));
 		return sealed;
 	}
 
 	/** 赠送期间原件留在发起人手里，拒绝、离线或换手都不需要补偿发物。 */
 	public static void offer(ServerPlayer sender, ServerPlayer recipient, InteractionHand hand) {
 		ItemStack stack = sender.getItemInHand(hand);
-		if (recipient.containerMenu != recipient.inventoryMenu || gifts(stack).isEmpty() || sender == recipient) return;
+		if (recipient.containerMenu != recipient.inventoryMenu || sender == recipient || !holding(sender, hand, stack)
+				|| recipient.hasDisconnected() || !recipient.isAlive() || recipient.isSpectator()
+				|| sender.level() != recipient.level() || sender.distanceToSqr(recipient) > 36
+				|| !sender.hasLineOfSight(recipient) || gifts(stack).isEmpty()) return;
 		DecorationDialogMenu.open(recipient, "offer", () -> holding(sender, hand, stack)
 						&& sender.level() == recipient.level() && sender.distanceToSqr(recipient) <= 36
 						&& sender.hasLineOfSight(recipient),
@@ -124,12 +132,12 @@ public class RedEnvelopeItem extends Item {
 	}
 
 	private static boolean holding(ServerPlayer player, InteractionHand hand, ItemStack stack) {
-		return player.isAlive() && !player.isRemoved() && !player.isSpectator()
+		return player.isAlive() && !player.isRemoved() && !player.hasDisconnected() && !player.isSpectator()
 				&& player.getItemInHand(hand) == stack && !stack.isEmpty() && sealed(stack);
 	}
 
 	private void preview(ServerPlayer player, InteractionHand hand, ItemStack stack) {
-		CompoundTag data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+		CompoundTag data = stack.getOrDefault(YearEchoDataComponents.PRIVATE_PAPER.get(), CustomData.EMPTY).copyTag();
 		String author = data.getStringOr(AUTHOR, "");
 		DecorationDialogMenu.open(player, "open", () -> holding(player, hand, stack), choice -> {
 			if (choice != 0 || !deliver(player, gifts(stack), stack)) return false;

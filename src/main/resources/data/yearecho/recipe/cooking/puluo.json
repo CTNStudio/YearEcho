@@ -1,0 +1,12 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:mutton",
+    "minecraft:carrot"
+  ],
+  "result": "yearecho:puluo",
+  "count": 1,
+  "time": 700,
+  "water": 100
+}

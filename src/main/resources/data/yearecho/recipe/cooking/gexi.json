@@ -1,0 +1,12 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:mutton",
+    "minecraft:wheat",
+    "minecraft:potato"
+  ],
+  "result": "yearecho:gexi",
+  "count": 1,
+  "time": 700,
+  "water": 100
+}

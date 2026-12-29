@@ -1,0 +1,11 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:cod",
+    "yearecho:ginger"
+  ],
+  "result": "yearecho:whole_fish",
+  "count": 1,
+  "time": 600,
+  "water": 100
+}

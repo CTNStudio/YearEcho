@@ -1,0 +1,12 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:porkchop",
+    "minecraft:red_mushroom",
+    "minecraft:sugar"
+  ],
+  "result": "yearecho:jianfu_pork",
+  "count": 1,
+  "time": 600,
+  "water": 100
+}

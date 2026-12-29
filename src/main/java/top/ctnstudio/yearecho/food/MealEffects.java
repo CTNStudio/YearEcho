@@ -31,14 +31,16 @@ public final class MealEffects {
 	public static void consume(ServerPlayer player, Meal meal, int before) {
 		if (meal == null || !player.isAlive()) return;
 		var food = player.getFoodData();
+		if (meal == Meal.BABAO_TEA || meal == Meal.CHONG_TEA || meal == Meal.WANHUA_TEA) {
+			MealServing.tea(player);
+		}
 		switch (meal) {
-			case SPRING_ROLL -> grant(player, MealBuff.SPRING, TIME);
-			case RICE_CAKE -> player.heal(4);
+			case SPRING_ROLL, RICE_CAKE, CIBA -> MealServing.saturate(player);
 			case DUMPLING -> {
-				if (grant(player, MealBuff.WARM, TIME)) {
-					player.removeEffect(MobEffects.WEAKNESS);
-					player.removeEffect(MobEffects.SLOWNESS);
-				}
+				grant(player, MealBuff.WARM, TIME);
+				player.removeEffect(MobEffects.WEAKNESS);
+				player.removeEffect(MobEffects.SLOWNESS);
+				player.setTicksFrozen(0);
 			}
 			case TANGYUAN -> stack(player, MealBuff.FORTUNE, 8);
 			case PULUO -> {

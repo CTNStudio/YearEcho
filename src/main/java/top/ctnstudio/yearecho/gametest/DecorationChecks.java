@@ -1,6 +1,9 @@
 package top.ctnstudio.yearecho.gametest;
 
 import net.minecraft.world.level.block.entity.BlockEntity;
+import top.ctnstudio.yearecho.common.advancement.FestivalCatalogue;
+import top.ctnstudio.yearecho.YearEcho;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
@@ -12,13 +15,8 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.BlockHitResult;
 import top.ctnstudio.yearecho.common.decoration.HomeDecoration;
 import top.ctnstudio.yearecho.world.item.decoration.PaperItem;
-import top.ctnstudio.yearecho.world.item.festival.LanternRiddleItem;
-import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import top.ctnstudio.yearecho.world.block.decoration.FestivalFixture;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.phys.AABB;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -42,25 +40,33 @@ import top.ctnstudio.yearecho.world.menu.DecorationDialogMenu;
 class DecorationChecks {
 	static void verify(GameTestHelper helper) {
 		ServerPlayer player = FestivalGameTests.survivalPlayer(helper);
-		Player other = helper.makeMockPlayer(GameType.SURVIVAL);
-		Inventory inventory = player.getInventory();
-		ItemStack foreign = new ItemStack(YearEchoItems.PAPER_CUT.get());
-		WindowCutout.Placement.prepare(foreign);
-		foreign.getItem().onCraftedBy(foreign, other);
-		helper.assertTrue(WindowCutout.Placement.madeBy(foreign, other), "Missing original maker");
-		inventory.setItem(8, foreign);
-		checkCraft(helper, player, player.inventoryMenu, other);
-		CraftingMenu bench = new CraftingMenu(1, inventory,
-				ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BlockPos.ZERO)));
-		player.containerMenu = bench;
-		checkCraft(helper, player, bench, other);
-		player.containerMenu = player.inventoryMenu;
-		checkRiddle(helper, player);
-		checkEnvelope(helper, player, other);
 		ServerPlayer recipient = FestivalGameTests.survivalPlayer(helper);
-		checkOffer(helper, player, recipient);
-		checkHanging(helper, player, recipient);
-		checkWard(helper, player, recipient);
+		try {
+			Player other = helper.makeMockPlayer(GameType.SURVIVAL);
+			Inventory inventory = player.getInventory();
+			ItemStack foreign = new ItemStack(YearEchoItems.PAPER_CUT.get());
+			WindowCutout.Placement.prepare(foreign);
+			foreign.getItem().onCraftedBy(foreign, other);
+			helper.assertTrue(WindowCutout.Placement.madeBy(foreign, other), "Missing original maker");
+			inventory.setItem(8, foreign);
+			checkCraft(helper, player, player.inventoryMenu, other);
+			CraftingMenu bench = new CraftingMenu(1, inventory,
+					ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BlockPos.ZERO)));
+			player.containerMenu = bench;
+			checkCraft(helper, player, bench, other);
+			player.containerMenu = player.inventoryMenu;
+			checkGlass(helper, player);
+			checkRiddle(helper, player);
+			checkEnvelope(helper, player, other);
+			EnvelopeChecks.verify(helper, player, recipient);
+			LanternChecks.verify(helper, player, recipient);
+			checkWard(helper, player, recipient);
+			EnvelopeChecks.disconnect(helper, player, recipient);
+		} finally {
+			var players = helper.getLevel().getServer().getPlayerList();
+			players.remove(recipient);
+			players.remove(player);
+		}
 	}
 
 	private static void checkCraft(GameTestHelper helper, ServerPlayer player, AbstractContainerMenu menu, Player other) {
@@ -96,6 +102,27 @@ class DecorationChecks {
 		menu.setCarried(ItemStack.EMPTY);
 	}
 
+	private static void checkGlass(GameTestHelper helper, ServerPlayer player) {
+		ServerLevel level = helper.getLevel();
+		BlockPos glass = helper.absolutePos(new BlockPos(0, 29, 0));
+		level.setBlockAndUpdate(glass, Blocks.GLASS.defaultBlockState());
+		player.setPos(glass.north(3).getCenter());
+		WindowCutout.Placement item = (WindowCutout.Placement) YearEchoItems.PAPER_CUT.get();
+		ItemStack own = player.getInventory().getItem(7).copy();
+		ItemStack foreign = player.getInventory().getItem(8).copy();
+		ItemStack previous = player.getMainHandItem();
+		for (ItemStack paper : List.of(new ItemStack(item), foreign, own)) {
+			player.setItemInHand(InteractionHand.MAIN_HAND, paper);
+			item.place(new BlockPlaceContext(player, InteractionHand.MAIN_HAND, paper,
+					new BlockHitResult(glass.getCenter(), Direction.NORTH, glass, false)));
+			helper.assertTrue(level.getBlockState(glass.north()).is(item.getBlock())
+					&& done(player, 34) == (paper == own), "Glass credited the wrong maker");
+			level.removeBlock(glass.north(), false);
+		}
+		level.removeBlock(glass, false);
+		player.setItemInHand(InteractionHand.MAIN_HAND, previous);
+	}
+
 	private static void checkRiddle(GameTestHelper helper, Player player) {
 		LanternRiddle paper = LanternRiddle.write(player.getUUID(), "2\n谜面\n甲\n乙\n丙\n丁");
 		helper.assertTrue(paper != null && paper.equals(LanternRiddle.read(paper.encode())) && paper.answer() == 2,
@@ -114,6 +141,12 @@ class DecorationChecks {
 		RedEnvelopeItem.gifts(sealed).get(0).shrink(1);
 		helper.assertTrue(RedEnvelopeItem.gift(sealed).getCount() == 2, "Gift aliases sealed data");
 
+		ItemStack own = RedEnvelopeItem.seal(blank, List.of(new ItemStack(Items.GOLD_NUGGET)), "自己", player);
+		player.setItemInHand(InteractionHand.MAIN_HAND, own);
+		player.getInventory().setItem(14, ItemStack.EMPTY);
+		own.getItem().use(player.level(), player, InteractionHand.MAIN_HAND);
+		player.containerMenu.clickMenuButton(player, 0);
+		helper.assertTrue(own.isEmpty() && !done(player, 41), "Opening own gift credited another person's gift");
 		player.setItemInHand(InteractionHand.MAIN_HAND, sealed);
 		sealed.getItem().use(player.level(), player, InteractionHand.MAIN_HAND);
 		AbstractContainerMenu preview = player.containerMenu;
@@ -127,67 +160,17 @@ class DecorationChecks {
 		helper.assertTrue(player.getMainHandItem().isEmpty() && player.getInventory().countItem(Items.APPLE) == 2
 				&& player.getInventory().countItem(Items.DIAMOND) == 1 && player.getInventory().countItem(Items.EMERALD) == 1,
 				"Envelope retry changed gift counts");
-		helper.assertTrue(!preview.clickMenuButton(player, 0), "Closed envelope delivered twice");
+		helper.assertTrue(done(player, 41) && !preview.clickMenuButton(player, 0), "Incorrect award or duplicate delivery");
 	}
 
-	private static void checkOffer(GameTestHelper helper, ServerPlayer sender, ServerPlayer recipient) {
-		BlockPos origin = helper.absolutePos(new BlockPos(0, 30, 0));
-		sender.setPos(origin.getCenter());
-		recipient.setPos(origin.east().getCenter());
-		ItemStack gift = RedEnvelopeItem.seal(new ItemStack(YearEchoItems.RED_ENVELOPE.get()),
-				List.of(new ItemStack(Items.GOLD_INGOT)), "平安", sender);
-		sender.setItemInHand(InteractionHand.MAIN_HAND, gift);
-		RedEnvelopeItem.offer(sender, recipient, InteractionHand.MAIN_HAND);
-		AbstractContainerMenu declined = recipient.containerMenu;
-		helper.assertTrue(declined instanceof DecorationDialogMenu && !gift.isEmpty(), "Gift moved before consent");
-		recipient.closeContainer();
-		helper.assertTrue(!declined.clickMenuButton(recipient, 0) && !gift.isEmpty(), "Declined gift transferred");
-
-		RedEnvelopeItem.offer(sender, recipient, InteractionHand.MAIN_HAND);
-		AbstractContainerMenu stale = recipient.containerMenu;
-		sender.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-		helper.assertTrue(!stale.clickMenuButton(recipient, 0), "Offer survived a hand change");
-		recipient.closeContainer();
-		sender.setItemInHand(InteractionHand.MAIN_HAND, gift);
-		RedEnvelopeItem.offer(sender, recipient, InteractionHand.MAIN_HAND);
-		AbstractContainerMenu offer = recipient.containerMenu;
-		offer.clickMenuButton(recipient, 0);
-		helper.assertTrue(gift.isEmpty() && recipient.getInventory().countItem(YearEchoItems.RED_ENVELOPE.get()) == 1
-				&& !offer.clickMenuButton(recipient, 0), "Accepted gift not transferred exactly once");
+	static boolean done(ServerPlayer player, int number) {
+		AdvancementHolder advancement = player.level().getServer().getAdvancements()
+				.get(YearEcho.id(FestivalCatalogue.entry(number).path()));
+		if (advancement == null) throw new AssertionError("Missing achievement " + number);
+		return player.getAdvancements().getOrStartProgress(advancement).isDone();
 	}
 
-	private static void checkHanging(GameTestHelper helper, ServerPlayer author, ServerPlayer solver) {
-		ItemStack paper = new ItemStack(YearEchoItems.LANTERN_RIDDLE.get());
-		author.setItemInHand(InteractionHand.MAIN_HAND, paper);
-		paper.getItem().use(author.level(), author, InteractionHand.MAIN_HAND);
-		DecorationDialogMenu.submit(author, author.containerMenu.containerId, "1\n题\n甲\n乙\n丙\n丁");
-		paper.getItem().use(author.level(), author, InteractionHand.MAIN_HAND);
-		AbstractContainerMenu trial = author.containerMenu;
-		trial.clickMenuButton(author, 0);
-		helper.assertTrue(author.containerMenu == trial && trial instanceof DecorationDialogMenu dialog && dialog.failed(),
-				"Wrong guess closed the question");
-		trial.clickMenuButton(author, 1);
-		helper.assertTrue(!paper.isEmpty() && author.containerMenu == author.inventoryMenu, "Author could not solve own riddle");
-
-		BlockPos pos = helper.absolutePos(new BlockPos(0, 31, 1));
-		helper.getLevel().setBlockAndUpdate(pos.above(), Blocks.STONE.defaultBlockState());
-		BlockState lamp = YearEchoBlocks.RED_LANTERN.get().defaultBlockState().setValue(FestivalFixture.LIT, true);
-		helper.getLevel().setBlockAndUpdate(pos, lamp);
-		ItemStack original = paper.copy();
-		LanternRiddleItem.interactAtLantern(lamp, author, paper, pos);
-		BlockState hanging = helper.getLevel().getBlockState(pos);
-		helper.assertTrue(paper.isEmpty() && hanging.getValue(LanternRiddleItem.HANGING), "Riddle did not hang");
-		solver.setShiftKeyDown(true);
-		LanternRiddleItem.interactAtLantern(hanging, solver, ItemStack.EMPTY, pos);
-		solver.setShiftKeyDown(false);
-		helper.assertTrue(solver.containerMenu instanceof DecorationDialogMenu, "Another solver cannot access the question");
-		solver.containerMenu.clickMenuButton(solver, 1);
-		helper.getLevel().removeBlock(pos, false);
-		List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2),
-				entity -> entity.getItem().is(YearEchoItems.LANTERN_RIDDLE.get()));
-		helper.assertTrue(drops.size() == 1 && ItemStack.matches(drops.get(0).getItem(), original), "Riddle lost or copied");
-	}
-
+	/** 从完整方块实体存档构造新对象，避免原实例字段让缺失的持久化测试误通过。 */
 	static BlockEntity reload(ServerLevel level, BlockPos pos) {
 		BlockEntity original = level.getBlockEntity(pos);
 		if (original == null) throw new AssertionError("Missing block entity at " + pos);
@@ -223,12 +206,16 @@ class DecorationChecks {
 				"Two copies of the same guardian on a double door");
 		attach(second, yuchi, panel.east());
 		helper.assertTrue(level.getBlockState(anchor.east()).is(yuchi.getBlock()), "Missing paired guardian");
+		reload(level, anchor);
+		reload(level, anchor.east());
+		helper.assertTrue(!done(first, 35) && !done(second, 35), "Placement credited before repelling a mob");
 		level.setBlockAndUpdate(panel, level.getBlockState(panel).setValue(DoorBlock.OPEN, true));
 		Mob mob = helper.spawn(EntityType.ZOMBIE, new BlockPos(0, 34, 3));
 		mob.setPos(panel.getCenter().add(0, 0, 3));
 		mob.setTarget(first);
 		HomeDecoration.tickWard(level, anchor, level.getBlockState(anchor));
 		helper.assertTrue(mob.getTarget() == null && mob.getDeltaMovement().z > 0, "Opened double door failed to repel");
+		helper.assertTrue(done(first, 35) && done(second, 35), "Ward forgot either owner after reload");
 		mob.discard();
 	}
 

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "yearecho:garlic",
+    "yearecho:vinegar",
+    "yearecho:porcelain_bowl"
+  ],
+  "result": {
+    "id": "yearecho:laba_garlic",
+    "count": 1
+  }
+}

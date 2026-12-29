@@ -2,11 +2,8 @@ package top.ctnstudio.yearecho.world.block.festival;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -16,6 +13,8 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import top.ctnstudio.yearecho.food.DumplingStack;
+import top.ctnstudio.yearecho.food.MealServing;
 import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 
@@ -23,7 +22,6 @@ public final class SauceDishBlock extends ServingBlock {
 	private static final IntegerProperty COUNT = IntegerProperty.create("servings", 1, 10);
 	private static final MapCodec<SauceDishBlock> CODEC = simpleCodec(SauceDishBlock::new);
 	private static final VoxelShape DISH = box(3, 0, 3, 13, 3, 13);
-	private static final String DIPPED = "yearecho:vinegar_dipped";
 
 	public SauceDishBlock(Properties properties) {
 		super(properties);
@@ -67,6 +65,11 @@ public final class SauceDishBlock extends ServingBlock {
 		int count = state.getValue(COUNT);
 		var next = count == 1 ? YearEchoBlocks.SAUCE_DISH.get().defaultBlockState() : state.setValue(COUNT, count - 1);
 		if (!level.setBlockAndUpdate(pos, next)) return InteractionResult.FAIL;
+		if (this == YearEchoBlocks.SAUCE_DISH_WITH_VINEGAR.get()) {
+			DumplingStack.take(stack, player).finishUsingItem(level, player);
+			MealServing.saturate(player);
+			return InteractionResult.CONSUME;
+		}
 		if (stack.getCount() == 1) {
 			player.setItemInHand(hand, result);
 		} else {
@@ -80,14 +83,7 @@ public final class SauceDishBlock extends ServingBlock {
 
 	private ItemStack dip(ItemStack stack) {
 		if (this == YearEchoBlocks.SAUCE_DISH_WITH_VINEGAR.get()) {
-			if (!stack.is(YearEchoItems.DUMPLING.get())
-					|| stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getBooleanOr(DIPPED, false)) {
-				return ItemStack.EMPTY;
-			}
-			var result = stack.copyWithCount(1);
-			CustomData.update(DataComponents.CUSTOM_DATA, result, tag -> tag.putBoolean(DIPPED, true));
-			result.set(DataComponents.ITEM_NAME, Component.translatable("item.yearecho.vinegar_dumpling"));
-			return result;
+			return stack.is(YearEchoItems.DUMPLING.get()) ? stack.copyWithCount(1) : ItemStack.EMPTY;
 		}
 		if (stack.is(YearEchoItems.RICE_CAKE.get())) {
 			return stack.transmuteCopy(YearEchoItems.RICE_CAKE_WITH_SAUCE.get(), 1);

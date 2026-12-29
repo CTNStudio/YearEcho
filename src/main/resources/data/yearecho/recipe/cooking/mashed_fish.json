@@ -1,0 +1,11 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:salmon",
+    "yearecho:garlic"
+  ],
+  "result": "yearecho:mashed_fish",
+  "count": 1,
+  "time": 500,
+  "water": 100
+}

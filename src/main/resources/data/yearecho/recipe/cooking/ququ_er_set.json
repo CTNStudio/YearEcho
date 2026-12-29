@@ -1,0 +1,12 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:mutton",
+    "yearecho:ginger"
+  ],
+  "result": "yearecho:ququ_er_set",
+  "count": 1,
+  "time": 600,
+  "water": 100
+}

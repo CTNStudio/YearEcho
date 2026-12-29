@@ -1,6 +1,8 @@
 package top.ctnstudio.yearecho.world.block.festival;
 
 import com.mojang.serialization.MapCodec;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -10,10 +12,16 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import top.ctnstudio.yearecho.food.DumplingStack;
 import top.ctnstudio.yearecho.world.blockentity.festival.PorcelainPlateBlockEntity;
 
 public class PorcelainPlateBlock extends TablewareBlock implements EntityBlock {
@@ -24,7 +32,7 @@ public class PorcelainPlateBlock extends TablewareBlock implements EntityBlock {
 	}
 
 	@Override
-	public MapCodec<PorcelainPlateBlock> codec() {
+	public MapCodec<? extends PorcelainPlateBlock> codec() {
 		return CODEC;
 	}
 
@@ -40,11 +48,12 @@ public class PorcelainPlateBlock extends TablewareBlock implements EntityBlock {
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
 		// 这里若返回 PASS，即使主手持有物品也会调用 useWithoutItem。
-		if (!plate.isEmpty()) {
+		if (this instanceof Bowl || !plate.isEmpty()) {
 			return InteractionResult.PASS;
 		}
+		if (!level.mayInteract(player, pos)) return InteractionResult.PASS;
 		if (!level.isClientSide()) {
-			plate.display(stack.copyWithCount(1), player.getYRot());
+			plate.display(DumplingStack.select(stack, player), player.getYRot());
 			stack.consume(1, player);
 			level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.6F, 1.1F);
 		}
@@ -56,6 +65,10 @@ public class PorcelainPlateBlock extends TablewareBlock implements EntityBlock {
 		if (player.isSpectator()
 				|| !(level.getBlockEntity(pos) instanceof PorcelainPlateBlockEntity plate) || plate.isEmpty()) {
 			return InteractionResult.PASS;
+		}
+		if (!level.mayInteract(player, pos)) return InteractionResult.PASS;
+		if (plate.isServed()) {
+			return plate.eat(player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		}
 		if (!level.isClientSide()) {
 			ItemStack taken = plate.takeItem();
@@ -79,5 +92,31 @@ public class PorcelainPlateBlock extends TablewareBlock implements EntityBlock {
 	@Override
 	protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
 		return level.getBlockEntity(pos) instanceof PorcelainPlateBlockEntity plate && !plate.isEmpty() ? 15 : 0;
+	}
+
+	@Override
+	public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+		// 拆桌时由现有移除路径掉落整道菜，避免再掉一件空餐具。
+		if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof PorcelainPlateBlockEntity plate
+				&& plate.isServed()) return new ArrayList<>();
+		return super.getDrops(state, params);
+	}
+
+	public static final class Bowl extends PorcelainPlateBlock {
+		private static final VoxelShape SHAPE = box(3, 0, 3, 13, 5, 13);
+
+		public Bowl(Properties properties) {
+			super(properties);
+		}
+
+		@Override
+		public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+			return SHAPE;
+		}
+
+		@Override
+		public MapCodec<Bowl> codec() {
+			return simpleCodec(Bowl::new);
+		}
 	}
 }

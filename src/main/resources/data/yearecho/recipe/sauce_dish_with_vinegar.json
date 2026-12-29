@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "yearecho:sauce_dish",
+    "yearecho:vinegar"
+  ],
+  "result": {
+    "id": "yearecho:sauce_dish_with_vinegar",
+    "count": 1
+  }
+}

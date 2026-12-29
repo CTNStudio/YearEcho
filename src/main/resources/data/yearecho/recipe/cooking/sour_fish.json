@@ -1,0 +1,12 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "minecraft:cod",
+    "yearecho:vinegar",
+    "minecraft:beetroot"
+  ],
+  "result": "yearecho:sour_fish",
+  "count": 1,
+  "time": 600,
+  "water": 100
+}

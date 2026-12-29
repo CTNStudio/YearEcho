@@ -1,21 +1,21 @@
 package top.ctnstudio.yearecho.food;
 
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.core.component.DataComponents;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -86,6 +86,9 @@ public final class MealEvents {
 	public static void tick(PlayerTickEvent.Post event) {
 		if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive()) return;
 		MealEffects.tickBun(player);
+		if (player.hasEffect(MealBuff.WARM)) {
+			player.setTicksFrozen(0);
+		}
 		var delay = player.getEffect(MealBuff.DELAY);
 		if (delay != null && delay.getDuration() == 1 && MealEffects.grant(player, MealBuff.HEART, MealEffects.TIME)) {
 			player.getPersistentData().putFloat("yearecho_meal_floor", player.getHealth());
@@ -115,6 +118,7 @@ public final class MealEvents {
 		if (!feedTarget(player, target, event.getHand(), stack)) return;
 		if (!player.getAbilities().instabuild) {
 			stack.shrink(1);
+			player.getInventory().placeItemBackInInventory(new ItemStack(YearEchoItems.PORCELAIN_BOWL.get()));
 		}
 	}
 
@@ -122,12 +126,11 @@ public final class MealEvents {
 		if (target instanceof ServerPlayer guest) {
 			if (guest.isSpectator()) return false;
 			guest.getFoodData().eat(2, 0.6F);
+			MealServing.tea(guest);
 			return true;
 		}
 		if (target instanceof Animal animal) return TeaFeeding.offer(animal, player, hand, stack);
-		if (target.getHealth() >= target.getMaxHealth()) return false;
-		target.heal(2);
-		return true;
+		return TeaFeeding.heal(target);
 	}
 
 	@SubscribeEvent

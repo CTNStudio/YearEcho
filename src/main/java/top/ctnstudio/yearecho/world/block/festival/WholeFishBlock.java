@@ -27,6 +27,11 @@ public class WholeFishBlock extends FeastBlock implements EntityBlock {
 	}
 
 	@Override
+	public int capacity() {
+		return 1;
+	}
+
+	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(ROTATION);

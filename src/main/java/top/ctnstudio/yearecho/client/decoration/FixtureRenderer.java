@@ -116,12 +116,12 @@ public final class FixtureRenderer implements BlockEntityRenderer<FestivalFixtur
 		boolean round = state.is(YearEchoBlocks.RED_LANTERN.get()) || state.is(YearEchoBlocks.MEDIUM_RED_LANTERN.get())
 				|| state.is(YearEchoBlocks.LARGE_RED_LANTERN.get());
 		(round ? redLantern : lantern).draw(poses, buffers, state.getValue(FestivalFixture.LIT) ? 0xF000F0 : light, color);
+		LanternMotion.drawPaper(state, poses, buffers, light, color);
 	}
 
 	private static float angle(FestivalFixture.Display display, float partialTick) {
 		if (display.getLevel() == null || !display.getBlockState().hasProperty(FestivalFixture.POWERED)) return 0;
-		double time = display.getLevel().getGameTime() + partialTick + (display.getBlockPos().asLong() & 255);
-		return (float) (Math.sin(time * 0.065) * 4 + Math.sin(time * 0.031) * 1.5);
+		return LanternMotion.angle(display, partialTick);
 	}
 
 	private void draw(BlockState state, float sway, PoseStack poses, SubmitNodeCollector buffers, int light) {

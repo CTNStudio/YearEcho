@@ -1,5 +1,9 @@
 package top.ctnstudio.yearecho;
 
+import top.ctnstudio.yearecho.world.block.crop.IngredientCrops;
+import top.ctnstudio.yearecho.network.serverbound.WriteRiddlePayload;
+import top.ctnstudio.yearecho.world.blockentity.festival.HearthAccess;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import top.ctnstudio.yearecho.network.instrument.ModNetwork;
@@ -39,6 +43,7 @@ public final class YearEcho {
 		YearEchoDataComponents.SERIALIZERS.register(modBus);
 		YearEchoDataComponents.COMPONENTS.register(modBus);
 		YearEchoBlocks.BLOCKS.register(modBus);
+		IngredientCrops.register(modBus);
 		YearEchoItems.ITEMS.register(modBus);
 		top.ctnstudio.yearecho.food.MealBuff.TYPES.register(modBus);
 		YearEchoSounds.SOUNDS.register(modBus);
@@ -52,8 +57,10 @@ public final class YearEcho {
 		NeoForge.EVENT_BUS.addListener(EnsembleSession::tick);
 		NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> EnsembleSession.clear(event.getServer()));
 		modBus.addListener(YearEcho::commonSetup);
+		modBus.addListener((RegisterCapabilitiesEvent event) -> HearthAccess.register(event));
 		modBus.addListener(FestivalChildAttributes::register);
 		modBus.addListener(SealEnvelopePayload::register);
+		modBus.addListener(WriteRiddlePayload::register);
 		GuzhengMenus.MENUS.register(modBus);
 		YearEchoCriteriaTriggers.TRIGGERS.register(modBus);
 		HearthRecipes.TYPES.register(modBus);

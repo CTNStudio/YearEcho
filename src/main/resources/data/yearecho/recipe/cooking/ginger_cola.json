@@ -1,0 +1,12 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "yearecho:ginger",
+    "minecraft:sugar",
+    "minecraft:cocoa_beans"
+  ],
+  "result": "yearecho:ginger_cola",
+  "count": 1,
+  "time": 400,
+  "water": 100
+}

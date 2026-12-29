@@ -1,0 +1,13 @@
+{
+  "type": "yearecho:cooking",
+  "ingredients": [
+    "#minecraft:flowers",
+    "#minecraft:flowers",
+    "#minecraft:flowers",
+    "minecraft:sugar"
+  ],
+  "result": "yearecho:wanhua_tea_set",
+  "count": 1,
+  "time": 400,
+  "water": 100
+}

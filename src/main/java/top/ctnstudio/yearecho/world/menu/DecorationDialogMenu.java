@@ -19,6 +19,7 @@ public class DecorationDialogMenu extends AbstractContainerMenu {
 	private final IntPredicate select;
 	private final Predicate<String> write;
 	private final DataSlot failed = DataSlot.standalone();
+	private boolean closed;
 
 	public DecorationDialogMenu(int id, Inventory inventory) {
 		this(id, () -> true, choice -> false, text -> false);
@@ -63,6 +64,7 @@ public class DecorationDialogMenu extends AbstractContainerMenu {
 
 	private void finish(ServerPlayer player, boolean success) {
 		if (success) {
+			closed = true;
 			player.closeContainer();
 		} else {
 			failed.set(1);
@@ -75,7 +77,18 @@ public class DecorationDialogMenu extends AbstractContainerMenu {
 
 	@Override
 	public boolean stillValid(Player player) {
-		return player.isAlive() && !player.isSpectator() && valid.getAsBoolean();
+		if (closed) return false;
+		if (!player.isAlive() || player.isRemoved() || player.isSpectator()
+				|| player instanceof ServerPlayer server && server.hasDisconnected() || !valid.getAsBoolean()) {
+			closed = true;
+		}
+		return !closed;
+	}
+
+	@Override
+	public void removed(Player player) {
+		closed = true;
+		super.removed(player);
 	}
 
 	@Override

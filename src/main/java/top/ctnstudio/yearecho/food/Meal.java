@@ -15,7 +15,7 @@ import top.ctnstudio.yearecho.registry.YearEchoItems;
 public enum Meal {
 	SPRING_ROLL(4, () -> YearEchoBlocks.PORCELAIN_PLATE.get()),
 	RICE_CAKE(5, () -> YearEchoBlocks.PORCELAIN_PLATE.get()),
-	DUMPLING(3, () -> YearEchoBlocks.PORCELAIN_PLATE.get()),
+	DUMPLING(2, () -> YearEchoBlocks.PORCELAIN_PLATE.get()),
 	CIBA(8, () -> Blocks.AIR),
 	TANGYUAN(4, () -> YearEchoBlocks.PORCELAIN_BOWL.get()),
 	PULUO(17, () -> YearEchoBlocks.PORCELAIN_BOWL.get()),
