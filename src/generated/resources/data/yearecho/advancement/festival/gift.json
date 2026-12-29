@@ -1,0 +1,25 @@
+{
+  "parent": "yearecho:festival/groups/dinner",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.yearecho.festival.gift.description"
+    },
+    "icon": {
+      "id": "yearecho:red_envelope"
+    },
+    "title": {
+      "translate": "advancements.yearecho.festival.gift.title"
+    }
+  },
+  "requirements": [
+    [
+      "completed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

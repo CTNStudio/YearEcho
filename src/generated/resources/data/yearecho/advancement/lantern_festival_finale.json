@@ -1,26 +1,13 @@
 {
-  "parent": "yearecho:red_envelope_visit",
   "criteria": {
     "eat_yuanxiao": {
-      "trigger": "yearecho:eat_yuanxiao"
+      "trigger": "minecraft:impossible"
     },
     "solve_riddle": {
-      "trigger": "yearecho:solve_riddle"
+      "trigger": "minecraft:impossible"
     },
     "watch_lantern": {
-      "trigger": "yearecho:watch_lantern"
-    }
-  },
-  "display": {
-    "description": {
-      "translate": "advancements.yearecho.lantern_festival_finale.description"
-    },
-    "frame": "challenge",
-    "icon": {
-      "id": "yearecho:yuanxiao"
-    },
-    "title": {
-      "translate": "advancements.yearecho.lantern_festival_finale.title"
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [

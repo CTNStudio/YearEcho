@@ -1,20 +1,7 @@
 {
-  "parent": "yearecho:laba_prep",
   "criteria": {
     "offered_candy": {
-      "trigger": "yearecho:kitchen_god_offering"
-    }
-  },
-  "display": {
-    "description": {
-      "translate": "advancements.yearecho.kitchen_god_blessing.description"
-    },
-    "frame": "goal",
-    "icon": {
-      "id": "yearecho:kitchen_god_candy"
-    },
-    "title": {
-      "translate": "advancements.yearecho.kitchen_god_blessing.title"
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [

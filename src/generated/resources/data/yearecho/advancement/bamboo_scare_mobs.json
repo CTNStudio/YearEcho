@@ -1,19 +1,7 @@
 {
-  "parent": "yearecho:string_and_bamboo",
   "criteria": {
     "bamboo_scare_mobs": {
-      "trigger": "yearecho:bamboo_scare_mobs"
-    }
-  },
-  "display": {
-    "description": {
-      "translate": "advancements.yearecho.bamboo_scare_mobs.description"
-    },
-    "icon": {
-      "id": "yearecho:big_red_firecracker"
-    },
-    "title": {
-      "translate": "advancements.yearecho.bamboo_scare_mobs.title"
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [

@@ -1,0 +1,25 @@
+{
+  "parent": "yearecho:festival/groups/ignition",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.yearecho.festival.side_impact.description"
+    },
+    "icon": {
+      "id": "yearecho:firecracker_two_stage"
+    },
+    "title": {
+      "translate": "advancements.yearecho.festival.side_impact.title"
+    }
+  },
+  "requirements": [
+    [
+      "completed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

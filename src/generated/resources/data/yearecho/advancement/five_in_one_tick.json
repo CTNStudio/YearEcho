@@ -1,20 +1,7 @@
 {
-  "parent": "yearecho:root",
   "criteria": {
     "five_in_one_tick": {
-      "trigger": "yearecho:five_in_one_tick"
-    }
-  },
-  "display": {
-    "description": {
-      "translate": "advancements.yearecho.five_in_one_tick.description"
-    },
-    "frame": "challenge",
-    "icon": {
-      "id": "yearecho:green_fuse"
-    },
-    "title": {
-      "translate": "advancements.yearecho.five_in_one_tick.title"
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [

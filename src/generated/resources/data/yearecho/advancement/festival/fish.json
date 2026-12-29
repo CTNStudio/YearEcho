@@ -1,0 +1,25 @@
+{
+  "parent": "yearecho:festival/groups/basins",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.yearecho.festival.fish.description"
+    },
+    "icon": {
+      "id": "yearecho:whole_fish"
+    },
+    "title": {
+      "translate": "advancements.yearecho.festival.fish.title"
+    }
+  },
+  "requirements": [
+    [
+      "completed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

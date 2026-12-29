@@ -1,0 +1,25 @@
+{
+  "parent": "yearecho:festival/groups/fireworks",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.yearecho.festival.chair.description"
+    },
+    "icon": {
+      "id": "yearecho:oak_rocket_chair"
+    },
+    "title": {
+      "translate": "advancements.yearecho.festival.chair.title"
+    }
+  },
+  "requirements": [
+    [
+      "completed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

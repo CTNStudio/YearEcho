@@ -1,0 +1,25 @@
+{
+  "parent": "yearecho:festival/groups/traditions",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.yearecho.festival.paper_cut.description"
+    },
+    "icon": {
+      "id": "yearecho:paper_cut"
+    },
+    "title": {
+      "translate": "advancements.yearecho.festival.paper_cut.title"
+    }
+  },
+  "requirements": [
+    [
+      "completed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

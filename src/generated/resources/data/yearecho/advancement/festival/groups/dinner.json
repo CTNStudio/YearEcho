@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "visible": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:block/red_terracotta",
+    "description": {
+      "translate": "advancements.yearecho.festival.groups.dinner.description"
+    },
+    "icon": {
+      "id": "yearecho:rural_hearth"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.yearecho.festival.groups.dinner.title"
+    }
+  },
+  "requirements": [
+    [
+      "visible"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,44 +1,16 @@
 {
-  "parent": "yearecho:root",
   "criteria": {
     "ate_garlic": {
-      "conditions": {
-        "item": {
-          "items": "yearecho:laba_garlic"
-        }
-      },
-      "trigger": "minecraft:consume_item"
+      "trigger": "minecraft:impossible"
     },
     "ate_porridge": {
-      "conditions": {
-        "item": {
-          "items": "yearecho:laba_porridge"
-        }
-      },
-      "trigger": "minecraft:consume_item"
+      "trigger": "minecraft:impossible"
     },
     "crafted_garlic": {
-      "conditions": {
-        "recipe_id": "yearecho:laba_garlic"
-      },
-      "trigger": "minecraft:recipe_crafted"
+      "trigger": "minecraft:impossible"
     },
     "crafted_porridge": {
-      "conditions": {
-        "recipe_id": "yearecho:laba_porridge"
-      },
-      "trigger": "minecraft:recipe_crafted"
-    }
-  },
-  "display": {
-    "description": {
-      "translate": "advancements.yearecho.laba_prep.description"
-    },
-    "icon": {
-      "id": "yearecho:laba_porridge"
-    },
-    "title": {
-      "translate": "advancements.yearecho.laba_prep.title"
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [

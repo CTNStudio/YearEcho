@@ -1,0 +1,25 @@
+{
+  "parent": "yearecho:festival/groups/relay",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.yearecho.festival.string_relay.description"
+    },
+    "icon": {
+      "id": "yearecho:firecracker_chain"
+    },
+    "title": {
+      "translate": "advancements.yearecho.festival.string_relay.title"
+    }
+  },
+  "requirements": [
+    [
+      "completed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

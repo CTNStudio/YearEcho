@@ -1,0 +1,25 @@
+{
+  "parent": "yearecho:festival/groups/traditions",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.yearecho.festival.couplets.description"
+    },
+    "icon": {
+      "id": "yearecho:vertical_couplet"
+    },
+    "title": {
+      "translate": "advancements.yearecho.festival.couplets.title"
+    }
+  },
+  "requirements": [
+    [
+      "completed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

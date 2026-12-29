@@ -1,0 +1,25 @@
+{
+  "parent": "yearecho:festival/groups/basins",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.yearecho.festival.lid.description"
+    },
+    "icon": {
+      "id": "yearecho:iron_basin"
+    },
+    "title": {
+      "translate": "advancements.yearecho.festival.lid.title"
+    }
+  },
+  "requirements": [
+    [
+      "completed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

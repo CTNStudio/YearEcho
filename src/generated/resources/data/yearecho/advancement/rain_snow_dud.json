@@ -1,20 +1,7 @@
 {
-  "parent": "yearecho:root",
   "criteria": {
     "rain_snow_dud": {
-      "trigger": "yearecho:rain_snow_dud"
-    }
-  },
-  "display": {
-    "description": {
-      "translate": "advancements.yearecho.rain_snow_dud.description"
-    },
-    "hidden": true,
-    "icon": {
-      "id": "yearecho:firecracker_normal"
-    },
-    "title": {
-      "translate": "advancements.yearecho.rain_snow_dud.title"
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [

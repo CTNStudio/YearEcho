@@ -1,20 +1,7 @@
 {
-  "parent": "yearecho:root",
   "criteria": {
     "basin_sky_high": {
-      "trigger": "yearecho:basin_sky_high"
-    }
-  },
-  "display": {
-    "description": {
-      "translate": "advancements.yearecho.basin_sky_high.description"
-    },
-    "frame": "goal",
-    "icon": {
-      "id": "yearecho:iron_basin"
-    },
-    "title": {
-      "translate": "advancements.yearecho.basin_sky_high.title"
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [

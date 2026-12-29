@@ -1,19 +1,7 @@
 {
-  "parent": "yearecho:root",
   "criteria": {
     "sparkler_night": {
-      "trigger": "yearecho:sparkler_night"
-    }
-  },
-  "display": {
-    "description": {
-      "translate": "advancements.yearecho.sparkler_night.description"
-    },
-    "icon": {
-      "id": "yearecho:firework_sparkler"
-    },
-    "title": {
-      "translate": "advancements.yearecho.sparkler_night.title"
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [

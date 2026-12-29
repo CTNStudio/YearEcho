@@ -1,20 +1,7 @@
 {
-  "parent": "yearecho:snap_pop",
   "criteria": {
     "long_range_snap_hit": {
-      "trigger": "yearecho:long_range_snap_hit"
-    }
-  },
-  "display": {
-    "description": {
-      "translate": "advancements.yearecho.long_range_snap_hit.description"
-    },
-    "frame": "challenge",
-    "icon": {
-      "id": "yearecho:firecracker_snap"
-    },
-    "title": {
-      "translate": "advancements.yearecho.long_range_snap_hit.title"
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [

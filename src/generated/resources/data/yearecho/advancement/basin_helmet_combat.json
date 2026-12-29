@@ -1,20 +1,7 @@
 {
-  "parent": "yearecho:basin_head",
   "criteria": {
     "basin_helmet_combat": {
-      "trigger": "yearecho:basin_helmet_combat"
-    }
-  },
-  "display": {
-    "description": {
-      "translate": "advancements.yearecho.basin_helmet_combat.description"
-    },
-    "hidden": true,
-    "icon": {
-      "id": "yearecho:iron_basin"
-    },
-    "title": {
-      "translate": "advancements.yearecho.basin_helmet_combat.title"
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [

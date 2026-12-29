@@ -1,20 +1,7 @@
 {
-  "parent": "yearecho:safe_viewing_distance",
   "criteria": {
     "hand_blast_warning": {
-      "trigger": "yearecho:hand_blast_warning"
-    }
-  },
-  "display": {
-    "description": {
-      "translate": "advancements.yearecho.hand_blast_warning.description"
-    },
-    "hidden": true,
-    "icon": {
-      "id": "yearecho:firecracker_normal"
-    },
-    "title": {
-      "translate": "advancements.yearecho.hand_blast_warning.title"
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [

@@ -1,20 +1,7 @@
 {
-  "parent": "yearecho:root",
   "criteria": {
     "sky_rider": {
-      "trigger": "yearecho:sky_rider"
-    }
-  },
-  "display": {
-    "description": {
-      "translate": "advancements.yearecho.sky_rider.description"
-    },
-    "frame": "challenge",
-    "icon": {
-      "id": "yearecho:firework_tube_large"
-    },
-    "title": {
-      "translate": "advancements.yearecho.sky_rider.title"
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [

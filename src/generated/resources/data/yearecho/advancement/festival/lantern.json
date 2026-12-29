@@ -1,0 +1,25 @@
+{
+  "parent": "yearecho:festival/groups/traditions",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.yearecho.festival.lantern.description"
+    },
+    "icon": {
+      "id": "yearecho:red_lantern"
+    },
+    "title": {
+      "translate": "advancements.yearecho.festival.lantern.title"
+    }
+  },
+  "requirements": [
+    [
+      "completed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

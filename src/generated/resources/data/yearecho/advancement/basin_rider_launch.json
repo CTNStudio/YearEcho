@@ -1,20 +1,7 @@
 {
-  "parent": "yearecho:basin_sky_high",
   "criteria": {
     "basin_rider_launch": {
-      "trigger": "yearecho:basin_rider_launch"
-    }
-  },
-  "display": {
-    "description": {
-      "translate": "advancements.yearecho.basin_rider_launch.description"
-    },
-    "frame": "challenge",
-    "icon": {
-      "id": "yearecho:iron_basin"
-    },
-    "title": {
-      "translate": "advancements.yearecho.basin_rider_launch.title"
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [

@@ -1,22 +1,10 @@
 {
-  "parent": "yearecho:kitchen_god_blessing",
   "criteria": {
     "decorate_home": {
-      "trigger": "yearecho:decorate_home"
+      "trigger": "minecraft:impossible"
     },
     "hang_lantern": {
-      "trigger": "yearecho:hang_lantern"
-    }
-  },
-  "display": {
-    "description": {
-      "translate": "advancements.yearecho.lantern_and_couplet.description"
-    },
-    "icon": {
-      "id": "yearecho:red_lantern"
-    },
-    "title": {
-      "translate": "advancements.yearecho.lantern_and_couplet.title"
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [

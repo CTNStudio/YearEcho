@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "visible": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:block/red_terracotta",
+    "description": {
+      "translate": "advancements.yearecho.festival.groups.ignition.description"
+    },
+    "icon": {
+      "id": "yearecho:firecracker_normal"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.yearecho.festival.groups.ignition.title"
+    }
+  },
+  "requirements": [
+    [
+      "visible"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

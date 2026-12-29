@@ -1,23 +1,10 @@
 {
-  "parent": "yearecho:lantern_and_couplet",
   "criteria": {
     "dumpling_luck": {
-      "trigger": "yearecho:dumpling_luck"
+      "trigger": "minecraft:impossible"
     },
     "share_feast": {
-      "trigger": "yearecho:share_feast"
-    }
-  },
-  "display": {
-    "description": {
-      "translate": "advancements.yearecho.reunion_dumpling_luck.description"
-    },
-    "frame": "goal",
-    "icon": {
-      "id": "yearecho:dumpling"
-    },
-    "title": {
-      "translate": "advancements.yearecho.reunion_dumpling_luck.title"
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [

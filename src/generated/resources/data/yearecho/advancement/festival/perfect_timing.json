@@ -1,0 +1,25 @@
+{
+  "parent": "yearecho:festival/groups/ignition",
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.yearecho.festival.perfect_timing.description"
+    },
+    "icon": {
+      "id": "yearecho:firecracker_match"
+    },
+    "title": {
+      "translate": "advancements.yearecho.festival.perfect_timing.title"
+    }
+  },
+  "requirements": [
+    [
+      "completed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
