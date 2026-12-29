@@ -54,8 +54,13 @@ public class InkChecks {
 		String full = String.join(".", Collections.nCopies(15, noisy));
 		check(full.length() == Ink.MAX_DATA && full.getBytes(StandardCharsets.UTF_8).length + 64 <= 32767
 				&& Ink.current(full) && Ink.tiles(full).size() == 15, "Max packet budget including framing");
-		check(!Ink.current("p:AA") && !Ink.current(noisy + ".z:!") && !Ink.current(".".repeat(14))
+		check(!Ink.current("p:AA") && !Ink.current(noisy + ".z:!") && !Ink.current("")
 				&& Ink.current(".".repeat(14) + noisy), "Validate whole artwork, including empty edge tiles");
+		for (int length = 2; length <= Ink.MAX_LENGTH; length++) {
+			String blank = ".".repeat(length - 1);
+			check(Ink.current(blank) && Ink.tiles(blank).size() == length, "Blank artwork lost its original length");
+		}
+		check(!Ink.current(".".repeat(Ink.MAX_LENGTH)), "Accepted oversized blank artwork");
 		check(Ink.tiles(".".repeat(14)).equals(Collections.nCopies(15, "")), "Clear all 15 tiles");
 		check(Ink.tiles(full + ".").isEmpty() && Ink.tiles(".".repeat(15)).isEmpty(), "Oversized artwork");
 		check(!Ink.valid("IAAA") && !Ink.valid("z:AAAA") && !Ink.valid("p:AA") && !Ink.valid("z:!"), "Invalid or legacy data");

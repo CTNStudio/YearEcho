@@ -61,7 +61,8 @@ public class DoorPrintBlock extends PaperBlock {
 		BlockPos back = pos.relative(face.getOpposite());
 		BlockState support = level.getBlockState(back);
 		if (onChest(state)) return HomeDecoration.chestFront(support, face);
-		return support.isFaceSturdy(level, back, face) || support.getBlock() instanceof DoorBlock;
+		return support.isFaceSturdy(level, back, face) || support.getBlock() instanceof DoorBlock
+				&& support.getValue(DoorBlock.FACING).getAxis() == face.getAxis();
 	}
 
 	@Override
@@ -78,7 +79,10 @@ public class DoorPrintBlock extends PaperBlock {
 		if (!PaperItem.canPlaceTile(context, state, pos)) return null;
 		BlockState support = level.getBlockState(pos.relative(face.getOpposite()));
 		boolean upper = support.getBlock() instanceof DoorBlock && support.getValue(DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER;
+		if (support.getBlock() instanceof DoorBlock && !(this instanceof Caishen)
+				&& !HomeDecoration.fitsDoor(level, upper ? pos.below() : pos, face, this)) return null;
 		if (upper || !PaperItem.canPlaceTile(context, state, pos.above())) {
+			if (!upper && support.getBlock() instanceof DoorBlock) return null;
 			if (!PaperItem.canPlaceTile(context, state, pos.below())) return null;
 			state = state.setValue(DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER);
 		}

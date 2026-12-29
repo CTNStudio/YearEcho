@@ -1,5 +1,11 @@
 package top.ctnstudio.yearecho.world.block.decoration;
 
+import top.ctnstudio.yearecho.world.item.festival.LanternRiddleItem;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.util.RandomSource;
@@ -36,7 +42,8 @@ public abstract class ClusterLantern extends FestivalFixture {
 			int row = (index / size + pivot) % size - pivot;
 			offsets[index] = new BlockPos(column, -(index / (size * size)), row);
 		}
-		registerDefaultState(defaultBlockState().setValue(part(), 0).setValue(POWERED, false));
+		registerDefaultState(defaultBlockState().setValue(part(), 0).setValue(POWERED, false)
+				.setValue(LanternRiddleItem.HANGING, false));
 	}
 
 	private IntegerProperty part() {
@@ -45,7 +52,7 @@ public abstract class ClusterLantern extends FestivalFixture {
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(BlockStateProperties.HORIZONTAL_FACING, LIT, POWERED, part());
+		builder.add(BlockStateProperties.HORIZONTAL_FACING, LIT, POWERED, LanternRiddleItem.HANGING, part());
 	}
 
 	public BlockPos anchor(BlockPos pos, BlockState state) {
@@ -77,7 +84,7 @@ public abstract class ClusterLantern extends FestivalFixture {
 		}
 		boolean powered = powered(level, origin);
 		return defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, context.getHorizontalDirection().getOpposite())
-				.setValue(POWERED, powered).setValue(LIT, powered);
+				.setValue(POWERED, powered).setValue(LIT, true);
 	}
 
 	private boolean powered(Level level, BlockPos origin) {
@@ -168,8 +175,29 @@ public abstract class ClusterLantern extends FestivalFixture {
 		}
 
 		@Override
+		public InteractionResult use(Level level, Player player, InteractionHand hand) {
+			ItemStack stack = player.getItemInHand(hand);
+			Block other = otherShape(getBlock());
+			ItemStack changed = stack.transmuteCopy(other);
+			return InteractionResult.SUCCESS.heldItemTransformedTo(changed);
+		}
+
+		private static Block otherShape(Block block) {
+			if (block instanceof Medium) {
+				return block == YearEchoBlocks.MEDIUM_RED_LANTERN.get() ? YearEchoBlocks.MEDIUM_FESTIVAL_LANTERN.get()
+						: YearEchoBlocks.MEDIUM_RED_LANTERN.get();
+			}
+			if (block instanceof Large) {
+				return block == YearEchoBlocks.LARGE_RED_LANTERN.get() ? YearEchoBlocks.LARGE_FESTIVAL_LANTERN.get()
+						: YearEchoBlocks.LARGE_RED_LANTERN.get();
+			}
+			return block == YearEchoBlocks.RED_LANTERN.get() ? YearEchoBlocks.FESTIVAL_LANTERN.get()
+					: YearEchoBlocks.RED_LANTERN.get();
+		}
+
+		@Override
 		protected boolean placeBlock(BlockPlaceContext context, BlockState state) {
-			var lantern = (ClusterLantern) getBlock();
+			if (!(getBlock() instanceof ClusterLantern lantern)) return super.placeBlock(context, state);
 			var level = context.getLevel();
 			var origin = context.getClickedPos();
 			BlockState[] previous = new BlockState[lantern.offsets.length];

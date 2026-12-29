@@ -111,7 +111,8 @@ public class Ink {
 	}
 
 	public static boolean current(String data) {
-		return !data.isEmpty() && !tiles(data).isEmpty() && data.indexOf(':') >= 0;
+		// 空白长联只含分隔点，也需要保留原长。
+		return !data.isEmpty() && !tiles(data).isEmpty();
 	}
 
 	public static boolean valid(String tile) {

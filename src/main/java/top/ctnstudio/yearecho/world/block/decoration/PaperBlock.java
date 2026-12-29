@@ -11,6 +11,7 @@ import net.minecraft.util.RandomSource;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -35,7 +36,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
-import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
 import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 
 public class PaperBlock extends Block implements EntityBlock {
@@ -88,7 +88,10 @@ public class PaperBlock extends Block implements EntityBlock {
 		Direction face = context.getClickedFace();
 		if (this instanceof Strip && face.getAxis().isVertical()) return null;
 		BlockState state = defaultBlockState().setValue(facing(), face);
-		if (!(this instanceof Strip)) { state = state.setValue(TURN, 0); }
+		if (!(this instanceof Strip)) {
+			boolean inverted = context.getPlayer() != null && context.getPlayer().isShiftKeyDown();
+			state = state.setValue(TURN, inverted ? 2 : 0);
+		}
 		return refresh(state, context.getLevel(), context.getClickedPos());
 	}
 
@@ -105,9 +108,15 @@ public class PaperBlock extends Block implements EntityBlock {
 		Direction face = face(state);
 		BlockPos back = pos.relative(face.getOpposite());
 		BlockState support = level.getBlockState(back);
+		if (support.getBlock() instanceof DoorBlock) {
+			if (support.getValue(DoorBlock.FACING).getAxis() != face.getAxis() || this instanceof Strip) return false;
+			BlockPos other = support.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
+			BlockState adjacent = level.getBlockState(other);
+			return !(adjacent.getBlock() instanceof PaperBlock && face(adjacent) == face)
+					&& !(adjacent.getBlock() instanceof WindowCutout && adjacent.getValue(BlockStateProperties.HORIZONTAL_FACING) == face);
+		}
 		return state.is(YearEchoBlocks.FU.get()) && HomeDecoration.chestFront(support, face)
-				|| support.isFaceSturdy(level, back, face) || support.getBlock() instanceof TrapDoorBlock
-				|| support.getBlock() instanceof DoorBlock && face.getAxis().isHorizontal();
+				|| support.isFaceSturdy(level, back, face) || support.getBlock() instanceof TrapDoorBlock;
 	}
 
 	@Override
@@ -165,19 +174,12 @@ public class PaperBlock extends Block implements EntityBlock {
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (!player.getMainHandItem().isEmpty() || !player.mayBuild()) return InteractionResult.PASS;
 		if (this instanceof DoorPrintBlock) return DoorPrintBlock.flip(state, level, pos, player);
-		if (!state.hasProperty(TURN)) return InteractionResult.PASS;
+		if (!state.hasProperty(TURN) || !player.isShiftKeyDown()) return InteractionResult.PASS;
 		if (!level.isClientSide()) {
-			BlockState rotated = state.setValue(TURN, (state.getValue(TURN) + 1) % 4);
+			BlockState rotated = state.setValue(TURN, (state.getValue(TURN) + 2) % 4);
 			if (!level.setBlockAndUpdate(pos, rotated)) return InteractionResult.PASS;
-			if (rotated.is(YearEchoBlocks.FU.get()) && player instanceof ServerPlayer serverPlayer) {
-				if (rotated.getValue(TURN) == 2) {
-					FestivalProgress.trigger(serverPlayer, "upside_down_fu");
-					HomeDecoration.chestBlessing(level, pos, face(rotated));
-				} else {
-					if (rotated.getValue(TURN) == 0) {
-						HomeDecoration.placed(serverPlayer, level, pos, rotated, 1);
-					}
-				}
+			if (player instanceof ServerPlayer serverPlayer && rotated.is(YearEchoBlocks.FU.get())) {
+				HomeDecoration.placed(serverPlayer, level, pos, rotated, 1);
 			}
 		}
 		return InteractionResult.SUCCESS;
@@ -188,7 +190,7 @@ public class PaperBlock extends Block implements EntityBlock {
 		if (player.isCreative() && this instanceof DoorPrintBlock) {
 			DoorPrintBlock.preventCreativeDrop(level, pos, state);
 		} else {
-			if (player.isCreative() && !player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof PaperEntity paper) {
+			if (player.isCreative() && level.getBlockEntity(pos) instanceof PaperEntity paper) {
 				PaperRun.collect(level, pos, state, paper, player);
 			}
 		}

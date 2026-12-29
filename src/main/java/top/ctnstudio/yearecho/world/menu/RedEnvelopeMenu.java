@@ -1,5 +1,7 @@
 package top.ctnstudio.yearecho.world.menu;
 
+import java.util.List;
+import java.util.ArrayList;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
@@ -14,7 +16,8 @@ import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 public class RedEnvelopeMenu extends AbstractContainerMenu {
 	public static final int MAX_WISH = 64;
-	private final SimpleContainer gift = new SimpleContainer(1);
+	public static final int SLOTS = 3;
+	private final SimpleContainer gift = new SimpleContainer(SLOTS);
 	private final InteractionHand hand;
 	private final ItemStack blank;
 
@@ -26,12 +29,14 @@ public class RedEnvelopeMenu extends AbstractContainerMenu {
 		super(EnvelopeMenus.RED_ENVELOPE.get(), id);
 		this.hand = hand;
 		blank = inventory.player.getItemInHand(hand);
-		addSlot(new Slot(gift, 0, 14, 49) {
-			@Override
-			public boolean mayPlace(ItemStack stack) {
-				return RedEnvelopeItem.accepts(stack);
-			}
-		});
+		for (int index = 0; index < SLOTS; index++) {
+			addSlot(new Slot(gift, index, 10 + index * 18, 49) {
+				@Override
+				public boolean mayPlace(ItemStack stack) {
+					return RedEnvelopeItem.accepts(stack);
+				}
+			});
+		}
 		for (int row = 0; row < 4; row++) {
 			for (int column = 0; column < 9; column++) {
 				int slot = row == 3 ? column : 9 + row * 9 + column;
@@ -47,15 +52,25 @@ public class RedEnvelopeMenu extends AbstractContainerMenu {
 	}
 
 	public void seal(ServerPlayer player, String wish) {
-		ItemStack contents = gift.getItem(0);
-		if (player.containerMenu != this || !stillValid(player) || !RedEnvelopeItem.accepts(contents)
-				|| wish.length() > MAX_WISH || wish.chars().anyMatch(c -> Character.isISOControl(c) || c == 167)) return;
-		ItemStack sealed = RedEnvelopeItem.seal(blank, contents, wish.strip());
-		gift.removeItemNoUpdate(0);
-		// Keep the gift in hand even when the inventory is full.
+		if (player.containerMenu != this || !stillValid(player) || wish.length() > MAX_WISH
+				|| wish.chars().anyMatch(c -> Character.isISOControl(c) || c == 167)) return;
+
+		List<ItemStack> contents = new ArrayList<>();
+		for (int slot = 0; slot < SLOTS; slot++) {
+			ItemStack giftStack = gift.getItem(slot);
+			if (!giftStack.isEmpty()) {
+				contents.add(giftStack.copy());
+			}
+		}
+		ItemStack sealed = RedEnvelopeItem.seal(blank, contents, wish.strip(), player);
+		if (sealed.isEmpty()) return;
+		gift.clearContent();
+		// 即使背包已满，也要让礼物留在手中。
 		player.setItemInHand(hand, sealed);
 		blank.shrink(1);
-		if (!blank.isEmpty()) { player.getInventory().placeItemBackInInventory(blank); }
+		if (!blank.isEmpty()) {
+			player.getInventory().placeItemBackInInventory(blank);
+		}
 		player.closeContainer();
 	}
 
@@ -63,17 +78,24 @@ public class RedEnvelopeMenu extends AbstractContainerMenu {
 	public ItemStack quickMoveStack(Player player, int index) {
 		Slot source = getSlot(index);
 		ItemStack stack = source.getItem();
-		if (stack.isEmpty() || stack == blank) return ItemStack.EMPTY;
+		if (stack.isEmpty() || stack == blank) {
+			return ItemStack.EMPTY;
+		}
 		ItemStack before = stack.copy();
-		if (index == 0) {
-			if (!moveItemStackTo(stack, 1, slots.size(), true)) return ItemStack.EMPTY;
+		if (index < SLOTS) {
+			if (!moveItemStackTo(stack, SLOTS, slots.size(), true)) {
+				return ItemStack.EMPTY;
+			}
 		} else {
-			if (!RedEnvelopeItem.accepts(stack) || !moveItemStackTo(stack, 0, 1, false)) {
+			if (!RedEnvelopeItem.accepts(stack) || !moveItemStackTo(stack, 0, SLOTS, false)) {
 				return ItemStack.EMPTY;
 			}
 		}
-		if (stack.isEmpty()) { source.set(ItemStack.EMPTY); }
-		else { source.setChanged(); }
+		if (stack.isEmpty()) {
+			source.set(ItemStack.EMPTY);
+		} else {
+			source.setChanged();
+		}
 		source.onTake(player, stack);
 		return before;
 	}
@@ -81,6 +103,8 @@ public class RedEnvelopeMenu extends AbstractContainerMenu {
 	@Override
 	public void removed(Player player) {
 		super.removed(player);
-		if (player instanceof ServerPlayer) { clearContainer(player, gift); }
+		if (player instanceof ServerPlayer) {
+			clearContainer(player, gift);
+		}
 	}
 }

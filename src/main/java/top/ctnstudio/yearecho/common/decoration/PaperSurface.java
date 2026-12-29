@@ -37,6 +37,7 @@ public final class PaperSurface {
 	}
 
 	public static String texture(BlockState state) {
+		if (state.is(YearEchoBlocks.PAPER_CUT.get())) return "paper_cut_panel";
 		if (state.getBlock() instanceof DoorPrintBlock) {
 			return BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath() + "_"
 					+ state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF).getSerializedName();
@@ -48,7 +49,8 @@ public final class PaperSurface {
 	}
 
 	public static PaperSurface resolve(BlockGetter level, BlockPos pos, BlockState state) {
-		Direction face = PaperBlock.face(state);
+		Direction face = state.is(YearEchoBlocks.PAPER_CUT.get())
+				? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : PaperBlock.face(state);
 		Vec3 axis = Vec3.atLowerCornerOf(face.getUnitVec3i());
 		Vec3 center = new Vec3(0.5, 0.5, 0.5);
 		if (!state.getValue(PaperBlock.SPECIAL)) return new PaperSurface(state, face, center.subtract(axis.scale(0.495)));

@@ -1,5 +1,10 @@
 package top.ctnstudio.yearecho.world.item.decoration;
 
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.server.level.ServerPlayer;
+import top.ctnstudio.yearecho.world.menu.DecorationDialogMenu;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.common.decoration.Ink;
 import top.ctnstudio.yearecho.common.decoration.PaperRun;
 import top.ctnstudio.yearecho.world.block.decoration.DoorPrintBlock;
@@ -23,6 +28,28 @@ import java.util.List;
 public class PaperItem extends BlockItem {
 	public PaperItem(Block block, Properties properties) {
 		super(block, properties);
+	}
+
+	@Override
+	public InteractionResult use(Level level, Player player, InteractionHand hand) {
+		if (!(getBlock() instanceof DoorPrintBlock) || getBlock() instanceof DoorPrintBlock.Caishen) {
+			return super.use(level, player, hand);
+		}
+		ItemStack selected = player.getItemInHand(hand);
+		if (player instanceof ServerPlayer server && !player.isSpectator()) {
+			DecorationDialogMenu.open(server, "door", () -> server.getItemInHand(hand) == selected && !selected.isEmpty(), choice -> {
+				Block print = switch (choice) {
+					case 0 -> YearEchoBlocks.ZHONG_KUI_PRINT.get();
+					case 1 -> YearEchoBlocks.QIN_QIONG_PRINT.get();
+					case 2 -> YearEchoBlocks.YUCHI_GONG_PRINT.get();
+					default -> null;
+				};
+				if (print == null) return false;
+				server.setItemInHand(hand, selected.transmuteCopy(print));
+				return true;
+			});
+		}
+		return InteractionResult.SUCCESS;
 	}
 
 	public static String read(ItemStack stack) {

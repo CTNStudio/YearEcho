@@ -1,5 +1,9 @@
 package top.ctnstudio.yearecho.gametest;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
+import top.ctnstudio.yearecho.world.block.decoration.WindowCutout;
 import java.util.Arrays;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -102,11 +106,17 @@ public final class PaperGameTests {
 		PaperRun restored = PaperRun.find(level, middle);
 		PaperRun.save(player, middle, restored.revision(), ".".repeat(14));
 		helper.assertTrue(PaperRun.find(level, middle).tiles.equals(run.tiles), "Clear must preserve the entire blank strip");
-		PaperRun.save(player, middle, PaperRun.find(level, middle).revision(), data);
 		player.setShiftKeyDown(true);
 		breakPaper(level, middle, player);
-		helper.assertTrue(PaperRun.find(level, start).tiles.size() == 6 && PaperRun.find(level, middle.below()).tiles.size() == 8,
-				"Sneaking should only split one tile");
+		helper.assertTrue(level.isEmptyBlock(start) && level.isEmptyBlock(start.below(14)), "Blank strip split while sneaking");
+		List<ItemEntity> blank = level.getEntitiesOfClass(ItemEntity.class, new AABB(start.getCenter(), start.below(15).getCenter()).inflate(2),
+				entity -> PaperItem.read(entity.getItem()).equals(".".repeat(14)));
+		helper.assertTrue(blank.size() == 1, "Blank strip length lost");
+		player.setShiftKeyDown(false);
+		item.place(placement(player, start, Direction.SOUTH, blank.get(0).getItem().copy()));
+		helper.assertTrue(PaperRun.find(level, middle).tiles.size() == 15, "Blank strip did not restore");
+		windowFaces(helper, player);
+		DecorationChecks.verify(helper);
 		helper.succeed();
 	}
 
@@ -158,11 +168,13 @@ public final class PaperGameTests {
 		helper.assertTrue(level.isEmptyBlock(lower) && level.getEntitiesOfClass(ItemEntity.class, area, entity -> entity.getItem().is(print)).isEmpty(),
 				"Creative upper break dropped a print");
 		level.setBlockAndUpdate(back.below(), Blocks.STONE.defaultBlockState());
-		var door = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH);
+		BlockState door = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH);
 		level.setBlock(back, door, 18);
 		level.setBlock(back.above(), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 18);
 		level.setBlockAndUpdate(back.above(2), Blocks.STONE.defaultBlockState());
-		var second = (PaperItem) YearEchoItems.YUCHI_GONG_PRINT.get();
+		print.place(placement(player, upper, Direction.NORTH, new ItemStack(print)));
+		helper.assertTrue(level.isEmptyBlock(lower), "Paired guardian accepted on single door");
+		PaperItem second = (PaperItem) YearEchoItems.ZHONG_KUI_PRINT.get();
 		second.place(placement(player, upper, Direction.NORTH, new ItemStack(second)));
 		helper.assertTrue(level.getBlockState(lower).is(second.getBlock()) && level.getBlockState(upper).getValue(PaperBlock.SPECIAL), "Upper door alignment");
 		var paper = (PaperEntity) level.getBlockEntity(upper);
@@ -195,11 +207,13 @@ public final class PaperGameTests {
 			helper.assertTrue(state.getCollisionShape(level, pos).isEmpty() && !state.getShape(level, pos).isEmpty(), "Paper collision");
 			var bounds = state.getShape(level, pos).bounds();
 			helper.assertTrue(bounds.getXsize() * bounds.getYsize() * bounds.getZsize() == 0.03125, "Expected 8x8x2 outline");
-			for (int turn = 0; turn < 4; turn++) {
+			player.setShiftKeyDown(true);
+			for (int turn = 0; turn < 4; turn += 2) {
 				helper.assertTrue(level.getBlockState(pos).getValue(PaperBlock.TURN) == turn,
 						"Expected rotation " + turn + " on " + face + ", got " + level.getBlockState(pos));
 				helper.useBlock(relativeCenter.relative(face), player);
 			}
+			player.setShiftKeyDown(false);
 			level.removeBlock(pos, false);
 			var diamond = (PaperItem) YearEchoItems.DIAMOND_PAINTING.get();
 			diamond.place(placement(player, pos, face, new ItemStack(diamond)));
@@ -223,7 +237,12 @@ public final class PaperGameTests {
 		level.setBlock(door.above(), panel.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 18);
 		BlockPos outer = door.south();
 		level.removeBlock(outer, false);
+		player.setShiftKeyDown(true);
 		fu.place(placement(player, outer, Direction.SOUTH, new ItemStack(fu)));
+		player.setShiftKeyDown(false);
+		helper.assertTrue(level.getBlockState(outer).getValue(PaperBlock.TURN) == 2, "Sneaking should invert Fu on placement");
+		fu.place(placement(player, outer.above(), Direction.SOUTH, new ItemStack(fu)));
+		helper.assertTrue(level.isEmptyBlock(outer.above()), "Second decoration on the same door face");
 		helper.assertTrue(level.getBlockState(outer).is(fu.getBlock()) && !level.getBlockState(outer).getValue(PaperBlock.SPECIAL),
 				"Flush side of the door should retain the static model");
 		BlockPos pos = door.north();
@@ -260,5 +279,52 @@ public final class PaperGameTests {
 			level.removeBlock(tile, false);
 		}
 		helper.succeed();
+	}
+
+	private static void windowFaces(GameTestHelper helper, Player player) {
+		Level level = helper.getLevel();
+		BlockPos support = helper.absolutePos(new BlockPos(0, 27, 0));
+		BlockPos pos = support.north();
+		WindowCutout.Placement item = (WindowCutout.Placement) YearEchoItems.PAPER_CUT.get();
+		ItemStack paper = new ItemStack(item);
+		helper.assertTrue(!WindowCutout.Placement.madeBy(paper, player), "Legacy paper acquired an author");
+		WindowCutout.Placement.prepare(paper);
+		item.onCraftedBy(paper, player);
+		level.setBlockAndUpdate(support.below(), Blocks.STONE.defaultBlockState());
+		BlockState door = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH);
+		level.setBlock(support, door, 18);
+		level.setBlock(support.above(), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 18);
+		level.removeBlock(pos, false);
+		item.place(placement(player, pos, Direction.NORTH, paper));
+		PaperEntity attached = (PaperEntity) level.getBlockEntity(pos);
+		helper.assertTrue(attached != null && level.getBlockState(pos).getRenderShape() == RenderShape.INVISIBLE
+				&& PaperRun.find(level, pos) == null, "Door cutout needs only the moving surface");
+		Direction closed = attached.surface().normal;
+		level.setBlockAndUpdate(support, door.setValue(DoorBlock.OPEN, true));
+		helper.assertTrue(attached.surface().normal != closed, "Window cutout stayed behind on door open");
+		level.setBlockAndUpdate(support, door);
+		helper.assertTrue(attached.surface().normal == closed, "Window cutout stayed behind on door close");
+		breakPaper(level, pos, player);
+		ItemStack recovered = windowDrop(helper, player, pos);
+		for (Block material : List.of(Blocks.STONE, Blocks.GLASS_PANE, Blocks.GLASS)) {
+			level.setBlockAndUpdate(support, material.defaultBlockState());
+			item.place(placement(player, pos, Direction.NORTH, recovered));
+			BlockState state = level.getBlockState(pos);
+			helper.assertTrue(state.is(item.getBlock()) && state.getRenderShape() == RenderShape.MODEL
+					&& !state.getValue(PaperBlock.SPECIAL), "Static cutout has a duplicate surface");
+			level.removeBlock(support, false);
+			helper.assertTrue(level.isEmptyBlock(pos), "Cutout remained without support");
+			recovered = windowDrop(helper, player, pos);
+		}
+	}
+
+	private static ItemStack windowDrop(GameTestHelper helper, Player player, BlockPos pos) {
+		List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2),
+				entity -> entity.getItem().is(YearEchoItems.PAPER_CUT.get()));
+		helper.assertTrue(drops.size() == 1 && drops.get(0).getItem().getCount() == 1
+				&& WindowCutout.Placement.madeBy(drops.get(0).getItem(), player), "Cutout drop count or maker changed");
+		ItemStack result = drops.get(0).getItem().copy();
+		drops.get(0).discard();
+		return result;
 	}
 }

@@ -152,7 +152,7 @@ public final class PaperRenderer implements BlockEntityRenderer<PaperEntity, Pap
 		poses.popPose();
 	}
 
-	private static void layer(PoseStack poses, SubmitNodeCollector buffers, Identifier image, int light, int color, boolean flipped) {
+	static void layer(PoseStack poses, SubmitNodeCollector buffers, Identifier image, int light, int color, boolean flipped) {
 		buffers.submitCustomGeometry(poses, RenderTypes.entityTranslucent(image),
 				(pose, vertices) -> quad(pose, vertices, light, color, flipped));
 	}

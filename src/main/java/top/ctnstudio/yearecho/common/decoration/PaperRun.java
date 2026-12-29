@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
-import top.ctnstudio.yearecho.common.gameplay.festival.FestivalProgress;
+import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 
@@ -35,6 +35,7 @@ public final class PaperRun {
 
 	public static @Nullable PaperRun find(Level level, BlockPos pos) {
 		if (!(level.getBlockEntity(pos) instanceof PaperEntity paper) || paper.getBlockState().is(YearEchoBlocks.FU.get())
+				|| paper.getBlockState().is(YearEchoBlocks.PAPER_CUT.get())
 				|| paper.getBlockState().getBlock() instanceof DoorPrintBlock) return null;
 		return scan(level, pos, paper.getBlockState(), paper);
 	}
@@ -43,7 +44,7 @@ public final class PaperRun {
 		Level level = paper.getLevel();
 		if (level == null || !(result.getItem() instanceof PaperItem)) return false;
 		PaperRun run = find(level, paper.getBlockPos());
-		if (run == null || run.tiles.stream().allMatch(String::isEmpty)) return false;
+		if (run == null || run.tiles.size() == 1 && run.tiles.get(0).isEmpty()) return false;
 		PaperItem.write(result, String.join(".", run.tiles));
 		return true;
 	}
@@ -114,15 +115,18 @@ public final class PaperRun {
 			targets.get(index).setInk(tiles.get(index));
 		}
 		if (written && player instanceof ServerPlayer serverPlayer) {
-			FestivalProgress.trigger(serverPlayer, "brush_write_couplet");
+			FestivalAchievements.award(serverPlayer, 31);
+			if (run.state.hasProperty(PaperBlock.PART)) {
+				HomeDecoration.checkEntrance(serverPlayer, level, run.start, run.state, run.tiles.size());
+			}
 		}
 	}
 
 	public static boolean collect(Level level, BlockPos pos, BlockState state, PaperEntity paper, Player player) {
 		if (level.isClientSide() || state.is(YearEchoBlocks.FU.get()) || state.getBlock() instanceof DoorPrintBlock) return false;
-		PaperRun run = player.isShiftKeyDown() ? null : scan(level, pos, state, paper);
+		PaperRun run = scan(level, pos, state, paper);
 		if (run == null || !run.writable(level, player)) { run = new PaperRun(pos, state, List.of(paper.ink())); }
-		if (run.tiles.stream().allMatch(String::isEmpty)) return false;
+		if (run.tiles.size() == 1 && run.tiles.get(0).isEmpty()) return false;
 		for (int index = 0; index < run.tiles.size(); index++) {
 			BlockPos next = run.start.relative(run.step, index);
 			if (!next.equals(pos)) { level.removeBlock(next, false); }
