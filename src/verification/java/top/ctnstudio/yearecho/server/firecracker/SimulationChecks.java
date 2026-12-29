@@ -37,6 +37,7 @@ public class SimulationChecks {
 		GrainSimulationChecks.run();
 		InkChecks.run();
 		FixtureChecks.run();
+		top.ctnstudio.yearecho.client.decoration.ChainRenderChecks.run();
 		checkRescheduling();
 		checkDeadlineUpdates();
 		checkCollisionGeometry();

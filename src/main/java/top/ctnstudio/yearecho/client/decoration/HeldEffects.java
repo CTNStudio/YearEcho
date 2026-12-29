@@ -71,7 +71,7 @@ public final class HeldEffects {
 	                                  SubmitNodeCollector buffers, int light) {
 		if (stack.is(YearEchoItems.FIRECRACKER_CHAIN.get())) {
 			poses.translate(0.0, -0.1875, 0.09375);
-			var tip = HeldChainModel.render(player, arm, false, poses, buffers, light, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+			var tip = HeldChainModel.render(player, stack, arm, false, poses, buffers, light, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 			emit(player, arm, stack, tip);
 			return true;
 		}

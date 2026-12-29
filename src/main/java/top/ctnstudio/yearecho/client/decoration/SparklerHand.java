@@ -49,7 +49,7 @@ public final class SparklerHand {
 			poses.translate(side * (0.42 - 0.08 * swing), -0.02 - event.getEquipProgress() * 0.65, -0.88 - 0.1 * swing);
 			renderArm(event, player, side, 0.07, 0.055, 0.075, 32, -60, 0.78F);
 			poses.scale(0.4F, 0.4F, 0.4F);
-			var tip = HeldChainModel.render(player, arm, true, poses, event.getSubmitNodeCollector(), event.getPackedLight(),
+			var tip = HeldChainModel.render(player, stack, arm, true, poses, event.getSubmitNodeCollector(), event.getPackedLight(),
 					event.getPartialTick());
 			followTip(arm, stack, tip);
 			poses.popPose();

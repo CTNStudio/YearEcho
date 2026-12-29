@@ -23,7 +23,12 @@ public record CrackerProgram(int power, String sequence) {
 	}
 
 	public int tint(int index) {
-		return 0xff000000 | paper(value(index));
+		if (index < 0 || index >= sequence.length() / 2) return -1;
+		int start = index * 2;
+		int high = Character.digit(sequence.charAt(start), 16);
+		int low = Character.digit(sequence.charAt(start + 1), 16);
+		if (high < 0 || high > 7 || low < 0) return -1;
+		return 0xff000000 | paper(high << 4 | low);
 	}
 
 	public static int appearance(ItemStack stack, int index) {

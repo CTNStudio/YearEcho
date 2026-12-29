@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -95,7 +96,7 @@ public class HeldChainModel {
 		model = new HeldChainModel(FixtureMesh.geometry(resources, YearEcho.id("geckolib/models/entity/firecracker/chain.json")));
 	}
 
-	static Vector3f render(Player player, HumanoidArm arm, boolean firstPerson, PoseStack poses,
+	static Vector3f render(Player player, ItemStack stack, HumanoidArm arm, boolean firstPerson, PoseStack poses,
 			SubmitNodeCollector buffers, int light, float partialTick) {
 		var client = Minecraft.getInstance();
 		var offset = poses.last().pose().getTranslation(new Vector3f());
@@ -111,7 +112,7 @@ public class HeldChainModel {
 			swing = hands[slot];
 			swing.follow(grip, player.tickCount + (double) partialTick);
 		}
-		var stack = arm == player.getMainArm() ? player.getMainHandItem() : player.getOffhandItem();
+		// During equip changes the rendered stack can differ from the current hand.
 		int popped = FirecrackerChainItem.popped(stack);
 		if (popped >= model.crackers.length) {
 			return new Vector3f();
