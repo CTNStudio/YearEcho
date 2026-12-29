@@ -40,7 +40,7 @@ import top.ctnstudio.yearecho.world.menu.DecorationDialogMenu;
 
 class DecorationChecks {
 	static void verify(GameTestHelper helper) {
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ServerPlayer player = FestivalGameTests.survivalPlayer(helper);
 		Player other = helper.makeMockPlayer(GameType.SURVIVAL);
 		Inventory inventory = player.getInventory();
 		ItemStack foreign = new ItemStack(YearEchoItems.PAPER_CUT.get());
@@ -56,7 +56,7 @@ class DecorationChecks {
 		player.containerMenu = player.inventoryMenu;
 		checkRiddle(helper, player);
 		checkEnvelope(helper, player, other);
-		ServerPlayer recipient = helper.makeMockServerPlayerInLevel();
+		ServerPlayer recipient = FestivalGameTests.survivalPlayer(helper);
 		checkOffer(helper, player, recipient);
 		checkHanging(helper, player, recipient);
 		checkWard(helper, player, recipient);

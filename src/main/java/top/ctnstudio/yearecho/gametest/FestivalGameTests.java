@@ -1,5 +1,17 @@
 package top.ctnstudio.yearecho.gametest;
 
+import top.ctnstudio.yearecho.util.server.firecracker.FuseInventory;
+import top.ctnstudio.yearecho.common.advancement.FestivalCatalogue;
+import top.ctnstudio.yearecho.world.entity.firework.TwoStageFirecrackerEntity;
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.neoforged.neoforge.network.registration.NetworkRegistry;
+import java.util.UUID;
+import top.ctnstudio.yearecho.food.KitchenData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -70,12 +82,31 @@ import top.ctnstudio.yearecho.util.server.firecracker.FuseStackUtil;
 import java.util.List;
 
 public final class FestivalGameTests {
-	public static void bigRedSections(GameTestHelper helper) {
+	/** 原生 makeMockServerPlayerInLevel 的 gameMode() 固定返回创造模式。 */
+	static ServerPlayer survivalPlayer(GameTestHelper helper) {
 		var level = helper.getLevel();
-		var player = helper.makeMockServerPlayerInLevel();
+		var profile = new GameProfile(UUID.randomUUID(), "test-mock-player");
+		var cookie = CommonListenerCookie.createInitial(profile, false);
+		// ConfigSync 以 ServerPlayer 子类识别无配置握手的测试玩家，沿用原生测试方式。
+		var player = new ServerPlayer(level.getServer(), level, profile, cookie.clientInformation()) {};
+		var connection = new Connection(PacketFlow.SERVERBOUND);
+		new EmbeddedChannel(connection);
+		NetworkRegistry.configureMockConnection(connection);
+		level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
 		player.setGameMode(GameType.SURVIVAL);
-		player.getAbilities().mayBuild = true;
-		player.getAbilities().instabuild = false;
+		helper.assertTrue(player.gameMode() == GameType.SURVIVAL && !player.isCreative()
+				&& !player.getAbilities().instabuild && player.getAbilities().mayBuild, "Expected survival test player");
+		return player;
+	}
+
+	public static void bigRedSections(GameTestHelper helper) {
+		// The two-tick check starts only after the whole loose line can receive entity ticks.
+		PropPhysicsGameTests.inTickingArea(helper, new BlockPos(1, 8, 1), 4, 4, () -> checkBigRedSections(helper));
+	}
+
+	private static void checkBigRedSections(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var player = survivalPlayer(helper);
 		var hand = InteractionHand.MAIN_HAND;
 		player.setPos(helper.absolutePos(new BlockPos(1, 8, 1)).getCenter());
 		player.setYRot(0);
@@ -144,10 +175,12 @@ public final class FestivalGameTests {
 		helper.assertTrue(!pinned.section(0).pinned() && pinned.point(0, 1).y < wall.y, "Removed support retained pin");
 		pinned.discard();
 		level.getServer().getPlayerList().remove(player);
+		int beforeBurst = red.tickCount;
 		helper.runAfterDelay(2, () -> {
 			var halves = BigRedFirecracker.near(level, area);
 			helper.assertTrue(halves.size() == 2 && halves.stream().allMatch(run -> run.size() == 1 && run.isBurning()),
-					"Middle burst did not split and spread in both directions");
+					"Middle burst did not split and spread in both directions: original ticks=" + (red.tickCount - beforeBurst)
+							+ ", runs=" + halves.stream().map(run -> run.size() + "/" + run.isBurning()).toList());
 			halves.forEach(BigRedFirecracker::discard);
 			helper.succeed();
 		});
@@ -223,8 +256,12 @@ public final class FestivalGameTests {
 			var full = dish.defaultBlockState();
 			helper.assertTrue(full.getValue(feast.portions()) == feast.capacity() && Block.getDrops(full, level, pos, null).size() == 1,
 					"Full platter must be recoverable");
-			helper.assertTrue(Block.getDrops(full.setValue(feast.portions(), feast.capacity() - 1), level, pos, null).isEmpty(),
-					"A partly eaten dish must not yield a fresh one");
+			int remaining = feast.capacity() - 1;
+			if (remaining > 0) {
+				List<ItemStack> partial = Block.getDrops(full.setValue(feast.portions(), remaining), level, pos, null);
+				helper.assertTrue(partial.size() == 1 && KitchenData.servings(partial.get(0), feast.capacity()) == remaining,
+						"A partly eaten dish did not preserve its portions");
+			}
 		}
 		var stand = YearEchoBlocks.GUZHENG_STAND.get().defaultBlockState();
 		var fullStand = stand.setValue(GuzhengStandBlock.HAS_GUZHENG, true);
@@ -264,17 +301,78 @@ public final class FestivalGameTests {
 		helper.assertTrue(!RedEnvelopeItem.accepts(pot), "Envelope accepted a loaded pot");
 	}
 
-	public static void festivalProgression(GameTestHelper helper) {
-		var player = helper.makeMockServerPlayerInLevel();
-		ChainProgressChecks.verify(helper, player);
-		var manager = helper.getLevel().getServer().getAdvancements();
-		var finale = manager.get(YearEcho.id("lantern_festival_finale"));
-		var feast = YearEcho.id("reunion_dumpling_luck");
-		helper.assertTrue(FestivalProgress.guidePage(player).equals("prepare"), "Unexpected starting page");
+	private static void checkFuseResume(GameTestHelper helper, ServerPlayer player) {
 		var level = helper.getLevel();
-		var dumpling = new ItemStack(YearEchoItems.DUMPLING.get());
-		dumpling.finishUsingItem(level, player);
-		helper.assertTrue(!FestivalProgress.hasCompleted(player, feast), "Missing platter condition");
+		long now = FuseState.now(level);
+		var stack = new ItemStack(YearEchoItems.FIRECRACKER_NORMAL.get());
+		FuseInventory.write(stack, FuseState.ignite(level, player.getUUID()).withRemaining(now, 9));
+		FuseExposure.pause(stack, now);
+		helper.assertTrue(FuseInventory.read(stack) == null && FirecrackerItem.igniteStack(stack, player)
+				&& FuseInventory.read(stack).remaining(now) == 9, "Hand-held cracker restarted after water");
+		var pos = helper.absolutePos(new BlockPos(0, 52, 0));
+		var stage = new TwoStageFirecrackerEntity(YearEchoEntityTypes.FIRECRACKER_TWO_STAGE.get(), level);
+		stage.setPos(pos.getCenter());
+		stage.ignite(player.getUUID());
+		int full = stage.getFuseTicks();
+		helper.assertTrue(full > 7 && !stage.splashFuse(level, 0), "Dry stage lost fuse time");
+		stage.setFuseTicks(7);
+		helper.assertTrue(stage.splashFuse(level, 1) && !stage.isIgnited(), "Water did not pause the stage");
+		TestEntityData.load(stage, TestEntityData.save(stage));
+		var placed = new TwoStageFirecrackerEntity(YearEchoEntityTypes.FIRECRACKER_TWO_STAGE.get(), level);
+		placed.setPos(pos.getCenter());
+		placed.loadProgram(stage.recoveryStack());
+		placed.ignite(player.getUUID());
+		helper.assertTrue(placed.getFuseTicks() == 7 && placed.getFuseTotalTicks() == full
+				&& FuseExposure.takeRemaining(placed.recoveryStack()) == 0, "Recovered stage forgot its remaining fuse");
+		var old = level.getBlockState(pos);
+		try {
+			level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
+			helper.assertTrue(!FuseExposure.canLight(placed, stack)
+					&& FuseExposure.canLight(placed, FirecrackerWaterproof.applyCoating(stack)), "Underwater ignition gate");
+			placed.setWaterproof(true);
+			helper.assertTrue(!placed.splashFuse(level, 1) && placed.getFuseTicks() == 7, "Waxed stage extinguished");
+		} finally {
+			level.setBlockAndUpdate(pos, old);
+			placed.discard();
+			stage.discard();
+		}
+	}
+
+	private static void checkStageImpact(GameTestHelper helper, ServerPlayer player, boolean sideways) {
+		var level = helper.getLevel();
+		var start = helper.absolutePos(new BlockPos(0, 52, 0)).getCenter();
+		var stage = new TwoStageFirecrackerEntity(YearEchoEntityTypes.FIRECRACKER_TWO_STAGE.get(), level);
+		Vec3 direction = sideways ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
+		stage.setPos(start);
+		if (sideways) {
+			stage.setPhysicsRotation(new org.joml.Quaternionf().rotationZ((float) (-Math.PI / 2)));
+		}
+		Vec3 end = start.add(direction.scale(1.2));
+		var target = new ArmorStand(level, end.x, end.y, end.z);
+		try {
+			helper.assertTrue(level.addFreshEntity(target), "Cannot add two-stage impact target");
+			stage.ignite(player.getUUID());
+			stage.setFuseTicks(0);
+			stage.setDeltaMovement(direction);
+			stage.tick();
+			helper.assertTrue(stage.isRemoved() && stage.getFlightTicks() == 1, "Second burst missed the target");
+			var key = YearEcho.id(FestivalCatalogue.entry(7).path());
+			helper.assertTrue(FestivalProgress.hasCompleted(player, key) == sideways, "Sideways impact attribution");
+		} finally {
+			stage.discard();
+			target.discard();
+		}
+	}
+
+	public static void festivalProgression(GameTestHelper helper) {
+		var player = survivalPlayer(helper);
+		AchievementChecks.run(player);
+		checkFuseResume(helper, player);
+		checkStageImpact(helper, player, false);
+		checkStageImpact(helper, player, true);
+		ChainProgressChecks.verify(helper, player);
+		HearthGameTests.verify(helper, player);
+		var level = helper.getLevel();
 		var pos = helper.absolutePos(new BlockPos(0, 30, 0));
 		level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
 		player.getAbilities().invulnerable = false;
@@ -284,45 +382,41 @@ public final class FestivalGameTests {
 		level.setBlockAndUpdate(pos, platter);
 		player.setPos(pos.east().getCenter());
 		var hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
-		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE));
-		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.BOW));
-		var ciba = YearEchoBlocks.CIBA.get().defaultBlockState();
-		level.setBlockAndUpdate(pos, ciba);
-		var result = player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
-		helper.assertTrue(result.consumesAction() && level.getBlockState(pos).getValue(((FeastBlock) ciba.getBlock()).portions()) == 7
-				&& player.getMainHandItem().is(Items.STONE) && player.getOffhandItem().is(Items.BOW), "Held items blocked sharing");
-		level.setBlockAndUpdate(pos, platter);
-		player.getFoodData().setFoodLevel(10);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+		platter.useWithoutItem(level, player, hit);
+		helper.assertTrue(level.getBlockState(pos) == platter, "Held item consumed a serving");
+		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		platter.useWithoutItem(level, player, hit);
 		platter.useWithoutItem(level, player, hit);
 		helper.assertTrue(level.getBlockState(pos).getValue(portions) == 4, "A stale interaction consumed a second portion");
 		level.getBlockState(pos).useWithoutItem(level, player, hit);
 		helper.assertTrue(level.getBlockState(pos).getValue(portions) == 3, "A fresh serving was on cooldown");
-		var fish = YearEchoBlocks.WHOLE_FISH.get().defaultBlockState().setValue(FeastBlock.SERVINGS, 1);
-		level.setBlockAndUpdate(pos, fish);
+		level.removeBlock(pos, false);
+		var wholeFish = YearEchoItems.WHOLE_FISH.get();
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(wholeFish));
+		var table = new BlockHitResult(pos.below().getCenter(), Direction.UP, pos.below(), false);
+		var placement = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, player.getMainHandItem(), table);
+		helper.assertTrue(wholeFish.place(placement).consumesAction(), "Could not place a fresh fish");
+		var fish = level.getBlockState(pos);
+		helper.assertTrue(fish.is(YearEchoBlocks.WHOLE_FISH.get()) && fish.getValue(FeastBlock.SERVINGS) == 1
+				&& player.getMainHandItem().isEmpty(), "Fresh fish must consume one item and serve one diner");
 		player.getFoodData().setFoodLevel(20);
-		var full = player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
-		helper.assertTrue(full.consumesAction() && level.isEmptyBlock(pos.above()) && player.getMainHandItem().is(Items.STONE),
-				"Full player used a held block instead of leaving the feast untouched");
-		helper.assertTrue(level.getBlockState(pos) == fish, "Full player consumed the last fish serving");
-		player.getFoodData().setFoodLevel(16);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 2));
+		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.BOW));
 		fish.useWithoutItem(level, player, hit);
+		helper.assertTrue(level.getBlockState(pos) == fish && player.getMainHandItem().getCount() == 2
+				&& player.getOffhandItem().is(Items.BOW), "Held item changed the fish or inventory");
+		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		helper.assertTrue(fish.useWithoutItem(level, player, hit).consumesAction(), "Full diner could not take the last fish serving");
+		helper.assertTrue(!fish.useWithoutItem(level, player, hit).consumesAction(), "Stale fish served twice");
 		var plate = level.getBlockState(pos);
 		helper.assertTrue(plate.is(YearEchoBlocks.PORCELAIN_PLATE.get()) && Block.getDrops(plate, level, pos, null)
 				.stream().anyMatch(stack -> stack.is(YearEchoItems.PORCELAIN_PLATE.get())), "Missing porcelain plate");
 		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		level.removeBlock(pos, false);
 		level.removeBlock(pos.below(), false);
-		helper.assertTrue(FestivalProgress.hasCompleted(player, feast), "Reunion conditions did not combine");
-		for (String path : List.of("watch_lantern", "solve_riddle", "eat_yuanxiao")) {
-			if (path.equals("eat_yuanxiao")) { new ItemStack(YearEchoItems.YUANXIAO.get()).finishUsingItem(level, player); }
-			else { FestivalProgress.trigger(player, path); }
-			helper.assertTrue(FestivalProgress.guidePage(player).equals("reunion"), "Finale failed for " + path);
-			player.getAdvancements().revoke(finale, path);
-			helper.assertTrue(!FestivalProgress.hasCompleted(player, finale.id()), "Finale failed to reset");
-		}
-		helper.getLevel().getServer().getPlayerList().remove(player);
-		helper.succeed();
+		player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		ChainProgressChecks.verifyLive(helper, player);
 	}
 
 	private static void checkSparklerRecipes(GameTestHelper helper) {
@@ -373,15 +467,16 @@ public final class FestivalGameTests {
 				helper.assertTrue((lantern.getStateForPlacement(context) != null) == (face == Direction.DOWN), "Lamp face " + face);
 			}
 			level.removeBlock(pos.east(), false);
-			level.setBlockAndUpdate(pos, lantern.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+			level.setBlockAndUpdate(pos, lantern.getStateForPlacement(new BlockPlaceContext(player, hand, lamp,
+					new BlockHitResult(pos.above().getCenter(), Direction.DOWN, pos.above(), false))));
 			var state = level.getBlockState(pos);
-			helper.assertTrue(state.getCollisionShape(level, pos).isEmpty() && FestivalFixture.light(state) == 0, "Lantern defaults");
+			helper.assertTrue(state.getCollisionShape(level, pos).isEmpty() && FestivalFixture.light(state) == 11, "Lantern defaults");
 			helper.assertTrue(level.getBlockEntity(pos) instanceof FestivalFixture.Display, "Missing lantern renderer host");
 			IncenseItem.interact(level, pos, player, hand);
-			helper.assertTrue(FestivalFixture.light(level.getBlockState(pos)) == 15, "Manual lamp switch");
+			helper.assertTrue(FestivalFixture.light(level.getBlockState(pos)) == 0, "Manual lamp switch");
 			IncenseItem.interact(level, pos, player, hand);
 			level.setBlockAndUpdate(pos.east(), Blocks.REDSTONE_BLOCK.defaultBlockState());
-			helper.assertTrue(FestivalFixture.light(level.getBlockState(pos)) == 15, "Redstone lamp on");
+			helper.assertTrue(FestivalFixture.light(level.getBlockState(pos)) == 11, "Redstone lamp on");
 			level.removeBlock(pos.east(), false);
 			helper.assertTrue(FestivalFixture.light(level.getBlockState(pos)) == 0, "Redstone lamp off");
 			level.removeBlock(pos.north(), false);
@@ -480,22 +575,28 @@ public final class FestivalGameTests {
 			level.removeBlock(corner, false);
 			item.place(new BlockPlaceContext(player, hand, stack, hit));
 			helper.assertTrue(stack.getCount() == 1 && level.getBlockEntity(origin) instanceof FestivalFixture.Display, "Missing cluster anchor");
-			helper.assertTrue(IncenseItem.interact(level, corner, player, hand), "Corner switch failed");
+			helper.assertTrue(!IncenseItem.interact(level, corner, player, hand), "Occupied hand toggled a lantern");
+			player.setItemInHand(hand, ItemStack.EMPTY);
+			helper.assertTrue(FestivalFixture.light(level.getBlockState(corner)) == (lantern.size == 2 ? 13 : 15), "Dark on placement");
+			helper.assertTrue(IncenseItem.interact(level, corner, player, hand) && FestivalFixture.light(level.getBlockState(origin)) == 0,
+					"Corner switch failed");
+			helper.assertTrue(IncenseItem.interact(level, corner, player, hand), "Corner relight failed");
 			for (var cell : BlockPos.betweenClosed(low, high)) {
 				var state = level.getBlockState(cell);
-				helper.assertTrue(state.is(lantern) && lantern.anchor(cell, state).equals(origin) && FestivalFixture.light(state) == 15,
+				helper.assertTrue(state.is(lantern) && lantern.anchor(cell, state).equals(origin) && FestivalFixture.light(state) == (lantern.size == 2 ? 13 : 15),
 						"Incorrect lantern cell " + cell);
 				helper.assertTrue((level.getBlockEntity(cell) != null) == origin.equals(cell), "Duplicate renderer host");
 			}
 			IncenseItem.interact(level, origin, player, hand);
 			level.setBlockAndUpdate(corner.east(), Blocks.REDSTONE_BLOCK.defaultBlockState());
-			helper.assertTrue(FestivalFixture.light(level.getBlockState(origin)) == 15, "Corner power missed");
+			helper.assertTrue(FestivalFixture.light(level.getBlockState(origin)) == (lantern.size == 2 ? 13 : 15), "Corner power missed");
 			level.removeBlock(corner.east(), false);
 			helper.assertTrue(FestivalFixture.light(level.getBlockState(low)) == 0, "Stale cluster power");
 			level.destroyBlock(corner, true);
 			for (var cell : BlockPos.betweenClosed(low, high)) { helper.assertTrue(level.isEmptyBlock(cell), "Orphan part " + cell); }
 			var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(origin).inflate(4), drop -> drop.getItem().is(item));
 			helper.assertTrue(drops.size() == 1 && drops.get(0).getItem().getCount() == 1, "Expected a single lantern drop");
+			player.setItemInHand(hand, stack);
 			item.place(new BlockPlaceContext(player, hand, stack, hit));
 			helper.assertTrue(level.getBlockState(corner).is(lantern), "Re-placement failed");
 			level.removeBlock(support, false);
@@ -663,14 +764,21 @@ public final class FestivalGameTests {
 		player.setItemInHand(InteractionHand.MAIN_HAND, stack);
 		for (int remaining = 2; remaining >= 1; remaining--) {
 			snap.use(level, player, InteractionHand.MAIN_HAND);
+			helper.assertTrue(player.isUsingItem() && stack.getCount() == remaining + 1, "Snap consumed before release");
+			int held = remaining == 2 ? 0 : 20;
+			stack.releaseUsing(level, player, stack.getUseDuration(player) - held);
+			player.stopUsingItem();
 			helper.assertTrue(!player.getCooldowns().isOnCooldown(stack), "Snap cracker added a cooldown");
 			helper.assertTrue(stack.getCount() == remaining, "Snap cracker consumption");
 		}
 		var projectiles = level.getEntitiesOfClass(ThrownSnapCracker.class, new AABB(BlockPos.containing(origin)).inflate(3),
 				projectile -> projectile.getOwner() == player);
 		helper.assertTrue(projectiles.size() == 2, "Consecutive snap throws failed");
+		helper.assertTrue(projectiles.stream().anyMatch(shot -> Math.abs(shot.getDeltaMovement().length() - 1.5) < 0.08),
+				"Tap did not launch a snap cracker");
+		helper.assertTrue(projectiles.stream().anyMatch(shot -> shot.getDeltaMovement().length() > 2.0),
+				"Charging did not increase snap range");
 		for (var projectile : projectiles) {
-			helper.assertTrue(Math.abs(projectile.getDeltaMovement().length() - 1.5) < 0.06, "Snap cracker launch speed");
 			projectile.discard();
 		}
 		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);

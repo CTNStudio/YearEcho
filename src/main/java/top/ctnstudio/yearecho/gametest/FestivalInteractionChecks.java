@@ -295,7 +295,7 @@ public final class FestivalInteractionChecks {
 			helper.assertTrue(event.isCanceled(), "Bow did not intercept " + item);
 		} else {
 			item.use(level, player, MAIN);
-			if (FirecrackerItem.isThrowable(ammo)) {
+			if (FirecrackerItem.isThrowable(ammo) || item == YearEchoItems.FIRECRACKER_SNAP.get()) {
 				helper.assertTrue(player.isUsingItem(), "Throw did not start charging: " + label);
 				ammo.releaseUsing(level, player, ammo.getUseDuration(player) - FirecrackerItem.FULL_CHARGE_TICKS);
 				player.stopUsingItem();

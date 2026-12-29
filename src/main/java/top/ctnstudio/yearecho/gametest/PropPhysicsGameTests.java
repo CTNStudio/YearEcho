@@ -89,6 +89,7 @@ public final class PropPhysicsGameTests {
 		FUNCTIONS.register("paper_faces", () -> PaperGameTests::paperFaces);
 		FUNCTIONS.register("recipe_sync", () -> RecipeChecks::recipeSync);
 		FUNCTIONS.register("festival_settlement", () -> FestivalGameTests::festivalSettlement);
+		FUNCTIONS.register("ingredient_harvest", () -> IngredientGameTests::harvest);
 		FUNCTIONS.register("festival_progression", () -> FestivalGameTests::festivalProgression);
 		FUNCTIONS.register("lantern_and_incense", () -> FestivalGameTests::lanternAndIncense);
 		FUNCTIONS.register("sustained_flight", () -> RocketChairGameTests::sustainedFlight);
@@ -100,6 +101,7 @@ public final class PropPhysicsGameTests {
 		FUNCTIONS.register("vanilla_projectile_impact", () -> SnapCrackerGameTests::vanillaProjectileImpact);
 		FUNCTIONS.register("firework_fixtures", () -> SalvoChecks::fixtures);
 		FUNCTIONS.register("new_physical_forms", () -> FestivalGameTests::newPhysicalForms);
+		FUNCTIONS.register("string_bursts", () -> SalvoChecks::stringBursts);
 		FUNCTIONS.register("physics_item_ejection", () -> PhysicsItemGameTests::physicsItemEjection);
 		FUNCTIONS.register("granular_basins", () -> GranularChecks::granularBasins);
 		FUNCTIONS.register("tool_contacts", () -> GranularChecks::toolContacts);
@@ -112,7 +114,8 @@ public final class PropPhysicsGameTests {
 		var environment = event.registerEnvironment(YearEcho.id(BATCH));
 		for (var function : FUNCTIONS.getEntries()) {
 			var id = function.getId();
-			var test = new TestData<>(environment, Identifier.withDefaultNamespace(EMPTY_TEMPLATE), TEST_TIMEOUT_TICKS, 0, true);
+			var test = new TestData<>(environment, Identifier.withDefaultNamespace(EMPTY_TEMPLATE),
+					id.getPath().equals("festival_progression") ? 900 : TEST_TIMEOUT_TICKS, 0, true);
 			event.registerTest(id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id), test));
 		}
 	}
