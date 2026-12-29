@@ -12,8 +12,10 @@ export function burstAt(dimension, center, { radius, maxDamage, knockback, minLi
     const falloff = 1 - distance / radius;
     if (!(falloff > 0)) continue;
 
-    target.applyDamage(maxDamage * falloff, { cause: "entityExplosion" });
-    if (!target.isValid) continue;
+    if (maxDamage > 0) {
+      target.applyDamage(maxDamage * falloff, { cause: "entityExplosion" });
+      if (!target.isValid) continue;
+    }
 
     const scale = distance > 0.0001 ? knockback * falloff / distance : 0;
     target.applyKnockback({ x: dx * scale, z: dz * scale }, Math.max(minLift * falloff, dy * scale));

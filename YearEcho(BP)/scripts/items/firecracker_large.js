@@ -1,4 +1,4 @@
-import { GameMode, ItemStack, system, world } from "@minecraft/server";
+import { ItemStack, system, world } from "@minecraft/server";
 import { registerEntityChainTarget } from "../blocks/chain.js";
 import { burstAt } from "../lib/burst.js";
 import { consumeIgniter, LIGHTER } from "../lib/lighter.js";
@@ -52,50 +52,6 @@ world.afterEvents.entityHitEntity.subscribe((event) => {
   if (target.typeId !== FIRECRACKER_LARGE || target.getDynamicProperty(IGNITED) === true) return;
   recover(target);
 });
-
-// 对空右键：点燃并沿视线丢出（Java 是点燃后蓄力投掷）
-world.afterEvents.itemUse.subscribe((event) => {
-  if (event.itemStack.typeId !== FIRECRACKER_LARGE) return;
-  const player = event.source;
-  let hit;
-  try {
-    hit = player.getBlockFromViewDirection({ maxDistance: 6 });
-  } catch {
-    return;
-  }
-  if (hit) return;
-  throwLit(player);
-});
-
-function throwLit(player) {
-  const inventory = player.getComponent("minecraft:inventory")?.container;
-  if (!inventory) return;
-  const slot = inventory.getSlot(player.selectedSlotIndex);
-  const item = slot?.getItem();
-  if (item?.typeId !== FIRECRACKER_LARGE) return;
-
-  if (player.getGameMode() !== GameMode.Creative) {
-    if (item.amount > 1) {
-      item.amount -= 1;
-      slot.setItem(item);
-    } else {
-      slot.setItem(undefined);
-    }
-  }
-
-  const eye = player.getHeadLocation();
-  const dir = player.getViewDirection();
-  const position = {
-    x: eye.x + dir.x * 0.4,
-    y: eye.y - 0.2 + dir.y * 0.4,
-    z: eye.z + dir.z * 0.4,
-  };
-  const entity = player.dimension.spawnEntity(FIRECRACKER_LARGE, position);
-  entity.applyImpulse({ x: dir.x * THROW_FORWARD, y: dir.y * THROW_FORWARD + THROW_LIFT, z: dir.z * THROW_FORWARD });
-  igniteEntity(player.dimension, entity);
-  grant(player, "first_spark");
-  grant(player, "large_cracker");
-}
 
 export function igniteEntity(dimension, entity) {
   if (!entity.isValid || entity.getDynamicProperty(IGNITED) === true) return false;

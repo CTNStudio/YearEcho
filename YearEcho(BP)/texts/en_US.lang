@@ -1,4 +1,4 @@
 pack.name=YearEcho
 pack.description=dev 0.1
-item.yearecho:fast_fuse=Fast Fuse
-item.yearecho:strong_fuse=Strong Fuse
+item.yearecho:fast_fuse=Yellow Fuse
+item.yearecho:strong_fuse=Red Fuse

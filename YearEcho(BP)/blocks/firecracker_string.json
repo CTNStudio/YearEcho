@@ -1,0 +1,69 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "yearecho:firecracker_string",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "yearecho:lit": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.firecracker_string",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "yearecho:firecracker_string",
+          "render_method": "alpha_test",
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -3,
+          0,
+          -3
+        ],
+        "size": [
+          6,
+          16,
+          6
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -3,
+          0,
+          -3
+        ],
+        "size": [
+          6,
+          16,
+          6
+        ]
+      },
+      "minecraft:connection_rule": {
+        "accepts_connections_from": "none"
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.3
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0
+      },
+      "minecraft:map_color": "#B3261E"
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('yearecho:lit') == true",
+        "components": {
+          "minecraft:light_emission": 8
+        }
+      }
+    ]
+  }
+}

@@ -12,16 +12,11 @@
     },
     "ingredients": [
       {
-        "item": "yearecho:firecracker"
+        "item": "minecraft:paper"
       },
       {
-        "item": "yearecho:firecracker"
-      },
-      {
-        "item": "yearecho:firecracker"
-      },
-      {
-        "item": "minecraft:string"
+        "item": "yearecho:firecracker",
+        "count": 4
       }
     ],
     "result": {

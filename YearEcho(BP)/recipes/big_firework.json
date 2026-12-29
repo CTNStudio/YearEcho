@@ -1,6 +1,6 @@
 {
   "format_version": "1.20.10",
-  "minecraft:recipe_shaped": {
+  "minecraft:recipe_shapeless": {
     "description": {
       "identifier": "yearecho:big_firework"
     },
@@ -10,28 +10,22 @@
     "unlock": {
       "context": "AlwaysUnlocked"
     },
-    "pattern": [
-      "GRG",
-      "PFP",
-      "BGB"
-    ],
-    "key": {
-      "G": {
-        "item": "minecraft:gunpowder"
+    "ingredients": [
+      {
+        "item": "minecraft:paper",
+        "count": 4
       },
-      "R": {
+      {
         "item": "minecraft:red_dye"
       },
-      "P": {
-        "item": "minecraft:paper"
+      {
+        "item": "minecraft:yellow_dye"
       },
-      "F": {
-        "item": "yearecho:festival_firework"
-      },
-      "B": {
-        "item": "minecraft:bamboo"
+      {
+        "item": "minecraft:gunpowder",
+        "count": 2
       }
-    },
+    ],
     "result": {
       "item": "yearecho:big_firework",
       "count": 1

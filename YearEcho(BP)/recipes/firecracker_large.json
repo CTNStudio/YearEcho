@@ -12,13 +12,20 @@
     },
     "ingredients": [
       {
-        "item": "yearecho:firecracker"
+        "item": "minecraft:paper",
+        "count": 2
       },
       {
-        "item": "yearecho:firecracker"
+        "item": "minecraft:red_dye",
+        "count": 2
       },
       {
-        "item": "minecraft:paper"
+        "item": "minecraft:yellow_dye",
+        "count": 2
+      },
+      {
+        "item": "minecraft:gunpowder",
+        "count": 2
       }
     ],
     "result": {

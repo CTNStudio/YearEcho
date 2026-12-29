@@ -1,9 +1,8 @@
 import { igniteAt } from "./firecracker.js";
-import { igniteEntity as igniteFestivalFirework } from "../items/festival_firework.js";
-import { igniteEntity as igniteBigFirework } from "../items/big_firework.js";
-import { igniteEntity as igniteFirecrackerString } from "../items/firecracker_string.js";
+import { igniteAt as igniteFireworkTube } from "./firework_tube.js";
+import { igniteAt as igniteFirecrackerString } from "./firecracker_string.js";
+import { igniteAt as igniteSkyMonkey } from "./sky_monkey.js";
 import { igniteEntity as igniteMatchCracker } from "../items/match_cracker.js";
-import { igniteEntity as igniteLongFireworkTube } from "../items/firework_tube_long.js";
 import { igniteEntity as igniteLargeFirecracker } from "../items/firecracker_large.js";
 import { registerChainTarget } from "./chain.js";
 import { consumeLighter, LIGHTER } from "../lib/lighter.js";
@@ -297,6 +296,21 @@ function igniteConnectedNeighbor(dimension, block, direction, heightOffset) {
         return;
     }
 
+    if (neighbor.typeId === "yearecho:festival_firework" || neighbor.typeId === "yearecho:big_firework" || neighbor.typeId === "yearecho:firework_tube_long") {
+        igniteFireworkTube(dimension, { x, y, z });
+        return;
+    }
+
+    if (neighbor.typeId === "yearecho:firecracker_string") {
+        igniteFirecrackerString(dimension, { x, y, z });
+        return;
+    }
+
+    if (neighbor.typeId === "yearecho:sky_monkey") {
+        igniteSkyMonkey(dimension, { x, y, z });
+        return;
+    }
+
     if (neighbor.typeId === TNT) {
         primeTnt(dimension, { x, y, z });
         return;
@@ -311,11 +325,7 @@ function igniteConnectedNeighbor(dimension, block, direction, heightOffset) {
 // 烟花/挂鞭是实体，不再是方块：引线烧完时点燃这一格及相邻格里的道具实体
 // （对齐 Java FuseWireBlockEntity.activateTargetEntity）
 const ENTITY_IGNITERS = new Map([
-    ["yearecho:festival_firework", igniteFestivalFirework],
-    ["yearecho:big_firework", igniteBigFirework],
-    ["yearecho:firecracker_string", igniteFirecrackerString],
     ["yearecho:match_cracker", igniteMatchCracker],
-    ["yearecho:firework_tube_long", igniteLongFireworkTube],
     ["yearecho:firecracker_large", igniteLargeFirecracker],
 ]);
 

@@ -12,19 +12,15 @@
     },
     "ingredients": [
       {
-        "item": "yearecho:fast_fuse",
-        "count": 4
+        "item": "yearecho:white_fuse"
       },
       {
-        "item": "minecraft:blaze_powder"
-      },
-      {
-        "item": "minecraft:gunpowder"
+        "item": "minecraft:red_dye"
       }
     ],
     "result": {
       "item": "yearecho:strong_fuse",
-      "count": 4
+      "count": 1
     }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.3",
+  "format_version": "1.26.20",
   "minecraft:item": {
     "description": {
       "identifier": "yearecho:festival_firework",
@@ -9,8 +9,9 @@
     },
     "components": {
       "minecraft:icon": "yearecho:festival_firework",
-      "minecraft:entity_placer": {
-        "entity": "yearecho:festival_firework"
+      "minecraft:block_placer": {
+        "block": "yearecho:festival_firework",
+        "replace_block_item": true
       }
     }
   }

@@ -12,18 +12,15 @@
     },
     "ingredients": [
       {
-        "item": "yearecho:firecracker"
-      },
-      {
         "item": "minecraft:stick"
       },
       {
-        "item": "minecraft:feather"
+        "item": "minecraft:firework_rocket"
       }
     ],
     "result": {
       "item": "yearecho:sky_monkey",
-      "count": 1
+      "count": 4
     }
   }
 }

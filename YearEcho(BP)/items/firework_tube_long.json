@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.3",
+  "format_version": "1.26.20",
   "minecraft:item": {
     "description": {
       "identifier": "yearecho:firework_tube_long",
@@ -9,10 +9,11 @@
     },
     "components": {
       "minecraft:icon": "yearecho:firework_tube_long",
-      "minecraft:max_stack_size": 1,
-      "minecraft:entity_placer": {
-        "entity": "yearecho:firework_tube_long"
-      }
+      "minecraft:block_placer": {
+        "block": "yearecho:firework_tube_long",
+        "replace_block_item": true
+      },
+      "minecraft:max_stack_size": 1
     }
   }
 }

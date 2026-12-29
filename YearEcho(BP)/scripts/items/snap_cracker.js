@@ -11,7 +11,7 @@ const MIN_IMPULSE_DISTANCE = 0.25;
 const MIN_VERTICAL_FALLOFF = 0.08;
 const POP_SOUND_VOLUME = 0.85;
 const POP_SOUND_PITCH = 2.1;
-const DAMAGE_LIGHT = 1.0;
+const DAMAGE_LIGHT = 0.5;
 
 function popOnImpact(event) {
   // 命中后实体可能已被引擎回收，typeId 仍可读，所以不先判 isValid

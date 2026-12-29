@@ -1,6 +1,6 @@
 {
   "format_version": "1.20.10",
-  "minecraft:recipe_shapeless": {
+  "minecraft:recipe_shaped": {
     "description": {
       "identifier": "yearecho:white_fuse"
     },
@@ -10,21 +10,21 @@
     "unlock": {
       "context": "AlwaysUnlocked"
     },
-    "ingredients": [
-      {
-        "item": "yearecho:strong_fuse",
-        "count": 4
+    "pattern": [
+      "PP",
+      "GG"
+    ],
+    "key": {
+      "P": {
+        "item": "minecraft:paper"
       },
-      {
-        "item": "minecraft:sugar"
-      },
-      {
+      "G": {
         "item": "minecraft:gunpowder"
       }
-    ],
+    },
     "result": {
       "item": "yearecho:white_fuse",
-      "count": 4
+      "count": 16
     }
   }
 }

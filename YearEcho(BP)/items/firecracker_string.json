@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.3",
+  "format_version": "1.26.20",
   "minecraft:item": {
     "description": {
       "identifier": "yearecho:firecracker_string",
@@ -9,8 +9,9 @@
     },
     "components": {
       "minecraft:icon": "yearecho:firecracker_string",
-      "minecraft:entity_placer": {
-        "entity": "yearecho:firecracker_string"
+      "minecraft:block_placer": {
+        "block": "yearecho:firecracker_string",
+        "replace_block_item": true
       }
     }
   }

@@ -1,0 +1,24 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "yearecho:firecracker_large_from_crackers"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "ingredients": [
+      {
+        "item": "yearecho:firecracker",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "yearecho:firecracker_large",
+      "count": 1
+    }
+  }
+}

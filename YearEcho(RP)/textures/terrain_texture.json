@@ -117,6 +117,21 @@
     },
     "yearecho:zhong_kui_print_upper": {
       "textures": "textures/blocks/decoration/zhong_kui_print_upper"
+    },
+    "yearecho:festival_firework": {
+      "textures": "textures/entity/festival_firework"
+    },
+    "yearecho:big_firework": {
+      "textures": "textures/entity/big_firework"
+    },
+    "yearecho:firework_tube_long": {
+      "textures": "textures/entity/firework_tube_long"
+    },
+    "yearecho:sky_monkey": {
+      "textures": "textures/entity/sky_monkey"
+    },
+    "yearecho:firecracker_string": {
+      "textures": "textures/entity/firecracker_string"
     }
   }
 }

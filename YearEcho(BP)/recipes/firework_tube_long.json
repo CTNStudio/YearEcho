@@ -12,13 +12,17 @@
     },
     "ingredients": [
       {
-        "item": "minecraft:bamboo"
+        "item": "minecraft:paper",
+        "count": 3
       },
       {
-        "item": "minecraft:paper"
+        "item": "minecraft:red_dye"
       },
       {
-        "item": "yearecho:festival_firework"
+        "item": "minecraft:yellow_dye"
+      },
+      {
+        "item": "minecraft:gunpowder"
       }
     ],
     "result": {

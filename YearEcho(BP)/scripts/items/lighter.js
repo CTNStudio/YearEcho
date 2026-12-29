@@ -4,6 +4,11 @@ import { consumeLighter, LIGHTER } from "../lib/lighter.js";
 // 这些方块由各自的模块处理打火机点火，这里不重复处理
 const HANDLED_ELSEWHERE = new Set([
   "yearecho:firecracker",
+  "yearecho:festival_firework",
+  "yearecho:big_firework",
+  "yearecho:firework_tube_long",
+  "yearecho:sky_monkey",
+  "yearecho:firecracker_string",
   "yearecho:two_stage_firecracker",
   "yearecho:fuse",
   "yearecho:fast_fuse",

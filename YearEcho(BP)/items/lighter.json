@@ -11,7 +11,7 @@
       "minecraft:icon": "yearecho:lighter",
       "minecraft:max_stack_size": 1,
       "minecraft:durability": {
-        "max_durability": 64
+        "max_durability": 128
       }
     }
   }
