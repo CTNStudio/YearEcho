@@ -85,6 +85,7 @@ public class FirecrackerChainEntity extends PhysicsPropEntity implements GeoEnti
 
 	public FirecrackerChainEntity(EntityType<? extends FirecrackerChainEntity> type, Level level) {
 		super(type, level);
+		refreshContactBoundingBox();
 	}
 
 	public static void burnSingle(ServerLevel server, Player player, InteractionHand hand, ItemStack single) {

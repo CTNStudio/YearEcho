@@ -57,7 +57,6 @@ public final class PropPhysicsGameTests {
 	private static final String EMPTY_TEMPLATE = "bastion/mobs/empty";
 	private static final String BATCH = "yearecho_prop_physics";
 	private static final double CHAIN_HEIGHT = YearEchoEntityTypes.FIRECRACKER_CHAIN_BOUNDS.getYsize();
-	private static final double CHAIN_RADIUS = YearEchoEntityTypes.FIRECRACKER_CHAIN_BOUNDS.getXsize() * 0.5;
 	private static final int LONG_CHAIN_SIZE = 8;
 	private static final double ROPE_LENGTH = 0.06;
 	private static final double JOINT_LENGTH_TOLERANCE = 0.02;
@@ -361,7 +360,11 @@ public final class PropPhysicsGameTests {
 			prop.setPos(floor.getCenter().add(0, 3.85, 0));
 			prop.setDeltaMovement(0, -8, 0);
 			prop.setAirborne(true);
-			prop.tick();
+			if (prop.usesRopeSolver()) {
+				PropRopeSolver.step(level, List.of(prop));
+			} else {
+				prop.tick();
+			}
 			helper.assertTrue(prop.getBoundingBox().minY >= floor.getY() - 0.001 && prop.getY() < floor.getY() + 4,
 					"Continuous ground collision failed: " + prop.getType() + " / " + prop.position());
 		}
@@ -393,13 +396,34 @@ public final class PropPhysicsGameTests {
 		block.applyForceAt(center, new Vec3(0, .05, 0));
 		block.applyTorque(new Vec3(0, .001, 0));
 		PropRopeSolver.step(level, List.of(block));
-		double speed = block.getDeltaMovement().y;
-		float spin = block.getAngVelY();
-		helper.assertTrue(Math.abs(speed - .1) < 1.0E-6 && spin > 0, "Force accumulation or torque failed");
+		var chainSpeed = block.getDeltaMovement().y;
+		var chainSpin = block.getAngVelY();
+		helper.assertTrue(chainSpeed > 0 && chainSpin > 0, "No force or torque reached the articulated string");
 		PropRopeSolver.step(level, List.of(block));
-		helper.assertTrue(Math.abs(block.getDeltaMovement().y - speed) < 1.0E-6 && block.getAngVelY() < spin,
-				"Force or torque was applied twice");
+		helper.assertTrue(block.getDeltaMovement().y > 0 && block.getDeltaMovement().y < chainSpeed
+				&& block.getAngVelY() < chainSpin, "The string did not coast under drag");
+		checkRigidForce(helper, origin);
 		helper.succeed();
+	}
+
+	private static void checkRigidForce(GameTestHelper helper, Vec3 origin) {
+		var level = helper.getLevel();
+		// A string has six independent masses. Check the exact single-body F / m law on a rigid prop.
+		var rigid = new ThrownFirecracker(YearEchoEntityTypes.FIRECRACKER_NORMAL.get(), level);
+		rigid.setPos(origin);
+		rigid.setNoGravity(true);
+		var mass = rigid.massProperties();
+		var force = new Vec3(0, .05 / mass.inverseMass, 0);
+		rigid.applyForceAt(mass.center, force);
+		rigid.applyForceAt(mass.center, force);
+		rigid.applyTorque(new Vec3(0, .001, 0));
+		PropRopeSolver.step(level, List.of(rigid));
+		double speed = rigid.getDeltaMovement().y;
+		float spin = rigid.getAngVelY();
+		helper.assertTrue(Math.abs(speed - .1) < 1.0E-6 && spin > 0, "Force accumulation or torque failed");
+		PropRopeSolver.step(level, List.of(rigid));
+		helper.assertTrue(Math.abs(rigid.getDeltaMovement().y - speed) < 1.0E-6 && rigid.getAngVelY() < spin,
+				"Force or torque was applied twice");
 	}
 
 	public static void propColumnSettlesAndFallsWhenUndermined(GameTestHelper helper) {
@@ -448,8 +472,8 @@ public final class PropPhysicsGameTests {
 	}
 
 	public static void propLongChainSagsFromOneAnchor(GameTestHelper helper) {
-		BlockPos anchor = new BlockPos(0, 10, 0);
-		inTickingArea(helper, anchor, 5, 6, () -> testLongChain(helper, anchor));
+		BlockPos anchor = new BlockPos(0, 16, 0);
+		inTickingArea(helper, anchor, 5, 10, () -> testLongChain(helper, anchor));
 	}
 
 	private static void testLongChain(GameTestHelper helper, BlockPos anchor) {
@@ -459,12 +483,8 @@ public final class PropPhysicsGameTests {
 		// The free end rebounds before settling. Sample the swing and the settled reach separately.
 		double[] inwardSwing = {0.0};
 		Vec3 fixedPoint = helper.absoluteVec(new Vec3(0.5, anchor.getY() + 0.5, 1.0));
-		double rigidReach = 0.0;
-		for (int index = 1; index < chain.size(); index++) {
-			FirecrackerChainEntity parent = chain.get(index - 1);
-			rigidReach += parent.ropeChildPoint().distanceTo(chain.get(index).ropeAnchorPoint(parent));
-		}
-		double maximumReach = rigidReach + chain.size() * ROPE_LENGTH + CHAIN_REACH_TOLERANCE;
+		// Adjacent strings join end to end. Only the wall anchor has a free rope span.
+		double maximumReach = (chain.size() - 1) * CHAIN_HEIGHT + ROPE_LENGTH + CHAIN_REACH_TOLERANCE;
 
 		double[] minimumAdjacentRotationDot = {1.0};
 		for (int tick = 1; tick <= 100; tick++) {
@@ -485,7 +505,7 @@ public final class PropPhysicsGameTests {
 			check(helper, anchor, chain, start.y - tail.getY() > 1.35 && inwardSwing[0] > 0.75,
 					"Free end did not swing downward and inward from its horizontal start: "
 							+ start + " -> " + tail.position() + ", maximum inward swing=" + inwardSwing[0]);
-			check(helper, anchor, chain, chain.getFirst().position().distanceTo(fixedPoint) < CHAIN_HEIGHT,
+			check(helper, anchor, chain, chain.getFirst().ropeChildPoint().distanceTo(fixedPoint) <= ROPE_LENGTH + JOINT_LENGTH_TOLERANCE,
 					"The first body moved away from the block anchor");
 		});
 
@@ -637,9 +657,10 @@ public final class PropPhysicsGameTests {
 		List<FirecrackerChainEntity> chain = new ArrayList<>();
 		double faceY = anchor.getY() + 0.5;
 		for (int index = 0; index < count; index++) {
-			double jointZ = 1.0 + index * (2.0 * CHAIN_RADIUS);
+			double jointZ = 1.0 + index * CHAIN_HEIGHT;
 			FirecrackerChainEntity body = spawnChain(helper,
-					new Vec3(0.5, faceY - CHAIN_HEIGHT * 0.5, jointZ + CHAIN_RADIUS));
+					new Vec3(0.5, faceY - CHAIN_HEIGHT * 0.5, jointZ + CHAIN_HEIGHT * 0.5));
+			body.setPhysicsRotation(new Quaternionf().rotationX((float) (-Math.PI / 2)));
 			Vec3 contact = helper.absoluteVec(new Vec3(0.5, faceY, jointZ));
 			attach(helper, chain, body, anchor, contact, Direction.SOUTH);
 		}
