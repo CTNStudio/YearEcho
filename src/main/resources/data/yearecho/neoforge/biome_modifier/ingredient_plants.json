@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "yearecho:ingredient_plants",
+  "step": "vegetal_decoration"
+}

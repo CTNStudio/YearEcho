@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "yearecho:block/ingredient/corn_crop_0"
+    },
+    "age=1": {
+      "model": "yearecho:block/ingredient/corn_crop_0"
+    },
+    "age=2": {
+      "model": "yearecho:block/ingredient/corn_crop_1"
+    },
+    "age=3": {
+      "model": "yearecho:block/ingredient/corn_crop_1"
+    },
+    "age=4": {
+      "model": "yearecho:block/ingredient/corn_crop_1"
+    },
+    "age=5": {
+      "model": "yearecho:block/ingredient/corn_crop_2"
+    },
+    "age=6": {
+      "model": "yearecho:block/ingredient/corn_crop_2"
+    },
+    "age=7": {
+      "model": "yearecho:block/ingredient/corn_crop_3"
+    }
+  }
+}
