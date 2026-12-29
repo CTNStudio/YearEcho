@@ -119,7 +119,6 @@ public class YearEchoItems {
 	public static final DeferredItem<GrainTool> BROOM = ITEMS.registerItem("broom", GrainTool::new, properties -> properties.stacksTo(1));
 	public static final DeferredItem<GrainTool> GRAIN_SHOVEL = ITEMS.registerItem("grain_shovel", GrainTool::new, properties -> properties.stacksTo(1));
 	public static final DeferredItem<GrainTool> DUSTPAN = ITEMS.registerItem("dustpan", GrainTool::new, properties -> properties.stacksTo(1));
-	public static final DeferredItem<BlockItem> TRASH_BIN = ITEMS.registerSimpleBlockItem(YearEchoBlocks.TRASH_BIN);
 	public static final DeferredItem<Item> RED_PAPER = ITEMS.registerSimpleItem("red_paper");
 	public static final DeferredItem<Item> WRITING_BRUSH = ITEMS.registerSimpleItem("writing_brush");
 	public static final DeferredItem<InstrumentItem> GUZHENG = instrument(InstrumentType.GUZHENG);

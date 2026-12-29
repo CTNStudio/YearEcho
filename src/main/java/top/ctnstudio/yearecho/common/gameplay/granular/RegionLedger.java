@@ -62,7 +62,7 @@ public final class RegionLedger extends SavedData {
 		if ((old == null ? 0 : old.version) != expected) {
 			return old;
 		}
-		snapshot = snapshot.withoutPaper();
+		if (!snapshot.valid(false)) return old;
 		if (snapshot.empty()) {
 			if (old != null) {
 				chunks.remove(key);
@@ -105,7 +105,7 @@ public final class RegionLedger extends SavedData {
 		ledger.serial = tag.getLongOr("Serial", 0);
 		for (Tag raw : tag.getListOrEmpty("Regions")) {
 			if (!(raw instanceof CompoundTag item)) continue;
-			var snapshot = GrainSnapshot.load(item, false).withoutPaper();
+			var snapshot = GrainSnapshot.load(item, false);
 			if (snapshot.empty()) {
 				continue;
 			}

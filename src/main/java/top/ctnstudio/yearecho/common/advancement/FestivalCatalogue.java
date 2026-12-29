@@ -5,6 +5,9 @@ import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
@@ -106,9 +109,6 @@ public class FestivalCatalogue {
 			new Entry(29, GROUPS.get(4), "three_sticks", YearEchoItems.INCENSE_BURNER,
 					"三炷清香", "让同一炉三支香同时点亮。",
 					"Three Sticks", "Have three sticks burning in the same incense burner at once."),
-			new Entry(30, GROUPS.get(4), "sweep", YearEchoItems.BROOM,
-					"除旧迎新", "亲手放完一挂挂鞭，再扫起自己留下的碎纸。",
-					"Out with the Old", "Finish setting off a string of firecrackers yourself, then sweep up its scraps."),
 			new Entry(31, GROUPS.get(4), "painting", YearEchoItems.WRITING_BRUSH,
 					"挥毫迎春", "第一次用毛笔写好并保存字画。",
 					"A Fresh Stroke", "Write and save your first calligraphy or painting with a brush."),
@@ -143,10 +143,13 @@ public class FestivalCatalogue {
 					"恭喜发财", "首次拆开别人封的红包。",
 					"Good Fortune", "Open a red envelope sealed by another player."));
 
-	/** 获取对应策划序号的成就，避免序号错位后静默误发。 */
+	private static final Map<Integer, Entry> BY_NUMBER = ENTRIES.stream()
+			.collect(Collectors.toUnmodifiableMap(Entry::number, Function.identity()));
+
+	/** 序号是持久化位号，退役项留下空位，不按列表下标推导。 */
 	public static Entry entry(int number) {
-		Entry entry = ENTRIES.get(number - 1);
-		if (entry.number() != number) throw new IllegalStateException("Unexpected achievement order " + number);
+		Entry entry = BY_NUMBER.get(number);
+		if (entry == null) throw new IllegalArgumentException("Unknown achievement " + number);
 		return entry;
 	}
 

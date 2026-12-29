@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import top.ctnstudio.yearecho.YearEcho;
 import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import top.ctnstudio.yearecho.common.advancement.FestivalCatalogue;
+import top.ctnstudio.yearecho.common.advancement.SharedAwardChecks;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -13,9 +14,10 @@ import java.util.UUID;
 
 /** 只使用新建的服务端 GameTest 玩家。调用前需加载新版数据包。 */
 public class AchievementChecks {
-	/** 验证旧档隔离、六组 41 项、末项独立解锁与同源计数，不修改开发存档。 */
+	/** 验证旧档隔离、六组 40 项、末项独立解锁与同源计数，不修改开发存档。 */
 	public static void run(ServerPlayer player) {
-		require(FestivalCatalogue.GROUPS.size() == 6 && FestivalCatalogue.ENTRIES.size() == 41, "catalogue size");
+		require(FestivalCatalogue.GROUPS.size() == 6 && FestivalCatalogue.ENTRIES.size() == 40, "catalogue size");
+		SharedAwardChecks.verify();
 		Set<String> seen = new HashSet<>();
 		for (FestivalCatalogue.Group group : FestivalCatalogue.GROUPS) {
 			require(find(player, group.path()).value().display().isPresent(), group.path());

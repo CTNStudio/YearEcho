@@ -204,13 +204,11 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 		add(YearEchoItems.GRAIN_SHOVEL.get(), "雪沙铲");
 		add(YearEchoItems.DUSTPAN.get(), "簸箕");
 		add(YearEchoBlocks.DUSTPAN.get(), "簸箕");
-		add(YearEchoBlocks.TRASH_BIN.get(), "垃圾桶");
 		add("grain.yearecho.radius", "清扫半径 %s 格");
 		add("grain.yearecho.rate", "每次 %s 粒");
-		add("grain.yearecho.clear.all", "已清除当前维度的全部散料和碎纸");
+		add("grain.yearecho.clear.all", "已清除当前维度的全部散料");
 		add("grain.yearecho.clear.snow", "已清除当前维度的散雪和贴墙雪");
 		add("grain.yearecho.clear.sand", "已清除当前维度的沙、沙砾和混凝土粉末");
-		add("grain.yearecho.clear.paper", "已清除当前维度的散落的鞭炮碎纸");
 		add("grain.yearecho.sample", "副手放入雪、沙、沙砾或混凝土粉末，撒料不消耗样本");
 	}
 

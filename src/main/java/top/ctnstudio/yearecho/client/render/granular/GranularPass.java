@@ -94,11 +94,11 @@ public final class GranularPass {
 			scene.archive.receive(message);
 			return;
 		}
-		int mask = (int) message.key();
+		int mask = (int) message.key() & GrainClear.ALL;
+		if (mask == 0) return;
 		scene.archive.cleared(message.namespace());
 		scene.clear(mask, batch);
 		fallback.clear(mask, scene.tools);
-		if ((mask & GrainClear.PAPER) != 0) { PaperDebris.clearLoose(scene.tools::contains); }
 	}
 
 	public static void action(Level source, GrainMessage.Action action) {
@@ -157,7 +157,7 @@ public final class GranularPass {
 			PaperDebris.clearInDustpans(world.tools::inDustpan);
 		}
 		if (!world.tools.changes.isEmpty()) { PaperDebris.transfer(); }
-		world.archive.tick();
+		world.archive.tick(batch, fallback);
 		world.archive.restoreTools(world.tools);
 		fallback.render(level, world, eye, poses, buffers, partial, view, failed || !GrainConfig.current().enabled() || compatible);
 	}

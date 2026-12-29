@@ -143,11 +143,6 @@ bool collide(inout State s,int base,float snow,vec3 origin) {
         if(all(lessThanEqual(abs(p),halfSize)))s.surface.z=0.;
         return false;
     }
-    if(material==7) {
-        s.surface.z=min(.999,s.surface.z);
-        s.velocity.xyz*=.5;
-        return false;
-    }
     if(material==10)return false; // 只在预测前消耗一次，接触迭代期间不能重复施加。
     if(material==8) {
         vec3 force=read4(base+12).xyz;
@@ -248,7 +243,7 @@ void vesselChanges(inout State s, vec3 origin) {
         int at=8+16*i;
         vec4 vessel=read4(at),q=read4(at+4),size=read4(at+8);
         int action=int(size.w);
-        if(action==4)continue;
+        if(action==4 || action==5)continue;
         vec4 inverseQ=vec4(-q.xyz,q.w);
         if(action==2) {
             if(s.surface.w!=vessel.w)continue;
@@ -280,19 +275,25 @@ bool sceneContacts(inout State s,int tile,vec3 origin,float stick) {
 }
 
 // 独立颗粒在每个子步都查询当前所在分区，位置修正后也要重新查询。
-bool worldStep(inout State s,Group g) {
+bool worldStep(inout State s,Group g,bool retained) {
     vec3 origin=anchor(g);
-    if(g.scene.w<0. && substep==0 && s.surface.w==0.) {
+    if(substep==0 && s.surface.w==0. && (g.scene.w<0. || (retained && data[5]>0.))) {
+        bool replaceRegion=false;
         bool protectedCargo=false;
         for(int i=0;i<int(data[5]);i++) {
             int at=8+16*i;
             vec4 size=read4(at+8);
+            if(size.w==5. && retained) {
+                vec2 offset=origin.xz+s.pose.xz-read4(at).xz;
+                if(all(greaterThanEqual(offset,vec2(0.))) && all(lessThan(offset,vec2(256.))))replaceRegion=true;
+            }
             if(size.w!=4.)continue;
             vec4 q=read4(at+4);
             vec3 local=turn(vec4(-q.xyz,q.w),origin+s.pose.xyz-read4(at).xyz);
             if(all(lessThanEqual(abs(local),size.xyz))) { protectedCargo=true;break; }
         }
-        if(!protectedCargo)s.surface.z=g.scene.w< -1.5 ? min(s.surface.z,.999) : 0.;
+        if(!protectedCargo && replaceRegion)s.surface.z=0.;
+        else if(!protectedCargo && g.scene.w<0.)s.surface.z=g.scene.w< -1.5 ? min(s.surface.z,.999) : 0.;
     }
     if(s.pose.w<0.) {
         s.pose.w=min(0.,s.pose.w+delta);
@@ -543,7 +544,7 @@ void main() {
         }
     }
     bool activeGrain=true;
-    if(world)activeGrain=worldStep(s,g);
+    if(world)activeGrain=worldStep(s,g,float(local)<g.ranges.z);
     else if(attached) {
         int width=int(ceil(sqrt(g.ranges.y)));
         vec3 p=layer(local,width)+jitter*.08;

@@ -52,8 +52,7 @@ public record GrainMessage(int size, boolean offhand) implements CustomPacketPay
 		if (!(event.getProjectile() instanceof Snowball ball) || !(ball.level() instanceof ServerLevel level)) return;
 		Action action = snowImpactAction(ball, event.getRayTraceResult());
 		if (action == null) return;
-		Vec3 at = action.position();
-		PacketDistributor.sendToPlayersNear(level, null, at.x, at.y, at.z, 64, action);
+		broadcast(level, action);
 	}
 
 	@Nullable
@@ -118,7 +117,14 @@ public record GrainMessage(int size, boolean offhand) implements CustomPacketPay
 
 	public static void send(ServerLevel level, Player player, int kind, Vec3 position, int value, int extra) {
 		Vec3 direction = kind == SWEEP ? Vec3.directionFromRotation(0, player.getYRot()) : player.getLookAngle();
-		PacketDistributor.sendToPlayersNear(level, null, position.x, position.y, position.z, 64,
-				new Action(player.getId(), kind, position, direction, value, extra));
+		broadcast(level, new Action(player.getId(), kind, position, direction, value, extra));
+	}
+
+	private static void broadcast(ServerLevel level, Action action) {
+		for (var recipient : level.players()) {
+			if (recipient.distanceToSqr(action.position()) < 64 * 64 && recipient.connection.hasChannel(action)) {
+				PacketDistributor.sendToPlayer(recipient, action);
+			}
+		}
 	}
 }

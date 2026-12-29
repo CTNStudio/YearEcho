@@ -16,7 +16,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
-import java.util.function.Predicate;
 
 /** 新版成就只接收服务端已经验证的动作，旧版进度、客户端载荷均不作为凭据。 */
 public class FestivalAchievements {
@@ -95,20 +94,6 @@ public class FestivalAchievements {
 	public static void rack(@Nullable ServerPlayer player, UUID signal, BlockPos rack) {
 		if (player != null && windows(player).rack(signal, rack.asLong(), player.level().getGameTime())) {
 			award(player, 23);
-		}
-	}
-
-	/** 传入亲手点燃者及该挂的稳定标识，末响使本挂仍有效的纸屑具备清扫资格。 */
-	public static void paper(ServerLevel level, @Nullable UUID player, UUID stringId, Vec3 origin, boolean last) {
-		if (player != null) {
-			StringScraps.burst(level, player, stringId, origin, last);
-		}
-	}
-
-	/** 仅从服务端本刻真实扫把刷毛范围调用，预览、簸箕和铲子不触发。 */
-	public static void sweep(ServerPlayer player, Predicate<Vec3> touched) {
-		if (StringScraps.sweep(player.level(), player.getUUID(), touched)) {
-			award(player, 30);
 		}
 	}
 

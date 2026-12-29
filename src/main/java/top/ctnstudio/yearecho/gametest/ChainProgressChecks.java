@@ -109,7 +109,7 @@ class ChainProgressChecks {
 		private void start() {
 			helper.assertTrue(!completed(player, 8) && !completed(player, 10), "Unrelated earlier devices earned a relay");
 			player.getAbilities().invulnerable = true;
-			// 留足落纸和清扫范围，玩家在第二轮引线烧完前远离末端。
+			// 为两轮支路测试提供支撑，玩家远离爆点。
 			for (BlockPos floor : BlockPos.betweenClosed(center.offset(-2, -1, -2), center.offset(2, -1, 2))) {
 				level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
 			}
@@ -190,24 +190,6 @@ class ChainProgressChecks {
 			helper.assertTrue(chain.stream().allMatch(body -> body.isRemoved()
 					&& body.getPoppedCount() == FirecrackerChainEntity.STRING_CRACKER_COUNT), "String missing final burst");
 			helper.assertTrue(completed(player, 8), "Relay did not count three completed strings");
-			helper.assertTrue(!completed(player, 30), "String alone counted as sweeping");
-			player.setPos(Vec3.atBottomCenterOf(center.north()));
-			player.setDeltaMovement(Vec3.ZERO);
-			player.setShiftKeyDown(false);
-			player.getAbilities().mayBuild = true;
-			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(YearEchoItems.BROOM.get()));
-			helper.runAfterDelay(4, () -> step(this::sweep));
-		}
-
-		private void sweep() {
-			player.setYRot(0);
-			player.setXRot(60);
-			player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND);
-			helper.runAfterDelay(24, () -> step(this::checkSweep));
-		}
-
-		private void checkSweep() {
-			helper.assertTrue(completed(player, 30), "Broom missed the finished string's own scraps");
 			close();
 			helper.succeed();
 		}
@@ -218,7 +200,6 @@ class ChainProgressChecks {
 			targets.forEach(ThrownFirecracker::discard);
 			level.removeBlock(anchor, false);
 			level.removeBlock(center, false);
-			player.stopUsingItem();
 			for (BlockPos floor : BlockPos.betweenClosed(center.offset(-2, -1, -2), center.offset(2, -1, 2))) {
 				level.removeBlock(floor, false);
 			}

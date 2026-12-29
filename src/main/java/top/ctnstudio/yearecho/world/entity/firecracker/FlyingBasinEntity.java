@@ -1,5 +1,6 @@
 package top.ctnstudio.yearecho.world.entity.firecracker;
 
+import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import net.minecraft.nbt.IntArrayTag;
 import top.ctnstudio.yearecho.common.gameplay.placement.PropPlacement;
 import top.ctnstudio.yearecho.api.physics.BlastField;
@@ -129,6 +130,7 @@ public class FlyingBasinEntity extends PhysicsPropEntity implements GeoEntity {
 	}
 	public GrainSnapshot cargo() { return GrainSnapshot.read(entityData.get(CARGO)); }
 	public void cargo(GrainSnapshot snapshot) {
+		if (!snapshot.valid(true)) return;
 		ItemStack contents = snapshot.empty() ? ItemStack.EMPTY : new ItemStack(YearEchoItems.IRON_BASIN.get());
 		if (!snapshot.empty()) { snapshot.write(contents); }
 		entityData.set(CARGO, contents);
@@ -696,6 +698,7 @@ public class FlyingBasinEntity extends PhysicsPropEntity implements GeoEntity {
 	private void equipOntoHead(ServerLevel server, ServerPlayer target) {
 		ItemStack helmet = isBucket() ? new ItemStack(Items.BUCKET) : new ItemStack(YearEchoItems.IRON_BASIN.get());
 		target.setItemSlot(EquipmentSlot.HEAD, helmet);
+		FestivalAchievements.award(target, 18);
 		server.playSound(null, target.getX(), target.getY() + target.getEyeHeight(), target.getZ(),
 				SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.7F, 1.6F);
 

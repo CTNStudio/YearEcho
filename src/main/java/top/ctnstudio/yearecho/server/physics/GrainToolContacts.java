@@ -4,8 +4,6 @@ import top.ctnstudio.yearecho.api.physics.PhysicsWorld;
 import top.ctnstudio.yearecho.api.physics.PhysicsEntities;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import top.ctnstudio.yearecho.common.advancement.FestivalAchievements;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
@@ -37,8 +35,8 @@ import java.util.WeakHashMap;
 import java.util.function.Function;
 
 /**
- * 服务端计算扫动和簸箕外壳的运动，只同步受影响刚体的运动结果。
- */
+* 服务端计算扫动和簸箕外壳的运动，只同步受影响刚体的运动结果。
+*/
 public class GrainToolContacts {
 	private static final Map<Player, GrainToolContacts> ACTIVE = new WeakHashMap<>();
 	private final Map<InteractionHand, Pan> pans = new EnumMap<>(InteractionHand.class);
@@ -100,11 +98,6 @@ public class GrainToolContacts {
 		List<Surface> surfaces = new ArrayList<>();
 		if (stroke != null) {
 			brush(level, stroke, strokeAge++, surfaces);
-			// 此处只有刷毛，后续追加的簸箕侧壁不能冒充玩家清扫。
-			if (player instanceof ServerPlayer serverPlayer && !surfaces.isEmpty()) {
-				AABB bounds = boundsOf(surfaces);
-				FestivalAchievements.sweep(serverPlayer, point -> bounds.contains(point) && touchesPaper(surfaces, point));
-			}
 		}
 		for (InteractionHand hand : InteractionHand.values()) {
 			Pan old = pans.remove(hand);
@@ -146,18 +139,6 @@ public class GrainToolContacts {
 			}
 			push(level, player, body, surfaces);
 		}
-	}
-
-	private static boolean touchesPaper(List<Surface> surfaces, Vec3 point) {
-		for (Surface surface : surfaces) {
-			OrientedBox box = surface.box();
-			if (!box.bounds().contains(point)) continue;
-			Vec3 offset = point.subtract(box.center());
-			Vec3 half = box.halfExtents();
-			if (Math.abs(offset.dot(box.axisX())) <= half.x && Math.abs(offset.dot(box.axisY())) <= half.y
-					&& Math.abs(offset.dot(box.axisZ())) <= half.z) return true;
-		}
-		return false;
 	}
 
 	private static void brush(ServerLevel level, SweepPath path, int age, List<Surface> surfaces) {

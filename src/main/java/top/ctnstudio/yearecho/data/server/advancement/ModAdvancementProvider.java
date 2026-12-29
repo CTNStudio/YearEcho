@@ -20,7 +20,7 @@ import top.ctnstudio.yearecho.common.advancement.FestivalCatalogue.Group;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** 保留旧档的判定项，另建六个无通知的展示页和 41 项独立成就。 */
+/** 保留旧档的判定项，另建六个无通知的展示页和 40 项独立成就。 */
 public class ModAdvancementProvider implements AdvancementSubProvider {
 
 	/** 保留历史语言生成器使用的标题键。 */

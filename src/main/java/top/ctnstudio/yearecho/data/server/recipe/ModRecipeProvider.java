@@ -97,10 +97,6 @@ public final class ModRecipeProvider extends RecipeProvider {
 				.pattern("S S").pattern("WWW")
 				.define('S', Items.STICK).define('W', ItemTags.PLANKS)
 				.unlockedBy("has_planks", has(ItemTags.PLANKS)).save(output);
-		shaped(RecipeCategory.DECORATIONS, YearEchoItems.TRASH_BIN.get())
-				.pattern("I I").pattern("I I").pattern("WWW").define('I', Items.IRON_INGOT).define('W', Items.OAK_SLAB)
-				.unlockedBy("has_iron", has(Items.IRON_INGOT)).save(output);
-
 		shaped(RecipeCategory.TOOLS, YearEchoItems.BROOM.get())
 				.pattern(" S ")
 				.pattern(" S ")

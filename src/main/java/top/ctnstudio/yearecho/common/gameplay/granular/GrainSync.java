@@ -29,6 +29,9 @@ public record GrainSync(int kind, Identifier dimension, UUID namespace, long key
 	private static final Type<GrainSync> TYPE = new Type<>(YearEcho.id("grain_snapshot"));
 	private static final Map<ServerPlayer, Allowance> ALLOWANCES = new WeakHashMap<>();
 	private static final StreamCodec<FriendlyByteBuf, GrainSync> CODEC = StreamCodec.of((buffer, packet) -> {
+		if (!packet.snapshot.valid(packet.kind == BASIN)) {
+			throw new IllegalArgumentException("Invalid grain snapshot");
+		}
 		buffer.writeByte(packet.kind);
 		buffer.writeIdentifier(packet.dimension);
 		buffer.writeUUID(packet.namespace);
@@ -52,10 +55,12 @@ public record GrainSync(int kind, Identifier dimension, UUID namespace, long key
 		for (int i = 0; i < size; i++) {
 			int cell = buffer.readInt(), id = buffer.readVarInt();
 			var state = Block.stateById(id);
-			if (Block.getId(state) != id) throw new DecoderException("Invalid grain state");
+			if (state.isAir() || Block.getId(state) != id) throw new DecoderException("Invalid grain state");
 			bins.add(GrainSnapshot.Bin.unpack(cell, state, buffer.readVarInt()));
 		}
-		return new GrainSync(kind, dimension, namespace, key, version, tick, new GrainSnapshot(bins));
+		GrainSnapshot snapshot = new GrainSnapshot(bins);
+		if (!snapshot.valid(kind == BASIN)) throw new DecoderException("Invalid grain material or amount");
+		return new GrainSync(kind, dimension, namespace, key, version, tick, snapshot);
 	});
 
 	@Override public Type<GrainSync> type() { return TYPE; }

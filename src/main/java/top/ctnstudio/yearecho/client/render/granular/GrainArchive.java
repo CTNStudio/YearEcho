@@ -20,6 +20,8 @@ import top.ctnstudio.yearecho.common.gameplay.granular.GrainSnapshot;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSync;
 import top.ctnstudio.yearecho.world.item.granular.GrainTool;
 import top.ctnstudio.yearecho.common.gameplay.granular.RegionLedger;
+import top.ctnstudio.yearecho.common.gameplay.granular.RegionReconciliation;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -39,6 +41,7 @@ class GrainArchive {
 
 	private final ClientLevel level;
 	private final GrainWorld world;
+	private final RegionReconciliation reconciliation = new RegionReconciliation();
 	// 记录只属于当前 ClientLevel。玩家进入世界时，初始状态由服务端提供。
 	private final LinkedHashMap<Long, RegionLedger.Entry> recent = new LinkedHashMap<>();
 	private final Map<Long, GrainSync> replies = new HashMap<>();
@@ -60,6 +63,7 @@ class GrainArchive {
 	}
 
 	void cleared(UUID next) {
+		reconciliation.reset();
 		recent.clear();
 		namespace = next;
 		replies.clear();
@@ -72,6 +76,7 @@ class GrainArchive {
 	}
 
 	void receive(GrainSync message) {
+		if (message.kind() != GrainSync.ACK && message.kind() != GrainSync.DATA) return;
 		if (!message.dimension().equals(level.dimension().identifier()) || !message.snapshot().valid(false)) {
 			return;
 		}
@@ -93,7 +98,10 @@ class GrainArchive {
 			if (pending.snapshot().empty()) {
 				clearing.remove(key);
 			}
-		} else {
+			return;
+		}
+		if (message.kind() == GrainSync.DATA) {
+			reconciliation.received(key, pending != null, revisions.get(key), message.version());
 			replies.put(key, message);
 		}
 	}
@@ -117,7 +125,7 @@ class GrainArchive {
 		ClientPacketDistributor.sendToServer(new GrainSync(kind, level.dimension().identifier(), namespace, key, version, tick, snapshot));
 	}
 
-	void tick() {
+	void tick(@Nullable GrainBatch batch, GrainFallback fallback) {
 		long now = level.getGameTime();
 		if (lastTick == now) return;
 
@@ -126,7 +134,7 @@ class GrainArchive {
 		if (player == null || player.level() != level) return;
 
 		ChunkPos center = player.chunkPosition();
-		applyReplies(now);
+		applyReplies(now, batch, fallback);
 		requested.values().removeIf(time -> now - time > 80);
 		writing.values().removeIf(entry -> now - entry.tick() > 80);
 		revisions.keySet().removeIf(key -> !resident.contains(key)
@@ -134,10 +142,21 @@ class GrainArchive {
 		requestNext(center, now);
 	}
 
-	private void applyReplies(long now) {
+	private void applyReplies(long now, @Nullable GrainBatch batch, GrainFallback fallback) {
 		for (var message : replies.values()) {
 			long key = message.key();
-			var entry = new RegionLedger.Entry(message.version(), message.tick(), message.snapshot().withoutPaper());
+			var entry = new RegionLedger.Entry(message.version(), message.tick(), message.snapshot());
+			if (reconciliation.replace(key)) {
+				// 包括版本 0 的空回复。必须先移除本地旧实物和迟到的采样，再接纳新版本。
+				world.replaceRegion(key, batch, fallback);
+				resident.remove(key);
+				populated.remove(key);
+				clearing.remove(key);
+				recent.remove(key);
+				lastPush.remove(key);
+				revisions.remove(key);
+				if (!level.hasChunk(ChunkPos.getX(key), ChunkPos.getZ(key))) continue;
+			}
 			var local = recent.get(key);
 			if (local != null && local.version() == entry.version() && local.tick() >= entry.tick()
 					&& now - local.tick() <= RegionLedger.LIFETIME) {
@@ -229,8 +248,6 @@ class GrainArchive {
 				continue;
 			}
 			for (var bin : vessel.cargo().bins()) {
-				// 旧容器没有记录纸屑的爆炸时间，重载后不可按新粒子重新计时。
-				if (bin.paper()) continue;
 				var inside = vessel.inside();
 				int left = bin.amount();
 				while (left > 0) {
@@ -299,6 +316,7 @@ class GrainArchive {
 	}
 
 	class Capture {
+		private final long generation = reconciliation.generation();
 		final long time = level.getGameTime();
 		private final Long2ObjectOpenHashMap<Histogram> ground = new Long2ObjectOpenHashMap<>();
 		private final Map<Integer, Histogram> cargo = new HashMap<>();
@@ -325,6 +343,7 @@ class GrainArchive {
 		}
 
 		boolean sample(double x, double y, double z, BlockState state, int weight, int life, int face, boolean far) {
+			if (state.isAir() || !GrainTool.isPowder(state)) return false;
 			var candidates = vesselCells.get(ChunkPos.pack(Mth.floor(x) >> 2, Mth.floor(z) >> 2));
 			if (candidates == null) {
 				candidates = List.of();
@@ -341,9 +360,6 @@ class GrainArchive {
 				cargo.computeIfAbsent(v.id(), id -> new Histogram()).add(layer, state, weight, 0);
 				return true;
 			}
-			if (state.isAir()) {
-				return false;
-			}
 			long key = ChunkPos.pack(Mth.floor(x) >> 4, Mth.floor(z) >> 4);
 			if (histogram == null || lastChunk != key) {
 				lastChunk = key;
@@ -358,6 +374,7 @@ class GrainArchive {
 		}
 
 		void finish() {
+			if (!reconciliation.accepts(generation)) return;
 			var player = Minecraft.getInstance().player;
 			if (player == null) return;
 

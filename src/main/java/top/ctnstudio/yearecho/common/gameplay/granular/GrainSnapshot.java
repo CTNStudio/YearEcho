@@ -9,7 +9,6 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -17,11 +16,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 
-/** A sparse material histogram. The air entry represents decorative paper. */
+/** 仅记录可同步的雪沙物料。旧存档中过时的空气层逐条丢弃。 */
 public record GrainSnapshot(List<Bin> bins) {
 	public static final GrainSnapshot EMPTY = new GrainSnapshot(List.of());
 	public static final int CAPACITY = 4096;
-	private static final int PAPER_LIMIT = 512;
 	public static final int MAX_BINS = 1024;
 	public static final int MAX_TOTAL = 131072;
 	private static final String CONTENTS = "YearechoLoad";
@@ -34,15 +32,13 @@ public record GrainSnapshot(List<Bin> bins) {
 		static Bin unpack(int cell, BlockState state, int packed) {
 			return new Bin(cell, state, packed & 8191, packed >>> 13);
 		}
-		public boolean paper() { return state.is(Blocks.AIR); }
 
 		private boolean valid(boolean vessel) {
 			if (amount <= 0 || amount > CAPACITY) return false;
 			if (remaining < 0 || remaining > (vessel ? 0 : RegionLedger.LIFETIME)) return false;
 			if (vessel && (cell < 0 || cell >= 4)) return false;
-			if (paper()) return true;
 
-			if (!GrainTool.isPowder(state) || state != state.getBlock().defaultBlockState()) return false;
+			if (state.isAir() || !GrainTool.isPowder(state) || state != state.getBlock().defaultBlockState()) return false;
 			return vessel || (cell >>> 26) <= (GrainTool.isSnow(state) ? 4 : 0);
 		}
 	}
@@ -57,37 +53,15 @@ public record GrainSnapshot(List<Bin> bins) {
 		if (bins.size() > (vessel ? 128 : MAX_BINS)) return false;
 
 		int maxAmount = vessel ? CAPACITY : MAX_TOTAL;
-		int maxPaper = vessel ? PAPER_LIMIT : 4096;
-		int total = 0, paper = 0;
+		int total = 0;
 		for (Bin bin : bins) {
 			if (!bin.valid(vessel)) return false;
 
 			total += bin.amount;
 			if (total > maxAmount) return false;
 
-			if (bin.paper()) {
-				paper += bin.amount;
-				if (paper > maxPaper) return false;
-			}
 		}
 		return true;
-	}
-
-	public GrainSnapshot withoutPaper() {
-		for (int i = 0; i < bins.size(); i++) {
-			if (!bins.get(i).paper()) continue;
-
-			var material = new ArrayList<Bin>(bins.size() - 1);
-			material.addAll(bins.subList(0, i));
-			for (int j = i + 1; j < bins.size(); j++) {
-				Bin bin = bins.get(j);
-				if (!bin.paper()) {
-					material.add(bin);
-				}
-			}
-			return material.isEmpty() ? EMPTY : new GrainSnapshot(material);
-		}
-		return this;
 	}
 
 	public long fingerprint() {
@@ -107,6 +81,7 @@ public record GrainSnapshot(List<Bin> bins) {
 	}
 
 	public CompoundTag save() {
+		if (!valid(false)) throw new IllegalStateException("Invalid grain snapshot");
 		CompoundTag tag = new CompoundTag();
 		var palette = new LinkedHashMap<BlockState, Integer>();
 		int[] values = new int[bins.size() * 3];
@@ -139,7 +114,7 @@ public record GrainSnapshot(List<Bin> bins) {
 		for (int i = 0; i < data.length; i += 3) {
 			int index = data[i+1];
 			if (index < 0 || index >= states.length) return EMPTY;
-			if (states[index] != null) { bins.add(Bin.unpack(data[i], states[index], data[i+2])); }
+			if (states[index] != null && !states[index].isAir()) { bins.add(Bin.unpack(data[i], states[index], data[i+2])); }
 		}
 		var result = new GrainSnapshot(bins);
 		return result.valid(vessel) ? result : EMPTY;
@@ -156,6 +131,7 @@ public record GrainSnapshot(List<Bin> bins) {
 	}
 
 	public void write(ItemStack stack) {
+		if (!valid(true)) return;
 		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
 			if (empty()) { tag.remove(CONTENTS); }
 			else { tag.put(CONTENTS, save()); }

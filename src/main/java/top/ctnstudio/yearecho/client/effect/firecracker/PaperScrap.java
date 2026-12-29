@@ -13,7 +13,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import top.ctnstudio.yearecho.client.render.granular.ToolParticle;
-import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 
 final class PaperScrap extends ToolParticle {
 	private static final int LIFETIME = 60 * 20;
@@ -27,7 +26,6 @@ final class PaperScrap extends ToolParticle {
 	int light;
 	private int age;
 	private int nextContact;
-	private int expires = LIFETIME;
 	private float wetness;
 
 	PaperScrap(Vec3 origin, RandomSource random, int light) {
@@ -49,14 +47,6 @@ final class PaperScrap extends ToolParticle {
 		velocity = new Vec3(Math.cos(phase), 0, Math.sin(phase)).scale(0.08 + random.nextDouble() * 0.31)
 				.add(0, 0.09 + random.nextDouble() * 0.23, 0);
 		spin = random.nextDouble() * 1.5 - 0.75;
-	}
-
-	int remaining() { return Math.max(1, expires - age); }
-	void resume(int lifetime) {
-		expires = Math.min(LIFETIME, Math.max(0, lifetime));
-		velocity = Vec3.ZERO;
-		oldTilt = tilt = 0;
-		spin = 0;
 	}
 
 	float bend() { return (float)((resting ? .05 : .22 + .12 * Math.sin(phase + age * flutter)) * (1 - wetness)); }
@@ -91,7 +81,7 @@ final class PaperScrap extends ToolParticle {
 	}
 
 	float drawScale(float partial) {
-		float t = Math.clamp((expires-age-partial)/10f,0,1);
+		float t = Math.clamp((LIFETIME-age-partial)/10f,0,1);
 		return Math.min(scale(partial),t*t*(3-2*t));
 	}
 
@@ -99,7 +89,7 @@ final class PaperScrap extends ToolParticle {
 	boolean tick(Level level) {
 		// 收纳和扬起均不暂停从爆炸开始的寿命。
 		age++;
-		if (expired() || age >= expires) return true;
+		if (expired() || age >= LIFETIME) return true;
 		if (hidden()) return false;
 		previous = position;
 		oldYaw = yaw;
@@ -108,7 +98,7 @@ final class PaperScrap extends ToolParticle {
 		if (resting && (age + checkOffset) % 5 != 0) return false;
 		BlockPos pos = BlockPos.containing(position);
 		if (!level.hasChunkAt(pos)) return true;
-		if (level.getBlockState(pos).is(BlockTags.FIRE) || level.getBlockState(pos).is(YearEchoBlocks.TRASH_BIN.get())) { retire(); }
+		if (level.getBlockState(pos).is(BlockTags.FIRE)) { retire(); }
 		light = lightAt(level, pos);
 		var fluid = level.getFluidState(pos);
 		if (fluid.is(FluidTags.WATER)) {

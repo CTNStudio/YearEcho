@@ -8,6 +8,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import org.joml.Matrix4f;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainClear;
+import top.ctnstudio.yearecho.common.gameplay.granular.RegionReconciliation;
 import top.ctnstudio.yearecho.common.gameplay.granular.RegionLedger;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.BlockPos;
@@ -18,7 +19,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
-import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +32,12 @@ final class GrainFallback {
 
 	void blast(GrainEnvironment.Box impulse) {
 		if (blasts.size() < 64) { blasts.add(impulse); }
+	}
+
+	void replaceRegion(int x, int z, ToolScene tools) {
+		particles.removeIf(p -> !p.hidden() && RegionReconciliation.contains(x, z, p.position.x, p.position.z)
+				&& !tools.contains(p.position));
+		nearby.clear();
 	}
 
 	void clear(int mask, ToolScene tools) {
@@ -90,7 +96,6 @@ final class GrainFallback {
 		}
 
 		private void applyForces(ClientLevel level, BlockPos pos, List<GrainEnvironment.Box> blasts) {
-			if (level.getBlockState(pos).is(YearEchoBlocks.TRASH_BIN.get())) { retire(); }
 			var fluid=level.getFluidState(pos);
 			if (!fluid.isEmpty()) {
 				if (snow || fluid.is(FluidTags.LAVA)) { retire(); }

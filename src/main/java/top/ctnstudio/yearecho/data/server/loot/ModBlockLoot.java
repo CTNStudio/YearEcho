@@ -35,7 +35,6 @@ public final class ModBlockLoot extends BlockLootSubProvider {
 
 	@Override
 	protected void generate() {
-		dropSelf(YearEchoBlocks.TRASH_BIN.get());
 		add(YearEchoBlocks.DUSTPAN.get(), LootTable.lootTable());
 		dropSelf(YearEchoBlocks.FIREWORK_RACK.get());
 		dropSelf(YearEchoBlocks.FIREWORK_WORKBENCH.get());

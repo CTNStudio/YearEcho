@@ -5,6 +5,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
+import org.jetbrains.annotations.Nullable;
+import top.ctnstudio.yearecho.common.gameplay.granular.RegionReconciliation;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.level.block.Block;
@@ -39,6 +42,7 @@ class GrainWorld {
 	private final GrainEnvironment terrain;
 	private final ArrayList<Page> pages = new ArrayList<>();
 	private final List<Page> sampling = new ArrayList<>();
+	private final LongOpenHashSet replacements = new LongOpenHashSet();
 	private final LongOpenHashSet occupied = new LongOpenHashSet();
 	private final IdentityHashMap<BlockState, TextureAtlasSprite> sprites = new IdentityHashMap<>();
 	private final List<Spawn> pending = new ArrayList<>();
@@ -71,7 +75,7 @@ class GrainWorld {
 		return visible;
 	}
 
-	void clear(int mask, GrainBatch batch) {
+	private void cancelObservation(@Nullable GrainBatch batch) {
 		if (batch != null) {
 			batch.cancelSample();
 		}
@@ -79,6 +83,24 @@ class GrainWorld {
 		capture = null;
 		observed = false;
 		nextObservation = sampleTick = 0;
+	}
+
+	void replaceRegion(long key, @Nullable GrainBatch batch, GrainFallback fallback) {
+		cancelObservation(batch);
+		int x = ChunkPos.getX(key);
+		int z = ChunkPos.getZ(key);
+		// 只有地面存档恢复的普通粒子与贴墙积雪带有过期时刻，保留新动作和容器内容。
+		pending.removeIf(spawn -> spawn.expires != 0 && RegionReconciliation.contains(x, z, spawn.origin.x, spawn.origin.z)
+				&& !tools.contains(spawn.origin));
+		fallback.replaceRegion(x, z, tools);
+		if (batch != null && !pages.isEmpty()) {
+			replacements.add(key);
+			clearing = true;
+		}
+	}
+
+	void clear(int mask, @Nullable GrainBatch batch) {
+		cancelObservation(batch);
 		pending.removeIf(spawn -> GrainClear.matches(mask, spawn.material) && !tools.contains(spawn.origin));
 		for (Page page : pages) {
 			if (GrainClear.matches(mask, page.start.material)) {
@@ -200,13 +222,15 @@ class GrainWorld {
 				boolean held = data[i + 4] < -1e8;
 				Vec3 local = new Vec3(data[i], data[i + 1], data[i + 2]).scale(1. / 16);
 				Vec3 position = held ? local : page.start.origin.add(local);
+				if (!held && !replacements.isEmpty() && replacements.contains(ChunkPos.pack((int) Math.floor(position.x / 16), (int) Math.floor(position.z / 16)))
+						&& !tools.contains(position)) continue;
 				Vec3 motion = held ? Vec3.ZERO : new Vec3(data[i + 4], data[i + 5], data[i + 6]).scale(1. / 320);
 				fallback.restore(new Spawn(position, motion, page.start.material, 1, false, false, page.expires), level, held ? (int) data[i + 6] : 0);
 			}
 		}
 		pages.clear();
-		sampling.clear();
-		capture = null;
+		replacements.clear();
+		cancelObservation(batch);
 		occupied.clear();
 		slots = live = 0;
 	}
@@ -365,6 +389,7 @@ class GrainWorld {
 		batch.quality(capacity, options.detail());
 		allocatePages(batch, now, skip, capacity);
 		if (pages.isEmpty()) {
+			replacements.clear();
 			bounds = null;
 			occupied.clear();
 			return 0;
@@ -381,7 +406,8 @@ class GrainWorld {
 
 		prepareTerrain(eye, partial, distance);
 		seconds = simulationStep(now, seconds, changed || filtering);
-		terrain.upload(batch, eye, tools, seconds, distance);
+		terrain.upload(batch, eye, tools, seconds, distance, replacements);
+		replacements.clear();
 		submitPages(batch, eye, now, partial, detail, distance);
 		requestObservation(batch, now, eye, view);
 		return seconds;
@@ -389,7 +415,7 @@ class GrainWorld {
 
 	private boolean protectVessels() {
 		for (Page page : pages) {
-			if (!page.clear && !page.expire) continue;
+			if (!page.clear && !page.expire && replacements.isEmpty()) continue;
 
 			for (var vessel : tools.vessels.values()) {
 				tools.changes.add(new ToolScene.Change(vessel, ToolScene.PROTECT));

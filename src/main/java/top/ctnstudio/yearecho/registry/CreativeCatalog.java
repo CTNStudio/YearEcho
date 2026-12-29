@@ -120,7 +120,7 @@ class CreativeCatalog {
 				YearEchoItems.RICE_CAKE_WITH_SAUCE.get(),
 				YearEchoItems.FRIED_RICE_CAKE_WITH_SAUCE.get());
 		add(Section.OTHER,
-				YearEchoItems.GRAIN_SHOVEL.get(), YearEchoItems.DUSTPAN.get(), YearEchoItems.TRASH_BIN.get(),
+				YearEchoItems.GRAIN_SHOVEL.get(), YearEchoItems.DUSTPAN.get(),
 				YearEchoItems.BROOM.get(), YearEchoItems.FESTIVAL_GUIDE.get(), YearEchoItems.RED_PAPER.get(),
 				YearEchoItems.WRITING_BRUSH.get(), YearEchoItems.GUZHENG.get(), YearEchoItems.DIZI.get(),
 				YearEchoItems.SUONA.get(), YearEchoItems.ERHU.get(), YearEchoItems.DALUO.get(),

@@ -35,7 +35,7 @@ public final class VesselIcon implements IItemDecorator {
 		int offset = 0, covered = 0;
 		for (var bin : cargo.bins()) {
 			covered += bin.amount();
-			int color = bin.paper() ? 0xd62b20 : bin.state().getMapColor(Minecraft.getInstance().level, BlockPos.ZERO).col;
+			int color = bin.state().getMapColor(Minecraft.getInstance().level, BlockPos.ZERO).col;
 			int end = Math.round((float)covered * result.length / total);
 			while (offset < end) {
 				int pixel = offset / 8 * 8 + (offset * 5 & 7);

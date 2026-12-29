@@ -13,12 +13,12 @@ import top.ctnstudio.yearecho.YearEcho;
 
 @EventBusSubscriber(modid = YearEcho.MOD_ID)
 public final class GrainClear {
-	public static final int SNOW = 1, SAND = 2, PAPER = 4, ALL = SNOW | SAND | PAPER;
+	public static final int SNOW = 1, SAND = 2, ALL = SNOW | SAND;
 
 	private GrainClear() {}
 
 	public static boolean matches(int mask, BlockState state) {
-		if (state.isAir()) return (mask & PAPER) != 0;
+		if (state.isAir()) return false;
 		return (mask & (GrainTool.isSnow(state) ? SNOW : SAND)) != 0;
 	}
 
@@ -34,7 +34,6 @@ public final class GrainClear {
 		clear.then(Commands.literal("all").executes(ctx -> clear(ctx.getSource(), ALL, "all")));
 		clear.then(Commands.literal("snow").executes(ctx -> clear(ctx.getSource(), SNOW, "snow")));
 		clear.then(Commands.literal("sand").executes(ctx -> clear(ctx.getSource(), SAND, "sand")));
-		clear.then(Commands.literal("paper").executes(ctx -> clear(ctx.getSource(), PAPER, "paper")));
 		event.getDispatcher().register(Commands.literal("yearecho").then(clear));
 	}
 

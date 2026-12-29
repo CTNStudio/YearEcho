@@ -19,7 +19,6 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 public final class PaperDebris {
@@ -39,10 +38,6 @@ public final class PaperDebris {
 
 	public static void clearInDustpans(Predicate<Vec3> inside) {
 		SCRAPS.removeIf(scrap -> !scrap.hidden() && inside.test(scrap.position));
-	}
-
-	public static void clearLoose(Predicate<Vec3> contained) {
-		SCRAPS.removeIf(scrap -> !scrap.hidden() && !contained.test(scrap.position));
 	}
 
 	private static int flyingSlots() {
@@ -177,28 +172,6 @@ public final class PaperDebris {
 			}
 		}
 		return contacts;
-	}
-
-	public static void restore(Level level, Vec3 at, int count, int lifetime) {
-		if (world != level) {
-			clear();
-			world = level;
-		}
-		int light = PaperScrap.lightAt(level, BlockPos.containing(at));
-		for (int i = 0; i < count && SCRAPS.size() < MAX_SCRAPS; i++) {
-			var scrap = new PaperScrap(at.offsetRandom(level.getRandom(), .11f), level.getRandom(), light);
-			scrap.resume(lifetime);
-			SCRAPS.add(scrap);
-		}
-	}
-
-	public static void observe(Level level, BiPredicate<Vec3, Integer> inside) {
-		if (level != world) return;
-		for (var scrap : SCRAPS) {
-			if (!scrap.hidden() && scrap.drawScale(0) >= 1) {
-				inside.test(scrap.position, scrap.remaining());
-			}
-		}
 	}
 
 	public static void transfer() {

@@ -226,9 +226,6 @@ public final class PropPlacement {
 					|| state.is(Blocks.DECORATED_POT) && stack.is(YearEchoItemTags.FIRECRACKERS))) {
 				return null;
 			}
-			if (stack.is(YearEchoItems.IRON_BASIN.get()) && state.is(YearEchoBlocks.TRASH_BIN.get())) {
-				return null;
-			}
 			if (stack.is(Items.BUCKET) && (state.getBlock() instanceof AbstractCauldronBlock || state.is(Blocks.POWDER_SNOW))) {
 				return null;
 			}

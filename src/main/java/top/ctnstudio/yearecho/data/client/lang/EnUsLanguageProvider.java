@@ -204,13 +204,11 @@ public class EnUsLanguageProvider extends LanguageProvider {
 		add(YearEchoItems.GRAIN_SHOVEL.get(), "Grain Shovel");
 		add(YearEchoItems.DUSTPAN.get(), "Dustpan");
 		add(YearEchoBlocks.DUSTPAN.get(), "Dustpan");
-		add(YearEchoBlocks.TRASH_BIN.get(), "Trash Bin");
 		add("grain.yearecho.radius", "Radius %s blocks");
 		add("grain.yearecho.rate", "%s grains per use");
-		add("grain.yearecho.clear.all", "Cleared loose grains and paper scraps in this dimension.");
+		add("grain.yearecho.clear.all", "Cleared loose grains in this dimension.");
 		add("grain.yearecho.clear.snow", "Cleared loose snow and snow stuck to walls in this dimension.");
 		add("grain.yearecho.clear.sand", "Cleared sand, gravel and concrete powder in this dimension.");
-		add("grain.yearecho.clear.paper", "Cleared firecracker scraps in this dimension.");
 		add("grain.yearecho.sample", "Hold snow, sand, gravel or concrete powder in your offhand. The sample is reusable.");
 	}
 

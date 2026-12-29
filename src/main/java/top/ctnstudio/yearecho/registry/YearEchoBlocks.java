@@ -4,7 +4,6 @@ import top.ctnstudio.yearecho.world.block.festival.KitchenBlock;
 import top.ctnstudio.yearecho.world.block.festival.RuralHearthBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import top.ctnstudio.yearecho.world.block.festival.PorcelainPlateBlock;
-import top.ctnstudio.yearecho.world.block.granular.TrashBinBlock;
 import top.ctnstudio.yearecho.world.block.granular.GrainBlock;
 import top.ctnstudio.yearecho.world.block.festival.CaishenStatueBlock;
 import top.ctnstudio.yearecho.world.block.festival.GuzhengStandBlock;
@@ -36,8 +35,6 @@ public class YearEchoBlocks {
 
 	public static final DeferredBlock<GrainBlock> DUSTPAN = BLOCKS.register("dustpan", id ->
 			new GrainBlock(blockProperties(.6f, SoundType.WOOD).noCollision().pushReaction(PushReaction.BLOCK).setId(ResourceKey.create(Registries.BLOCK, id))));
-	public static final DeferredBlock<TrashBinBlock> TRASH_BIN = BLOCKS.register("trash_bin", id ->
-			new TrashBinBlock(blockProperties(1.5f, SoundType.METAL).pushReaction(PushReaction.BLOCK).setId(ResourceKey.create(Registries.BLOCK, id))));
 	public static final DeferredBlock<ShowBlock> FIREWORK_RACK = BLOCKS.register(
 			"firework_rack", id -> new ShowBlock(BlockBehaviour.Properties.of().strength(1.5F).noOcclusion().sound(SoundType.WOOD).setId(ResourceKey.create(Registries.BLOCK, id))));
 	public static final DeferredBlock<ShowBlock> FIREWORK_WORKBENCH = BLOCKS.register(

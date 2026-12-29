@@ -3,6 +3,7 @@ package top.ctnstudio.yearecho.client.render.granular;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.attribute.EnvironmentAttributes;
@@ -20,7 +21,6 @@ import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
 import top.ctnstudio.yearecho.world.entity.physics.PhysicsPropEntity;
-import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.util.collision.EntityContactBoxes;
 import top.ctnstudio.yearecho.common.collision.OrientedBox;
 
@@ -30,7 +30,7 @@ import java.util.List;
 
 /** One sparse, world-aligned terrain cache for all emitters. See world.glsl for the table layout. */
 final class GrainEnvironment {
-	static final int BODY = 1, SLIME = 2, STICKY = 3, ICE = 4, WATER = 5, LAVA = 6, BIN = 7;
+	static final int BODY = 1, SLIME = 2, STICKY = 3, ICE = 4, WATER = 5, LAVA = 6;
 	static final int BRUSH = 8, FOOT = 9, BLAST = 10, VESSEL = 11, DUSTPAN = 12;
 	static Box impulse(Vec3 center, BlastProfile blast) {
 		return new Box(center, new Vec3(blast.radius, blast.radius, blast.radius), IDENTITY,
@@ -141,9 +141,6 @@ final class GrainEnvironment {
 				if (fluid.is(FluidTags.WATER) || fluid.is(FluidTags.LAVA)) {
 					var box = new AABB(pos).contract(0, 1 - fluid.getHeight(level, pos), 0);
 					surfaces.add(new Box(box, fluid.getFlow(level, pos).scale(.08), fluid.is(FluidTags.WATER) ? WATER : LAVA));
-				}
-				if (level.getBlockState(pos).is(YearEchoBlocks.TRASH_BIN.get())) {
-					surfaces.add(new Box(new AABB(pos).deflate(.14), Vec3.ZERO, BIN));
 				}
 			}
 		}
@@ -274,16 +271,17 @@ final class GrainEnvironment {
 		return false;
 	}
 
-	void upload(GrainBatch batch, Vec3 eye, ToolScene tools, float seconds, int distance) {
+	void upload(GrainBatch batch, Vec3 eye, ToolScene tools, float seconds, int distance, LongOpenHashSet replacements) {
 		int slots = Integer.highestOneBit(Math.max(2, active.size() * 4));
-		int header = 8 + tools.changes.size() * 16;
+		int changes = tools.changes.size() + replacements.size();
+		int header = 8 + changes * 16;
 		int required = header + slots;
 		for (Tile t : active) { required += 133 + 16 * (t.moving.size() + t.surfaces.size()); }
 		if (required > values.length) { values = new float[Integer.highestOneBit(required-1) * 2]; }
 		length = 0;
 		vector(eye.subtract(base), 1, slots - 1);
 		values[length++] = distance;
-		values[length++] = tools.changes.size();
+		values[length++] = changes;
 		values[length++] = seconds;
 		values[length++] = (float)((level.getMinY() - base.y - 2) * 16);
 		for (var change : tools.changes) {
@@ -292,6 +290,14 @@ final class GrainEnvironment {
 			rotation(vessel.rotation());
 			vector(vessel.inside(), 16, change.kind());
 			vector(Vec3.ZERO, 1, 0);
+		}
+		// 类型 5 使用同一帧的变动列表，记录区块最小角相对模拟原点的坐标（每格 16 单位）。
+		for (long key : replacements) {
+			Arrays.fill(values, length, length + 16, 0);
+			values[length] = (float) ((ChunkPos.getX(key) * 16 - base.x) * 16);
+			values[length + 2] = (float) ((ChunkPos.getZ(key) * 16 - base.z) * 16);
+			values[length + 11] = 5;
+			length += 16;
 		}
 		Arrays.fill(values, header, header + slots, 0);
 		length += slots;

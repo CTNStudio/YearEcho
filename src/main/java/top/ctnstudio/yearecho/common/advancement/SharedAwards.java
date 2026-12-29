@@ -43,15 +43,26 @@ class SharedAwards extends SavedData {
 		setDirty();
 	}
 
-	private static SharedAwards load(CompoundTag tag) {
+	static SharedAwards load(CompoundTag tag) {
 		SharedAwards data = new SharedAwards();
 		for (String id : tag.keySet()) {
-			data.pending.put(UUID.fromString(id), tag.getLongOr(id, 0L));
+			UUID player;
+			try {
+				player = UUID.fromString(id);
+			} catch (IllegalArgumentException malformed) {
+				// 单个损坏的玩家键不能阻断其他人的待领奖励。
+				continue;
+			}
+			if (!player.toString().equalsIgnoreCase(id)) continue;
+			long mask = tag.getLongOr(id, 0L);
+			if (mask != 0) {
+				data.pending.merge(player, mask, (first, second) -> first | second);
+			}
 		}
 		return data;
 	}
 
-	private CompoundTag snapshot() {
+	CompoundTag snapshot() {
 		CompoundTag tag = new CompoundTag();
 		pending.forEach((owner, awards) -> tag.putLong(owner.toString(), awards));
 		return tag;

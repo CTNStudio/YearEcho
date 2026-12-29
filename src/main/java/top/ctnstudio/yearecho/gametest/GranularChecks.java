@@ -1,10 +1,15 @@
 package top.ctnstudio.yearecho.gametest;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.Direction;
 import top.ctnstudio.yearecho.common.gameplay.granular.GrainSnapshot;
 import top.ctnstudio.yearecho.common.gameplay.granular.RegionLedger;
+import top.ctnstudio.yearecho.common.gameplay.granular.RegionReconciliation;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.util.ProblemReporter;
@@ -36,8 +41,10 @@ import top.ctnstudio.yearecho.common.gameplay.granular.SweepPath;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 import net.minecraft.world.item.context.UseOnContext;
 import top.ctnstudio.yearecho.world.entity.firecracker.FlyingBasinEntity;
+import top.ctnstudio.yearecho.registry.YearEchoBlocks;
 import top.ctnstudio.yearecho.registry.YearEchoEntityTypes;
 
+import java.util.Arrays;
 import java.util.List;
 
 public final class GranularChecks {
@@ -126,14 +133,20 @@ public final class GranularChecks {
 		var graze = new ThrownFirecracker(YearEchoEntityTypes.FIRECRACKER_NORMAL.get(), level);
 		light.setPos(front.add(direction.scale(light.getBbWidth() / 2)));
 		heavy.setPos(front.add(direction.scale(.3125)));
-		fixed.mount(BlockPos.containing(front), new Vec3(0, 1, 0));
-		fixed.setPos(heavy.position());
+		var rack = BlockPos.containing(front).above(2);
+		var saved = level.getBlockState(rack);
+		helper.assertTrue(saved.isAir(), "Rack fixture requires clear space above the tool");
 		item.setPos(front.add(direction.scale(.15625)));
 		miss.setPos(light.position().add(0, .5, 0));
 		// 只与移动的容器外壳或刷毛顶部重叠 0.001 格。
 		graze.setPos(light.position().add(0, tool.equals("brush") ? .294 : .224, 0));
 		var bodies = List.of(light, heavy, fixed, item, miss, graze);
 		try {
+			// Keep the rack clear of the tool sweep while testing the same contact point on both tubes.
+			level.setBlockAndUpdate(rack, YearEchoBlocks.FIREWORK_RACK.get().defaultBlockState());
+			fixed.mount(rack, new Vec3(0, 1, 0));
+			helper.assertTrue(fixed.onRack(rack), "Tool fixture must be mounted");
+			fixed.setPos(heavy.position());
 			for (var body : bodies) {
 				body.setDeltaMovement(Vec3.ZERO);
 				helper.assertTrue(level.addFreshEntity(body), "Tool fixture spawn");
@@ -158,6 +171,7 @@ public final class GranularChecks {
 			for (var body : bodies) {
 				body.discard();
 			}
+			level.setBlockAndUpdate(rack, saved);
 		}
 	}
 
@@ -270,9 +284,8 @@ public final class GranularChecks {
 				"Empty offhand reused the last sample");
 		var cargo = new GrainSnapshot(List.of(new GrainSnapshot.Bin(0, Blocks.SNOW_BLOCK.defaultBlockState(), 24),
 				new GrainSnapshot.Bin(1, Blocks.BLUE_CONCRETE_POWDER.defaultBlockState(), 15),
-				new GrainSnapshot.Bin(2, Blocks.SNOW_BLOCK.defaultBlockState(), 11),
-				new GrainSnapshot.Bin(3, Blocks.AIR.defaultBlockState(), 5)));
-		helper.assertTrue(GrainSnapshot.load(cargo.save(), true).equals(cargo) && cargo.total() == 55, "Layered cargo reload");
+				new GrainSnapshot.Bin(2, Blocks.SNOW_BLOCK.defaultBlockState(), 11)));
+		helper.assertTrue(GrainSnapshot.load(cargo.save(), true).equals(cargo) && cargo.total() == 50, "Layered cargo reload");
 		helper.assertTrue(!new GrainSnapshot(List.of(new GrainSnapshot.Bin(0, Blocks.STONE.defaultBlockState(), 1))).valid(true), "Unknown material");
 		helper.assertTrue(!new GrainSnapshot(List.of(new GrainSnapshot.Bin(4, Blocks.SAND.defaultBlockState(), 1))).valid(true), "Bad layer");
 		checkRegionLedger(helper, cargo);
@@ -284,6 +297,7 @@ public final class GranularChecks {
 		basin.setPos(origin.getBottomCenter());
 		basin.vesselId(117);
 		basin.cargo(cargo);
+		checkLegacyCargo(helper, basin, cargo);
 		world.addFreshEntity(basin);
 		player.setItemInHand(hand, powder);
 		basin.interact(player, hand, Vec3.ZERO);
@@ -303,34 +317,107 @@ public final class GranularChecks {
 		helper.succeed();
 	}
 
+	private static GrainSnapshot invalidMix() {
+		return new GrainSnapshot(List.of(new GrainSnapshot.Bin(0, Blocks.SAND.defaultBlockState(), 4),
+				new GrainSnapshot.Bin(1, Blocks.AIR.defaultBlockState(), 5)));
+	}
+
+	// 用旧格式直接构造样本。现行保存和收包路径均禁止写入空气。
+	private static CompoundTag legacyAir(GrainSnapshot material) {
+		CompoundTag tag = material.save();
+		ListTag palette = tag.getListOrEmpty("Palette");
+		int air = palette.size();
+		palette.add(StringTag.valueOf("minecraft:air"));
+		tag.put("Palette", palette);
+		int[] original = tag.getIntArray("Bins").orElseThrow();
+		int[] bins = Arrays.copyOf(original, original.length + 3);
+		bins[original.length + 1] = air;
+		bins[original.length + 2] = 5;
+		tag.putIntArray("Bins", bins);
+		return tag;
+	}
+
+	private static void checkLegacyCargo(GameTestHelper helper, FlyingBasinEntity basin, GrainSnapshot cargo) {
+		var restored = new FlyingBasinEntity(YearEchoEntityTypes.FLYING_BASIN.get(), helper.getLevel());
+		CompoundTag saved = TestEntityData.save(basin);
+		saved.getCompoundOrEmpty("flying_basin_entity").put("BasinLoad", legacyAir(cargo));
+		TestEntityData.load(restored, saved);
+		CompoundTag written = TestEntityData.save(restored).getCompoundOrEmpty("flying_basin_entity").getCompoundOrEmpty("BasinLoad");
+		helper.assertTrue(cargo.equals(restored.cargo()) && written.equals(cargo.save()), "BasinLoad migration lost or retained the wrong layer");
+		GrainSnapshot invalid = invalidMix();
+		helper.assertTrue(!invalid.valid(true) && !invalid.valid(false), "Invalid mixed packet was accepted");
+		basin.cargo(invalid);
+		helper.assertTrue(cargo.equals(basin.cargo()), "Bad basin update erased valid cargo");
+		ItemStack item = new ItemStack(YearEchoItems.IRON_BASIN.get());
+		CustomData.update(DataComponents.CUSTOM_DATA, item, tag -> tag.put("YearechoLoad", legacyAir(cargo)));
+		helper.assertTrue(cargo.equals(GrainSnapshot.read(item)), "Legacy vessel lost material layers");
+		invalid.write(item);
+		helper.assertTrue(cargo.equals(GrainSnapshot.read(item)), "Invalid item update overwrote valid cargo");
+		helper.assertTrue(GrainSnapshot.load(legacyAir(GrainSnapshot.EMPTY), true).empty(), "Empty vessel gained a layer");
+	}
+
+	private static void checkHandoff(GameTestHelper helper, GrainSnapshot old, GrainSnapshot replacement) {
+		RegionLedger ledger = new RegionLedger();
+		RegionReconciliation client = new RegionReconciliation();
+		RegionLedger.Entry first = ledger.update(7, 1, 0, old);
+		client.received(7, false, null, first.version());
+		helper.assertTrue(!client.replace(7), "Initial fetch discarded new local grains");
+
+		// A 清空，B 携带旧版本接手，拒写后必须作废替换前和替换中的两批采样。
+		long delayed = client.generation();
+		ledger.update(7, 2, first.version(), GrainSnapshot.EMPTY);
+		helper.assertTrue(ledger.update(7, 3, first.version(), old) == null, "Expected empty rejection");
+		client.received(7, true, first.version(), 0);
+		long queued = client.generation();
+		helper.assertTrue(!client.accepts(delayed) && !client.accepts(queued), "Pending conflict allowed a write");
+		helper.assertTrue(!client.replace(8) && client.replace(7) && !client.replace(7), "Wrong replacement region");
+		if (client.accepts(delayed) || client.accepts(queued)) {
+			ledger.update(7, 4, 0, old);
+		}
+		helper.assertTrue(ledger.find(7, 4) == null, "Reader C saw stale grains after the clear");
+
+		// A 写入其他材料，B 超时后的非空拒写仍须使旧样本失效。
+		long before = client.generation();
+		RegionLedger.Entry fresh = ledger.update(7, 5, 0, replacement);
+		RegionLedger.Entry reply = ledger.update(7, 6, first.version(), old);
+		helper.assertTrue(fresh.equals(reply), "Stale writer replaced another player's material");
+		client.received(7, false, first.version(), reply.version());
+		helper.assertTrue(client.replace(7) && !client.accepts(before) && fresh.equals(ledger.find(7, 7)),
+				"Nonempty authority was lost");
+		helper.assertTrue(client.accepts(client.generation()) && ledger.update(7, 8, fresh.version(), old).snapshot().equals(old),
+				"Fresh writer blocked");
+		helper.assertTrue(RegionReconciliation.contains(-1, 1, -16, 16) && RegionReconciliation.contains(-1, 1, -.01, 31.99)
+				&& !RegionReconciliation.contains(-1, 1, 0, 16) && !RegionReconciliation.contains(-1, 1, -16, 32),
+				"Wrong CPU replacement boundary");
+	}
+
 	private static void checkRegionLedger(GameTestHelper helper, GrainSnapshot cargo) {
 		var archive = new RegionLedger();
 		var first = archive.update(42, 12, 0, cargo);
-		helper.assertTrue(first.snapshot().total() == 50, "Ground paper was archived");
-		var paperOnly = new GrainSnapshot(List.of(cargo.bins().getLast()));
-		helper.assertTrue(archive.update(44, 12, 0, paperOnly) == null, "Paper created a region");
+		helper.assertTrue(first.snapshot().total() == 50, "Ground material count changed");
+
 		helper.assertTrue(first.equals(archive.update(42, 14, 0, GrainSnapshot.EMPTY)), "Stale update overwrote a newer region");
 		var restored = RegionLedger.read(archive.save());
 		helper.assertTrue(restored.namespace().equals(archive.namespace()) && first.equals(restored.find(42, 15)), "Region lost on reload");
 		helper.assertTrue(restored.find(42, 13 + RegionLedger.LIFETIME) == null, "Expired region returned");
 		var mixed = new GrainSnapshot(List.of(new GrainSnapshot.Bin(2 << 26, Blocks.SNOW_BLOCK.defaultBlockState(), 7, 43),
-				new GrainSnapshot.Bin(1, Blocks.BLUE_CONCRETE_POWDER.defaultBlockState(), 8, 74), cargo.bins().getLast()));
+				new GrainSnapshot.Bin(1, Blocks.BLUE_CONCRETE_POWDER.defaultBlockState(), 8, 74)));
 		helper.assertTrue(GrainSnapshot.load(mixed.save(), false).equals(mixed), "Lifetime lost on reload");
 		var generation = archive.namespace();
 		var region = archive.update(43, 15, 0, mixed);
-		helper.assertTrue(region.snapshot().total() == 15, "Mixed region retained paper");
+		helper.assertTrue(region.snapshot().total() == 15, "Mixed region count");
 		var legacy = archive.save();
 		var regions = legacy.getListOrEmpty("Regions");
-		regions.getCompoundOrEmpty(0).merge(paperOnly.save());
-		regions.getCompoundOrEmpty(1).merge(mixed.save());
+		regions.getCompoundOrEmpty(0).merge(legacyAir(GrainSnapshot.EMPTY));
+		regions.getCompoundOrEmpty(1).merge(legacyAir(mixed));
 		var migrated = RegionLedger.read(legacy);
 		helper.assertTrue(migrated.find(42, 16) == null && region.equals(migrated.find(43, 16)), "Legacy paper survived reload");
-		helper.assertTrue(migrated.update(43, 16, region.version(), paperOnly) == null && migrated.find(43, 16) == null,
-				"Paper-only update retained a region");
+		GrainSnapshot invalid = invalidMix();
+		helper.assertTrue(region.equals(migrated.update(43, 16, region.version(), invalid))
+				&& region.equals(migrated.find(43, 16)), "Invalid mixed update overwrote the region");
+		checkHandoff(helper, cargo, mixed);
 		archive.clear(GrainClear.SNOW);
 		helper.assertTrue(!generation.equals(archive.namespace()) && archive.find(43, 16).snapshot().total() == 8, "Snow clear");
-		archive.clear(GrainClear.PAPER);
-		helper.assertTrue(archive.find(43, 16).snapshot().total() == 8, "Paper clear");
 		archive.clear(GrainClear.SAND);
 		helper.assertTrue(archive.find(43, 16) == null, "Powder clear");
 	}

@@ -157,7 +157,6 @@ public final class ModModelProvider extends ModelProvider {
 		}
 		simpleBlock(blockModels, YearEchoBlocks.KITCHEN_GOD_ALTAR.get(), festival("kitchen_god_altar"));
 		simpleBlock(blockModels, YearEchoBlocks.PORCELAIN_PLATE.get(), YearEcho.id("block/food/porcelain_plate"));
-		simpleBlock(blockModels, YearEchoBlocks.TRASH_BIN.get(), YearEcho.id("block/trash_bin"));
 		MultiPartGenerator pan = MultiPartGenerator.multiPart(YearEchoBlocks.DUSTPAN.get());
 		MultiPartGenerator statue = MultiPartGenerator.multiPart(YearEchoBlocks.CAISHEN_STATUE.get());
 		MultiPartGenerator stand = MultiPartGenerator.multiPart(YearEchoBlocks.GUZHENG_STAND.get());
@@ -358,7 +357,7 @@ public final class ModModelProvider extends ModelProvider {
 		}
 		if (item == YearEchoItems.GOLDEN_SNAKE_SCORE.get()) return flatIcon(YearEcho.id("item/ensemble_score"));
 
-		if (item == YearEchoItems.DUSTPAN.get() || item == YearEchoItems.TRASH_BIN.get() || item == YearEchoItems.GRAIN_SHOVEL.get()) {
+		if (item == YearEchoItems.DUSTPAN.get() || item == YearEchoItems.GRAIN_SHOVEL.get()) {
 			String folder = item == YearEchoItems.GRAIN_SHOVEL.get() ? "festival/" : "block/";
 			return parentModel(YearEcho.id(folder + path));
 		}
