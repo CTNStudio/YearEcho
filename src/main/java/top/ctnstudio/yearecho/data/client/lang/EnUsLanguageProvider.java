@@ -60,7 +60,7 @@ public class EnUsLanguageProvider extends LanguageProvider {
 		add("screen.yearecho.decoration.open", "Red Envelope");
 		add("screen.yearecho.decoration.accept", "Accept");
 		add("screen.yearecho.decoration.decline", "Decline");
-		add("screen.yearecho.decoration.unwrap", "Open");
+		add("screen.yearecho.decoration.unwrap", "Open the envelope");
 		add("screen.yearecho.decoration.clue", "Clue");
 		add("screen.yearecho.decoration.option", "Option");
 		add("screen.yearecho.decoration.save", "Save Riddle");
@@ -376,7 +376,7 @@ public class EnUsLanguageProvider extends LanguageProvider {
 		add(YearEchoItems.LUCKY_MONEY.get(), "Lucky Money");
 		add("screen.yearecho.envelope.wish", "Write a New Year wish");
 		add("screen.yearecho.envelope.gift", "Gift");
-		add("screen.yearecho.envelope.seal", "Seal");
+		add("screen.yearecho.envelope.seal", "Click to seal the envelope");
 		add("screen.yearecho.festival_trade", "New Year Market");
 		add("message.yearecho.envelope.wish", "New Year wish “%s”");
 		add("message.yearecho.envelope.visited", "You already received a gift today. Your market discount is still active.");

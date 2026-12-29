@@ -16,6 +16,11 @@ import org.lwjgl.glfw.GLFW;
 import top.ctnstudio.yearecho.network.serverbound.WriteRiddlePayload;
 import top.ctnstudio.yearecho.registry.YearEchoItems;
 import top.ctnstudio.yearecho.world.menu.DecorationDialogMenu;
+import top.ctnstudio.yearecho.world.menu.EnvelopeLayout;
+import top.ctnstudio.yearecho.YearEcho;
+import net.minecraft.util.Util;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 
 public class DecorationDialogScreen extends AbstractContainerScreen<DecorationDialogMenu> {
 	private static final String PREFIX = "screen.yearecho.decoration.";
@@ -23,9 +28,11 @@ public class DecorationDialogScreen extends AbstractContainerScreen<DecorationDi
 	private final List<EditBox> inputs = new ArrayList<>();
 	private final List<Button> choices = new ArrayList<>();
 	private int answer;
+	private long lastOpen = -1;
 
 	public DecorationDialogScreen(DecorationDialogMenu menu, Inventory inventory, Component title) {
-		super(menu, inventory, title, 264, 198);
+		super(menu, inventory, title, isEnvelope(title) ? EnvelopeLayout.CLOSED_WIDTH : 264,
+				isEnvelope(title) ? EnvelopeLayout.CLOSED_HEIGHT : 198);
 		fields = title.getString().split("\n", -1);
 	}
 
@@ -48,7 +55,6 @@ public class DecorationDialogScreen extends AbstractContainerScreen<DecorationDi
 				option(Component.translatable(PREFIX + "accept"), 0, 104);
 				button(Component.translatable(PREFIX + "decline"), 16, 131, 232, ignored -> onClose());
 			}
-			case "open" -> option(Component.translatable(PREFIX + "unwrap"), 0, 130);
 		}
 	}
 
@@ -118,16 +124,16 @@ public class DecorationDialogScreen extends AbstractContainerScreen<DecorationDi
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractBackground(graphics, mouseX, mouseY, partialTick);
+		if ("open".equals(fields[0])) {
+			drawEnvelope(graphics, mouseX, mouseY);
+			return;
+		}
 		int center = leftPos + imageWidth / 2;
 		graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xff661815);
 		graphics.fill(leftPos + 3, topPos + 3, leftPos + imageWidth - 3, topPos + imageHeight - 3, 0xffffe7b2);
 		graphics.centeredText(font, Component.translatable(PREFIX + fields[0]), center, topPos + 12, 0xff993228);
 		switch (fields[0]) {
 			case "offer" -> lines(graphics, Component.translatable(PREFIX + "from", fields[1]), 58);
-			case "open" -> {
-				lines(graphics, Component.translatable(PREFIX + "signature", fields[1]), 38);
-				lines(graphics, Component.literal(fields[2]), 66);
-			}
 			case "guess" -> lines(graphics, Component.literal(fields[1]), 30);
 		}
 		if (menu.failed()) {
@@ -137,6 +143,45 @@ public class DecorationDialogScreen extends AbstractContainerScreen<DecorationDi
 				default -> "message.yearecho.envelope.full";
 			};
 			graphics.centeredText(font, Component.translatable(error), center, topPos + 180, 0xff99261e);
+		}
+	}
+
+	private static boolean isEnvelope(Component title) {
+		return title.getString().startsWith("open\n");
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		double mouseX = event.x();
+		double mouseY = event.y();
+		int button = event.button();
+		if (!"open".equals(fields[0])) return super.mouseClicked(event, doubleClick);
+		if (button == 0 && EnvelopeLayout.OPEN.contains(mouseX - leftPos, mouseY - topPos)
+				&& minecraft.gameMode != null && minecraft.isWindowActive()) {
+			long now = Util.getMillis();
+			if (lastOpen < 0 || menu.failed() && now - lastOpen >= 250) {
+				lastOpen = now;
+				minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
+			}
+		}
+		return true;
+	}
+
+	private void drawEnvelope(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		var texture = YearEcho.id("textures/gui/red_envelope_closed.png");
+		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos, topPos, 0, 0, imageWidth, imageHeight, EnvelopeLayout.ATLAS, EnvelopeLayout.ATLAS);
+		var open = EnvelopeLayout.OPEN;
+		boolean hover = open.contains(mouseX - leftPos, mouseY - topPos);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos + open.x(), topPos + open.y(), hover ? 118 : 103, 0,
+				open.width(), open.height(), EnvelopeLayout.ATLAS, EnvelopeLayout.ATLAS);
+		EnvelopeWishBox.drawText(graphics, font, EnvelopeLayout.SIGNATURE, leftPos, topPos, fields[1], true);
+		EnvelopeWishBox.drawText(graphics, font, EnvelopeLayout.MESSAGE, leftPos, topPos, fields[2], false);
+		if (menu.failed()) {
+			graphics.centeredText(font, Component.translatable("message.yearecho.envelope.full"),
+					leftPos + imageWidth / 2, topPos + imageHeight + 4, 0xffffffff);
+		}
+		if (hover) {
+			graphics.setTooltipForNextFrame(font, Component.translatable(PREFIX + "unwrap"), mouseX, mouseY);
 		}
 	}
 

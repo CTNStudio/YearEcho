@@ -60,7 +60,7 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 		add("screen.yearecho.decoration.open", "红包");
 		add("screen.yearecho.decoration.accept", "接受");
 		add("screen.yearecho.decoration.decline", "拒收");
-		add("screen.yearecho.decoration.unwrap", "拆红包");
+		add("screen.yearecho.decoration.unwrap", "打开红包");
 		add("screen.yearecho.decoration.clue", "谜面");
 		add("screen.yearecho.decoration.option", "选项");
 		add("screen.yearecho.decoration.save", "保存灯谜");
@@ -69,7 +69,7 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 		add("screen.yearecho.decoration.retry", "再猜一次");
 		add("screen.yearecho.decoration.invalid", "请填写谜面和四个不同选项");
 		add("screen.yearecho.envelope.preset", "贺词");
-		add("screen.yearecho.envelope.wish_0", "新春快乐");
+		add("screen.yearecho.envelope.wish_0", "新年快乐");
 		add("screen.yearecho.envelope.wish_1", "恭喜发财");
 		add("screen.yearecho.envelope.wish_2", "岁岁平安");
 		add("message.yearecho.envelope.full", "请先腾出背包空间");
@@ -376,7 +376,7 @@ public class ZhCnLanguageProvider extends LanguageProvider {
 		add(YearEchoItems.LUCKY_MONEY.get(), "小孩压岁钱");
 		add("screen.yearecho.envelope.wish", "写下新年祝福");
 		add("screen.yearecho.envelope.gift", "礼物");
-		add("screen.yearecho.envelope.seal", "封红包");
+		add("screen.yearecho.envelope.seal", "点击打包红包");
 		add("screen.yearecho.festival_trade", "迎财神 · 节日交易");
 		add("message.yearecho.envelope.wish", "红包祝福「%s」");
 		add("message.yearecho.envelope.visited", "今天已收到回礼，节日交易仍享折扣。");

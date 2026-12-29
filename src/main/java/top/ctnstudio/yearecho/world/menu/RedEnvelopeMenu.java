@@ -30,7 +30,8 @@ public class RedEnvelopeMenu extends AbstractContainerMenu {
 		this.hand = hand;
 		blank = inventory.player.getItemInHand(hand);
 		for (int index = 0; index < SLOTS; index++) {
-			addSlot(new Slot(gift, index, 10 + index * 18, 49) {
+			var frame = EnvelopeLayout.gift(index);
+			addSlot(new Slot(gift, index, frame.x() + 1, frame.y() + 1) {
 				@Override
 				public boolean mayPlace(ItemStack stack) {
 					return RedEnvelopeItem.accepts(stack);
@@ -40,7 +41,8 @@ public class RedEnvelopeMenu extends AbstractContainerMenu {
 		for (int row = 0; row < 4; row++) {
 			for (int column = 0; column < 9; column++) {
 				int slot = row == 3 ? column : 9 + row * 9 + column;
-				addSlot(new Slot(inventory, slot, 8 + column * 18, row == 3 ? 142 : 84 + row * 18));
+				var frame = EnvelopeLayout.inventory(row, column);
+				addSlot(new Slot(inventory, slot, frame.x() + 1, frame.y() + 1));
 			}
 		}
 	}
