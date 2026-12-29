@@ -12,25 +12,10 @@ const DECOR = new Set([
   "yearecho:zhong_kui_print",
 ]);
 
-// 放置事件里的 face 是支撑方块被点击的那一面，支撑方块在放置格的相反方向
-const SUPPORT_OFFSET = {
-  Up: { x: 0, y: -1, z: 0 },
-  Down: { x: 0, y: 1, z: 0 },
-  North: { x: 0, y: 0, z: 1 },
-  South: { x: 0, y: 0, z: -1 },
-  East: { x: -1, y: 0, z: 0 },
-  West: { x: 1, y: 0, z: 0 },
-};
-
-world.beforeEvents.playerPlaceBlock.subscribe((event) => {
-  const offset = SUPPORT_OFFSET[event.face];
-  if (!offset) return;
-
-  const location = event.block.location;
-  const support = event.block.dimension.getBlock({
-    x: location.x + offset.x,
-    y: location.y + offset.y,
-    z: location.z + offset.z,
-  });
-  if (support && DECOR.has(support.typeId)) event.cancel = true;
+// 当前接口里没有 playerPlaceBlock，改用交互前事件拦截：
+// 点击装饰方块时手里拿着物品（方块、火把等）就取消，避免在装饰上叠放
+world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+  if (!DECOR.has(event.block.typeId)) return;
+  if (!event.itemStack) return;
+  event.cancel = true;
 });
