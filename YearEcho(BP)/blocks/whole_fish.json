@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.60",
+  "format_version": "1.26.0",
   "minecraft:block": {
     "description": {
       "identifier": "yearecho:whole_fish",
@@ -52,7 +52,10 @@
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 0
       },
-      "minecraft:map_color": "#D9C7A6"
+      "minecraft:map_color": "#D9C7A6",
+      "minecraft:connection_rule": {
+        "accepts_connections_from": "none"
+      }
     },
     "permutations": [
       {

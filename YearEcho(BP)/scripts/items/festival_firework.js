@@ -11,8 +11,8 @@ const FUSE_PARTICLE = "yearecho:sparkler_star";
 const TRAIL_PARTICLE = "yearecho:firework_trail";
 const BURST_PARTICLE = "yearecho:firework_burst";
 
-// 筒身 6x9x6 模型单位，引信口在 y=11/16
-const LENGTH = 11 / 16;
+// 筒身 6x9x6 模型单位，引信口在 y=9/16
+const LENGTH = 9 / 16;
 
 const IGNITERS = new Set([
   "minecraft:torch",

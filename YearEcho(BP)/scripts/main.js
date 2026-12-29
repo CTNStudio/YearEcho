@@ -18,3 +18,4 @@ import "./blocks/fuse.js";
 import "./blocks/two_stage.js";
 import "./blocks/feast.js";
 import "./blocks/door_prints.js";
+import "./blocks/decor_guard.js";

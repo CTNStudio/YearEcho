@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.130",
+  "format_version": "1.26.0",
   "minecraft:block": {
     "description": {
       "identifier": "yearecho:yuchi_gong_print",
@@ -39,7 +39,7 @@
         "size": [
           16,
           16,
-          16
+          0.5
         ]
       },
       "minecraft:destructible_by_mining": {
@@ -57,6 +57,9 @@
             ]
           }
         ]
+      },
+      "minecraft:connection_rule": {
+        "accepts_connections_from": "none"
       }
     },
     "permutations": [
@@ -68,6 +71,18 @@
               0,
               180,
               0
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              7.5
+            ],
+            "size": [
+              16,
+              16,
+              0.5
             ]
           }
         }
@@ -88,6 +103,18 @@
               "render_method": "alpha_test",
               "ambient_occlusion": false
             }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              7.5
+            ],
+            "size": [
+              16,
+              16,
+              0.5
+            ]
           }
         }
       },
@@ -99,6 +126,18 @@
               0,
               90,
               0
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0.5,
+              16,
+              16
             ]
           }
         }
@@ -119,6 +158,18 @@
               "render_method": "alpha_test",
               "ambient_occlusion": false
             }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              0.5,
+              16,
+              16
+            ]
           }
         }
       },
@@ -130,6 +181,18 @@
               0,
               270,
               0
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              7.5,
+              0,
+              -8
+            ],
+            "size": [
+              0.5,
+              16,
+              16
             ]
           }
         }
@@ -150,6 +213,18 @@
               "render_method": "alpha_test",
               "ambient_occlusion": false
             }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              7.5,
+              0,
+              -8
+            ],
+            "size": [
+              0.5,
+              16,
+              16
+            ]
           }
         }
       },
@@ -161,6 +236,18 @@
               270,
               0,
               0
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              0.5,
+              16
             ]
           }
         }
@@ -181,6 +268,18 @@
               "render_method": "alpha_test",
               "ambient_occlusion": false
             }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              0.5,
+              16
+            ]
           }
         }
       },
@@ -192,6 +291,18 @@
               90,
               0,
               0
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              15.5,
+              -8
+            ],
+            "size": [
+              16,
+              0.5,
+              16
             ]
           }
         }
@@ -212,6 +323,18 @@
               "render_method": "alpha_test",
               "ambient_occlusion": false
             }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              15.5,
+              -8
+            ],
+            "size": [
+              16,
+              0.5,
+              16
+            ]
           }
         }
       },
@@ -224,6 +347,18 @@
               "render_method": "alpha_test",
               "ambient_occlusion": false
             }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              0.5
+            ]
           }
         }
       }

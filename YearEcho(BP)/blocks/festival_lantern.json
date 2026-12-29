@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.60",
+  "format_version": "1.26.0",
   "minecraft:block": {
     "description": {
       "identifier": "yearecho:festival_lantern",
@@ -36,7 +36,10 @@
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 0
       },
-      "minecraft:map_color": "#E03A2F"
+      "minecraft:map_color": "#E03A2F",
+      "minecraft:connection_rule": {
+        "accepts_connections_from": "none"
+      }
     }
   }
 }
