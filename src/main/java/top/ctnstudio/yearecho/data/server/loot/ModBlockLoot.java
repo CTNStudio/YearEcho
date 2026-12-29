@@ -30,7 +30,9 @@ import java.util.Set;
 
 public final class ModBlockLoot extends BlockLootSubProvider {
 	public ModBlockLoot(HolderLookup.Provider registries) {
-		super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
+		super(Set.of(YearEchoItems.FOOD_STEAMER.get(), YearEchoItems.FOOD_BASKET.get(),
+				YearEchoItems.TEA_POT.get(), YearEchoItems.FOOD_CROCK.get(), YearEchoItems.FOOD_POT.get()),
+				FeatureFlags.REGISTRY.allFlags(), registries);
 	}
 
 	@Override
