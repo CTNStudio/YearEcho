@@ -73,17 +73,8 @@
     "yearecho:food_poon_choi_4": {
       "textures": "textures/blocks/food/poon_choi_4"
     },
-    "yearecho:food_rice_cake_1": {
-      "textures": "textures/blocks/food/rice_cake_1"
-    },
-    "yearecho:food_rice_cake_2": {
-      "textures": "textures/blocks/food/rice_cake_2"
-    },
-    "yearecho:food_rice_cake_3": {
-      "textures": "textures/blocks/food/rice_cake_3"
-    },
-    "yearecho:food_rice_cake_4": {
-      "textures": "textures/blocks/food/rice_cake_4"
+    "yearecho:food_rice_cake": {
+      "textures": "textures/blocks/food/rice_cake"
     },
     "yearecho:food_whole_fish_1": {
       "textures": "textures/blocks/food/whole_fish_1"

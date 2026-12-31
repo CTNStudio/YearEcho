@@ -15,12 +15,12 @@
       }
     },
     "components": {
-      "minecraft:geometry": "geometry.flat_decor",
+      "minecraft:geometry": "geometry.paper_cut",
       "minecraft:material_instances": {
         "*": {
           "texture": "yearecho:paper_cut",
-          "render_method": "alpha_test",
-          "ambient_occlusion": false
+          "render_method": "alpha_test_single_sided",
+          "ambient_occlusion": 0.0
         }
       },
       "minecraft:collision_box": false,

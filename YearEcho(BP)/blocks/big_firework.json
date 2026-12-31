@@ -1,5 +1,5 @@
 {
-  "format_version": "1.26.0",
+  "format_version": "1.26.60",
   "minecraft:block": {
     "description": {
       "identifier": "yearecho:big_firework",
@@ -22,34 +22,14 @@
       "minecraft:material_instances": {
         "*": {
           "texture": "yearecho:big_firework",
-          "render_method": "alpha_test",
-          "ambient_occlusion": false
+          "render_method": "alpha_test_single_sided",
+          "ambient_occlusion": 0.0
         }
       },
-      "minecraft:collision_box": {
-        "origin": [
-          -5,
-          0,
-          -5
-        ],
-        "size": [
-          10,
-          15,
-          10
-        ]
-      },
-      "minecraft:selection_box": {
-        "origin": [
-          -5,
-          0,
-          -5
-        ],
-        "size": [
-          10,
-          15,
-          10
-        ]
-      },
+      "minecraft:collision_box": [
+        {"origin": [-5.125, 0, -5.125], "size": [10.25, 15.125, 10.25]}
+      ],
+      "minecraft:selection_box": {"origin": [-7.4375, 0, -5.125], "size": [12.5625, 15.125, 10.25]},
       "minecraft:connection_rule": {
         "accepts_connections_from": "none"
       },

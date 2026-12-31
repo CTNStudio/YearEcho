@@ -1,5 +1,5 @@
 {
-  "format_version": "1.26.0",
+  "format_version": "1.26.60",
   "minecraft:block": {
     "description": {
       "identifier": "yearecho:red_lantern",
@@ -13,22 +13,15 @@
         "*": {
           "texture": "yearecho:lantern_round",
           "render_method": "alpha_test",
-          "ambient_occlusion": false
+          "ambient_occlusion": 0.0
         }
       },
-      "minecraft:collision_box": false,
-      "minecraft:selection_box": {
-        "origin": [
-          -6,
-          0,
-          -6
-        ],
-        "size": [
-          12,
-          16,
-          12
-        ]
-      },
+      "minecraft:collision_box": [
+        {"origin": [-6.0625, 5.375, -6.125], "size": [12.0625, 8.1875, 12.0625]},
+        {"origin": [-3.0625, 13, -3.0625], "size": [6, 2, 6]},
+        {"origin": [-3, 4, -3], "size": [6.0625, 2, 6.0625]}
+      ],
+      "minecraft:selection_box": {"origin": [-6.0625, 0, -6.125], "size": [12.0625, 16, 12.125]},
       "minecraft:light_emission": 15,
       "minecraft:destructible_by_mining": {
         "seconds_to_destroy": 0.3

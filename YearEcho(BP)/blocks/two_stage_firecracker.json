@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.60",
+  "format_version": "1.26.60",
   "minecraft:block": {
     "description": {
       "identifier": "yearecho:two_stage_firecracker",
@@ -12,17 +12,13 @@
       "minecraft:material_instances": {
         "*": {
           "texture": "two_stage_firecracker",
-          "render_method": "alpha_test"
+          "render_method": "alpha_test_single_sided"
         }
       },
-      "minecraft:collision_box": {
-        "origin": [-2.5, 0, -2.5],
-        "size": [5, 11.5, 5]
-      },
-      "minecraft:selection_box": {
-        "origin": [-2.5, 0, -2.5],
-        "size": [5, 11.5, 5]
-      },
+      "minecraft:collision_box": [
+        {"origin": [-2.5, 0, -2.5], "size": [5, 11.5, 5]}
+      ],
+      "minecraft:selection_box": {"origin": [-2.5, 0, -2.5], "size": [5, 11.5, 5]},
       "minecraft:destructible_by_mining": {
         "seconds_to_destroy": 0.3
       },

@@ -1,5 +1,5 @@
 {
-  "format_version": "1.26.0",
+  "format_version": "1.26.60",
   "minecraft:block": {
     "description": {
       "identifier": "yearecho:rice_cake",
@@ -19,24 +19,19 @@
       "minecraft:geometry": "geometry.food_rice_cake_4",
       "minecraft:material_instances": {
         "*": {
-          "texture": "yearecho:food_rice_cake_4",
-          "render_method": "alpha_test",
-          "ambient_occlusion": false
+          "texture": "yearecho:food_rice_cake",
+          "render_method": "alpha_test_single_sided",
+          "ambient_occlusion": 0.0
         }
       },
-      "minecraft:collision_box": false,
-      "minecraft:selection_box": {
-        "origin": [
-          -6,
-          0,
-          -6
-        ],
-        "size": [
-          12,
-          6,
-          12
-        ]
-      },
+      "minecraft:collision_box": [
+        {"origin": [-6, 0, -6], "size": [12, 1.125, 12]},
+        {"origin": [-5.4, 1, -3.5], "size": [3.0, 2, 7.0]},
+        {"origin": [-1.4, 1, -3.5], "size": [3.0, 2, 7.0]},
+        {"origin": [2.6, 1, -3.5], "size": [3.0, 2, 7.0]},
+        {"origin": [-3.4, 3, -3.5], "size": [3.0, 2, 7.0]}
+      ],
+      "minecraft:selection_box": {"origin": [-6, 0, -6], "size": [12, 5, 12]},
       "minecraft:placement_filter": {
         "conditions": [
           {
@@ -62,11 +57,18 @@
         "condition": "query.block_state('yearecho:servings') == 3",
         "components": {
           "minecraft:geometry": "geometry.food_rice_cake_3",
+          "minecraft:collision_box": [
+            {"origin": [-6, 0, -6], "size": [12, 1.125, 12]},
+            {"origin": [-5.4, 1, -3.5], "size": [3.0, 2, 7.0]},
+            {"origin": [-1.4, 1, -3.5], "size": [3.0, 2, 7.0]},
+            {"origin": [2.6, 1, -3.5], "size": [3.0, 2, 7.0]}
+          ],
+          "minecraft:selection_box": {"origin": [-6, 0, -6], "size": [12, 3, 12]},
           "minecraft:material_instances": {
             "*": {
-              "texture": "yearecho:food_rice_cake_3",
-              "render_method": "alpha_test",
-              "ambient_occlusion": false
+              "texture": "yearecho:food_rice_cake",
+              "render_method": "alpha_test_single_sided",
+              "ambient_occlusion": 0.0
             }
           }
         }
@@ -75,11 +77,17 @@
         "condition": "query.block_state('yearecho:servings') == 2",
         "components": {
           "minecraft:geometry": "geometry.food_rice_cake_2",
+          "minecraft:collision_box": [
+            {"origin": [-6, 0, -6], "size": [12, 1.125, 12]},
+            {"origin": [-5.4, 1, -3.5], "size": [3.0, 2, 7.0]},
+            {"origin": [-1.4, 1, -3.5], "size": [3.0, 2, 7.0]}
+          ],
+          "minecraft:selection_box": {"origin": [-6, 0, -6], "size": [12, 3, 12]},
           "minecraft:material_instances": {
             "*": {
-              "texture": "yearecho:food_rice_cake_2",
-              "render_method": "alpha_test",
-              "ambient_occlusion": false
+              "texture": "yearecho:food_rice_cake",
+              "render_method": "alpha_test_single_sided",
+              "ambient_occlusion": 0.0
             }
           }
         }
@@ -88,11 +96,16 @@
         "condition": "query.block_state('yearecho:servings') == 1",
         "components": {
           "minecraft:geometry": "geometry.food_rice_cake_1",
+          "minecraft:collision_box": [
+            {"origin": [-6, 0, -6], "size": [12, 1.125, 12]},
+            {"origin": [-5.4, 1, -3.5], "size": [3.0, 2, 7.0]}
+          ],
+          "minecraft:selection_box": {"origin": [-6, 0, -6], "size": [12, 3, 12]},
           "minecraft:material_instances": {
             "*": {
-              "texture": "yearecho:food_rice_cake_1",
-              "render_method": "alpha_test",
-              "ambient_occlusion": false
+              "texture": "yearecho:food_rice_cake",
+              "render_method": "alpha_test_single_sided",
+              "ambient_occlusion": 0.0
             }
           }
         }

@@ -1,5 +1,5 @@
 {
-  "format_version": "1.26.0",
+  "format_version": "1.26.60",
   "minecraft:block": {
     "description": {
       "identifier": "yearecho:poon_choi",
@@ -21,22 +21,14 @@
         "*": {
           "texture": "yearecho:food_poon_choi_4",
           "render_method": "alpha_test",
-          "ambient_occlusion": false
+          "ambient_occlusion": 0.0
         }
       },
-      "minecraft:collision_box": false,
-      "minecraft:selection_box": {
-        "origin": [
-          -6,
-          0,
-          -6
-        ],
-        "size": [
-          12,
-          6,
-          12
-        ]
-      },
+      "minecraft:collision_box": [
+        {"origin": [-5, 0, -5], "size": [10, 0.7, 10]},
+        {"origin": [-6.25, 0.7, -6.25], "size": [12.5, 4.8, 12.5]}
+      ],
+      "minecraft:selection_box": {"origin": [-6.25, 0, -6.25], "size": [12.5, 5.5, 12.5]},
       "minecraft:placement_filter": {
         "conditions": [
           {
@@ -62,11 +54,16 @@
         "condition": "query.block_state('yearecho:servings') == 3",
         "components": {
           "minecraft:geometry": "geometry.food_poon_choi_3",
+          "minecraft:collision_box": [
+            {"origin": [-5, 0, -5], "size": [10, 0.7, 10]},
+            {"origin": [-6.25, 0.7, -6.25], "size": [12.5, 4.3625, 12.5]}
+          ],
+          "minecraft:selection_box": {"origin": [-6.25, 0, -6.25], "size": [12.5, 5.0625, 12.5]},
           "minecraft:material_instances": {
             "*": {
               "texture": "yearecho:food_poon_choi_3",
               "render_method": "alpha_test",
-              "ambient_occlusion": false
+              "ambient_occlusion": 0.0
             }
           }
         }
@@ -75,11 +72,16 @@
         "condition": "query.block_state('yearecho:servings') == 2",
         "components": {
           "minecraft:geometry": "geometry.food_poon_choi_2",
+          "minecraft:collision_box": [
+            {"origin": [-5, 0, -5], "size": [10, 0.7, 10]},
+            {"origin": [-6.25, 0.7, -6.25], "size": [12.5, 4.05, 12.5]}
+          ],
+          "minecraft:selection_box": {"origin": [-6.25, 0, -6.25], "size": [12.5, 4.75, 12.5]},
           "minecraft:material_instances": {
             "*": {
               "texture": "yearecho:food_poon_choi_2",
               "render_method": "alpha_test",
-              "ambient_occlusion": false
+              "ambient_occlusion": 0.0
             }
           }
         }
@@ -88,11 +90,16 @@
         "condition": "query.block_state('yearecho:servings') == 1",
         "components": {
           "minecraft:geometry": "geometry.food_poon_choi_1",
+          "minecraft:collision_box": [
+            {"origin": [-5, 0, -5], "size": [10, 0.7, 10]},
+            {"origin": [-6.25, 0.7, -6.25], "size": [12.5, 4.05, 12.5]}
+          ],
+          "minecraft:selection_box": {"origin": [-6.25, 0, -6.25], "size": [12.5, 4.75, 12.5]},
           "minecraft:material_instances": {
             "*": {
               "texture": "yearecho:food_poon_choi_1",
               "render_method": "alpha_test",
-              "ambient_occlusion": false
+              "ambient_occlusion": 0.0
             }
           }
         }
