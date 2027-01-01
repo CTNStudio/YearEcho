@@ -2,7 +2,6 @@
   "format_version": "1.26.0",
   "minecraft:block": {
     "description": {
-      "identifier": "yearecho:diamond_painting",
       "menu_category": {
         "category": "items"
       },
@@ -12,15 +11,16 @@
             "minecraft:block_face"
           ]
         }
-      }
+      },
+      "identifier": "yearecho:diamond_painting_field_masoned"
     },
     "components": {
       "minecraft:geometry": "geometry.flat_decor",
       "minecraft:material_instances": {
         "*": {
-          "texture": "yearecho:diamond_painting",
           "render_method": "alpha_test_single_sided",
-          "ambient_occlusion": 0.0
+          "ambient_occlusion": 0.0,
+          "texture": "yearecho:diamond_painting_field_masoned"
         }
       },
       "minecraft:collision_box": false,
@@ -45,7 +45,8 @@
       "minecraft:map_color": "#B3261E",
       "minecraft:connection_rule": {
         "accepts_connections_from": "none"
-      }
+      },
+      "minecraft:loot": "loot_tables/blocks/diamond_painting_field_masoned.json"
     },
     "permutations": [
       {

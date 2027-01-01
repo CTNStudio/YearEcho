@@ -2,15 +2,15 @@
   "format_version": "1.26.20",
   "minecraft:item": {
     "description": {
-      "identifier": "yearecho:diamond_painting",
+      "identifier": "yearecho:diamond_painting_guster",
       "menu_category": {
         "category": "items"
       }
     },
     "components": {
-      "minecraft:icon": "yearecho:diamond_painting",
+      "minecraft:icon": "yearecho:diamond_painting_guster",
       "minecraft:block_placer": {
-        "block": "yearecho:diamond_painting",
+        "block": "yearecho:diamond_painting_guster",
         "replace_block_item": true
       }
     }

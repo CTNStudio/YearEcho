@@ -1,0 +1,18 @@
+{
+  "format_version": "1.26.20",
+  "minecraft:item": {
+    "description": {
+      "identifier": "yearecho:diamond_painting_flow",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "yearecho:diamond_painting_flow",
+      "minecraft:block_placer": {
+        "block": "yearecho:diamond_painting_flow",
+        "replace_block_item": true
+      }
+    }
+  }
+}

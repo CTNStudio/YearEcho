@@ -2,7 +2,7 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "yearecho:diamond_painting"
+      "identifier": "yearecho:diamond_painting_firework_burst"
     },
     "tags": [
       "crafting_table"
@@ -15,11 +15,11 @@
         "item": "yearecho:red_paper"
       },
       {
-        "item": "minecraft:paper"
+        "item": "minecraft:firework_rocket"
       }
     ],
     "result": {
-      "item": "yearecho:diamond_painting",
+      "item": "yearecho:diamond_painting_firework_burst",
       "count": 1
     }
   }

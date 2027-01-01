@@ -4,7 +4,6 @@ import { coupletLayout } from "./couplet_types.js";
 // 贴面的平面装饰是薄片，不能当成支撑面继续往上叠方块
 const WALL_DECOR = new Set([
   "yearecho:fu",
-  "yearecho:diamond_painting",
   "yearecho:paper_cut",
   "yearecho:qin_qiong_print",
   "yearecho:yuchi_gong_print",
@@ -12,7 +11,7 @@ const WALL_DECOR = new Set([
 ]);
 
 export function isWallDecor(type) {
-  return WALL_DECOR.has(type) || !!coupletLayout(type);
+  return WALL_DECOR.has(type) || type.startsWith("yearecho:diamond_painting_") || !!coupletLayout(type);
 }
 
 // 放置前拦截尝试把纸饰当作支撑面的交互：

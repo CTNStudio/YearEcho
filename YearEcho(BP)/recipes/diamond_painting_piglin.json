@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "yearecho:diamond_painting_piglin"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "ingredients": [
+      {
+        "item": "yearecho:red_paper"
+      },
+      {
+        "item": "minecraft:piglin_banner_pattern"
+      }
+    ],
+    "result": {
+      "item": "yearecho:diamond_painting_piglin",
+      "count": 1
+    }
+  }
+}

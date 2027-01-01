@@ -139,8 +139,38 @@
     "yearecho:couplet_blessings_everywhere_lower_bottom": {
       "textures": "textures/blocks/decoration/couplets/couplet_blessings_everywhere_lower_bottom"
     },
-    "yearecho:diamond_painting": {
-      "textures": "textures/blocks/decoration/diamond_painting"
+    "yearecho:diamond_painting_creeper": {
+      "textures": "textures/blocks/decoration/diamond_paintings/creeper"
+    },
+    "yearecho:diamond_painting_flower": {
+      "textures": "textures/blocks/decoration/diamond_paintings/flower"
+    },
+    "yearecho:diamond_painting_mojang": {
+      "textures": "textures/blocks/decoration/diamond_paintings/mojang"
+    },
+    "yearecho:diamond_painting_globe": {
+      "textures": "textures/blocks/decoration/diamond_paintings/globe"
+    },
+    "yearecho:diamond_painting_piglin": {
+      "textures": "textures/blocks/decoration/diamond_paintings/piglin"
+    },
+    "yearecho:diamond_painting_flow": {
+      "textures": "textures/blocks/decoration/diamond_paintings/flow"
+    },
+    "yearecho:diamond_painting_guster": {
+      "textures": "textures/blocks/decoration/diamond_paintings/guster"
+    },
+    "yearecho:diamond_painting_field_masoned": {
+      "textures": "textures/blocks/decoration/diamond_paintings/field_masoned"
+    },
+    "yearecho:diamond_painting_bordure_indented": {
+      "textures": "textures/blocks/decoration/diamond_paintings/bordure_indented"
+    },
+    "yearecho:diamond_painting_firecracker": {
+      "textures": "textures/blocks/decoration/diamond_paintings/firecracker"
+    },
+    "yearecho:diamond_painting_firework_burst": {
+      "textures": "textures/blocks/decoration/diamond_paintings/firework_burst"
     },
     "yearecho:paper_cut": {
       "textures": "textures/blocks/decoration/paper_cut"
