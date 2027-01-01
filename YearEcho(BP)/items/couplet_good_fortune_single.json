@@ -1,0 +1,18 @@
+{
+  "format_version": "1.26.20",
+  "minecraft:item": {
+    "description": {
+      "identifier": "yearecho:couplet_good_fortune_single",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "yearecho:couplet_good_fortune_single",
+      "minecraft:block_placer": {
+        "block": "yearecho:couplet_good_fortune_single",
+        "replace_block_item": true
+      }
+    }
+  }
+}

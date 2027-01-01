@@ -1,0 +1,35 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "yearecho:couplet_four_seasons_lower"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "assume_symmetry": false,
+    "key": {
+      "P": {
+        "item": "yearecho:red_paper"
+      },
+      "D": {
+        "item": "minecraft:lime_dye"
+      },
+      "I": {
+        "item": "minecraft:ink_sac"
+      }
+    },
+    "pattern": [
+      "P",
+      "D",
+      "I"
+    ],
+    "result": {
+      "item": "yearecho:couplet_four_seasons_lower",
+      "count": 1
+    }
+  }
+}

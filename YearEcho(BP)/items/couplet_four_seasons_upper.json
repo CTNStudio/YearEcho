@@ -1,0 +1,18 @@
+{
+  "format_version": "1.26.20",
+  "minecraft:item": {
+    "description": {
+      "identifier": "yearecho:couplet_four_seasons_upper",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "yearecho:couplet_four_seasons_upper",
+      "minecraft:block_placer": {
+        "block": "yearecho:couplet_four_seasons_upper",
+        "replace_block_item": true
+      }
+    }
+  }
+}

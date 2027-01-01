@@ -1,0 +1,14 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "item",
+          "name": "yearecho:couplet_four_seasons_lower",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

@@ -34,11 +34,110 @@
     "yearecho:fu": {
       "textures": "textures/blocks/decoration/fu"
     },
-    "yearecho:vertical_couplet": {
-      "textures": "textures/blocks/decoration/vertical_couplet"
+    "yearecho:couplet_year_of_the_goat_single": {
+      "textures": "textures/blocks/decoration/couplets/couplet_year_of_the_goat_single"
     },
-    "yearecho:couplet_banner": {
-      "textures": "textures/blocks/decoration/couplet_banner"
+    "yearecho:couplet_year_of_the_goat_wide_left": {
+      "textures": "textures/blocks/decoration/couplets/couplet_year_of_the_goat_wide_left"
+    },
+    "yearecho:couplet_year_of_the_goat_wide_right": {
+      "textures": "textures/blocks/decoration/couplets/couplet_year_of_the_goat_wide_right"
+    },
+    "yearecho:couplet_year_of_the_goat_upper_top": {
+      "textures": "textures/blocks/decoration/couplets/couplet_year_of_the_goat_upper_top"
+    },
+    "yearecho:couplet_year_of_the_goat_upper_bottom": {
+      "textures": "textures/blocks/decoration/couplets/couplet_year_of_the_goat_upper_bottom"
+    },
+    "yearecho:couplet_year_of_the_goat_lower_top": {
+      "textures": "textures/blocks/decoration/couplets/couplet_year_of_the_goat_lower_top"
+    },
+    "yearecho:couplet_year_of_the_goat_lower_bottom": {
+      "textures": "textures/blocks/decoration/couplets/couplet_year_of_the_goat_lower_bottom"
+    },
+    "yearecho:couplet_good_fortune_single": {
+      "textures": "textures/blocks/decoration/couplets/couplet_good_fortune_single"
+    },
+    "yearecho:couplet_good_fortune_wide_left": {
+      "textures": "textures/blocks/decoration/couplets/couplet_good_fortune_wide_left"
+    },
+    "yearecho:couplet_good_fortune_wide_right": {
+      "textures": "textures/blocks/decoration/couplets/couplet_good_fortune_wide_right"
+    },
+    "yearecho:couplet_good_fortune_upper_top": {
+      "textures": "textures/blocks/decoration/couplets/couplet_good_fortune_upper_top"
+    },
+    "yearecho:couplet_good_fortune_upper_bottom": {
+      "textures": "textures/blocks/decoration/couplets/couplet_good_fortune_upper_bottom"
+    },
+    "yearecho:couplet_good_fortune_lower_top": {
+      "textures": "textures/blocks/decoration/couplets/couplet_good_fortune_lower_top"
+    },
+    "yearecho:couplet_good_fortune_lower_bottom": {
+      "textures": "textures/blocks/decoration/couplets/couplet_good_fortune_lower_bottom"
+    },
+    "yearecho:couplet_auspicious_home_single": {
+      "textures": "textures/blocks/decoration/couplets/couplet_auspicious_home_single"
+    },
+    "yearecho:couplet_auspicious_home_wide_left": {
+      "textures": "textures/blocks/decoration/couplets/couplet_auspicious_home_wide_left"
+    },
+    "yearecho:couplet_auspicious_home_wide_right": {
+      "textures": "textures/blocks/decoration/couplets/couplet_auspicious_home_wide_right"
+    },
+    "yearecho:couplet_auspicious_home_upper_top": {
+      "textures": "textures/blocks/decoration/couplets/couplet_auspicious_home_upper_top"
+    },
+    "yearecho:couplet_auspicious_home_upper_bottom": {
+      "textures": "textures/blocks/decoration/couplets/couplet_auspicious_home_upper_bottom"
+    },
+    "yearecho:couplet_auspicious_home_lower_top": {
+      "textures": "textures/blocks/decoration/couplets/couplet_auspicious_home_lower_top"
+    },
+    "yearecho:couplet_auspicious_home_lower_bottom": {
+      "textures": "textures/blocks/decoration/couplets/couplet_auspicious_home_lower_bottom"
+    },
+    "yearecho:couplet_four_seasons_single": {
+      "textures": "textures/blocks/decoration/couplets/couplet_four_seasons_single"
+    },
+    "yearecho:couplet_four_seasons_wide_left": {
+      "textures": "textures/blocks/decoration/couplets/couplet_four_seasons_wide_left"
+    },
+    "yearecho:couplet_four_seasons_wide_right": {
+      "textures": "textures/blocks/decoration/couplets/couplet_four_seasons_wide_right"
+    },
+    "yearecho:couplet_four_seasons_upper_top": {
+      "textures": "textures/blocks/decoration/couplets/couplet_four_seasons_upper_top"
+    },
+    "yearecho:couplet_four_seasons_upper_bottom": {
+      "textures": "textures/blocks/decoration/couplets/couplet_four_seasons_upper_bottom"
+    },
+    "yearecho:couplet_four_seasons_lower_top": {
+      "textures": "textures/blocks/decoration/couplets/couplet_four_seasons_lower_top"
+    },
+    "yearecho:couplet_four_seasons_lower_bottom": {
+      "textures": "textures/blocks/decoration/couplets/couplet_four_seasons_lower_bottom"
+    },
+    "yearecho:couplet_blessings_everywhere_single": {
+      "textures": "textures/blocks/decoration/couplets/couplet_blessings_everywhere_single"
+    },
+    "yearecho:couplet_blessings_everywhere_wide_left": {
+      "textures": "textures/blocks/decoration/couplets/couplet_blessings_everywhere_wide_left"
+    },
+    "yearecho:couplet_blessings_everywhere_wide_right": {
+      "textures": "textures/blocks/decoration/couplets/couplet_blessings_everywhere_wide_right"
+    },
+    "yearecho:couplet_blessings_everywhere_upper_top": {
+      "textures": "textures/blocks/decoration/couplets/couplet_blessings_everywhere_upper_top"
+    },
+    "yearecho:couplet_blessings_everywhere_upper_bottom": {
+      "textures": "textures/blocks/decoration/couplets/couplet_blessings_everywhere_upper_bottom"
+    },
+    "yearecho:couplet_blessings_everywhere_lower_top": {
+      "textures": "textures/blocks/decoration/couplets/couplet_blessings_everywhere_lower_top"
+    },
+    "yearecho:couplet_blessings_everywhere_lower_bottom": {
+      "textures": "textures/blocks/decoration/couplets/couplet_blessings_everywhere_lower_bottom"
     },
     "yearecho:diamond_painting": {
       "textures": "textures/blocks/decoration/diamond_painting"

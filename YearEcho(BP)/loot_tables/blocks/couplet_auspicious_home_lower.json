@@ -1,0 +1,14 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "item",
+          "name": "yearecho:couplet_auspicious_home_lower",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

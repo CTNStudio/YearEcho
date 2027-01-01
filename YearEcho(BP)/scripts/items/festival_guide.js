@@ -1,4 +1,5 @@
 import { world } from "@minecraft/server";
+import { isWallDecor } from "../blocks/decor_guard.js";
 import { grant } from "../lib/achievements/index.js";
 
 const GUIDE = "yearecho:festival_guide";
@@ -7,20 +8,13 @@ const KEY_FEAST = "yearecho:guide_feast";
 const KEY_ENVELOPE = "yearecho:guide_envelope";
 
 const DECOR_BLOCKS = new Set([
-  "yearecho:fu",
-  "yearecho:vertical_couplet",
-  "yearecho:couplet_banner",
-  "yearecho:diamond_painting",
-  "yearecho:paper_cut",
   "yearecho:red_lantern",
   "yearecho:festival_lantern",
-  "yearecho:qin_qiong_print",
-  "yearecho:yuchi_gong_print",
-  "yearecho:zhong_kui_print",
 ]);
 
 world.afterEvents.playerPlaceBlock.subscribe((event) => {
-  if (!DECOR_BLOCKS.has(event.block.typeId)) return;
+  const { typeId } = event.block;
+  if (!DECOR_BLOCKS.has(typeId) && !isWallDecor(typeId)) return;
   event.player?.setDynamicProperty(KEY_DECORATE, true);
   grant(event.player, "decorate");
 });

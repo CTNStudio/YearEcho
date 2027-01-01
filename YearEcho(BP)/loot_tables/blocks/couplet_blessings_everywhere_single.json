@@ -1,0 +1,14 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "item",
+          "name": "yearecho:couplet_blessings_everywhere_single",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

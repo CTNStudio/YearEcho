@@ -1,0 +1,35 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "yearecho:couplet_auspicious_home_upper"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "assume_symmetry": false,
+    "key": {
+      "P": {
+        "item": "yearecho:red_paper"
+      },
+      "D": {
+        "item": "minecraft:white_dye"
+      },
+      "I": {
+        "item": "minecraft:ink_sac"
+      }
+    },
+    "pattern": [
+      "I",
+      "D",
+      "P"
+    ],
+    "result": {
+      "item": "yearecho:couplet_auspicious_home_upper",
+      "count": 1
+    }
+  }
+}

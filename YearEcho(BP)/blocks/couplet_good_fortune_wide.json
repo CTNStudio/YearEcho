@@ -1,0 +1,126 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "yearecho:couplet_good_fortune_wide",
+      "menu_category": {
+        "category": "items"
+      },
+      "traits": {
+        "minecraft:placement_position": {
+          "enabled_states": [
+            "minecraft:block_face"
+          ]
+        }
+      },
+      "states": {
+        "yearecho:couplet_part": [
+          "anchor",
+          "extension"
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.couplet_wide",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "yearecho:couplet_good_fortune_wide_left",
+          "render_method": "alpha_test_single_sided",
+          "ambient_occlusion": 0.0
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          2,
+          -8
+        ],
+        "size": [
+          16,
+          12,
+          0.5
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.2
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0
+      },
+      "minecraft:map_color": "#B3261E",
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "allowed_faces": [
+              "side"
+            ]
+          }
+        ]
+      },
+      "minecraft:connection_rule": {
+        "accepts_connections_from": "none"
+      },
+      "minecraft:tick": {
+        "interval_range": [
+          10,
+          15
+        ],
+        "looping": true
+      },
+      "yearecho:couplet": {},
+      "minecraft:loot": "loot_tables/blocks/couplet_good_fortune_wide.json"
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('yearecho:couplet_part') == 'extension'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "yearecho:couplet_good_fortune_wide_right",
+              "render_method": "alpha_test_single_sided",
+              "ambient_occlusion": 0.0
+            }
+          },
+          "minecraft:loot": "loot_tables/blocks/couplet_extension.json"
+        }
+      }
+    ]
+  }
+}
